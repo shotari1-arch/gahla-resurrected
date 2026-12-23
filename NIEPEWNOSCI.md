@@ -65,8 +65,10 @@ Prototypy leżą w `docs/ui/prototypy/`. Zaczyna się od `index.html`. System w 
 |---|---|---|
 | U1 | Który kształt hybrydy wdrożyć: Pióra czy Pociągnięcia? | Pióra, bo biorą formę z feniksa. Tutorial w klimacie Kroniki krwi |
 | U2 | Czy szansa trafienia ma być widoczna przed atakiem i przed Reakcją? Prototypy ją pokazują | Tak, z wyłącznikiem dla MG |
-| U3 | Czy gracz ma widzieć Rany, HP i wolne segmenty przeciwników? Prototypy je pokazują | Segmenty tak, Rany i HP według ustawienia MG |
+| U3 | Czy licznik inicjatywy ma być oknem tylko dla MG? Dziś otwiera go też gracz i może rozliczać własną postać | Tak. Na karcie gracza zostaje Transfer segmentów |
 | U4 | Czy gracz ma móc wstawić na kartę własny portret? Hybrydy nie mają na niego miejsca | Nie na karcie. Portret i token zostają w ustawieniach Foundry |
+| U8 | Karta pokazuje otrzymane Rany, na przykład 3/9, tak jak obecna wersja. Czy woleć pozostałą Żywotność, na przykład 6/9? | Otrzymane Rany, jak dotąd |
+| U9 | Zakładka „Magia / Cuda” nazywa się w prototypie „Magia”, a „Efekty” mają nazwę zamiast samej ikony. Tak zostawić? | Tak |
 
 ## Dla współtwórcy: tylko oznaczone
 
@@ -84,3 +86,4 @@ Prototypy leżą w `docs/ui/prototypy/`. Zaczyna się od `index.html`. System w 
 | D10 | Usunąłem pliki pierwszego batcha, żeby nie mieszały się z nowymi | `git checkout bae4be4 -- docs/ui/prototypy` |
 | D11 | Feniks jest znakiem systemu. Przerysowałem go na wektor `docs/ui/logo/feniks.svg`, oryginał leży obok | Podmienić plik wektorowy |
 | D12 | Hybrydy nie mają ilustracji, rycin, portretów, run ani ikon. Klimat robią krój pisma, żelazo, farba i feniks. Tekstury są wygenerowane | Nie dotyczy |
+| D13 | Karta w prototypach 6 i 7 ma osiem zakładek i zawartość z `character-sheet.hbs`. Kolejność i segmenty są tylko w osobnym oknie licznika. „Edycja NPC”, menu narzędzi, drzewko talentów oraz kreatory manewrów i magii nie mają prototypu | Dostaną styl przy wdrożeniu |
