@@ -1,0 +1,95 @@
+<div class="gahla-studio-inbox-wrap">
+  <header class="gahla-inbox-toolbar">
+    <div class="gahla-inbox-actions">
+      <button type="button" data-action="refresh"><i class="fas fa-rotate-right"></i> Odśwież</button>
+      <button type="button" data-action="syncAll"><i class="fas fa-cloud-arrow-up"></i> Wyślij postacie do WWW</button>
+      <button type="button" data-action="copyInvite" {{#unless inviteCode}}disabled{{/unless}}><i class="fas fa-user-plus"></i> Link zaproszenia ({{inviteCode}})</button>
+      <button type="button" data-action="rotateInvite" title="Wygeneruj nowy kod zaproszenia dla nowych graczy"><i class="fas fa-key"></i></button>
+      <button type="button" data-action="openWeb"><i class="fas fa-crown"></i> Otwórz Strefę MG (WWW)</button>
+      <button type="button" data-action="pinMacro" title="Dodaj Skrzynkę Web Studio na pasek makr"><i class="fas fa-bolt"></i> Na pasek makr</button>
+    </div>
+  </header>
+
+  {{#if error}}
+    <div class="gahla-warning-panel"><strong>Błąd połączenia z Web Studio:</strong> {{error}}</div>
+  {{/if}}
+
+  <nav class="gahla-inbox-cats">
+    {{#each categories}}
+      <button type="button" class="gahla-inbox-cat {{#if active}}active{{/if}}" data-action="selectCategory" data-category="{{key}}">
+        <span>{{label}}</span>
+        {{#if count}}<span class="gahla-inbox-badge">{{count}}</span>{{/if}}
+      </button>
+    {{/each}}
+  </nav>
+
+  <div class="gahla-inbox-scroll" data-gahla-scroll="studio-inbox">
+    {{#if validVisibleCount}}
+      <div class="gahla-inbox-bulk">
+        <span>Oczekujących poprawnych w tej kategorii: <b>{{validVisibleCount}}</b></span>
+        <button type="button" class="gahla-primary" data-action="approveCategory"><i class="fas fa-check-double"></i> Zatwierdź wszystkie poprawne</button>
+      </div>
+    {{/if}}
+
+    {{#if visible.length}}
+      {{#each visible}}
+        <article class="gahla-inbox-card {{#unless valid}}invalid{{/unless}}">
+          <header class="gahla-inbox-card-head">
+            <div>
+              <span class="gahla-inbox-cat-tag">{{categoryLabel}}</span>
+              <strong>{{title}}</strong>
+              <small>{{actorName}}{{#if playerName}} (gracz: {{playerName}}){{/if}} · {{createdLabel}}</small>
+            </div>
+            <div>
+              {{#if valid}}
+                <span class="gahla-inbox-status ok">✅ Zweryfikowano przez Foundry</span>
+              {{else}}
+                <span class="gahla-inbox-status err">⛔ Błąd walidacji</span>
+              {{/if}}
+            </div>
+          </header>
+
+          {{#if summary}}<p class="gahla-inbox-summary">{{summary}}</p>{{/if}}
+          {{#if note}}<p class="gahla-note"><b>Notatka gracza:</b> {{note}}</p>{{/if}}
+
+          {{#if details.length}}
+            <ul class="gahla-inbox-details">
+              {{#each details}}<li>{{this}}</li>{{/each}}
+            </ul>
+          {{/if}}
+
+          {{#if validationErrors.length}}
+            <div class="gahla-inbox-errors">
+              <b>Nie można zatwierdzić (niezgodne z zasadami / aktualnym stanem postaci):</b>
+              <ul>{{#each validationErrors}}<li>{{this}}</li>{{/each}}</ul>
+            </div>
+          {{/if}}
+
+          {{#if validationWarnings.length}}
+            <div class="gahla-inbox-warnings">
+              {{#each validationWarnings}}<div>⚠️ {{this}}</div>{{/each}}
+            </div>
+          {{/if}}
+
+          <footer class="gahla-inbox-card-actions">
+            <button type="button" class="gahla-primary" data-action="approveOne" data-id="{{id}}" {{#unless valid}}disabled{{/unless}}><i class="fas fa-check"></i> Zatwierdź</button>
+            <button type="button" data-action="rejectOne" data-id="{{id}}"><i class="fas fa-xmark"></i> Odrzuć</button>
+          </footer>
+        </article>
+      {{/each}}
+    {{else}}
+      <p class="gahla-note" style="padding:18px;text-align:center">Brak oczekujących zgłoszeń w tej kategorii.</p>
+    {{/if}}
+
+    {{#if resolved.length}}
+      <details class="gahla-inbox-history">
+        <summary>Ostatnio rozpatrzone ({{resolved.length}})</summary>
+        <ul>
+          {{#each resolved}}
+            <li>[{{categoryLabel}}] <b>{{title}}</b> ({{actorName}}) — {{#if approved}}✅ Zatwierdzone{{else}}❌ Odrzucone{{#if gmReason}}: {{gmReason}}{{/if}}{{/if}}</li>
+          {{/each}}
+        </ul>
+      </details>
+    {{/if}}
+  </div>
+</div>

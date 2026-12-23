@@ -1,0 +1,152 @@
+# Gahla Resurrected 0.12.44-beta — Strefa MG w Gahla Web Studio (Etap 2)
+
+- Dodano przycisk „Otwórz Strefę MG (WWW)” w Narzędziach MG i Skrzynce Web Studio (auto-synchronizacja składu drużyny graczy do chmury).
+- Dodano pełną obsługę importu pakietów `gm_tool` w Skrzynce MG: `gm_encounter` (tworzy Aktorów + Szablon Starcia), `gm_item` (Biblioteka MG lub bezpośrednio na wybranego gracza) oraz `gm_talent` (Talent Specjalny / Przedmiot fabularny / ActiveEffect + opcjonalny Drugi Archetyp).
+- Wdrożono wizualną Strefę MG w Web Studio: Puzzle Starć & NPC (z własnymi puzzlami MG), Kuźnia Przedmiotów Magicznych, Kreator Specjalnych Talentów i Efektów oraz Chmurowa Biblioteka MG.
+
+---
+
+# Gahla Resurrected 0.12.43-beta — Skrzynka Web Studio w Narzędziach MG, makra i sprawdzanie aktualizacji
+
+- Dodano pasek Gahla Web Studio w oknie **Narzędzia MG** (`setup.hbs`): Skrzynka Web Studio z licznikiem, „Sprawdź zmiany” (na żywo bez restartu) oraz „Na pasek makr”.
+- Dodano przycisk „Narzędzia na pasek makr” oraz „Sprawdź aktualizację systemu” (GitHub Releases) w nagłówku Narzędzi MG i przycisk „Na pasek makr” w samej Skrzynce Web Studio.
+- Naprawiono układ przycisku „Eksport zasad gracza (JSON / Markdown)” w `.gahla-setup-intro`.
+
+---
+
+# Gahla Resurrected 0.12.42-beta — Gahla Web Studio & Skrzynka zatwierdzeń MG
+
+- Dodano `module/web-studio-sync.mjs` oraz szablon `templates/apps/studio-inbox.hbs` łączące Foundry z **Gahla Web Studio** (`https://gahla-studio.gahla-resurrected.workers.dev`).
+- Dodano przyciski `🌐 Link Web Studio` i `📬 Skrzynka Web Studio` w `Narzędzia GM` oraz przycisk `Web Studio` w panelu Aktorów.
+- Zbiorcza skrzynka zatwierdzeń MG pogrupowana na kategorie (`Nowe Postacie`, `Czary i Cuda`, `Manewry`, `Ekwipunek i Przygotowanie`, `Rozwój (EXP)`, `Strefa MG`) z pełną re-walidacją każdej propozycji po stronie Foundry przed zapisem.
+- Automatyczna synchronizacja snapshotów udostępnionych postaci w tle oraz link zaproszenia dla nowych graczy (`?invite=...`).
+
+---
+
+# Gahla Resurrected 0.12.41-beta — balans zasad, wariant punktowy i GitHub Releases
+
+- Podniesiono bazową Szybkość (`SZ`) Taurosa (`4 → 5`) i Krasnoluda (`5 → 6`).
+- Wyrównano Ścieżki Życia Wojownika (10 ścieżek), Łowcy (`Ręka Boga`, `Oprawca`, `Śpiewak`) i `Taurosa Dzikiego Czarownika` (`Rozwój = Cecha / 5`).
+- Dodano opcjonalny wariant punktowy w Kreatorze Postaci (`+2 ŻYW`, `40 pkt` na 7 cech, maks. `10` na cechę).
+- Broń `Lekka` / `Szybka` zyskuje `+1 Penetracji` przy Sukcesie z Bonusem lub Krytycznym (po ostatecznym rzucie, wliczając przerzuty).
+- Dodano talent `Desperacka Inkantacja` (`Półmag / Kapłan T2`) wraz z przyciskiem na karcie nieudanego rzucania czaru/cudu na czacie (1 PL → efekt z połową mocy).
+- Wprowadzono dwustopniowy próg `SF 40 / 50` dla Ciężkiej Zbroi, Ciężkiej Broni i Ciężkiej Tarczy.
+- Skonfigurowano `url`, `manifest` i `download` w `system.json` dla aktualizacji przez GitHub Releases (`shotari1-arch/gahla-resurrected`).
+
+---
+
+# Gahla Resurrected 0.12.40-beta — audyt stabilności, tracker, akcje długie, makra i porządki
+
+- Stabilność przewijania i optymalizacja `ui-state.mjs` oraz `ui147.mjs` we wszystkich oknach.
+- Znaczniki `Rany X/Y` i `HP X/Y` w prawym Combat Trackerze Foundry i poprawka prywatności w Trackerze Gahla (MG widzi wszystko, gracz tylko Rany własnych postaci).
+- Akcja Długa nie odbiera już pozostałych segmentów po rozstrzygnięciu w kolejnej rundzie; ujednolicone okno *Akcja Długa / Przeniesienie / Anuluj* dla ataków, czarów i Trackera.
+- Kreator zaklęć: jedna lista rozwijana dla usuwania stanu (koszt 2), niezależna cecha dla premii i kary, czytelna etykieta `Koszt 2 → −1 OP netto`, usunięcie nieaktualnych napisów o dopłacie +1 Kapłana i −1 reakcji przy Przeniesieniu.
+- Makra na pasku także dla manewrów (przeciąganie wiersza + przycisk ⚡).
+- Naprawa 5 błędów drugiego archetypu (Talenty Boskie, UM/WIA i tabela Pecha według szkoły, podwójne sloty, Źródło Mocy, limit Skupienia).
+- Usunięcie historycznego balastu z produkcyjnej paczki ZIP.
+
+---
+
+# Gahla Resurrected 0.12.39-beta — Akcja Długa dla ataku
+
+- Naprawa: atak/manewr droższy niż dostępne segmenty (np. 9 OP przy 2 SZ) proponował tylko Przeniesienie, a po odmowie nic się nie działo. Zgodnie z zasadą „Długie akcje” okno daje teraz wybór: Akcja Długa / Przeniesienie / Anuluj.
+- Akcja Długa ataku: dostępne segmenty są wydawane od razu, reszta jako dług w kolejnych rundach (bez Reakcji). Po pełnej opłacie atak na zapisany cel rozstrzyga się automatycznie, bez drugiej opłaty; obrona celu jest deklarowana w chwili rozstrzygnięcia.
+- Anulowanie Akcji Długiej usuwa odłożony atak.
+- Zawiera 0.12.36–0.12.38.
+
+---
+
+# Gahla Resurrected 0.12.38-beta — własny rzut MG
+
+- MG: prawy przycisk myszy na przycisku rzutu na karcie (test cechy, Atak, Rzuć zaklęcie/manewr) otwiera okno „Własny rzut MG”. Podany wynik k100 (1–100) zastępuje losowanie w następnym teście tej postaci, po czym akcja wykonuje się normalnie.
+- Puste pole czyści zapisany wynik. Gracze nie widzą tej opcji.
+- Zawiera 0.12.37 (naprawa segmentów gracza) i 0.12.36 (makra zaklęć, pozycje okien).
+
+---
+
+# Gahla Resurrected 0.12.37-beta — atak gracza a segmenty
+
+- Naprawa: gracz nie mógł zaatakować („Brak segmentów…”), choć MG mógł. Przyczyna: token postaci gracza był niepowiązany z aktorem (actorLink: false) — walka liczyła segmenty na kopii w tokenie, a gracz działał z karty aktora bazowego.
+- Kontrola segmentów przed atakiem/zaklęciem liczy z tego samego stanu, z którego są pobierane (uczestnik walki).
+- Postacie graczy (typ character) mają teraz zawsze powiązany token: nowe postacie, nowo stawiane tokeny i jednorazowa migracja istniejących prototypów oraz tokenów na scenach. Tokeny potworów/NPC bez zmian.
+- Zawiera zmiany 0.12.36 (osobne makra zaklęć, pozycje okien).
+
+---
+
+# Gahla Resurrected 0.12.36-beta — osobne makra zaklęć i pozycje okien
+
+- Każde zaklęcie/cud można dodać jako osobne makro na pasku: przycisk ⚡ „Dodaj do paska makr” w wierszu albo przeciągnięcie całego wiersza.
+- Okna Gahla (karty postaci/przedmiotów, narzędzia MG, kreatory) zapamiętują pozycję i rozmiar; po ponownym otwarciu lub F5 wracają w to samo miejsce, a odświeżenie treści ich nie przestawia. Pamięć per przeglądarka gracza; pozycja poza ekranem jest dociągana do widoku.
+- Makro rzuca dokładnie to zaklęcie (aktualne dane z karty), bez okna wyboru.
+- Bazą jest 0.12.35-beta UPDATED (tagi aspektów, drugi archetyp z efektywnym Tierem).
+
+---
+
+# Gahla Resurrected 0.12.35-beta
+
+## Pełne nazwy statystyk i Sakwa (23.11.2026)
+- Zmieniono nagłówek Pieniądze na Sakwa.
+- Wszystkie 10 statystyk pokazują kanoniczne pełne nazwy ze skrótami w nawiasie.
+- Zmieniono odpowiednie etykiety pól NPC i opisy testów.
+- Bez zmian w identyfikatorach i mechanicznym działaniu cech ani w walutach.
+
+---
+
+# Gahla Resurrected 0.12.34-beta
+
+## Przelicznik monet (23.11.2026)
+- Kursy miedź:srebro = 100:1, pozostałe sąsiednie nominały = 10:1.
+- Na karcie obliczana na żywo wartość łączna w formie uporządkowanych nominałów oraz równoważnik w miedzianych.
+- Bez zmiany wpisanych monet i bez konwersji danych historycznych.
+- Nowe testy regresji walut i wyliczeń BigInt.
+
+---
+
+# Gahla Resurrected 0.12.33-beta
+
+## Sześć nominałów monet (23.11.2026)
+- Rozdzielono sakiewkę na sześć niezależnych liczników miedzi, srebra, złota, platyny, adamantytu i mythrilu.
+- Dodano persisted system.wallet z sześcioma nieujemnymi liczbami całkowitymi.
+- Zachowano poprzednie pole system.money (także na karcie, jeśli niepuste) bez automatycznej konwersji.
+- UI responsywny, bez zmian w mechanice walki, magii i importerze.
+
+---
+
+# Gahla Resurrected 0.12.32-beta
+
+## Czytelność Ryzyk, pieniądze i etykieta SF (23.11.2026)
+- Wyeliminowano opis sprzeczny z aktualnym kanonem: Ryzyka Półmaga obniżają koszt konstrukcji / Złożoność przed kontrolą Tieru.
+- Podgląd rozkłada obliczenie na koszt aspektów, Ulubione, Skupienie, Ryzyka, Złożoność, koszt rzucenia i OP.
+- Nowe pole system.money z ręczną edycją w sekcji „Pieniądze” na karcie postaci.
+- W statystykach na karcie i edycji NPC zamiast SF: „Siła Fizyczna (SF)”. Identyfikatory danych bez zmian.
+- Mechanika walki, magia, Almanach i importer Ability Import pozostają bez zmian.
+
+---
+
+# Gahla Resurrected 0.12.31-beta
+
+## Ability Import — 17.11.2026
+- Bezpieczny importer JSON z zewnętrznego Kreatora Zdolności dla spell i maneuver.
+- Pełne przeliczenie kosztów i walidacja aktualnego kanonu dla wybranej postaci; podgląd przed utworzeniem.
+- Dopasowanie realnie wyposażonej broni, istniejąca rezerwacja Aury; żadne zgody MG nie są kopiowane z pliku.
+- Blokada GM Custom i niezatwierdzonych rozstrzygnięć, odrębna kontrola własnego Ryzyka.
+- Poprawka walidacji broni 1,5-ręcznej oraz testy.
+- Bez zmian w Almanachu, talentach, trackerze czy zasadach walidacji czarów.
+
+---
+
+# Gahla Resurrected 0.12.30-beta
+
+## Skupienie — korekta zasad, 2026-11-17
+- Skupienie ma maksymalnie tyle poziomów, ile wynosi Tier **postaci**: T1 = 1, T2 = 2, T3 = 3, T4 = 4.
+- 1 poziom pokrywa 1 punkt Base Aspect Cost **przed** sprawdzeniem Complexity/Tieru i dodaje +3 OP.
+- Zaklęcie o bazowym koszcie 11 na T2 staje się legalne ze Skupieniem 1 (Complexity 10); przy koszcie 12 potrzebuje Skupienia 2 (Complexity 10).
+- Skupienia nie odejmuje się ponownie od Final Casting Cost. Ryzyka Półmaga są osobnym, późniejszym etapem.
+- Ujednolicono kalkulator kreatora, walidację ActorAbility i zapis zaklęcia.
+- Rozbudowano regresje o granice T1–T4 i kombinację z Ryzykami; przygotowano poprawiony, osobny Almanach HTML.
+- Ujednolicono opisy Complexity/Skupienia w kreatorze, karcie zaklęcia i komunikatach czatu.
+
+## Poprzednia wersja
+0.12.29-beta: potwierdzenia operacji MG, zabezpieczenie dwukliku, role przycisków i diagnostyka UI. Wszystkie te funkcje zachowano.
+
+Szczegóły: `docs/REPORT-0.12.30.md`.

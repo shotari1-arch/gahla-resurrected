@@ -1,0 +1,360 @@
+import {RACE_IDENTITY,POWER_SOURCE_PACKAGES} from './creation-catalog147.mjs';
+import { RACES, ARCHETYPES, LIFE_PATHS, WEAPONS, ARMORS, SHIELDS, RACIAL_TALENTS, GENERAL_TALENTS, ARCHETYPE_TALENTS, DEITY_TALENTS, DEITIES, ELEMENTS } from "./content.mjs";
+import { talentAllowedForRace, talentAllowedForArchetype, archetypeTalentAvailableAtCreation } from "./talent-eligibility.mjs";
+import { captureApplicationScroll, restoreApplicationScroll } from "./ui-state.mjs";
+
+const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
+const creatorVersion=()=>String(globalThis.game?.system?.version??"unknown");
+
+
+export const STARTING_ARMORS=ARMORS.filter(a=>!a.name.startsWith("Szaty ") && a.name!=="Ciężka Zbroja");
+
+export const POINT_BUY_ZYW=2;
+export const POINT_BUY_POOL=40;
+export const POINT_BUY_MAX=10;
+export const POINT_BUY_STATS=["sf","zr","per","er","um","og","wia"];
+
+const DEFAULT_STATE={
+  name:"",species:"human",archetype:"wojownik",sex:"M",lifePath:"",deity:"",deityTalent:"",experience:"",
+  statMode:"random",rolls:{},manualRolls:false,powerSourcePackage:"test5Element",powerElement:"fire",racialTalent:"",therianFormTalent:"",archetypeTalent:"",generalTalent1:"",generalTalent2:"",
+  weapon1:"",weapon2:"",armor:""
+};
+
+function itemFromTalent(def, category, extra={}){
+  return {name:def.name,type:"talent",system:{category,level:1,maxLevel:Number(def.maxLevel||4),tier:1,learned:true,description:def.description||"",requirements:def.requirements||"",...extra}};
+}
+
+function phaseForSpecies(species){
+  if(species==="vampir") return "day";
+  if(species==="therian") return "human";
+  return "normal";
+}
+
+async function rollStartingStats(){
+  const result={};
+  for(const [key,formula] of Object.entries({zyw:"1d3",sf:"1d10",zr:"1d10",per:"1d10",er:"1d10",um:"1d10",og:"1d10",wia:"1d10"})) {
+    result[key]=(await new Roll(formula).evaluate()).total;
+  }
+  return result;
+}
+
+/**
+ * Validates a creator draft and builds the Actor data + starting items. Pure with respect to the
+ * draft: used by the local wizard and, for players without the Foundry "create actor" permission,
+ * again by the GM client so the character is always checked against the same rules.
+ */
+export function buildCreation(draft,{folderId=null}={}){
+  const species=draft.species||"human", sex=draft.sex||"M", archetype=draft.archetype||"wojownik";
+  const race=RACES[species], arch=ARCHETYPES[archetype];
+  const path=LIFE_PATHS.find(p=>p.species===species&&p.archetype===archetype&&p.lifePath===draft.lifePath);
+  if(!race||!race.playable) return {error:"Wybrana rasa nie jest gotową rasą grywalną."};
+  const allowedArchetypeKeys=[...new Set(LIFE_PATHS.filter(p=>p.species===species&&!p.special).map(p=>p.archetype))];
+  if(!allowedArchetypeKeys.includes(archetype)) return {error:"Wybrany archetyp nie ma gotowej startowej Ścieżki Życia dla tej rasy."};
+  if(!arch||!path) return {error:"Wybór rasy, archetypu lub Ścieżki Życia jest niepełny."};
+  if(path.special) return {error:"Ta Ścieżka Życia jest specjalna i wymaga rytuału; nie można jej wybrać na starcie."};
+  const raceStats=race.usesHumanBase?RACES.human.stats[sex]:race.stats?.[sex];
+  if(!raceStats) return {error:"Brak gotowych statystyk rasy dla wybranej płci."};
+
+  const pickedRacial=RACIAL_TALENTS.find(t=>t.name===draft.racialTalent);
+  if(pickedRacial&&/WIP/i.test(pickedRacial.description))return {error:"Ten talent pozostaje WIP — nie można go wybrać."};
+  if(!pickedRacial) return {error:"Wybierz 1 talent rasowy."};
+  if(!talentAllowedForRace(pickedRacial,species)) return {error:"Wybrany talent rasowy nie jest dostępny dla tej rasy."};
+  const therianFormTalent=species==="therian"?RACIAL_TALENTS.find(t=>t.name===draft.therianFormTalent&&["Bestialska Hybryda","Zmiennokształtny"].includes(t.name)):null;
+  if(species==="therian" && !therianFormTalent) return {error:"Therianin otrzymuje za darmo Zmiennokształtnego albo Bestialską Hybrydę — wybierz jeden z nich."};
+  if(species==="therian" && ["Zmiennokształtny","Bestialska Hybryda"].includes(pickedRacial.name)) return {error:"Zmiennokształtny/Bestialska Hybryda są darmowym wyborem Jestestwa Therianina. Jako normalny talent rasowy wybierz inny talent."};
+
+  const generalNames=[draft.generalTalent1,draft.generalTalent2].filter(Boolean);
+  const archetypeTalent=ARCHETYPE_TALENTS.find(t=>t.name===draft.archetypeTalent);
+  if(archetypeTalent && generalNames.length) return {error:"Wybierz albo 1 talent archetypowy, albo 2 talenty ogólne — nie oba warianty."};
+  if(!archetypeTalent && generalNames.length!==2) return {error:"Wybierz 2 talenty ogólne albo 1 talent archetypowy."};
+  if(new Set(generalNames).size!==generalNames.length) return {error:"Nie wybieraj dwa razy tego samego talentu ogólnego."};
+  if(archetypeTalent && !talentAllowedForArchetype(archetypeTalent,archetype)) return {error:"Wybrany talent archetypowy nie pasuje do archetypu."};
+  if(archetypeTalent && !archetypeTalentAvailableAtCreation(archetypeTalent,archetype)) return {error:"W kreatorze startowym można wybrać tylko bazowy talent archetypowy dostępny na Tierze 1, bez wcześniejszego talentu jako wymogu."};
+  const generals=generalNames.map(n=>GENERAL_TALENTS.find(t=>t.name===n));
+  if(generals.some(x=>!x)) return {error:"Nie udało się odnaleźć jednego z talentów ogólnych."};
+
+  let deityTalent=null;
+  if(archetype==="kaplan"){
+    if(!draft.deity) return {error:"Kapłan musi wybrać bóstwo."};
+    deityTalent=DEITY_TALENTS.find(t=>t.deity===draft.deity&&t.name===draft.deityTalent) || DEITY_TALENTS.find(t=>t.deity===draft.deity);
+    if(!deityTalent) return {error:"Wybrane bóstwo nie ma gotowego talentu w materiale źródłowym."};
+  }
+
+  const startItems=[];
+  const identity=RACE_IDENTITY[species];
+  if(identity) startItems.push({name:identity.name,type:"talent",system:{category:"racial",level:1,tier:1,learned:true,description:identity.description,requirements:"Talent startowy rasy"}});
+  startItems.push(itemFromTalent(pickedRacial,"racial"));
+  if(species==="therian" && therianFormTalent && therianFormTalent.name!==pickedRacial.name) startItems.push(itemFromTalent(therianFormTalent,"racial"));
+  // Darmowe talenty wynikające wprost z Jestestwa rasy.
+  if(["tauros","dwarf","erusanin"].includes(species) && !startItems.some(i=>i.name==="Mocna Skóra")){
+    const free=RACIAL_TALENTS.find(t=>t.name==="Mocna Skóra"); if(free) startItems.push(itemFromTalent(free,"racial"));
+  }
+  if(species==="therian" && therianFormTalent?.name==="Bestialska Hybryda"){
+    const free=ARCHETYPE_TALENTS.find(t=>t.name==="Blokada Aury"); if(free) startItems.push(itemFromTalent(free,"archetype"));
+  }
+  if(species==="therian" && therianFormTalent?.name==="Zmiennokształtny"){
+    for(const name of ["Pazury i Kły","Blokada Aury","Naturalna Obrona","Zwierzęcy Szał"]){
+      const free=ARCHETYPE_TALENTS.find(t=>t.name===name); if(free) startItems.push(itemFromTalent(free,"archetype"));
+    }
+  }
+  if(archetypeTalent) startItems.push(itemFromTalent(archetypeTalent,"archetype"));
+  else startItems.push(...generals.map(t=>itemFromTalent(t,"general")));
+  if(species==="human" || species==="olag"){
+    const occupied=new Set(startItems.map(i=>i.name));
+    const pool=GENERAL_TALENTS.filter(t=>!occupied.has(t.name));
+    const extra=species==="human"?2:1;
+    for(const t of pool.sort(()=>Math.random()-0.5).slice(0,extra)) startItems.push(itemFromTalent(t,"general"));
+  }
+  if(pickedRacial.name==="Szczęście Niziołka"&&!startItems.some(i=>i.name.toLocaleLowerCase('pl')==='kowal własnego losu'))startItems.push({...itemFromTalent(GENERAL_TALENTS.find(t=>t.name.toLocaleLowerCase('pl')==='kowal własnego losu'),"general"),flags:{"gahla-resurrected":{grant145:{source:"Szczęście Niziołka",exclusive:true}}}});
+  if(deityTalent) startItems.push(itemFromTalent(deityTalent,"deity",{deity:draft.deity}));
+
+  if(arch.combat){
+    if(draft.armor && !STARTING_ARMORS.some(a=>a.name===draft.armor))return {error:"Ta zbroja nie jest dostępna na start. Wybierz ubranie, lekką lub średnią zbroję."};
+    const first=WEAPONS.find(w=>w.name===draft.weapon1) || WEAPONS[0];
+    const second=[...WEAPONS,...SHIELDS].find(w=>w.name===draft.weapon2) || [...WEAPONS,...SHIELDS][0];
+    const armor=STARTING_ARMORS.find(a=>a.name===draft.armor) || STARTING_ARMORS[0];
+    if(first) startItems.push({...first,system:{...first.system,equipped:true}});
+    if(second) startItems.push({...second,system:{...second.system,equipped:true}});
+    if(armor) startItems.push({...armor,system:{...armor.system,equipped:true}});
+  } else {
+    const robeName=archetype==="polmag"?"Szaty Półmaga":"Szaty Kapłana";
+    const robe=ARMORS.find(a=>a.name===robeName);
+    if(robe) startItems.push({...robe,system:{...robe.system,equipped:true}});
+    const pkg=draft.powerSourcePackage||"test5Element";
+    startItems.push({name:"Źródło Mocy — Własne (T1)",type:"powerSource",system:{
+      tier:1,description:"Źródło Mocy T1",sourceTier:1,equipped:true,
+      sourceTestBonus:pkg==="test15"?10:5,
+      sourceBonusPoints:pkg==="quality"?1:0,sourceElement:pkg==="test5Element"?(draft.powerElement||"fire"):"",
+      enchantments:[pkg==="test15"?"test":pkg==="quality"?"quality":pkg==="aura"?"aura":"element:"+(draft.powerElement||"fire")]
+    }});
+  }
+
+  if(draft.statMode==="pointbuy"){
+    if(Number(draft.rolls?.zyw)!==POINT_BUY_ZYW) return {error:`W wariancie rozdziału punktów premia ŻYW wynosi dokładnie +${POINT_BUY_ZYW}.`};
+    let spent=0;
+    for(const k of POINT_BUY_STATS){
+      const v=Number(draft.rolls?.[k]??0);
+      if(!Number.isInteger(v)||v<0||v>POINT_BUY_MAX) return {error:`W rozdziale punktów każda cecha może otrzymać od 0 do ${POINT_BUY_MAX} pkt.`};
+      spent+=v;
+    }
+    if(spent!==POINT_BUY_POOL) return {error:`Rozdziel dokładnie ${POINT_BUY_POOL} punktów na 7 cech (obecnie: ${spent} / ${POINT_BUY_POOL}).`};
+  }
+  const stat={};
+  for(const k of ["zyw","sf","zr","per","er","um","og","wia"]) stat[k]=Number(raceStats[k]||0)+(k==="zyw"?Number(path.zyw||0):0)+Number(path.values?.[k]||0)+Number(draft.rolls[k]||0);
+  stat.sz=Number(raceStats.sz||0)+Number(arch.speed||0); stat.bgl=Number(arch.bgl||0);
+  const actorData={
+    name:draft.name?.trim()||"Gahla — Nowa Postać",type:"character",folder:folderId||undefined,flags:{"gahla-resurrected":{selfTrigger:String(draft.selfTrigger||"")}},
+    system:{species,sex,phase:phaseForSpecies(species),archetype,lifePath:path.lifePath,deity:draft.deity||"",creation:{completed:true,version:creatorVersion(),wizard:true},level:1,xp:100,appliedLevel:1,
+      base:{race:{...raceStats},lifePath:{zyw:path.zyw,...path.values},growth:{...path.growth},rolls:{...draft.rolls},raceResist:{...(race.resist||{})},archetypeResist:{...(arch.resist||{})},startBgl:arch.bgl,startDefense:arch.defense,startSpeed:arch.speed,statUpgradeCounts:{zyw:0,sf:0,zr:0,sz:0,per:0,er:0,um:0,og:0,wia:0}},
+      stats:stat,fate:{personal:0,group:0},experiences:[draft.experience||"Doświadczenie do uzupełnienia"],options:{lingeringWounds:true,deadlyCrits:false},combat:{wounds:{value:0,max:stat.zyw},hp:{value:10,max:10},aura:{value:0,max:0}}
+    }
+  };
+  return {actorData,startItems,stat};
+}
+
+export const CRAFT_TALENT='Rzemieślnik (wybrany fach)';
+
+/** True when this client may create the Actor itself (GM, or a player granted "Create New Actors"). */
+export function canCreateActorsLocally(user=game.user){
+  if(user?.isGM)return true;
+  try{return Boolean(user?.can?.("ACTOR_CREATE"));}catch(_e){return false;}
+}
+
+export function applyCraftChoice(built,craftChoice){
+  if(!craftChoice)return built;
+  const choice=String(craftChoice).trim().slice(0,80);
+  for(const item of built.startItems.filter(i=>i.name===CRAFT_TALENT)){
+    item.flags??={};item.flags['gahla-resurrected']={...item.flags['gahla-resurrected'],craftChoice:choice};
+  }
+  return built;
+}
+
+/** Creates the Actor and its starting items, then sets wound/aura maxima. Returns the Actor. */
+export async function finalizeCreation(built,{ownerId=null,fate=null}={}){
+  const actorData=foundry.utils.deepClone?foundry.utils.deepClone(built.actorData):structuredClone(built.actorData);
+  actorData.system.fate.personal=Number.isFinite(fate)?fate:(await new Roll("1d3+1").evaluate()).total;
+  if(ownerId){
+    const OWNER=globalThis.CONST?.DOCUMENT_OWNERSHIP_LEVELS?.OWNER??3;
+    actorData.ownership={...(actorData.ownership??{}),[ownerId]:OWNER};
+  }
+  let actor;
+  try{
+    actor=await Actor.create(actorData,{gahlaCreator:true,renderSheet:false});
+    if(!actor)return null;
+    if(built.startItems.length) await actor.createEmbeddedDocuments("Item",built.startItems);
+    actor.prepareData();
+    const initialAura=Number(actor.system.derived.auraMax||0);
+    const updates={"system.combat.wounds.max":Number(actor.system.stats.zyw||built.stat.zyw||0)};
+    if(initialAura>0){updates["system.combat.aura.value"]=initialAura;updates["system.combat.aura.max"]=initialAura;}
+    await actor.update(updates,{gahlaCreator:true});
+    return actor;
+  }catch(err){
+    if(actor) err.message=`postać „${actor.name}” została utworzona, ale kreator nie ukończył wyposażenia (${err.message}).`;
+    throw err;
+  }
+}
+
+/** Sets User#character when the user has none yet (players then get their token/sheet shortcuts). */
+export async function assignCharacterIfNone(user,actor){
+  if(!user||!actor||user.character)return false;
+  try{await user.update({character:actor.id});return true;}catch(err){console.debug("[Gahla] nie przypisano postaci użytkownikowi",err);return false;}
+}
+
+export class GahlaCharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) {
+  static DEFAULT_OPTIONS={
+    classes:["gahla","gahla-tool120","character-creator"],tag:"form",
+    form:{handler:GahlaCharacterCreator.#submit,closeOnSubmit:false},
+    position:{width:980,height:820},
+    window:{resizable:true,title:"Gahla Resurrected — Kreator postaci",icon:"fas fa-dice-d20"},
+    actions:{create:GahlaCharacterCreator.#create,refreshPath:GahlaCharacterCreator.#refreshPath,randomize:GahlaCharacterCreator.#randomize,pointbuyEven:GahlaCharacterCreator.#pointbuyEven}
+  };
+  static PARTS={form:{template:"systems/gahla-resurrected/templates/apps/character-creator.hbs",scrollable:[""]}};
+
+  constructor(options={}){
+    const {folderId=null,folder=null,seedName="",...appOptions}=options;
+    super(appOptions);
+    this.folderId=folderId||folder||null;
+    this.draft=structuredClone(DEFAULT_STATE);
+    if(seedName) this.draft.name=String(seedName);
+  }
+
+  #captureForm(){
+    const root=this.element;
+    if(!root) return;
+    const value=name=>root.querySelector(`[name="${name}"]`)?.value ?? "";
+    const generals=[...root.querySelectorAll('[name="generalTalent"]')].map(e=>e.value||"");
+    const statMode=value("statMode")||this.draft.statMode||"random";
+    const manualRolls=statMode==="random"&&Boolean(root.querySelector('[name="manualRolls"]')?.checked);
+    const rolls={...this.draft.rolls};
+    if(statMode==="pointbuy"){
+      const switched=this.draft.statMode!=="pointbuy";
+      rolls.zyw=POINT_BUY_ZYW;
+      if(switched){
+        for(const key of POINT_BUY_STATS) rolls[key]=0;
+      }else{
+        for(const key of POINT_BUY_STATS){
+          const el=root.querySelector(`[name="roll_${key}"]`);
+          if(el) rolls[key]=Math.max(0,Math.min(POINT_BUY_MAX,Math.trunc(Number(el.value||0))));
+        }
+      }
+    }else if(manualRolls){
+      for(const key of ["zyw","sf","zr","per","er","um","og","wia"]){
+        const el=root.querySelector(`[name="roll_${key}"]`);
+        if(el) rolls[key]=Math.max(0,Math.min(99,Number(el.value||0)));
+      }
+    }
+    this.draft={...this.draft,
+      name:value("name"),species:value("species")||this.draft.species,sex:value("sex")||this.draft.sex,
+      archetype:value("archetype")||this.draft.archetype,lifePath:value("lifePath"),deity:value("deity"),deityTalent:value("deityTalent"),
+      selfTrigger:value("selfTrigger"),experience:value("experience"),powerSourcePackage:value("powerSourcePackage")||this.draft.powerSourcePackage,powerElement:value("powerElement")||this.draft.powerElement,
+      racialTalent:value("racialTalent"),therianFormTalent:value("therianFormTalent"),archetypeTalent:value("archetypeTalent"),generalTalent1:generals[0]||"",generalTalent2:generals[1]||"",
+      weapon1:value("weapon1"),weapon2:value("weapon2"),armor:value("armor"),statMode,manualRolls,rolls
+    };
+  }
+
+  _onFirstRender(context, options){
+    super._onFirstRender?.(context, options);
+    // Tell a player up front (not after filling the whole form) when nobody can create the Actor.
+    if(!canCreateActorsLocally()&&!Array.from(game.users??[]).some(u=>u.isGM&&u.active))
+      ui.notifications?.warn?.("Gahla: postać możesz przygotować, ale utworzy ją dopiero zalogowany MG.");
+  }
+
+  async _onRender(context, options){
+    await super._onRender(context, options);
+    const rerender=async()=>{this.#captureForm(); captureApplicationScroll(this); await this.render({force:true});};
+    this.element.querySelectorAll("[name=species],[name=archetype],[name=sex],[name=deity],[name=lifePath],[name=statMode],[name=manualRolls],[name=racialTalent],[name=archetypeTalent],[name=therianFormTalent],[name^=roll_]").forEach(el=>el.addEventListener("change",rerender,{once:true}));
+    restoreApplicationScroll(this);
+  }
+
+  async _prepareContext(){
+    captureApplicationScroll(this);
+    if(Object.keys(this.draft.rolls||{}).length<8) this.draft.rolls=await rollStartingStats();
+    const species=this.draft.species||"human";
+    const sex=this.draft.sex||"M";
+    const race=RACES[species];
+    const allowedArchetypeKeys=[...new Set(LIFE_PATHS.filter(p=>p.species===species&&!p.special).map(p=>p.archetype))];
+    let arch=this.draft.archetype||allowedArchetypeKeys[0]||"wojownik";
+    if(!allowedArchetypeKeys.includes(arch)){
+      arch=allowedArchetypeKeys[0]||"wojownik";
+      this.draft.archetype=arch;
+      this.draft.archetypeTalent="";
+    }
+    const paths=LIFE_PATHS.filter(p=>p.species===species&&p.archetype===arch&&!p.special);
+    const path=paths.find(p=>p.lifePath===this.draft.lifePath)||paths[0]||null;
+    if(path && this.draft.lifePath!==path.lifePath) this.draft.lifePath=path.lifePath;
+    const raceStats=race?.usesHumanBase?RACES.human.stats[sex]:race?.stats?.[sex];
+    const preview={};
+    if(raceStats&&path){
+      for(const k of ["zyw","sf","zr","per","er","um","og","wia"]){
+        preview[k]=Number(raceStats[k]||0)+(k==="zyw"?Number(path.zyw||0):0)+Number(path.values?.[k]||0)+Number(this.draft.rolls[k]||0);
+      }
+      preview.sz=Number(raceStats.sz||0)+Number(ARCHETYPES[arch]?.speed||0);
+      preview.bgl=Number(ARCHETYPES[arch]?.bgl||0);
+    }
+    const archetypeTalents=ARCHETYPE_TALENTS.filter(t=>archetypeTalentAvailableAtCreation(t,arch));
+    if(this.draft.archetypeTalent && !archetypeTalents.some(t=>t.name===this.draft.archetypeTalent)) this.draft.archetypeTalent="";
+    const labels={zyw:"ŻYW",sf:"SF",zr:"ZR",sz:"SZ",per:"PER",er:"ER",um:"UM",og:"OG",wia:"WIA"};
+    const raceBaseStats=["zyw","sf","zr","sz","per","er","um","og","wia"].map(key=>({key,label:labels[key],value:Number(raceStats?.[key]||0)}));
+    const pathBaseStats=["zyw","sf","zr","per","er","um","og","wia"].map(key=>({key,label:labels[key],value:key==="zyw"?Number(path?.zyw||0):Number(path?.values?.[key]||0)}));
+    const deityTalentOptions=DEITY_TALENTS.filter(t=>t.deity===this.draft.deity);
+    const isPointBuy=this.draft.statMode==="pointbuy";
+    const pointBuySpent=isPointBuy?POINT_BUY_STATS.reduce((sum,k)=>sum+Number(this.draft.rolls?.[k]||0),0):0;
+    const pointBuyRemaining=POINT_BUY_POOL-pointBuySpent;
+    return {
+      raceOptions:Object.values(RACES).filter(r=>r.playable),archetypeOptions:allowedArchetypeKeys.map(key=>ARCHETYPES[key]).filter(Boolean),pathOptions:paths,
+      state:this.draft,isPointBuy,pointBuySpent,pointBuyRemaining,pointBuyPool:POINT_BUY_POOL,pointBuyMax:POINT_BUY_MAX,pointBuyZyw:POINT_BUY_ZYW,previewStats:preview,previewGrowth:{...(path?.growth||{})},raceBaseStats,pathBaseStats,path,race,archetype:ARCHETYPES[arch],raceIdentity:RACE_IDENTITY[species]||null,
+      racialTalents:RACIAL_TALENTS.filter(t=>!/WIP/i.test(t.description)&&talentAllowedForRace(t,species) && !(species==="therian"&&["Zmiennokształtny","Bestialska Hybryda"].includes(t.name))),generalTalents:GENERAL_TALENTS,archetypeTalents,
+      selectedRacialTalent:RACIAL_TALENTS.find(t=>t.name===this.draft.racialTalent)||null,
+      isTherian:species==="therian",therianFormTalents:RACIAL_TALENTS.filter(t=>["Zmiennokształtny","Bestialska Hybryda"].includes(t.name)),
+      selectedArchetypeTalent:ARCHETYPE_TALENTS.find(t=>t.name===this.draft.archetypeTalent)||null,
+      racialTalentNote:species==="niziolek"?"Wybierz 1 z czterech talentów Niziołka. Każdy ma dwie rangi: pierwszą od T1, drugą od T3.":"Talenty z wymogiem „wszyscy” są rasowe, ale dostępne każdej rasie. Specjalistyczne talenty rasowe są filtrowane wg wybranej rasy.",
+      weapons:WEAPONS,startingWeapons:[...WEAPONS,...SHIELDS],armors:STARTING_ARMORS,
+      deities:DEITIES,deityTalentOptions,powerSourcePackages:Object.entries(POWER_SOURCE_PACKAGES).map(([key,label])=>({key,label})),
+      elements:Object.entries(ELEMENTS).map(([key,v])=>({key,label:v.label})),hasDeity:arch==="kaplan",isCombat:Boolean(ARCHETYPES[arch]?.combat),
+      sourceNote:"Statystyki na karcie są wynikiem kreatora: rasa + Ścieżka Życia + rzuty + późniejszy rozwój."
+    };
+  }
+
+  static async #submit(){ /* Actions handle creation; this prevents native form navigation. */ }
+  static async #refreshPath(){ this.#captureForm(); captureApplicationScroll(this); await this.render({force:true}); }
+  static async #randomize(){ this.#captureForm(); this.draft.statMode="random"; this.draft.rolls=await rollStartingStats(); captureApplicationScroll(this); await this.render({force:true}); }
+  static async #pointbuyEven(){ this.#captureForm(); this.draft.statMode="pointbuy"; this.draft.rolls={zyw:POINT_BUY_ZYW,sf:6,zr:6,per:6,er:6,um:6,og:5,wia:5}; captureApplicationScroll(this); await this.render({force:true}); }
+
+  #readCreationData(){
+    this.#captureForm();
+    return buildCreation(this.draft,{folderId:this.folderId});
+  }
+
+  static async #create(){
+    const built=this.#readCreationData();
+    if(built.error) return ui.notifications.warn(`Gahla: ${built.error}`);
+    let craftChoice=null;
+    if(built.startItems.some(i=>i.name===CRAFT_TALENT)){
+      const {promptCraft120}=await import('./craft120.mjs');craftChoice=await promptCraft120();if(!craftChoice)return;
+    }
+    if(this.#busy)return;
+    this.#busy=true;
+    try{
+      let actor;
+      if(canCreateActorsLocally()){
+        applyCraftChoice(built,craftChoice);
+        actor=await finalizeCreation(built);
+        if(!actor)return;
+        await assignCharacterIfNone(game.user,actor);
+      }else{
+        // Players without the core "Create New Actors" permission: the GM client builds the actor.
+        const {requestCharacterFromGM}=await import('./player-creation.mjs');
+        ui.notifications.info("Gahla: wysyłam postać do MG…");
+        actor=await requestCharacterFromGM(structuredClone(this.draft),{craftChoice});
+      }
+      ui.notifications.info(`Gahla: utworzono gotową postać „${actor.name}”.`);
+      await this.close();
+      await actor.sheet?.render({force:true});
+    }catch(err){
+      console.error("[Gahla] character creator failed",err);
+      ui.notifications.error(`Gahla: ${err?.message||"nie udało się utworzyć postaci. Sprawdź konsolę."}`);
+    }finally{this.#busy=false;}
+  }
+  #busy=false;
+}
+

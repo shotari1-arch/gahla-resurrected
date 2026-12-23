@@ -1,0 +1,63 @@
+<div class="gahla-setup-form" data-gahla-scroll="setup-main">
+  <header class="gahla-tool-header gahla-setup-header">
+    <div class="gahla-tool-title">
+      <i class="fa-solid fa-dice-d20"></i>
+      <div><small>GAHLA RESURRECTED</small><h1>Narzędzia MG</h1><p>Wersja {{version}} · narzędzia świata i biblioteki.{{#if updateNote}} · <b>{{updateNote}}</b>{{/if}}</p></div>
+    </div>
+    {{#if isGM}}
+      <div class="gahla-tool-actions">
+        <button type="button" class="gahla-toolbar-secondary" data-action="checkSystemUpdate" title="Sprawdź, czy na GitHubie jest nowsza wersja systemu"><i class="fa-solid fa-cloud-arrow-down"></i> Sprawdź aktualizację systemu</button>
+        <button type="button" class="gahla-toolbar-secondary" data-action="setupToHotbar" title="Dodaj okno Narzędzia MG na pasek makr"><i class="fa-solid fa-bolt"></i> Narzędzia na pasek makr</button>
+      </div>
+    {{/if}}
+  </header>
+
+  <section class="gahla-panel gahla-setup-intro">
+    <div><i class="fa-solid fa-book-open"></i></div>
+    <p>Biblioteka, generatory, Web Studio i prowadzenie sesji w jednym miejscu.</p>
+    <button type="button" class="gahla-toolbar-secondary" data-action="exportPlayerCore"><i class="fas fa-file-export"></i> Eksport zasad gracza (JSON / Markdown)</button>
+  </section>
+
+  {{#if isGM}}
+  <section class="gahla-panel gahla-setup-studio-bar">
+    <div>
+      <h2><i class="fa-solid fa-inbox"></i> Gahla Web Studio — Skrzynka MG</h2>
+      <p class="gahla-note">Zgłoszenia graczy z przeglądarki (nowe postacie, czary, manewry, ekwipunek, EXP) z walidacją Foundry.{{#if studioChecked}} Oczekujących: <b>{{pendingCount}}</b>.{{/if}}</p>
+    </div>
+    <div class="gahla-setup-studio-actions">
+      <button type="button" class="gahla-primary" data-action="studioInbox"><i class="fa-solid fa-inbox"></i> Skrzynka Web Studio{{#if pendingCount}} ({{pendingCount}}){{/if}}</button>
+      <button type="button" data-action="openGmStudio" title="Otwórz Strefę MG w przeglądarce (Puzzle Starć, Kuźnia Przedmiotów, Talenty)"><i class="fa-solid fa-crown"></i> Otwórz Strefę MG (WWW)</button>
+      <button type="button" data-action="checkStudioUpdates" title="Sprawdź teraz, czy gracze przesłali nowe zmiany z Web Studio"><i class="fa-solid fa-rotate"></i> Sprawdź zmiany</button>
+      <button type="button" data-action="inboxToHotbar" title="Dodaj Skrzynkę Web Studio na pasek makr"><i class="fa-solid fa-bolt"></i> Na pasek makr</button>
+    </div>
+  </section>
+  {{/if}}
+
+  <section class="gahla-grid gahla-setup-grid">
+    <div class="gahla-panel gahla-setup-card">
+      <h2><i class="fa-solid fa-wand-magic-sparkles"></i> Szybki start</h2>
+      <p class="gahla-note">Najczęściej używane aplikacje systemu.</p>
+      <div class="gahla-setup-actions">
+        <button type="button" data-action="creator" class="gahla-primary"><i class="fa-solid fa-user-plus"></i> Kreator postaci</button>
+        <button type="button" data-action="tracker"><i class="fa-solid fa-list-ol"></i> Tracker inicjatywy</button>
+        <button type="button" data-action="builder"><i class="fa-solid fa-hammer"></i> Czar / Manewr</button>
+        {{#if isGM}}<button type="button" data-action="custom137"><i class="fa-solid fa-wand-magic-sparkles"></i> Własne przedmioty i efekty</button>{{/if}}
+        <button type="button" data-action="magicItems">Generator Przedmiotów Magicznych</button>
+        <button type="button" data-action="encounter"><i class="fa-solid fa-dragon"></i> Generator Starć / NPC</button>
+      </div>
+    </div>
+
+    <div class="gahla-panel gahla-setup-card">
+      <h2><i class="fa-solid fa-box-archive"></i> Biblioteka</h2>
+      <p class="gahla-note">Porządkuje źródłową broń, zbroje i talenty w światowej kolekcji Itemów.</p>
+      <button type="button" data-action="seed"><i class="fa-solid fa-download"></i> Wczytaj / uporządkuj bibliotekę</button>
+      <p class="gahla-note">Folder docelowy: „Gahla — Biblioteka”.</p>
+    </div>
+
+    <div class="gahla-panel gahla-setup-card">
+      <h2><i class="fa-solid fa-clover"></i> Grupowe Punkty Losu</h2>
+      <label><span>Pula drużyny</span><input type="number" name="groupFate" value="{{groupFate}}" min="0"></label>
+      <button type="button" data-action="updateFate"><i class="fa-solid fa-floppy-disk"></i> Zapisz pulę</button>
+    </div>
+  </section>
+</div>

@@ -1,0 +1,159 @@
+// Kreator postaci dla graczy.
+//
+// Foundry pozwala tworzyć Aktorów tylko użytkownikom z uprawnieniem „Tworzenie nowych aktorów”
+// (domyślnie: Asystent MG i wyżej). Gracz bez tego uprawnienia wypełnia kreator u siebie, a jego
+// wybory (draft) trafiają socketem do głównego MG. Klient MG ponownie waliduje draft tymi samymi
+// regułami (buildCreation), tworzy postać z graczem jako właścicielem i przypisuje ją graczowi.
+import { buildCreation, finalizeCreation, applyCraftChoice, assignCharacterIfNone, canCreateActorsLocally, CRAFT_TALENT } from "./creator.mjs";
+import { authority } from "./automation-runtime.mjs";
+
+const NS = "gahla-resurrected";
+const SOCKET = `system.${NS}`;
+const REQUEST = "gahla.createCharacter";
+const RESULT = "gahla.createCharacterResult";
+const TIMEOUT_MS = 30000;
+const pending = new Map();
+const handled = new Set();
+const ROLL_LIMITS = {zyw:[1,3], sf:[1,10], zr:[1,10], per:[1,10], er:[1,10], um:[1,10], og:[1,10], wia:[1,10]};
+
+const setting = (key, fallback) => { try { return game.settings.get(NS, key); } catch (_e) { return fallback; } };
+export const playerCreatorEnabled = () => setting("playerCharacterCreator", true) !== false;
+
+export function registerPlayerCreationSettings() {
+  game.settings.register(NS, "playerCharacterCreator", {
+    name: "Gahla — Kreator postaci dla graczy",
+    hint: "Każdy gracz może otworzyć Kreator postaci (przycisk w zakładce Aktorzy). Gracz bez uprawnienia „Tworzenie nowych aktorów” wysyła gotową postać do aktywnego MG, który tworzy ją automatycznie i oddaje graczowi.",
+    scope: "world", config: true, type: Boolean, default: true
+  });
+  game.settings.register(NS, "playerCreatorAutoOpen", {
+    name: "Gahla — Otwórz kreator nowym graczom",
+    hint: "Gdy gracz dołącza do świata i nie ma jeszcze żadnej postaci, kreator otwiera się sam.",
+    scope: "world", config: true, type: Boolean, default: true
+  });
+  game.settings.register(NS, "playerCharacterLimit", {
+    name: "Gahla — Limit postaci na gracza",
+    hint: "Ile postaci gracz może utworzyć przez MG (liczą się postacie, których jest właścicielem). 0 = bez limitu.",
+    scope: "world", config: true, type: Number, default: 0
+  });
+  game.settings.register(NS, "playerCharacterFolder", {
+    name: "Gahla — Folder postaci graczy",
+    hint: "Folder w zakładce Aktorzy, do którego trafiają postacie utworzone przez graczy. Puste pole = bez folderu.",
+    scope: "world", config: true, type: String, default: "Postacie graczy"
+  });
+}
+
+const activeGMs = () => Array.from(game.users ?? []).filter(u => u.isGM && u.active);
+
+/** Player side: send the draft to the primary GM and wait for the created Actor. */
+export async function requestCharacterFromGM(draft, {craftChoice = null} = {}) {
+  if (!playerCreatorEnabled()) throw new Error("MG wyłączył kreator postaci dla graczy.");
+  if (!activeGMs().length) throw new Error("Do utworzenia postaci potrzebny jest zalogowany MG (albo uprawnienie „Tworzenie nowych aktorów”).");
+  const requestId = foundry.utils.randomID();
+  const result = new Promise((resolve, reject) => {
+    const timer = setTimeout(() => { pending.delete(requestId); reject(new Error("MG nie odpowiedział w ciągu 30 s. Spróbuj ponownie.")); }, TIMEOUT_MS);
+    pending.set(requestId, {resolve, reject, timer});
+  });
+  game.socket.emit(SOCKET, {type: REQUEST, requestId, userId: game.user.id, draft, craftChoice});
+  const actorId = await result;
+  // The createActor broadcast normally arrives before the reply; wait briefly if it does not.
+  for (let i = 0; i < 20 && !game.actors.get(actorId); i++) await new Promise(r => setTimeout(r, 100));
+  const actor = game.actors.get(actorId);
+  if (!actor) throw new Error("Postać została utworzona, ale nie jest jeszcze widoczna. Odśwież zakładkę Aktorzy.");
+  return actor;
+}
+
+function sanitizeDraft(draft) {
+  if (!draft || typeof draft !== "object" || Array.isArray(draft)) throw new Error("Nieprawidłowe dane kreatora.");
+  const clean = {};
+  for (const [key, value] of Object.entries(draft)) {
+    if (key === "rolls") continue;
+    if (typeof value === "string") clean[key] = value.slice(0, 200);
+    else if (typeof value === "boolean") clean[key] = value;
+  }
+  clean.name = String(clean.name ?? "").trim().slice(0, 80);
+  clean.manualRolls = draft.manualRolls === true;
+  clean.rolls = {};
+  for (const [key, [min, max]] of Object.entries(ROLL_LIMITS)) {
+    const value = Number(draft.rolls?.[key]);
+    if (!Number.isInteger(value)) throw new Error("Brak kompletnych rzutów startowych.");
+    if (clean.manualRolls ? (value < 0 || value > 99) : (value < min || value > max)) throw new Error(`Rzut ${key.toUpperCase()} poza zakresem kości.`);
+    clean.rolls[key] = value;
+  }
+  return clean;
+}
+
+async function playerFolderId() {
+  const name = String(setting("playerCharacterFolder", "Postacie graczy") ?? "").trim();
+  if (!name) return null;
+  const existing = Array.from(game.folders ?? []).find(f => f.type === "Actor" && f.name === name);
+  if (existing) return existing.id;
+  const folder = await Folder.create({name, type: "Actor"});
+  return folder?.id ?? null;
+}
+
+const ownedCharacters = userId => Array.from(game.actors ?? []).filter(a => a.type === "character" && Number(a.ownership?.[userId] ?? 0) >= (CONST?.DOCUMENT_OWNERSHIP_LEVELS?.OWNER ?? 3));
+
+/** GM side: validate and create. Returns the new Actor. */
+export async function createCharacterForPlayer({userId, draft, craftChoice = null}) {
+  if (!playerCreatorEnabled()) throw new Error("MG wyłączył kreator postaci dla graczy.");
+  const user = game.users.get(userId);
+  if (!user || !user.active) throw new Error("Nieznany lub niepodłączony użytkownik.");
+  if (user.isGM) throw new Error("MG tworzy postacie bezpośrednio.");
+  const limit = Math.max(0, Number(setting("playerCharacterLimit", 0)) || 0);
+  if (limit && ownedCharacters(user.id).length >= limit) throw new Error(`Osiągnięto limit postaci na gracza (${limit}). Poproś MG o zmianę ustawienia.`);
+  const clean = sanitizeDraft(draft);
+  const built = buildCreation(clean, {folderId: await playerFolderId()});
+  if (built.error) throw new Error(built.error);
+  if (built.startItems.some(i => i.name === CRAFT_TALENT)) {
+    const choice = typeof craftChoice === "string" ? craftChoice.trim() : "";
+    if (!choice || choice.length > 80) throw new Error("Rzemieślnik wymaga wybranego fachu.");
+    applyCraftChoice(built, choice);
+  }
+  const actor = await finalizeCreation(built, {ownerId: user.id});
+  if (!actor) throw new Error("Tworzenie postaci zostało przerwane.");
+  await assignCharacterIfNone(user, actor);
+  const esc = foundry.utils.escapeHTML;
+  const rolls = Object.entries(clean.rolls).map(([k, v]) => `${k.toUpperCase()} ${v}`).join(", ");
+  await ChatMessage.create({
+    whisper: Array.from(game.users ?? []).filter(u => u.isGM).map(u => u.id),
+    content: `<p><b>Kreator postaci:</b> ${esc(user.name)} utworzył(a) postać „${esc(actor.name)}”.</p><p><small>Rzuty${clean.manualRolls ? " (wpisane ręcznie)" : ""}: ${esc(rolls)}</small></p>`
+  });
+  return actor;
+}
+
+async function onSocketMessage(message) {
+  if (!message || typeof message !== "object") return;
+  if (message.type === RESULT) {
+    if (message.targetUserId !== game.user?.id) return;
+    const entry = pending.get(message.requestId);
+    if (!entry) return;
+    clearTimeout(entry.timer); pending.delete(message.requestId);
+    if (message.ok) entry.resolve(message.actorId); else entry.reject(new Error(message.error || "MG odrzucił postać."));
+    return;
+  }
+  if (message.type !== REQUEST || !authority()) return;
+  if (!message.requestId || handled.has(message.requestId)) return;
+  handled.add(message.requestId);
+  const reply = payload => game.socket.emit(SOCKET, {type: RESULT, requestId: message.requestId, targetUserId: message.userId, ...payload});
+  try {
+    const actor = await createCharacterForPlayer(message);
+    reply({ok: true, actorId: actor.id});
+    ui.notifications?.info?.(`Gahla: gracz ${game.users.get(message.userId)?.name ?? ""} utworzył postać „${actor.name}”.`);
+  } catch (error) {
+    console.warn("[Gahla] kreator gracza odrzucony", error);
+    reply({ok: false, error: error.message});
+  }
+}
+
+/** Called once in ready: socket listener and auto-open for players without a character. */
+export function registerPlayerCreation({openCreator}) {
+  game.socket?.on(SOCKET, onSocketMessage);
+  if (game.user?.isGM || !playerCreatorEnabled() || setting("playerCreatorAutoOpen", true) === false) return;
+  const hasCharacter = Boolean(game.user.character) || Array.from(game.actors ?? []).some(a => a.type === "character" && a.isOwner);
+  if (hasCharacter) return;
+  if (!canCreateActorsLocally() && !activeGMs().length) {
+    ui.notifications?.info?.("Gahla: nie masz jeszcze postaci. Kreator postaci zadziała, gdy dołączy MG.");
+    return;
+  }
+  setTimeout(() => openCreator(), 500);
+}

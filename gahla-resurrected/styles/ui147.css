@@ -1,0 +1,20 @@
+/* Shared dark/gold action vocabulary; game rules stay in their existing handlers. */
+.gahla-ui147 .gahla-action { min-height:30px; height:auto; white-space:normal; line-height:1.25; padding:6px 10px; }
+.gahla-ui147 .gahla-action--primary { background:#594a30; border:1px solid #b99b60; color:#fff1d2; font-weight:700; }
+.gahla-ui147 .gahla-action--secondary,.gahla-ui147 .gahla-action--row,.gahla-ui147 .gahla-action--utility { background:#242c30; border:1px solid #72674e; color:#ead6ad; }
+.gahla-ui147 .gahla-action--danger { background:#302326; border:1px solid #9d655c; color:#ffd0bc; }
+.gahla-ui147 .gahla-action--gm { border:1px dashed #b99b60; background:#29292b; color:#ead6ad; }
+.gahla-ui147 .gahla-action[aria-pressed=true] { background:#594a30; box-shadow:inset 0 -2px #d4bb86; }
+.gahla-ui147 .gahla-action:disabled { opacity:.55; cursor:not-allowed; }
+.gahla-ui147 :is(button,input,select,textarea,summary):focus-visible { outline:2px solid #e7c984; outline-offset:2px; }
+.gahla-ui147 .gahla-row-actions { display:flex; flex-wrap:wrap; align-items:center; gap:5px; }
+.gahla-ui147 .gahla-row-actions .gahla-action { min-height:28px; padding:4px 8px; flex:0 1 auto; }
+.gahla-ui147 .gahla-icon-action { width:30px; min-width:30px; padding:4px; }
+.gahla-status147 { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:8px; }
+.gahla-status147 article { min-width:0; padding:10px; background:#20292e; border:1px solid #74664c; border-radius:5px; }
+.gahla-status147 p { margin:4px 0; overflow-wrap:anywhere; }
+.gahla-casting147 progress { width:100%; accent-color:#c8ac70; }
+.gahla-ui147 :is(input,select,textarea) { max-width:100%; min-width:0; }
+@media(max-width:700px){.gahla-status147 { grid-template-columns:1fr; }.gahla-ui147 .gahla-toolbar-actions { flex-wrap:wrap; }.gahla-ui147 .gahla-row-actions .gahla-action { font-size:12px; }}
+
+.gahla-ui147 .gahla-action--tertiary { background:transparent; border:1px solid #72674e; color:#ead6ad; }
