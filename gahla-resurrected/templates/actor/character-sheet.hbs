@@ -397,17 +397,17 @@
       </tbody></table></div>
     </section>
     <div class="gahla-panel gahla-development-editor">
-      <div class="gahla-section-heading"><div><h2>Doświadczenia fabularne (Experience)</h2><p class="gahla-note">To nie punkty EXP: opis doświadczenia pozwala wykonać powiązany test z Ułatwieniem. Zapis po opuszczeniu pola.</p></div><button class="gahla-toolbar-primary" type="button" data-action="addExperience"><i class="fas fa-plus"></i> Dodaj Doświadczenie</button></div>
+      <div class="gahla-section-heading"><div><h2>Doświadczenia fabularne</h2><p class="gahla-note">To nie punkty EXP: opis doświadczenia pozwala wykonać powiązany test z Ułatwieniem. Zapis po opuszczeniu pola.</p></div><button class="gahla-toolbar-primary" type="button" data-action="addExperience"><i class="fas fa-plus"></i> Dodaj Doświadczenie</button></div>
       <div class="gahla-editable-list">
         {{#each system.experiences}}
-          <div class="gahla-editable-row"><input type="text" data-edit-array="experiences" data-index="{{@index}}" value="{{this}}" placeholder="Wpisz Experience"><button class="gahla-toolbar-secondary gahla-icon-action" aria-label="Test z Ułatwieniem" type="button" data-action="rollExperience" data-index="{{@index}}" title="Test z Ułatwieniem"><i class="fas fa-dice"></i></button><button class="gahla-toolbar-secondary gahla-danger-action gahla-icon-action" aria-label="Usuń" type="button" data-action="removeExperience" data-index="{{@index}}" title="Usuń"><i class="fas fa-trash"></i></button></div>
-        {{else}}<p>Brak Experience.</p>{{/each}}
+          <div class="gahla-editable-row"><input type="text" data-edit-array="experiences" data-index="{{@index}}" value="{{this}}" placeholder="Wpisz Doświadczenie"><button class="gahla-toolbar-secondary gahla-icon-action" aria-label="Test z Ułatwieniem" type="button" data-action="rollExperience" data-index="{{@index}}" title="Test z Ułatwieniem"><i class="fas fa-dice"></i></button><button class="gahla-toolbar-secondary gahla-danger-action gahla-icon-action" aria-label="Usuń" type="button" data-action="removeExperience" data-index="{{@index}}" title="Usuń"><i class="fas fa-trash"></i></button></div>
+        {{else}}<p>Brak Doświadczeń.</p>{{/each}}
       </div>
-      <div class="gahla-section-heading gahla-development-subheading"><div><h2>Cechy Specjalne</h2><p class="gahla-note">Special Feature jest wymyślany przez gracza / ustalany z MG. System zapisuje tekst, ale nie wymyśla jego mechaniki.</p></div><div class="gahla-toolbar-actions"><button class="gahla-toolbar-secondary" type="button" data-action="customFeatures125">Ustal z MG</button><button class="gahla-toolbar-primary" type="button" data-action="addFeature"><i class="fas fa-plus"></i> Dodaj cechę</button></div></div>
+      <div class="gahla-section-heading gahla-development-subheading"><div><h2>Cechy Specjalne</h2><p class="gahla-note">Cechę Specjalną wymyśla gracz i ustala ją z MG. System zapisuje tekst, ale nie wymyśla jego mechaniki.</p></div><div class="gahla-toolbar-actions"><button class="gahla-toolbar-secondary" type="button" data-action="customFeatures125">Ustal z MG</button><button class="gahla-toolbar-primary" type="button" data-action="addFeature"><i class="fas fa-plus"></i> Dodaj cechę</button></div></div>
       <div class="gahla-editable-list">
         {{#each classFeatures}}
-          <div class="gahla-editable-row feature"><textarea rows="2" data-edit-array="classFeatures" data-index="{{@index}}" placeholder="Opisz Special Feature">{{this}}</textarea><button class="gahla-toolbar-secondary gahla-danger-action gahla-icon-action" aria-label="Usuń" type="button" data-action="removeFeature" data-index="{{@index}}" title="Usuń"><i class="fas fa-trash"></i></button></div>
-        {{else}}<p>Brak Special Features.</p>{{/each}}
+          <div class="gahla-editable-row feature"><textarea rows="2" data-edit-array="classFeatures" data-index="{{@index}}" placeholder="Opisz Cechę Specjalną">{{this}}</textarea><button class="gahla-toolbar-secondary gahla-danger-action gahla-icon-action" aria-label="Usuń" type="button" data-action="removeFeature" data-index="{{@index}}" title="Usuń"><i class="fas fa-trash"></i></button></div>
+        {{else}}<p>Brak Cech Specjalnych.</p>{{/each}}
       </div>
     </div>
   </section>

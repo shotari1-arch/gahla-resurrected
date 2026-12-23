@@ -324,7 +324,7 @@ export function validateStudioSubmission(sub, actorsLookup = game.actors) {
     const existingItem = payload.itemId ? actor.items?.get?.(payload.itemId) || Array.from(actor.items ?? []).find((i) => i.id === payload.itemId) : null;
     if (payload.itemId && !existingItem) warnings.push("Pierwotny przedmiot nie istnieje już na karcie — zostanie utworzony jako nowy.");
     details.push(existingItem ? `Aktualizacja istniejącego czaru „${existingItem.name}” (makro na pasku pozostanie aktywne)` : "Nowy przedmiot czaru / cudu");
-    details.push(`${safeState.spellClass} T${safeState.tier} · Complexity ${calc.complexityCost}/${calc.maxCost} · ${calc.op} OP`);
+    details.push(`${safeState.spellClass} T${safeState.tier} · Złożoność ${calc.complexityCost}/${calc.maxCost} · ${calc.op} OP`);
     return { ok: errors.length === 0, errors, warnings, details, actor, safeState, calc, existingItem };
   }
 

@@ -39,7 +39,7 @@ export function applyTrackerAction(state={},cost=0,mode='n'){
  if(s.longDebt>0||s.longReady||s.done)return fail('Akcja długa trwa lub postać zakończyła działania w tej rundzie.');
  if(s.passedThisRound&&mode!=='c')return fail('PAS: własne działania zakończone do następnej rundy. Reakcje i Przeniesienie nadal podlegają swoim zasadom.');
  if(mode==='c'){
-  if(available<=0)return fail('Przeniesienie wymaga pozostalych niewykorzystanych segmentow.');
+  if(available<=0)return fail('Przeniesienie wymaga pozostałych, niewykorzystanych segmentów.');
   return {ok:true,mode,cost:available,state:{...s,currentSegments:s.reservedSZ,transferSegments:available,done:true}};
  }
  if(!Number.isInteger(n)||n<1)return fail('Niepoprawny koszt akcji.');

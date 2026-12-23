@@ -7,8 +7,8 @@ export const RACE_IDENTITY={
   erusanin:{name:"Jestestwo Erusanina",description:"Do 1000 lat. Mocna Skóra za darmo: +Tier do Fizycznego Progu I i II, bez zmiany Pancerza i testów Odporności. Nienasycone pragnienie, strach przed ogniem i nadwrażliwość na ogień."},
   kastianin:{name:"Jestestwo Kastianina",description:"Do 100 lat. Aura Cienia: w mroku +1 do Progu Obrażeń. Nadwrażliwość na światło."},
   sharii:{name:"Jestestwo Sharii",description:"Do 100 lat. Aura Światłości: w czystym świetle +1 do Progu Obrażeń. +10 Odp. Fizycznej na gorąco. Nadwrażliwość na cień."},
-  vampir:{name:"Jestestwo Vampirsa",description:"Długowieczność. +10 PER na słuch i węch. Zależność od pory dnia. Głód Krwi, Żądza Krwi i wrażliwość na bezpośrednie światło."},
-  therian:{name:"Jestestwo Therianina",description:"Do 100 lat. +10 PER na słuch, węch i dotyk. Zależność od przemiany. Darmowy Zmiennokształtny albo Bestialska Hybryda. Wyzwalacz jaźni; w Fazie Zwierza −10 Odp. Psychicznej."}
+  vampir:{name:"Jestestwo Vampirsa",description:"Długowieczność. +10 PER na słuch i węch. Zależność od pory dnia: w dzień wszystkie cechy oprócz SZ ×0,5, w nocy ×1,5 (w górę). Głód Krwi, Żądza Krwi i wrażliwość na bezpośrednie światło."},
+  therian:{name:"Jestestwo Therianina",description:"Do 100 lat. +10 PER na słuch, węch i dotyk. Zależność od przemiany: w Jaźni Ludzkiej wszystkie cechy oprócz SZ ×0,5, w pełnej formie Bestii ×1,5, w formie częściowej (Bestialska Hybryda) ×1,25 (w górę). Darmowy Zmiennokształtny albo Bestialska Hybryda. Wyzwalacz jaźni; w Fazie Zwierza −10 Odp. Psychicznej."}
 };
 
 export const POWER_SOURCE_PACKAGES={

@@ -41,7 +41,7 @@ export async function ensureHolyHands124(actor){
 }
 export async function setPass124(actor,passed=true){
  requireOwner(actor);const combat=game.combat;if(!combat?.started)throw Error('PAS wymaga rozpoczętej walki.');
- const c=Array.from(combat.combatants?.contents??combat.combatants??[]).find(c=>c.actor?.uuid===actor.uuid);if(!c)throw Error('Postać nie uczestniczy w tym Encounterze.');
+ const c=Array.from(combat.combatants?.contents??combat.combatants??[]).find(c=>c.actor?.uuid===actor.uuid);if(!c)throw Error('Postać nie uczestniczy w tym starciu.');
  if(!passed&&!game.user.isGM)throw Error('Ręczne anulowanie PAS wymaga MG; właściciel może użyć Cofnij.');
  if(passed){if(nextGahlaCombatant(combat.combatants)?.id!==c.id)throw Error('PAS wybiera aktywny uczestnik.');const result=applyTrackerPass(actor.system.combat);if(!result.ok)throw Error(result.error);}
  await actor.update({'system.combat.passedThisRound':Boolean(passed)},{gahlaPass124:true,skipPassAdvance:game.user.isGM});

@@ -47,7 +47,7 @@
                   <span>{{cost}} EXP → ranga {{next}} (koszt ×{{costLevel}})</span>
                   {{#if missingText}}<small>Brakuje: {{missingText}}</small>{{/if}}
                   {{#if deityLocked}}<small>Inne bóstwo</small>{{/if}}
-                  {{#if rankNeedsDecision}}<small>Dalsza progresja wymaga decyzji projektowej.</small>{{/if}}{{#if tierLocked}}<small>Wymaga Tier {{requiredTier}}</small>{{/if}}
+                  {{#if rankNeedsDecision}}<small>Kolejne rangi nie są jeszcze dostępne.</small>{{/if}}{{#if tierLocked}}<small>Wymaga Tier {{requiredTier}}</small>{{/if}}
                   <button type="button" data-action="buy" data-name="{{name}}" data-current="{{current}}" data-cost="{{cost}}" data-max-level="{{maxLevel}}" {{#unless canAttempt}}disabled{{/unless}}>{{#if current}}Ulepsz{{else}}Kup{{/if}}</button>
                 {{/if}}
               </div>

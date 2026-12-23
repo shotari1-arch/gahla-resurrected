@@ -6,7 +6,7 @@
 
   <section class="gahla-encounter-grid">
     <div class="gahla-panel">
-      <div class="gahla-section-heading"><div><h2>1. Drużyna</h2><p class="gahla-note">PP v3 liczy każdą postać osobno: Poziom × SZ / 5. Statystyki przeciwników skalują się do średniego poziomu wybranej drużyny.</p></div><button type="button" data-action="partyFromCombat">Z bieżącego Encounteru</button></div>
+      <div class="gahla-section-heading"><div><h2>1. Drużyna</h2><p class="gahla-note">PP v3 liczy każdą postać osobno: Poziom × SZ / 5. Statystyki przeciwników skalują się do średniego poziomu wybranej drużyny.</p></div><button type="button" data-action="partyFromCombat">Z bieżącego starcia</button></div>
       <div class="gahla-party-picker">
         {{#each party}}
           <button type="button" class="gahla-party-chip {{#if selected}}selected{{/if}}" data-action="toggleParty" data-actor-id="{{id}}"><b>{{name}}</b><span>Lvl {{level}} · T{{tier}} · SZ {{speed}}</span></button>

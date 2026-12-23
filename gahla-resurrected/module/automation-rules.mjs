@@ -38,8 +38,8 @@ export function talentErrors(actor,def,level,{purchase=false,teacher=false}={}){
   if(def.name==="Chwyt Tytana"&&Number(actor.system.stats.sf)<([40,40,50,60][level-1]??Infinity))errors.push(`Wymagane SF ${[40,40,50,60][level-1]}`);
   if(["Bestialska Hybryda","Zmiennokształtny"].includes(def.name)&&known.some(i=>i.name===(def.name==="Bestialska Hybryda"?"Zmiennokształtny":"Bestialska Hybryda")))errors.push("Hybryda i Zmiennokształtny wzajemnie się wykluczają.");
   if(purchase){
-    if(level>1&&def.rankNeedsDecision)errors.push("Progresja kolejnych rang wymaga decyzji projektowej — brak jednoznacznego nowego efektu.");
-    if(['Wybraniec Boży','Święty Wojownik','Błogosławiony'].includes(def.name))errors.push('Special Feature Ścieżki jest przyznawany na poziomie postaci, nie kupowany za EXP.');
+    if(level>1&&def.rankNeedsDecision)errors.push("Kolejne rangi tego talentu nie są jeszcze dostępne.");
+    if(['Wybraniec Boży','Święty Wojownik','Błogosławiony'].includes(def.name))errors.push('Cecha Specjalna Ścieżki jest przyznawana na poziomie postaci, nie kupowana za EXP.');
     if(level!==(current?currentRank(current,def)+1:1))errors.push("Kupuj kolejne poziomy, zaczynając od T1");
     if(Number(actor.system.xp)<rankCost(def,level,teacher))errors.push("Za mało EXP");
     if(/WIP/i.test(def.description))errors.push("WIP — brak ostatecznej mechaniki");
@@ -61,7 +61,7 @@ export function auditBuild(actor){
     if(!def){add("review",`${item.name}: własna zdolność / tag — weryfikacja MG`);continue;}
     for(const error of talentErrors(actor,def,currentRank(item,def)))add("error",`${item.name}: ${error}`);
     if(item.flags?.[NS]?.legacyEffectPending118||item.flags?.[NS]?.legacyEffectPending119)add("review",`${item.name}: dawny poziom poprzedza pierwszy zdefiniowany efekt. Migracja zachowała efekt; aktywacja wymaga decyzji MG.`);
-    if(def.rankNeedsDecision)add("review",`${item.name}: kolejne efekty/rangi wymagają decyzji projektowej.`);
+    if(def.rankNeedsDecision)add("review",`${item.name}: kolejne rangi nie są jeszcze dostępne.`);
     if(/WIP/i.test(def.description))add("review",`${item.name}: WIP, bez automatycznej interpretacji`);
     if(def.category==="special"&&!/Szkolenie Mnicha|Duchowa Pięść|Chwyt Tytana|Święty Wojownik|Błogosławiony|Wybraniec Boży/.test(def.name))add("review",`${item.name}: sprawdź opisowe wymagania — ${def.requirements}`);
   }

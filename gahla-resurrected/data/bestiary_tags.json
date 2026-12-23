@@ -306,7 +306,7 @@
             "id": "brutal_t3_3",
             "name": "Wstrząs Ziemi",
             "cost": 3,
-            "effect": "Akcja (5 OP). Potwór uderza w ziemię. Wszyscy gracze w promieniu 4m wykonują test Odp. Fizycznej z utrudnieniem -10. Porażka = Powalenie i 1k10 flat dmg."
+            "effect": "Akcja (5 OP). Potwór uderza w ziemię. Wszyscy gracze w promieniu 4m wykonują test Odp. Fizycznej z utrudnieniem -10. Porażka = Powalenie i 1k10 obrażeń."
           },
           {
             "id": "brutal_t3_4",
@@ -374,13 +374,13 @@
             "id": "lowca_t1_2",
             "name": "Zwinny Krok",
             "cost": 1,
-            "effect": "Reakcja Uniku przeciwnika kosztuje o 1 segment przyszły mniej (do minimum 1 OP)."
+            "effect": "Reakcja Uniku przeciwnika kosztuje o 1 segment mniej (do minimum 1 OP)."
           },
           {
             "id": "lowca_t1_3",
             "name": "Brudna Walka",
             "cost": 1,
-            "effect": "Udana walka z Bonusem pozwala zrezygnować z dodatkowego DMG na rzecz nałożenia stanu Ślepota (rzut Odp. Fizyczna)."
+            "effect": "Udana walka z Bonusem pozwala zrezygnować z dodatkowych obrażeń na rzecz nałożenia stanu Ślepota (rzut Odp. Fizyczna)."
           },
           {
             "id": "lowca_t1_4",
@@ -458,7 +458,7 @@
             "id": "lowca_t4_1",
             "name": "Taniec Ostrzy",
             "cost": 4,
-            "effect": "Akcja (8 OP). Sekwencja 3 ataków wręcz, których gracze nie mogą Parować (mogą jedynie wykonać Unik). Każdy cios zadaje osobne Wounds i ma Penetrację 2."
+            "effect": "Akcja (8 OP). Sekwencja 3 ataków wręcz, których gracze nie mogą Parować (mogą jedynie wykonać Unik). Każdy cios zadaje osobne Rany i ma Penetrację 2."
           },
           {
             "id": "lowca_t4_2",
@@ -506,7 +506,7 @@
             "id": "mag_t1_1",
             "name": "Pocisk Żywiołu",
             "cost": 1,
-            "effect": "Magiczny atak dystansowy (3k10/4k10 dmg od żywiołu, 4 OP). Pomija połowę zwykłego Pancerza."
+            "effect": "Magiczny atak dystansowy (3k10/4k10 obrażeń od żywiołu, 4 OP). Pomija połowę zwykłego Pancerza."
           },
           {
             "id": "mag_t1_2",
@@ -524,7 +524,7 @@
             "id": "mag_t1_4",
             "name": "Zarzewie (Podpalenie)",
             "cost": 1,
-            "effect": "Pociski magiczne potwora wymuszają test Odp. Magicznej. Porażka nakłada stan Podpalenie (1k10 dmg na turę gracza)."
+            "effect": "Pociski magiczne potwora wymuszają test Odp. Magicznej. Porażka nakłada stan Podpalenie (1k10 obrażeń na początku rundy)."
           },
           {
             "id": "mag_t1_5",
@@ -550,7 +550,7 @@
             "id": "mag_t2_3",
             "name": "Kradzież Aury",
             "cost": 2,
-            "effect": "Ataki magiczne potwora uszkadzają bezpośrednio Aurę gracza. Jeśli zadadzą dmg przewyższający pancerz, gracz traci 1 punkt Aury, a Mag go zyskuje."
+            "effect": "Ataki magiczne potwora uszkadzają bezpośrednio Aurę gracza. Jeśli zadadzą obrażenia przewyższające Pancerz, gracz traci 1 punkt Aury, a Mag go zyskuje."
           },
           {
             "id": "mag_t2_4",
@@ -656,7 +656,7 @@
             "id": "obronca_t1_3",
             "name": "Mocny Chwyt",
             "cost": 1,
-            "effect": "Manewr. Atak wręcz, który zamiast dmg próbuje wyrwać broń graczowi z ręki (przeciwstawny test Siły Fizycznej)."
+            "effect": "Manewr. Atak wręcz, który zamiast zadawać obrażenia próbuje wyrwać broń graczowi z ręki (przeciwstawny test Siły Fizycznej)."
           },
           {
             "id": "obronca_t1_4",
@@ -714,7 +714,7 @@
             "id": "obronca_t3_2",
             "name": "Żelazna Skóra",
             "cost": 3,
-            "effect": "Wróg pasywnie ignoruje wszystkie 'flat' obrażenia (np. dodatki od siły, nadmiar z penetracji). Gracze mogą zadać mu ból tylko wysokimi wynikami na k10."
+            "effect": "Wróg pasywnie ignoruje wszystkie stałe obrażenia (np. dodatki od siły, nadmiar z penetracji). Gracze mogą zadać mu ból tylko wysokimi wynikami na k10."
           },
           {
             "id": "obronca_t3_3",

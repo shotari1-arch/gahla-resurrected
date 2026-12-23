@@ -707,7 +707,7 @@ export class GahlaActor extends Actor {
       }
     }
     await this.update({"system.level":target,"system.appliedLevel":target,"system.experiences":experiences,"system.classFeatures":features});
-    ui.notifications.info(`Gahla: poziom ${target} zastosowany. Bonusy +ŻYW/+BGŁ wynikają automatycznie z poziomu; SZ rośnie automatycznie na 3/6/11. Special Feature jest wpisywany przez gracza; system zapisuje treść bez wymyślania mechaniki.`);
+    ui.notifications.info(`Gahla: poziom ${target} zastosowany. Bonusy +ŻYW/+BGŁ wynikają automatycznie z poziomu; SZ rośnie automatycznie na 3/6/11. Cechę Specjalną wpisuje gracz; system zapisuje jej treść, ale nie nadaje jej mechaniki.`);
   }
 
   async buyTalent(name,targetLevel=1,{teacher=false}={}){

@@ -93,7 +93,7 @@ export function calculateActorAbility(state,actor,{customRiskApproval=null}={}){
   const delayResult=resolveModifiers(rawDelay,"spellDelay",modifiers,context);trace.push(...delayResult.trace);
   const minimum=Math.max(0,modified(actor,minOp,"minimumDelay",{kind:"spell"}));
   const op=Math.max(minimum,modified(actor,delayResult.value,"delay",{kind:"spell"})+customTotal125(s.gmCustom??[],"op","spell"));
-  if(complexityCost>c.maxCost)errors.push(`Complexity przekracza limit Tieru: ${complexityCost} / ${c.maxCost}. Skupienie zostało uwzględnione w Complexity przed sprawdzeniem Tieru; nie jest odejmowane drugi raz od Final Casting Cost.`);
+  if(complexityCost>c.maxCost)errors.push(`Złożoność przekracza limit Tieru: ${complexityCost} / ${c.maxCost}. Skupienie jest już odjęte; nie obniża kosztu drugi raz.`);
   if(conditionKeys122(s.state).length>1)errors.push("Historyczny wspólny Stan: wybierz jeden konkretny efekt w kreatorze.");
   if(directTimedConditions122(s).length&&!(Number(s.duration)>0))errors.push("Stan bez naturalnego końca wymaga Długości co najmniej 1 rundy.");
   if(school==="Półmag"&&Number(s.risks?.r_custom_cost)>0&&customRiskApproval!==customRiskSignature122(s))warnings.push("Własne Ryzyko: WYMAGA AKCEPTACJI MG; zapis jako projekt, rzucanie zablokowane.");

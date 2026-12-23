@@ -1,7 +1,7 @@
 {
   "version": 2,
   "status": "ACTIVE",
-  "note": "Kanon zatwierdzony przez autora 2026-10-05. Trwałe skutki zapisane osobno na aktorze.",
+  "note": "Trwałe skutki są zapisywane osobno na aktorze.",
   "scoreFormula": "k100 + 10 × Rany ponad max ŻYW + (10 bonus ALBO 20 krytyk) + 10 Śmiertelny Cios",
   "profiles": {
     "slashing": {
