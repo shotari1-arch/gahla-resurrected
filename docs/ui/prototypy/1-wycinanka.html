@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gahla: Wycinanka</title>
+<link rel="stylesheet" href="lib/font-wycinanka.css">
+<style>
+:root{color-scheme:light;--chaber:#2a4bb0;--ciemny:#1b3180;--malina:#d3205d;--lisc:#0d7a4b;--zolty:#ffc22e;--czern:#1a1822;--bialy:#fff;--mgla:#e9eefb}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--chaber);color:var(--czern);font:17px/1.5 'Albert Sans',sans-serif;overflow-x:clip}
+h1,h2,h3,.d{font-family:Fraunces,serif;font-weight:900;font-variation-settings:'SOFT' 100;line-height:1.08;margin:0}
+b,.cecha b{font-variant-numeric:lining-nums}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:4px solid var(--zolty);outline-offset:3px;box-shadow:0 0 0 3px var(--czern)}
+main{max-width:1080px;margin:0 auto;padding:0 16px 72px}
+/* chorągiewki na sznurku */
+nav{display:flex;justify-content:center;gap:10px;border-top:5px solid var(--czern);max-width:1080px;margin:0 auto 18px;padding:0 16px}
+nav button,nav a{font-family:Fraunces;font-weight:900;font-size:19px;color:#fff;background:var(--malina);padding:14px 22px 30px;clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 15px),0 100%);text-decoration:none;transform-origin:top;transition:padding .18s}
+nav button:nth-child(2){background:var(--lisc)}nav button:nth-child(3){background:var(--zolty);color:var(--czern)}nav a{background:var(--ciemny);font-size:15px;margin-left:auto;padding-top:17px}
+nav button[aria-current=page]{padding-top:32px}nav button:hover{padding-top:22px}
+/* papier z ząbkowanym dołem */
+.p{background:#fff;padding:26px 28px 34px;margin-bottom:14px;--z:11px;mask:linear-gradient(#000 0 0) top/100% calc(100% - var(--z)) no-repeat,radial-gradient(circle at 50% 0,#000 var(--z),#0000 calc(var(--z) + .6px)) bottom/calc(var(--z)*2) var(--z) repeat-x}
+.p>h2{font-size:27px;margin-bottom:14px}
+.baner{position:relative;text-align:center;padding:26px 16px 40px;overflow:hidden}
+.baner svg.k{position:absolute;bottom:14px;width:min(31%,290px);height:auto}.baner svg.l{left:12px}.baner svg.r{right:12px;transform:scaleX(-1)}
+.baner h1{font-size:clamp(38px,7vw,68px)}.baner p{margin:6px 0 0;font-size:18px}
+.duze{display:flex;justify-content:center;gap:clamp(14px,4vw,40px);margin-top:18px}.duze div{font-size:15px}.duze b{display:block;font:900 clamp(30px,5vw,46px)/1 Fraunces;color:var(--malina)}.duze div:nth-child(2) b{color:var(--lisc)}.duze div:nth-child(3) b{color:var(--chaber)}
+.g2{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;align-items:start}
+.cechy{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:10px}
+.cecha{position:relative;text-align:center;padding:16px 6px 12px;background:var(--mgla);border-radius:50% 50% 14px 14px/34% 34% 14px 14px}
+.cecha b{display:block;font:900 40px/1 Fraunces}.cecha span{font-size:15px}.cecha:hover{background:var(--zolty)}
+.cecha i{display:block;height:9px;margin:7px 14px 0;background:repeat-x left/12px 9px radial-gradient(circle,var(--malina) 3.9px,#0000 4.4px)}
+dl{display:grid;grid-template-columns:1fr auto;gap:7px 12px;margin:0}dd{margin:0;font-weight:750}
+.progi{display:grid;gap:8px}.progi div{display:flex;align-items:center;gap:12px}.progi b{font:900 22px Fraunces;min-width:108px}
+/* korale */
+.sznur{position:relative;display:flex;gap:3px;padding:6px 4px;align-items:center}.sznur:before{content:"";position:absolute;left:0;right:0;top:50%;height:3px;background:var(--czern)}
+.kor{position:relative;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#ff8fb0 0 13%,var(--malina) 15% 68%,#9d1040 70%);transition:margin .35s,background .2s}
+.kor.wyd{background:#fff;border:3px solid #a9b1c9}.kor.wyd.pierwszy{margin-left:26px}.kor.plac{background:radial-gradient(circle at 34% 30%,#fff2c4 0 13%,var(--zolty) 15% 68%,#c98d00 70%)}.kor.rez{background:var(--lisc)}
+.wrog .kor{width:20px;height:20px}
+.walka{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.wrog{text-align:left;width:100%;position:relative;display:block;padding:20px 22px 28px;margin:0}
+.wrog[aria-pressed=true]{background:var(--zolty)}.wrog h3{font-size:25px}.wrog[disabled]{opacity:.55;cursor:default}
+.serca{letter-spacing:2px;font-size:21px;color:var(--malina)}.serca s{color:#b9c0d4;text-decoration:none}
+.pyt{font-size:clamp(27px,4vw,38px)!important}
+.wyb{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0}
+.ch{padding:10px 17px;background:var(--mgla);border-radius:24px;min-height:44px}.ch[aria-pressed=true]{background:var(--lisc);color:#fff}.ch:hover:not([aria-pressed=true]){background:#d3dcf5}
+.ok{font:900 22px/1.15 Fraunces;background:var(--malina);color:#fff;padding:16px 26px 19px;border-radius:14px;min-height:44px;box-shadow:0 5px 0 #8c0f3a}.ok:active{transform:translateY(4px);box-shadow:0 1px 0 #8c0f3a}
+.ok.z{background:var(--lisc);box-shadow:0 5px 0 #06502f}.ok.b{background:var(--mgla);color:var(--czern);box-shadow:0 5px 0 #b7c2e2}
+.ok[disabled],.ok.z[disabled]{background:#c4cadb;box-shadow:none;color:#535a70;cursor:default}
+.rz{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.cicho{color:#454a5e;font-size:15.5px;margin:8px 0 0}
+/* złożona kartka: rzut i jego odbicie */
+dialog,.okno{position:fixed;inset:0;z-index:5;background:#1b3180d9;display:grid;place-items:center;padding:16px;overflow:auto}
+.okno .p{width:min(560px,100%);text-align:center;margin:0}
+.kartka{display:grid;grid-template-columns:1fr 1fr;max-width:380px;margin:14px auto;perspective:900px}
+.pol{background:var(--mgla);padding:16px 0 14px;color:#6b7390}.pol b{font:900 82px/1 Fraunces;display:block}.pol span{font-size:15px}
+.pol:first-child{border-radius:16px 0 0 16px;border-right:3px dashed #fff}.pol:last-child{border-radius:0 16px 16px 0;transform-origin:left;animation:roz .7s cubic-bezier(.3,1.3,.5,1) both}
+.pol.uz{background:var(--zolty);color:var(--czern)}@keyframes roz{from{transform:rotateY(-180deg)}}
+.wer{font-size:34px!important}.wer.zle{color:var(--malina)}.wer.dob{color:var(--lisc)}
+.kosci{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:14px 0}.kosci i{font:900 21px/40px Fraunces;width:40px;height:40px;background:var(--chaber);color:#fff;border-radius:9px}.kosci i.x{background:none;border:3px dashed #a9b1c9;color:#6b7390;line-height:34px}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:16px}
+.kroki{display:flex;gap:6px;justify-content:center;margin:0 0 16px}.kroki button{width:46px;height:46px;border-radius:50%;background:var(--ciemny);color:#fff;font:900 20px Fraunces}.kroki [aria-current]{background:var(--zolty);color:var(--czern)}
+.karty{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:11px}
+.kt{background:var(--mgla);padding:16px 14px;border-radius:14px;text-align:left;font-size:15px}.kt b{display:block;font:900 23px/1.1 Fraunces;margin-bottom:5px}.kt[aria-pressed=true]{background:var(--lisc);color:#fff}.kt:hover:not([aria-pressed=true]){background:var(--zolty)}
+input.im{width:100%;max-width:340px;font:900 25px Fraunces;padding:10px 16px;border:3px solid var(--czern);border-radius:12px;background:#fff}
+@media(max-width:720px){.g2,.walka{grid-template-columns:1fr}nav button,nav a{padding-inline:12px;font-size:16px}nav a{font-size:13px}.baner svg.k{opacity:.22;width:44%}.p{padding-inline:18px}.kor{width:25px;height:25px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="kogut" viewBox="0 0 300 300">
+<path fill="#0d7a4b" d="M20 292c40-26 60-30 110-28 60 2 100 6 150 28z"/>
+<g stroke="#fff" stroke-width="3">
+<path fill="#1a1822" d="M112 190C40 190 4 130 18 58c14 34 38 48 66 54C54 84 50 44 74 8c4 42 22 68 52 86-6-30 2-54 24-74 0 40 6 74 18 108z"/>
+<path fill="#d3205d" d="M112 176c-50-4-80-44-78-92 16 26 38 36 62 40-22-22-26-50-12-78 8 34 26 54 50 70z"/>
+<path fill="#ffc22e" d="M114 164c-32-6-52-28-56-60 14 14 30 20 46 22-14-16-16-36-8-54 8 26 22 40 42 54z"/>
+<path fill="#d3205d" d="M86 172c10 52 52 78 96 68 44-10 62-46 58-92-2-26 6-46 6-66 0-26-40-34-54-6-14 30-24 58-62 70-20 6-36 12-44 26z"/>
+<path fill="#1a1822" d="M104 180c12 34 42 48 70 38 22-8 34-28 34-52-20 12-34 8-48 2-20-8-40-4-56 12z"/>
+<path fill="#ffc22e" d="M120 184c10 20 30 28 48 22 12-4 20-12 24-24-14 4-24 2-34-2-14-6-26-4-38 4z"/></g>
+<g fill="#d3205d" stroke="#fff" stroke-width="3"><path d="M190 62c-8-22 4-34 14-24 0-22 20-24 24-6 10-14 26-6 20 12 14 0 12 18-2 24z"/><path d="M240 100c14 4 16 30 2 36-12-6-14-24-2-36z"/></g>
+<path fill="#ffc22e" d="M244 78l34 12-34 12z"/><circle cx="222" cy="80" r="8" fill="#fff"/><circle cx="224" cy="80" r="4" fill="#1a1822"/>
+<path d="M150 238v36m-14 4 14-10 16 10M186 234v38m-14 6 14-10 16 10" stroke="#1a1822" stroke-width="7" fill="none" stroke-linecap="round"/>
+<g fill="#fff"><circle cx="214" cy="118" r="5"/><circle cx="222" cy="136" r="5"/><circle cx="212" cy="152" r="5"/></g></symbol></svg>
+<div id="app"></div>
+<script src="lib/dane.js"></script><script src="lib/silnik.js"></script>
+<script>{
+const kog='<svg class="k l"><use href="#kogut"/></svg><svg class="k r"><use href="#kogut"/></svg>'.replaceAll('<svg ','<svg viewBox="0 0 300 300" aria-hidden="true" ');
+const press=v=>`aria-pressed="${!!v}"`;
+const korale=(u,plac=0)=>{const w=wolne(u),rez=u.t.reservedSZ,cur=u.t.currentSegments;let o='';for(let i=0;i<w;i++)o+=`<i class="kor ${i>=w-plac?'plac':''}"></i>`;const wyd=u.s.sz-cur;for(let i=0;i<rez;i++)o+=`<i class="kor rez ${i?'':'pierwszy'}"></i>`;for(let i=0;i<wyd;i++)o+=`<i class="kor wyd ${i?'':'pierwszy'}"></i>`;
+ return `<div class="sznur" role="img" aria-label="Zostało ${seg(w)} z ${u.s.sz}">${o}</div>`;};
+const zycie=u=>u.hpMax?`${u.hp} z ${u.hpMax} HP`:`<span class="serca" aria-hidden="true">${'♥'.repeat(Math.max(0,u.zycie-u.rany))}<s>${'♥'.repeat(Math.min(u.rany,u.zycie))}</s></span><br>${ran(u.rany)}, wytrzyma ${u.zycie}`;
+const wynik=()=>{const w=G.wynik;if(!w)return '';const odb=w.effectiveRoll!==w.rawRoll;
+ return `<div class="okno"><section class="p" role="dialog" aria-label="Wynik rzutu"><p class="cicho">${html(w.kto)}: ${html(w.tytul)}, trzeba wyrzucić ${w.prog} lub mniej</p>
+ <div class="kartka"><div class="pol ${odb?'':'uz'}"><b>${cyfry(w.rawRoll)}</b><span>rzut</span></div><div class="pol ${odb?'uz':''}"><b>${cyfry(w.mirrorRoll)}</b><span>odbicie</span></div></div>
+ <h2 class="wer ${w.success?'dob':'zle'}">${w.jakosc}</h2>
+ <p>${w.tryb==='ulat'?'Ułatwienie: liczy się niższa z dwóch połówek.':w.tryb==='utr'?'Utrudnienie: liczy się wyższa z dwóch połówek.':w.typ==='atak'&&w.success?`Odbicie ${cyfry(w.mirrorRoll)} wskazuje miejsce: ${MIEJSCA[w.miejsce]}.`:'Zwykły rzut: liczy się pierwsza połówka.'}${w.opisObrony?'<br>'+w.opisObrony:''}</p>
+ ${w.kosci?`<div class="kosci">${w.kosci.map(d=>`<i class="${d.zdjeta?'x':''}">${d.zdjeta?'':d.v}</i>`).join('')}</div><p><b>${liczba(w.suma,'obrażenie','obrażenia','obrażeń')}</b> ${W_MIEJSCE[w.miejsce]}${w.pancerz?`. Pancerz zdjął ${liczba(w.pancerz,'kość','kości','kości')}`:''}.<br><b>${html(w.cel)}: ${w.hp!=null?'−'+w.hp+' HP':ran(w.rany)}</b></p>`:''}
+ <button class="ok" ${akcja('zamknij')}>Dalej</button></section></div>`;};
+const E={
+postac(){const h=G.hero;return `<section class="p baner">${kog}<h1>${html(h.name)}</h1><p>${h.rasa}, ${h.arch}<br>${h.sciezka}</p><div class="duze"><div><b>${h.zycie-h.rany}</b>żywotności</div><div><b>${h.obrona}</b>Obrony</div><div><b>${h.s.sz}</b>segmentów</div></div></section>
+<div class="g2"><section class="p"><h2>Dotknij cechy, aby rzucić</h2><div class="cechy">${TESTY.map(([c,s,n])=>`<button class="cecha" ${akcja('test|'+c+'|'+G.sel.tryb)} title="${s}"><b>${h.s[c]}</b><span>${n}</span><i style="width:${Math.max(12,Math.round(h.s[c]/10)*12)}px;margin-inline:auto"></i></button>`).join('')}</div>
+<div class="wyb">${TRYBY.map(([k,n])=>`<button class="ch" ${akcja('wybierz|tryb|'+k,press(G.sel.tryb===k))}>${n}</button>`).join('')}</div></section>
+<div><section class="p"><h2>Ile boli cios?</h2><div class="progi"><div><b>do ${h.progi.min-1}</b>nic się nie dzieje</div><div><b>${h.progi.min}–${h.progi.i-1}</b>1 Rana</div><div><b>${h.progi.i}–${h.progi.ii-1}</b>2 Rany</div><div><b>od ${h.progi.ii}</b>3 Rany lub więcej</div></div></section>
+<section class="p"><h2>W rękach</h2><dl><dt>${h.bron.name}</dt><dd>${h.bron.damage}</dd><dt>Jeden cios</dt><dd>${seg(h.bron.op)}</dd><dt>${h.zbroja}</dt><dd>zdejmuje 1 kość</dd></dl></section></div></div>
+<section class="p"><h2>Odporności</h2><dl style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">${[['Fizyczna','physical'],['Psychiczna','mental'],['Magiczna','magical'],['Duchowa','spiritual']].map(([n,k])=>`<div>${n} <b class="d" style="font-size:26px">${h.odp[k]}</b></div>`).join('')}</dl></section>`;},
+walka(){const h=G.hero,ja=G.mojaTura(),c=G.czeka,u=G.kolej(),kz=G.doZaplaty(),st=G.starczy(),cel=G.jedn(G.sel.cel);
+ const wr=G.w.filter(x=>x.wrog).map(x=>`<button class="p wrog" ${akcja('wybierz|cel|'+x.id,press(x.id===G.sel.cel&&zywy(x))+(zywy(x)?'':' disabled'))}><h3>${x.name}${zywy(x)?'':' leży'}</h3><div>${zycie(x)}</div>${korale(x)}</button>`).join('');
+ let s;
+ if(G.koniec)s=`<h2 class="pyt">${G.koniec==='wygrana'?'Wygrywasz tę walkę':h.name+' pada'}</h2><button class="ok" ${akcja('start')}>Zagraj jeszcze raz</button>`;
+ else if(c){const a=G.jedn(c.kto);s=`<h2 class="pyt">${a.name} bije w Ciebie. Jak się bronisz?</h2><p>Bez obrony trafi przy ${G.prog(a,h,0)} lub mniej. Masz ${h.t.reactionLeft?'jedną Reakcję':'Reakcję już wykorzystaną'} w tej rundzie.</p><div class="rz">${[1,2,3,4].map(n=>`<button class="ok z" ${akcja('reakcja|unik|'+n,G.moze(n)?'':'disabled')}>Unik za ${n}</button>`).join('')}<button class="ok z" ${akcja('reakcja|parada',G.moze(G.kosztParady())?'':'disabled')}>Paruj za ${G.kosztParady()}</button><button class="ok b" ${akcja('reakcja|nic')}>Przyjmij cios</button></div><p class="cicho">Każdy segment Uniku to +5 Obrony. Parowanie to test: ${G.progParady()} lub mniej zatrzymuje cios.</p>`;}
+ else if(u&&u.wrog)s=`<h2 class="pyt">Teraz ${u.name}</h2><p>Ma najwięcej wolnych segmentów, więc działa pierwszy.</p><button class="ok" ${akcja('dalej')}>Zobacz, co zrobi</button>`;
+ else if(ja&&h.t.longReady)s=`<h2 class="pyt">Akcja Długa gotowa</h2><button class="ok" ${akcja('atak')}>Uderz: ${cel.name}</button>`;
+ else if(ja)s=`<h2 class="pyt">Bijesz: ${cel.name}. Jak?</h2><div class="wyb"><button class="ch" ${akcja('wybierz|silny|!',press(G.sel.silny))}>Mocniej: +1 kość, +1 segment</button><button class="ch" ${akcja('wybierz|celny|!',press(G.sel.celny))}>Celniej: +10, +1 segment</button><button class="ch" ${akcja('wybierz|miejsce|'+(G.sel.miejsce?'':'head'),press(G.sel.miejsce))}>W głowę: −30</button></div><div class="wyb">${TRYBY.map(([k,n])=>`<button class="ch" ${akcja('wybierz|tryb|'+k,press(G.sel.tryb===k))}>${n}</button>`).join('')}</div>
+ <div class="rz">${st?`<button class="ok" ${akcja('atak')}>Uderz za ${kz}</button><b>Szansa ${G.szansa(G.prog(),G.sel.tryb)}%</b>`:`<button class="ok" ${akcja('dluga')}>Akcja Długa: dokończ w następnej rundzie</button>`}<button class="ok b" ${akcja('przenies')}>Przenieś ${wolne(h)} na następną rundę</button><button class="ok b" ${akcja('pas')}>Pas: tylko się bronię</button></div>${st?'':`<p class="cicho">Cios kosztuje ${kz}, a masz ${wolne(h)}. Akcja Długa zabiera Reakcję.</p>`}`;
+ else s=`<h2 class="pyt">Koniec rundy ${G.runda}</h2><p>Korale wracają na sznur.</p><button class="ok z" ${akcja('nowaRunda')}>Zacznij rundę ${G.runda+1}</button>`;
+ return `<div class="walka">${wr}</div><div style="height:14px"></div><section class="p">${s}</section><section class="p"><h2>${html(h.name)}: ${seg(wolne(h))}</h2>${korale(h,ja&&!h.t.longReady?Math.min(kz,wolne(h)):0)}<div>${zycie(h)}</div>${h.t.transferSegments?`<p class="cicho">Zaliczka: pierwsza akcja tańsza o ${h.t.transferSegments}.</p>`:''}</section>
+ ${G.log.length?`<section class="p"><h2>Co się stało</h2><ul class="log">${G.log.slice(-5).reverse().map(l=>`<li>${html(l.txt||(l.typ==='parada'?`${l.kto} paruje cios. ${l.cel} nie trafia.`:l.success?`${l.kto} trafia ${W_MIEJSCE[l.miejsce]}. ${l.cel}: ${l.hp!=null?'−'+l.hp+' HP':ran(l.rany)}.`:`${l.kto} chybia. ${l.effectiveRoll} przy progu ${l.prog}.`))}</li>`).join('')}</ul></section>`:''}`;},
+kreator(){const t=T0,r=DANE.rasy.find(x=>x.key===t.species),p=G.podglad();
+ const karta=(co,v,n,o)=>`<button class="kt" ${akcja(`ustaw|${co}|${v}`,press(t[co]===v))}><b>${n}</b>${o}</button>`;
+ const top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([c])=>CECHY.find(x=>x[0]===c)[2]).join(', ');
+ const bez=o=>Object.fromEntries(TESTY.map(([c])=>[c,o[c]||0]));
+ const kr=[()=>`<h2 class="pyt">Jakiej rasy jesteś?</h2><div class="karty">${DANE.rasy.map(x=>karta('species',x.key,x.label,'Mocne strony: '+top(bez(x.stats.K)))).join('')}</div><p class="cicho">${html(r.opis)}</p>`,
+ ()=>`<h2 class="pyt">Jak walczysz?</h2><div class="karty">${G.archDla(t.species).map(a=>karta('archetype',a.key,a.label,`Biegłość ${a.bgl}, Obrona ${a.defense}`)).join('')}</div><h2 style="margin:26px 0 12px">Twoja Ścieżka Życia</h2><div class="karty">${G.sciezkiDla(t.species,t.archetype).map(s=>karta('lifePath',s.lifePath,s.lifePath,'Rozwija: '+top(s.values))).join('')}</div>`,
+ ()=>`<h2 class="pyt">Los dorzuca swoje</h2><p>Do każdej cechy dodajesz rzut k10, do Żywotności k3.</p><div class="cechy">${CECHY.map(([c,s,n])=>`<div class="cecha"><b>${p.s[c]}</b><span>${n}</span><br><span>${p.zrodla[c][0]} + ${p.zrodla[c][1]} + <strong style="color:var(--malina)">${p.zrodla[c][2]}</strong></span></div>`).join('')}</div><p class="cicho">Rasa + Ścieżka + rzut.</p><button class="ok z" ${akcja('losuj')}>Rzuć od nowa</button>`,
+ ()=>`<h2 class="pyt">Broń i imię</h2><p><input class="im" id="imie" data-pole="name" data-k="imie" aria-label="Imię postaci" placeholder="Imię postaci" value="${html(t.name)}"></p><div class="karty">${DANE.bronie.map(b=>karta('bron',b.name,b.name,`${b.damage}, ${seg(b.op)}`)).join('')}</div>`][t.krok]();
+ return `<div class="kroki">${['Rasa','Archetyp i Ścieżka','Rzuty','Broń i imię'].map((n,i)=>`<button ${akcja('krok|'+i,(i===t.krok?'aria-current="step"':'')+` aria-label="${n}"`)}>${i+1}</button>`).join('')}</div><section class="p">${kr}<div class="rz" style="margin-top:24px">${t.krok?`<button class="ok b" ${akcja('krok|'+(t.krok-1))}>Wróć</button>`:''}${t.krok<3?`<button class="ok" ${akcja('krok|'+(t.krok+1))}>Dalej: ${['archetyp','rzuty','broń'][t.krok]}</button>`:`<button class="ok" ${akcja('gotowe')}>Stwórz postać</button>`}</div></section>`;}};
+uruchom(()=>{document.getElementById('app').innerHTML=`<nav aria-label="Ekrany">${[['postac','Postać'],['walka','Walka'],['kreator','Kreator']].map(([k,n])=>`<button ${akcja('idz|'+k,G.ekran===k?'aria-current="page"':'')}>${n}</button>`).join('')}<a href="index.html">Inne style</a></nav><main>${E[G.ekran]()}</main>${wynik()}`;document.querySelector('.okno .ok')?.focus();});
+}</script></body></html>

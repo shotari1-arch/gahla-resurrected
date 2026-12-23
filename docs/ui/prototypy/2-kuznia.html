@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gahla: Kuźnia</title>
+<link rel="stylesheet" href="lib/font-kuznia.css">
+<style>
+:root{color-scheme:light;--stal:#bfc7cc;--jasna:#e3e8ea;--rysa:#98a3aa;--tusz:#182026;--sloma:#efc65a;--braz:#b05f1c;--fiolet:#7a3f86;--blekit:#24599c;--n:10}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--tusz);font:18px/1.35 'Sofia Sans Condensed',sans-serif;background:var(--stal) repeating-linear-gradient(90deg,#ffffff1f 0 1px,#0000 1px 3px,#0000000d 3px 4px,#0000 4px 7px);overflow-x:clip}
+h1,h2,h3,.s{font-family:'Big Shoulders Stencil',sans-serif;font-weight:800;line-height:1;margin:0;text-shadow:0 1px 0 #ffffffb3}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0;text-align:left}
+:focus-visible{outline:3px solid var(--blekit);outline-offset:2px}
+header{display:flex;align-items:center;gap:4px;padding:10px 20px 0;border-bottom:4px solid var(--tusz)}
+header .s{font-size:30px;margin-right:auto}
+header button,header a{padding:9px 20px;font-weight:700;font-size:19px;background:var(--jasna);color:var(--tusz);text-decoration:none;clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 100%,0 100%);min-height:44px;display:flex;align-items:center}header a{background:none;font-weight:500}
+header [aria-current]{background:var(--tusz);color:#fff}
+main{padding:18px 20px 40px;max-width:1440px;margin:auto}
+.bl{position:relative;background:var(--jasna);padding:18px 22px;border-radius:3px;box-shadow:inset 0 1px 0 #fff,inset 0 -2px 0 #a9b4ba,0 2px 3px #0003}
+.bl:before,.bl:after{content:"";position:absolute;top:8px;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#8b979e 60%,#5b666d);}.bl:before{left:8px}.bl:after{right:8px}
+.bl h2{font-size:27px;margin-bottom:12px}
+.bok{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}.kol{display:grid;gap:16px}
+/* belka: wszyscy na jednej skali segmentów */
+.belki{display:grid;gap:9px}.rzad{display:grid;grid-template-columns:142px 1fr;gap:14px;align-items:center;width:100%;padding:4px 0}
+.rzad .kto{font-size:15.5px;line-height:1.2}.rzad .kto b{display:block;font:800 25px/1 'Big Shoulders Stencil'}
+.belka{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:3px;height:48px}
+.belka i{font:700 18px/48px 'Big Shoulders Stencil';text-align:center;color:#fff;background:var(--c);box-shadow:inset 0 2px 0 #fff6,inset 0 -3px 0 #0004;transition:transform .25s,opacity .25s}
+.belka i[style*=sloma]{color:var(--tusz)}.belka i.w{background:none;color:#7f8b92;box-shadow:inset 0 0 0 1px #a9b4ba}.belka i.r{background:repeating-linear-gradient(45deg,#5b666d 0 5px,#79858c 5px 10px);color:#fff}
+.belka i.p{transform:translateY(-7px);box-shadow:0 7px 0 var(--tusz),inset 0 2px 0 #fff6}
+button.rzad{padding:4px 8px;margin:0 -8px;width:calc(100% + 16px);border-radius:3px}button.rzad:hover{background:#cfd7db}button.rzad[aria-pressed=true]{background:#fff;box-shadow:0 0 0 2px var(--tusz)}button.rzad[disabled]{opacity:.4;cursor:default}
+.teraz .kto b:after{content:"";display:inline-block;margin-left:8px;border:8px solid #0000;border-left:12px solid var(--braz);border-right:0;vertical-align:-1px}
+/* sztaby: szerokość = koszt, na tej samej skali co belka */
+.sztaby{display:grid;gap:7px;padding-left:156px}
+.szt{display:grid;align-items:center;min-height:50px;background:var(--tusz);color:#fff;padding:6px 14px;font-weight:700;font-size:19px;border-radius:2px;position:relative;box-shadow:inset 0 2px 0 #ffffff38;transition:filter .12s,transform .08s;line-height:1.1;width:calc(var(--k)/var(--n)*100%)}
+.szt small{font-weight:500;font-size:15.5px;color:#cdd6db}.szt:hover:not(:disabled){background:var(--blekit)}.szt:active:not(:disabled){transform:translateY(2px)}.szt:disabled{background:#8f9ba2;color:#eef2f4;cursor:default}.szt:disabled small{color:#fff}
+.szt.g{background:var(--braz);color:#fff}.szt.g small{color:#fff}.szt.g:hover:not(:disabled){background:#a85a1a}
+.szt.k1,.szt.k1:hover:not(:disabled),.szt.k1:disabled{--b:var(--tusz);color:var(--tusz);width:100%;box-shadow:none;padding-inline:calc(100%/var(--n) + 10px) 0;background:linear-gradient(var(--b),var(--b)) no-repeat 0/calc(100%/var(--n)) 100%}.szt.k1:hover:not(:disabled){--b:var(--blekit)}.szt.k1:disabled{--b:#8f9ba2}.szt.k1 small,.szt.k1:disabled,.szt.k1:disabled small{color:#4b565d}.szt.m{width:auto;display:inline-grid}
+.opcje{display:flex;flex-wrap:wrap;gap:7px;padding-left:156px;margin:16px 0 12px}
+.op{padding:9px 15px;min-height:44px;background:#cfd7db;font-weight:650;box-shadow:inset 0 -2px 0 #97a3aa;border-radius:2px}.op:hover:not([aria-pressed=true]){background:#fff}.op[aria-pressed=true]{background:var(--fiolet);color:#fff;box-shadow:inset 0 3px 4px #0005}
+.py{font-size:32px!important;padding-left:156px;margin-bottom:4px!important}.pod{padding-left:156px;margin:0 0 12px;max-width:70ch}
+/* stempel z wynikiem */
+.stemple{display:grid;grid-template-columns:1fr 1fr;gap:8px}.st{background:#aeb8be;text-align:center;padding:10px 0 9px;color:#59656c;box-shadow:inset 0 3px 7px #0005;border-radius:3px}.st b{display:block;font:900 86px/.92 'Big Shoulders Stencil'}.st.uz{background:var(--tusz);color:#fff}.st.uz b{animation:bij .22s cubic-bezier(.2,0,.2,1.4) both}@keyframes bij{from{transform:scale(1.9);opacity:0}}
+.linia{position:relative;height:34px;margin:16px 0 4px;background:linear-gradient(90deg,var(--sloma) 0 5%,var(--braz) 5% var(--pol),var(--fiolet) var(--pol) var(--prog),#a3aeb5 var(--prog) 95%,var(--tusz) 95%)}.linia:after{content:"";position:absolute;left:calc(var(--rzut) - 3px);top:-7px;bottom:-7px;width:6px;background:#fff;box-shadow:0 0 0 2px var(--tusz)}
+.lop{display:flex;justify-content:space-between;font-size:15px}
+.wer{font-size:32px;margin:12px 0 6px}
+.kosci{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}.kosci i{font:800 22px/38px 'Big Shoulders Stencil';width:38px;text-align:center;background:var(--braz);color:#fff}.kosci i.x{background:repeating-linear-gradient(45deg,#8f9ba2 0 4px,#b4bec4 4px 8px);color:#0000}
+.log{list-style:none;margin:0;padding:0;font-size:16.5px}.log li{padding:6px 0;border-top:1px solid #b3bdc3}
+/* postać */
+.tab{display:grid;grid-template-columns:auto 1fr;gap:10px 34px;align-items:end;margin-bottom:16px;padding:22px 30px}.tab h1{font-size:clamp(54px,9vw,108px);font-weight:900;line-height:.86}.tab p{margin:0;font-size:20px}
+.wsk{display:flex;gap:26px;justify-content:flex-end}.wsk div{text-align:right}.wsk b{display:block;font:800 48px/.9 'Big Shoulders Stencil'}
+.slupy{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;align-items:end}
+.sl{display:flex;flex-direction:column;justify-content:flex-end;height:270px;text-align:center}.sl:hover .m{filter:brightness(1.12)}
+.sl .m{display:flex;align-items:flex-start;justify-content:center;padding-top:9px;font:800 38px/1 'Big Shoulders Stencil';color:#fff;height:var(--h);background:linear-gradient(0deg,var(--blekit) 0 60px,var(--fiolet) 115px,var(--braz) 170px,var(--sloma) 235px) bottom/100% 235px;box-shadow:inset 3px 0 0 #fff5,inset -3px 0 0 #0003;text-shadow:0 2px 2px #0008}.sl span{padding-top:7px;font-weight:650;line-height:1.1;height:46px;font-size:17px}
+.miara{display:grid;grid-template-columns:var(--kol);height:78px;margin-top:8px}.miara div{padding:9px 11px;color:#fff;font-weight:700;line-height:1.1;background:var(--c);border-right:2px solid var(--jasna)}.miara b{display:block;font:800 25px/1 'Big Shoulders Stencil'}
+.d3{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+dl{display:grid;grid-template-columns:1fr auto;gap:6px 14px;margin:0}dd{margin:0;font-weight:800}
+abbr{display:none}em{font-style:normal}
+/* kreator */
+.piec{display:grid;grid-template-columns:repeat(3,1fr) ;gap:16px;align-items:start}.lista{display:grid;gap:5px}.lista button{padding:9px 13px;min-height:44px;font-weight:700;font-size:20px;background:#cfd7db;border-radius:2px;display:flex;justify-content:space-between;gap:8px;align-items:center}.lista button small{font-weight:500;font-size:15px}.lista button:hover:not([aria-pressed=true]){background:#fff}.lista [aria-pressed=true]{background:var(--tusz);color:#fff!important}
+input.im{width:100%;font:800 32px 'Big Shoulders Stencil';background:#fff;border:0;box-shadow:inset 0 2px 4px #0005;padding:9px 14px;border-radius:2px}
+@media(max-width:960px){.bok,.piec,.d3{grid-template-columns:1fr}.tab{grid-template-columns:1fr}.wsk{justify-content:flex-start}.wsk div{text-align:left}}
+@media(max-width:640px){header{padding-inline:12px;flex-wrap:wrap}header .s{width:100%}header button,header a{padding-inline:13px}main{padding-inline:10px}.bl{padding-inline:14px}.rzad{grid-template-columns:1fr;gap:4px}.sztaby,.opcje,.py,.pod{padding-left:0}.belka{height:40px}.belka i{line-height:40px;font-size:16px}.szt{width:max(calc(var(--k)/var(--n)*100%),176px)}.sl abbr{display:inline}.sl em{display:none}.sl span:last-child{height:auto}.slupy{gap:5px}.sl .m{font-size:27px}.miara{height:auto;grid-template-columns:1fr}.miara div{border:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><div id="app"></div>
+<script src="lib/dane.js"></script><script src="lib/silnik.js"></script>
+<script>{
+const press=v=>`aria-pressed="${!!v}"`,N=()=>Math.max(...G.w.map(u=>u.s.sz));
+const barwa=(i,n)=>['--sloma','--braz','--fiolet','--blekit'][Math.min(3,Math.floor(i/n*4))];
+const belka=(u,plac=0)=>{const n=N(),cur=u.t.currentSegments,rez=u.t.reservedSZ;let o='';for(let v=n;v>=1;v--){const wol=v<=cur&&v>rez,p=wol&&v>cur-plac;o+=v>u.s.sz?'<span></span>':`<i class="${v>cur?'w':v<=rez?'r':p?'p':''}" style="--c:var(${barwa(n-v,n)})">${v}</i>`;}
+ return `<div class="belka" role="img" aria-label="${u.name}: wolne ${seg(wolne(u))}">${o}</div>`;};
+const zycie=u=>u.hpMax?`${u.hp}/${u.hpMax} HP`:`${ran(u.rany)} z ${u.zycie}`;
+const stempel=()=>{const w=G.wynik;if(!w)return `<section class="bl"><h2>Wynik rzutu</h2><p>Tu wybije się wynik: rzut po lewej, odbicie cyfr po prawej.</p></section>`;const o=w.effectiveRoll!==w.rawRoll,pc=n=>Math.max(0,Math.min(95,n))+'%';
+ return `<section class="bl" aria-live="polite"><h2>${html(w.tytul)}: ${html(w.kto)}</h2><div class="stemple"><div class="st ${o?'':'uz'}"><b>${cyfry(w.rawRoll)}</b>rzut</div><div class="st ${o?'uz':''}"><b>${cyfry(w.mirrorRoll)}</b>odbicie</div></div>
+ <div class="linia" style="--prog:${pc(w.prog)};--pol:${pc(Math.max(5,Math.ceil(w.prog/2)))};--rzut:${w.effectiveRoll}%"></div><div class="lop"><span>1</span><span>próg ${w.prog}</span><span>100</span></div><h3 class="wer">${w.jakosc}</h3>
+ ${w.tryb!=='zwykly'?`<p>${w.tryb==='ulat'?'Ułatwienie wzięło niższy':'Utrudnienie wzięło wyższy'} wynik.</p>`:''}${w.opisObrony?`<p>${w.opisObrony}</p>`:''}${w.kosci?`<div class="kosci">${w.kosci.map(d=>`<i class="${d.zdjeta?'x':''}">${d.v}</i>`).join('')}</div><p>${liczba(w.suma,'obrażenie','obrażenia','obrażeń')} ${W_MIEJSCE[w.miejsce]}${w.pancerz?`, pancerz zatrzymał ${w.pancerz}k10`:''}. <b>${html(w.cel)}: ${w.hp!=null?'−'+w.hp+' HP':ran(w.rany)}</b></p>`:''}</section>`;};
+const szt=(a,kosz,t,m,ok=true,g='')=>`<button class="szt ${g}${kosz===1?' k1':''}" style="--k:${Math.max(1,kosz)}" ${akcja(a,ok?'':'disabled')}>${t}<small>${m}</small></button>`;
+const tryby=()=>TRYBY.map(([k,n])=>`<button class="op" ${akcja('wybierz|tryb|'+k,press(G.sel.tryb===k))}>${n}</button>`).join('');
+const E={
+postac(){const h=G.hero,p=h.progi,mx=Math.max(...TESTY.map(([c])=>h.s[c]),60);return `<section class="bl tab"><h1>${html(h.name)}</h1><div><div class="wsk"><div><b>${h.zycie-h.rany}</b>Żywotność</div><div><b>${h.obrona}</b>Obrona</div><div><b>${h.s.sz}</b>Szybkość</div><div><b>${h.s.bgl}</b>Biegłość</div></div></div><p>${h.rasa}, ${h.arch}, ${h.sciezka}</p></section>
+<div class="bok"><div class="kol"><section class="bl"><h2>Uderz w cechę, żeby rzucić</h2><div class="slupy">${TESTY.map(([c,s,n])=>`<button class="sl" ${akcja('test|'+c+'|'+G.sel.tryb)}><span class="m" style="--h:${Math.round(52+170*h.s[c]/mx)}px">${h.s[c]}</span><span><abbr>${s}</abbr><em>${n}</em></span></button>`).join('')}</div><div class="opcje" style="padding:0">${tryby()}</div></section>
+<section class="bl"><h2>Ile obrażeń, ile Ran</h2><div class="miara" style="--kol:${p.min}fr ${p.i-p.min}fr ${p.ii-p.i}fr ${Math.round(p.ii*.4)}fr">${[[`0–${p.min-1}`,'bez Rany','--blekit'],[`${p.min}–${p.i-1}`,'1 Rana','--fiolet'],[`${p.i}–${p.ii-1}`,'2 Rany','--braz'],[`${p.ii}+`,'3 i więcej','#8a1f1f']].map(([a,b,c])=>`<div style="--c:${c[0]==='#'?c:`var(${c})`}"><b>${a}</b>${b}</div>`).join('')}</div></section></div>
+<div class="kol">${stempel()}<section class="bl"><h2>Uzbrojenie</h2><dl><dt>${h.bron.name}</dt><dd>${h.bron.damage}, ${seg(h.bron.op)}</dd><dt>${h.zbroja}</dt><dd>1 pancerza</dd></dl></section><section class="bl"><h2>Odporności</h2><dl><dt>Fizyczna</dt><dd>${h.odp.physical}</dd><dt>Psychiczna</dt><dd>${h.odp.mental}</dd><dt>Magiczna</dt><dd>${h.odp.magical}</dd><dt>Duchowa</dt><dd>${h.odp.spiritual}</dd></dl></section></div></div>`;},
+walka(){const h=G.hero,ja=G.mojaTura(),c=G.czeka,u=G.kolej(),kz=G.doZaplaty(),st=G.starczy(),cel=G.jedn(G.sel.cel);let s;
+ if(G.koniec)s=`<h2 class="py">${G.koniec==='wygrana'?'Walka wygrana':h.name+' pada'}</h2><div class="sztaby">${szt('start',5,'Nowa walka','od pierwszej rundy',true,'g')}</div>`;
+ else if(c){const a=G.jedn(c.kto);s=`<h2 class="py">${a.name} atakuje. Czym się zasłonisz?</h2><p class="pod">Trafi przy ${G.prog(a,h,0)} lub mniej. Reakcja bierze segmenty z prawego końca belki.</p><div class="sztaby">${[1,2,3,4].map(n=>szt('reakcja|unik|'+n,n,'Unik '+n,'+'+5*n+' Obrony',G.moze(n))).join('')}${szt('reakcja|parada',G.kosztParady(),'Parowanie '+G.kosztParady(),'test: '+G.progParady(),G.moze(G.kosztParady()))}${szt('reakcja|nic',4,'Przyjmij cios','bez kosztu',true,'g')}</div>`;}
+ else if(u&&u.wrog)s=`<h2 class="py">Ruch: ${u.name}</h2><p class="pod">Jego segment stoi najdalej w lewo.</p><div class="sztaby">${szt('dalej',5,'Pokaż ruch',u.bron.name+' kosztuje '+u.bron.op,true,'g')}</div>`;
+ else if(ja)s=`<h2 class="py">Twój ruch: połóż sztabę na belce</h2><p class="pod">Szerokość sztaby to jej koszt. Cel: ${cel.name}.</p><div class="opcje"><button class="op" ${akcja('wybierz|silny|!',press(G.sel.silny))}>Silny: +1k10, dłuższy o 1</button><button class="op" ${akcja('wybierz|celny|!',press(G.sel.celny))}>Celny: +10, dłuższy o 1</button><button class="op" ${akcja('wybierz|miejsce|'+(G.sel.miejsce?'':'head'),press(G.sel.miejsce))}>W głowę: −30</button>${tryby()}</div><div class="sztaby">${szt('atak',h.t.longReady?4:kz,h.t.longReady?'Dokończ cios':`${h.bron.name}, ${kz}`,`szansa ${G.szansa(G.prog(),G.sel.tryb)}%`,st||h.t.longReady,'g')}${!st&&!h.t.longReady?szt('dluga',wolne(h),'Akcja Długa','reszta w następnej rundzie'):''}${h.t.longReady?'':szt('przenies',wolne(h),'Przenieś '+wolne(h),'tańszy start następnej rundy')+szt('pas',4,'Pas','segmenty na Reakcję')}</div>`;
+ else s=`<h2 class="py">Runda ${G.runda} wykuta</h2><div class="sztaby">${szt('nowaRunda',5,'Runda '+(G.runda+1),'belki znów pełne',true,'g')}</div>`;
+ const wrogi=G.w.map(x=>{const t=(c?c.kto===x.id:u===x)?'teraz':'';const w=`<span class="kto"><b>${html(x.name)}</b>${zycie(x)}</span>${belka(x,x===h&&ja&&!h.t.longReady?Math.min(kz,wolne(h)):0)}`;return x.wrog?`<button class="rzad ${t}" ${akcja('wybierz|cel|'+x.id,press(G.sel.cel===x.id&&zywy(x))+(zywy(x)?'':' disabled'))}>${w}</button>`:[x,`<div class="rzad ${t}">${w}</div>`][1];});
+ return `<div class="bok" style="--n:${N()}"><div class="kol"><section class="bl"><h2>Runda ${G.runda}</h2><div class="belki">${wrogi.slice(1).join('')}${wrogi[0]}</div><div style="height:16px"></div>${s}</section></div><div class="kol">${stempel()}${G.log.length?`<section class="bl"><h2>Przebieg</h2><ul class="log">${G.log.slice(-6).reverse().map(l=>`<li>${html(l.txt||(l.typ==='parada'?`${l.kto} paruje cios.`:l.success?`${l.kto}: ${W_MIEJSCE[l.miejsce]}, ${l.hp!=null?'−'+l.hp+' HP':ran(l.rany)}.`:`${l.kto}: pudło, ${l.effectiveRoll} przy ${l.prog}.`))}</li>`).join('')}</ul></section>`:''}</div></div>`;},
+kreator(){const t=T0,p=G.podglad(),l=(co,xs)=>`<div class="lista">${xs.map(([v,n,o])=>`<button ${akcja(`ustaw|${co}|${v}`,press(t[co]===v))}>${n}<small>${o}</small></button>`).join('')}</div>`,mx=70;
+ return `<section class="bl" style="margin-bottom:16px"><div class="tab" style="padding:0;margin:0 0 14px"><input class="im" style="max-width:420px" data-pole="name" data-k="imie" aria-label="Imię postaci" placeholder="Imię postaci" value="${html(t.name)}"><div class="wsk"><div><b>${p.zycie}</b>Żywotność</div><div><b>${p.obrona}</b>Obrona</div><div><b>${p.s.sz}</b>Szybkość</div><div><b>${p.s.bgl}</b>Biegłość</div></div></div>
+ <div class="slupy">${TESTY.map(([c,s,n])=>`<div class="sl" style="height:215px"><span class="m" style="--h:${Math.round(46+120*Math.min(p.s[c],mx)/mx)}px">${p.s[c]}</span><span><abbr>${s}</abbr><em>${n}</em></span></div>`).join('')}</div><div class="opcje" style="padding:0"><button class="szt g m" ${akcja('losuj')}>${t.rolls?'Rzuć kości ponownie':'Rzuć kości do cech'}<small>+k10 do cech, +k3 do Żywotności</small></button><button class="szt m" ${akcja('gotowe')}>Wykuj postać<small>${p.rasa}, ${p.arch}, ${p.bron.name}</small></button></div></section>
+ <div class="piec"><section class="bl"><h2>Rasa</h2>${l('species',DANE.rasy.map(r=>[r.key,r.label,'Szybkość '+r.stats.K.sz]))}</section><section class="bl"><h2>Archetyp</h2>${l('archetype',G.archDla(t.species).map(a=>[a.key,a.label,'Biegłość '+a.bgl]))}<h2 style="margin-top:22px">Ścieżka Życia</h2>${l('lifePath',G.sciezkiDla(t.species,t.archetype).map(s=>[s.lifePath,s.lifePath,'Żywotność +'+s.zyw]))}</section><section class="bl"><h2>Broń</h2>${l('bron',DANE.bronie.map(b=>[b.name,b.name,b.damage+' za '+b.op]))}</section></div>`;}};
+uruchom(()=>{document.getElementById('app').innerHTML=`<header><span class="s">Gahla</span>${[['postac','Postać'],['walka','Walka'],['kreator','Kreator']].map(([k,n])=>`<button ${akcja('idz|'+k,G.ekran===k?'aria-current="page"':'')}>${n}</button>`).join('')}<a href="index.html">Inne style</a></header><main>${E[G.ekran]()}</main>`;});
+}</script></body></html>

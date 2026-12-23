@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prototypy UI Gahli</title>
+<meta name="claude:search" content="Cztery klikalne prototypy interfejsu gry fabularnej k100: Wycinanka, Kuźnia, Astrolabium i Kodeks. W każdym można obejrzeć kartę postaci, rozegrać walkę na segmentach i stworzyć postać. Strona zbiorcza porównuje style i prowadzi do każdego z nich.">
+<link rel="stylesheet" href="lib/font-wycinanka.css"><link rel="stylesheet" href="lib/font-kuznia.css"><link rel="stylesheet" href="lib/font-astrolabium.css"><link rel="stylesheet" href="lib/font-kodeks.css">
+<style>
+:root{color-scheme:light}*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:#15181d;font:18px/1.5 'Albert Sans',sans-serif;overflow-x:clip}
+.w{max-width:1240px;margin:0 auto;padding:44px max(5vw,18px)}
+.top h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 12px;font-weight:800;letter-spacing:-.02em}.top p{max-width:66ch;margin:0 0 8px}
+article .w{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px 48px;align-items:center}
+article:nth-of-type(even) .o{order:2}article:nth-of-type(even) .w{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+h2{font-size:clamp(46px,6vw,76px);line-height:.95;margin:0 0 14px;font-weight:400}
+article img{display:block;width:100%;height:auto;box-shadow:0 14px 34px #0006}
+article p{margin:0 0 12px;max-width:52ch}
+article a.b{display:inline-block;margin-top:8px;padding:14px 26px;font-weight:700;font-size:19px;text-decoration:none;min-height:44px}
+a:focus-visible{outline:4px solid #ffb300;outline-offset:3px}
+.a1{background:#2a4bb0;color:#fff}.a1 h2{font-family:Fraunces;font-weight:900;font-variation-settings:'SOFT' 100}.a1 .b{background:#ffc22e;color:#1a1822}
+.a2{background:#bfc7cc;font-family:'Sofia Sans Condensed';font-size:20px}.a2 h2{font-family:'Big Shoulders Stencil';font-weight:900}.a2 .b{background:#182026;color:#fff}
+.a3{background:#2c7a70;color:#f1f2e6;font-family:'Alegreya Sans';font-size:20px}.a3 h2{font-family:Marcellus}.a3 .b{background:#f1f2e6;color:#0f2b2b}
+.a4{background:#5b1f4a;color:#eceaf2;font-family:Grenze;font-size:21px}.a4 h2{font-family:'Grenze Gotisch';font-weight:500;color:#efc55f}.a4 .b{background:#efc55f;color:#36102c}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:12px 14px 12px 0;border-bottom:1px solid #c9ced6;vertical-align:top}thead th{border-bottom:3px solid #15181d}.s{overflow-x:auto}
+.top h3{font-size:28px;margin:0 0 12px}
+@media(max-width:820px){article .w,article:nth-of-type(even) .w{grid-template-columns:1fr}article:nth-of-type(even) .o{order:0}table{min-width:620px}}
+</style></head><body>
+<section class="top"><div class="w" style="padding-bottom:34px"><h1>Wybierz nowy wygląd Gahli</h1><p>Każdy prototyp działa: rzuć na cechę, rozegraj walkę, stwórz postać. Kości, Rany, segmenty i Reakcje liczą się według zasad systemu, więc porównujesz wygląd na tej samej grze.</p><p>Imiona, przeciwnicy i zdania kroniki to treści zastępcze. Przeciwnicy tylko atakują, nie używają Reakcji.</p></div></section>
+<article class="a1"><div class="w"><a class="o" href="1-wycinanka.html#walka"><img src="podglad/1-wycinanka.webp" width="1200" height="900" alt="Karta postaci w stylu ludowej wycinanki z dwoma kogutami"></a><div><h2>Wycinanka</h2><p>Ludowy papier i czyste kolory. Ekran zadaje jedno pytanie naraz, a Ty wybierasz odpowiedź.</p><p>Segmenty to korale na sznurku. Rzut to złożona kartka: druga połówka pokazuje odbite cyfry.</p><a class="b" href="1-wycinanka.html">Otwórz Wycinankę</a></div></div></article>
+<article class="a2"><div class="w"><a class="o" href="2-kuznia.html#walka"><img src="podglad/2-kuznia.webp" width="1200" height="900" alt="Walka w stylu kuźni: segmenty wszystkich walczących na wspólnej skali"></a><div><h2>Kuźnia</h2><p>Jasna stal w barwach hartowania. Cała walka mieści się na jednym ekranie, bez okienek.</p><p>Akcja to sztaba tak szeroka, jak jej koszt. Od razu widać, czy zmieści się na belce i kto ruszy następny.</p><a class="b" href="2-kuznia.html">Otwórz Kuźnię</a></div></div></article>
+<article class="a3"><div class="w"><a class="o" href="3-astrolabium.html#walka"><img src="podglad/3-astrolabium.webp" width="1200" height="900" alt="Walka na okrągłej tarczy astrolabium"></a><div><h2>Astrolabium</h2><p>Jedna wielka tarcza zamiast tabel. Runda jest zegarem: akcje cofają Twój znak ku dwunastej.</p><p>Obrzeże to k100 z zaznaczonym polem sukcesu, w które celuje wskazówka. Postać tworzysz, obracając pierścienie.</p><a class="b" href="3-astrolabium.html">Otwórz Astrolabium</a></div></div></article>
+<article class="a4"><div class="w"><a class="o" href="4-kodeks.html#walka"><img src="podglad/4-kodeks.webp" width="1200" height="900" alt="Otwarta purpurowa księga z kartą postaci"></a><div><h2>Kodeks</h2><p>Purpurowa księga ze złotym inicjałem. Ruch układasz jak zdanie, wybierając w nim słowa.</p><p>Walka sama zapisuje się w kronice. Grzbiet księgi jest osią, w której odbijają się cyfry rzutu.</p><a class="b" href="4-kodeks.html">Otwórz Kodeks</a></div></div></article>
+<section class="top"><div class="w"><h3>Czym się różnią przy stole</h3><div class="s"><table><thead><tr><th>Styl</th><th>Najmocniejsza strona</th><th>Największe ryzyko</th></tr></thead><tbody>
+<tr><th>Wycinanka</th><td>Najłatwiejsza na start, prowadzi krok po kroku</td><td>Doświadczony gracz klika więcej</td></tr>
+<tr><th>Kuźnia</th><td>Najszybsza walka, każdy kolejny uczestnik to tylko jeden wiersz</td><td>Najmniej baśniowa</td></tr>
+<tr><th>Astrolabium</th><td>Najbardziej własny wygląd, szansę widać przed rzutem</td><td>Powyżej pięciu walczących tarcza robi się ciasna</td></tr>
+<tr><th>Kodeks</th><td>Najwięcej klimatu, walka zostawia po sobie opowieść</td><td>Najwięcej czytania w trakcie tury</td></tr></tbody></table></div>
+<p style="margin-top:22px">Style można łączyć, na przykład belkę segmentów z Kuźni włożyć do Kodeksu.</p></div></section>
+<iframe id="okno" title="Prototyp" hidden style="position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff;z-index:9"></iframe>
+<script>{
+// Prototyp otwiera się w tej samej karcie, a „Inne style" wraca tutaj
+const o=document.getElementById('okno');let skad;
+document.addEventListener('click',e=>{const a=e.target.closest('article a');if(!a||e.ctrlKey||e.metaKey||e.button)return;e.preventDefault();skad=a;o.src=a.getAttribute('href');o.hidden=false;document.body.style.overflow='hidden';o.focus();});
+addEventListener('message',e=>{if(e.source===o.contentWindow&&e.data==='inne-style'){o.hidden=true;o.removeAttribute('src');document.body.style.overflow='';skad?.focus();}});
+}</script></body></html>

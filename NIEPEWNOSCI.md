@@ -49,3 +49,28 @@ Etap 1. Numery K, W, S i N odsyłają do `docs/audyt/AUDYT-ETAP-1.md`. Mechaniki
 | D4 | Usunąłem robocze dopiski o źródłach i decyzjach z treści gry i komentarzy | Cofnąć commit z opisami |
 | D5 | Zostawiłem stare żartobliwe nazwy talentów w `module/canon-names.mjs`. Gracz ich nie widzi, a dzięki nim działają stare postacie | Usunąć, jeśli starych światów już nie ma |
 | D6 | Nie zmieniałem numeru wersji, listy zmian ani wydań | Nie dotyczy |
+
+# Etap 2: prototypy UI
+
+Prototypy leżą w `docs/ui/prototypy/`. Zaczyna się od `index.html`. System w `gahla-resurrected/` nie został zmieniony.
+
+## Do decyzji właściciela
+
+| Nr | Pytanie | Moja propozycja |
+|---|---|---|
+| U1 | Który styl wdrożyć: Wycinanka, Kuźnia, Astrolabium czy Kodeks? Można też połączyć dwa | Kodeks z belką segmentów z Kuźni |
+| U2 | Czy szansa trafienia w procentach ma być widoczna przed atakiem? Prototypy ją pokazują | Tak, ale z wyłącznikiem dla MG |
+| U3 | Czy gracz ma widzieć Rany, HP i wolne segmenty przeciwników? Prototypy je pokazują | Segmenty tak, Rany i HP według ustawienia MG |
+
+## Dla współtwórcy: tylko oznaczone
+
+- **U4.** Czy motyw wybranego stylu pasuje do świata? Wycinanka wnosi polski folklor, Kuźnia rzemiosło, Astrolabium astronomię, Kodeks iluminowaną księgę.
+- **U5.** Bronka, Herszt i Zbój oraz zdania kroniki w Kodeksie to treści zastępcze. Nie trafią do systemu bez zgody współtwórcy.
+
+## Decyzje, które podjąłem
+
+| Nr | Decyzja | Jak cofnąć |
+|---|---|---|
+| D7 | Prototypy to osobne strony i nie są częścią paczki systemu | Usunąć `docs/ui/prototypy/` |
+| D8 | Zasady i dane prototypów pochodzą z kodu systemu. Statystyki obu przeciwników są przykładowe, a przeciwnicy nie używają Reakcji | Dane odświeża `lib/zbuduj-dane.mjs` |
+| D9 | Kroje pisma są dołączone do plików, żeby strony działały bez internetu. Licencja OFL pozwala je rozpowszechniać | Usunąć `fonts/`, zostaną kroje systemowe |
