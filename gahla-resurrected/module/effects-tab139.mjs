@@ -1,3 +1,4 @@
+import {DialogV2} from "./okna.mjs";
 import {NS,itemsOf,collectModifiers} from './effects-engine.mjs';
 import {requireGM,serial} from './automation-runtime.mjs';
 import {GROUPS137} from './custom137.mjs';
@@ -14,7 +15,7 @@ export function effectsView139(actor){
 function findEntry(actor,kind,id){return (kind==='effect'?Array.from(actor.effects??[]):kind==='item'?itemsOf(actor).filter(i=>i.flags?.[NS]?.custom137):kind==='temporary'?actor.flags?.[NS]?.automation?.temporary??[]:[]).find(i=>i.id===id);}
 export async function manageEffect139(actor,kind,id,action){
  requireGM();const entry=findEntry(actor,kind,id);if(!entry)throw Error('Efekt już nie istnieje.');
- const D=foundry.applications.api.DialogV2,esc=s=>foundry.utils.escapeHTML(String(s??''));
+ const D=DialogV2,esc=s=>foundry.utils.escapeHTML(String(s??''));
  if(action==='delete'){
   if(!await D.confirm({window:{resizable:true,title:'Usuń efekt'},content:`<p>Usunąć „${esc(entry.name)}” z postaci? Nie odnawia to zużytych zasobów ani EXP.</p>`}))return;
   return serial(actor.uuid,async()=>{if(kind==='temporary'){const a=structuredClone(actor.flags?.[NS]?.automation??{});a.temporary=(a.temporary??[]).filter(e=>e.id!==id);await actor.update({[`flags.${NS}.automation`]:a});}else {await entry.delete();if(kind==='effect')await syncConditions(actor);}});

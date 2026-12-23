@@ -1,3 +1,4 @@
+import {DialogV2} from "./okna.mjs";
 import {holyHandsBonus124} from './healing-pass124.mjs';
 import {expireBarrier123} from './barrier123.mjs';
 import {talentUsable119} from './talent-eligibility.mjs';
@@ -104,7 +105,7 @@ export async function activateTalent(actor,itemId,{mode="use",condition="",index
         if(!game.combat?.started)throw Error("Efekt na rundę wymaga rozpoczętego starcia.");
         if(a.temporary.some(e=>e.id===itemId))throw Error("Ten efekt jest już aktywny.");
         let infusedWeapon=null;
-        if(rule.element){const weapons=itemsOf(actor).filter(i=>i.type==='weapon'&&i.system.equipped&&!i.system.isRanged&&!i.system.reload);if(!weapons.length)throw Error('Wyposaż broń wręcz do nasycenia.');const fd=await foundry.applications.api.DialogV2.input({window:{resizable:true,title:item.name+' — broń'},content:'<label>Broń<select name="weapon">'+weapons.map(w=>'<option value="'+w.id+'">'+foundry.utils.escapeHTML(w.name)+'</option>').join('')+'</select></label>',ok:{label:'Nasyć broń'}});if(!fd)return;infusedWeapon=weapons.find(w=>w.id===fd.weapon);if(!infusedWeapon)throw Error('Nieprawidłowa broń.');if(a.temporary.some(e=>e.element&&e.weaponId===infusedWeapon.id))throw Error('Broń ma już aktywne nasycenie. Łączenie żywiołów wymaga rozstrzygnięcia MG.');}
+        if(rule.element){const weapons=itemsOf(actor).filter(i=>i.type==='weapon'&&i.system.equipped&&!i.system.isRanged&&!i.system.reload);if(!weapons.length)throw Error('Wyposaż broń wręcz do nasycenia.');const fd=await DialogV2.input({window:{resizable:true,title:item.name+' — broń'},content:'<label>Broń<select name="weapon">'+weapons.map(w=>'<option value="'+w.id+'">'+foundry.utils.escapeHTML(w.name)+'</option>').join('')+'</select></label>',ok:{label:'Nasyć broń'}});if(!fd)return;infusedWeapon=weapons.find(w=>w.id===fd.weapon);if(!infusedWeapon)throw Error('Nieprawidłowa broń.');if(a.temporary.some(e=>e.element&&e.weaponId===infusedWeapon.id))throw Error('Broń ma już aktywne nasycenie. Łączenie żywiołów wymaga rozstrzygnięcia MG.');}
         a.temporary.push({weaponId:infusedWeapon?.id,id:itemId,name:item.name,effects:rule.effects.map(e=>({...e,value:ruleValue(e.value,levelOf(item)),when:{...e.when,...(infusedWeapon?{weaponId:infusedWeapon.id}:{})}})),element:rule.element,effectTier:levelOf(item),after:rule.after,requiresFullForm:rule.requiresFullForm,requiresPhase:rule.requiresPhase,combat:game.combat.id,round:Number(game.combat.round),expiresRound:Number(game.combat.round)+ruleValue(rule.durationRounds||1,levelOf(item))});
       }else if(rule.action==="advantage"){
         if(a.pendingAdvantage)throw Error("Ułatwienie czeka już na następny test.");a.pendingAdvantage=true;content+=" — Ułatwienie zadeklarowane przed następnym rzutem";

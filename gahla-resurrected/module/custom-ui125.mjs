@@ -1,6 +1,7 @@
+import {DialogV2} from "./okna.mjs";
 import {normalizeCustom125,CUSTOM_TARGETS125,customPending125,featureEntries125,NS125,abilityState125,favouriteItems125} from './gm-custom125.mjs';
 const esc=v=>foundry.utils.escapeHTML(String(v??''));
-const dialog=()=>foundry.applications.api.DialogV2;
+const dialog=()=>DialogV2;
 const root=d=>d.element??d;
 export async function confirmCustom125(entries){
  const out=normalizeCustom125(entries);

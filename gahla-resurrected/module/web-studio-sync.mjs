@@ -1,3 +1,4 @@
+import {DialogV2} from "./okna.mjs";
 import { calculateActorAbility } from "./ability-automation.mjs";
 import { spellItemSystem, maneuverItemSystem } from "./ability-builder.mjs";
 import { saveAuraManeuver119 } from "./talent-aura119.mjs";
@@ -208,7 +209,6 @@ export async function openShareLinkDialog(actor) {
   }
   try {
     const info = await pushActorSnapshot(actor);
-    const DialogV2 = foundry.applications.api.DialogV2;
     const esc = foundry.utils.escapeHTML;
     const choice = await DialogV2.wait({
       window: { title: `Gahla Web Studio — link dla ${actor.name}`, resizable: true },
@@ -725,7 +725,7 @@ export class GahlaStudioInbox extends HandlebarsApplicationMixin(ApplicationV2) 
 
   static async #rejectOne(_ev, target) {
     const id = target.dataset.id;
-    const fd = await foundry.applications.api.DialogV2.input({
+    const fd = await DialogV2.input({
       window: { title: "Odrzuć zgłoszenie gracza", resizable: true },
       content: `<label>Powód dla gracza (opcjonalny)<input type="text" name="reason" style="width:100%;margin-top:6px" placeholder="np. Ten czar wymaga jeszcze doprecyzowania fabularnego"></label>`,
       ok: { label: "Odrzuć" }

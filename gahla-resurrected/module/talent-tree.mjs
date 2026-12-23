@@ -1,7 +1,8 @@
+import {DialogV2} from "./okna.mjs";
 import { buildTalentTree } from "./talent-tree-rules.mjs";
 import { captureApplicationScroll, restoreApplicationScroll } from "./ui-state.mjs";
 
-const { HandlebarsApplicationMixin, ApplicationV2, DialogV2 } = foundry.applications.api;
+const { HandlebarsApplicationMixin, ApplicationV2} = foundry.applications.api;
 
 export class GahlaTalentTree extends HandlebarsApplicationMixin(ApplicationV2){
   static DEFAULT_OPTIONS={

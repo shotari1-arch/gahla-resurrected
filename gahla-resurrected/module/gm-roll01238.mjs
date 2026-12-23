@@ -1,3 +1,4 @@
+import {DialogV2} from "./okna.mjs";
 /**
  * 0.12.38: MG — prawy przycisk na przycisku rzutu karty ustawia własny wynik k100.
  * Korzysta z istniejącej podmiany rzutu (automation.pendingRoll, rollWithDeclarations): ten sam pipeline testu.
@@ -23,7 +24,7 @@ export function bindGmRoll01238(root,actor){
     button.addEventListener('contextmenu',async event=>{
       event.preventDefault();event.stopPropagation();
       const current=automation(actor).pendingRoll;
-      const fd=await foundry.applications.api.DialogV2.input({window:{title:`Własny rzut MG — ${actor.name}`},position:{width:420,height:'auto'},
+      const fd=await DialogV2.input({window:{title:`Własny rzut MG — ${actor.name}`},position:{width:420,height:'auto'},
         content:`<p>Następny test k100 tej postaci użyje podanego wyniku zamiast losowania (bez korekty przewagi i dubletów).</p><label>Wynik k100 (1–100) <input name="roll" type="number" min="1" max="100" step="1" value="${current??''}" autofocus></label><p class="gahla-note">Puste pole czyści zapisany wynik.</p>`,
         ok:{label:'Ustaw i rzuć'}});
       if(!fd)return;

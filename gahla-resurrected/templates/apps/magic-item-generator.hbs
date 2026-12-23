@@ -1,5 +1,5 @@
 <div class="gahla-tool-layout" data-gahla-scroll="magic-main">
- <header class="gahla-tool-header"><div><small>NARZĘDZIA MG</small><h1>Generator Przedmiotów Magicznych</h1><p>Losuj propozycję, sprawdź właściwości i utwórz kopię bazowego Itemu.</p></div></header>
+ <header class="gahla-tool-header"><div><h1>Generator Przedmiotów Magicznych</h1><p>Losuj propozycję, sprawdź właściwości i utwórz kopię bazowego Itemu.</p></div></header>
  <section class="gahla-panel"><h2>Kontekst i blokady</h2><p>Puste pole oznacza losowanie. Wybrane wartości pozostają zablokowane przy przerzucie.</p><div class="gahla-grid">
  <label>Tier drużyny<select name="partyTier" data-generator-setting>{{#each (array 1 2 3 4)}}<option value="{{this}}" {{#if (eq ../settings.partyTier this)}}selected{{/if}}>{{this}}</option>{{/each}}</select></label>
  <label>Zablokuj Tier<select name="tier" data-generator-setting><option value="">Losowy</option>{{#each (array "1" "2" "3" "4")}}<option value="{{this}}" {{#if (eq ../settings.tier this)}}selected{{/if}}>{{this}}</option>{{/each}}</select></label>

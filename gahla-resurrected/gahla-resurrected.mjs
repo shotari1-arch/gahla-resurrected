@@ -43,7 +43,7 @@ import { migrateExistingItems } from "./module/item-data.mjs";
 
 const SYSTEM_ID = "gahla-resurrected";
 // Fallback only; the real version is read from system.json in init so the two can never drift.
-let VERSION = "0.12.44-beta";
+let VERSION = "0.13.0-beta";
 const ACTOR_TYPES = ["character", "minion", "standard", "elite", "boss", "bossPart"];
 const ITEM_TYPES = ["weapon", "armor", "talent", "spell", "maneuver", "rune", "powerSource", "equipment"];
 

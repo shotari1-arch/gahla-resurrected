@@ -1,8 +1,9 @@
+import {DialogV2} from "./okna.mjs";
 import {thresholdBands,effectiveThresholds} from './canonical-rules.mjs';
 import { deployEncounter, saveEncounterTemplate, guarded } from "./session-tools.mjs";
 import { captureApplicationScroll, restoreApplicationScroll } from "./ui-state.mjs";
 
-const { ApplicationV2, HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
+const { ApplicationV2, HandlebarsApplicationMixin} = foundry.applications.api;
 
 const SYSTEM_ID="gahla-resurrected";
 const DATA_URL=`systems/${SYSTEM_ID}/data/bestiary_tags.json`;

@@ -1,3 +1,4 @@
+import {DialogV2} from "./okna.mjs";
 import {NS} from './effects-engine.mjs';
 import {requireOwner} from './automation-runtime.mjs';
 
@@ -15,7 +16,7 @@ export function validateSalvo146(shots,points,allocation){
 
 async function chooseSalvo146(shots,points){
   const content=`<div class="gahla"><p>Wspólna pula: <b>${points}</b>. Premie stałe stosujesz raz w całej salwie.</p><label>Premie stałe do pocisku<select name="flatShot">${Array.from({length:shots},(_,i)=>`<option value="${i}">Pocisk ${i+1}</option>`).join('')}</select></label>${Array.from({length:shots},(_,i)=>`<fieldset><legend>Pocisk ${i+1}</legend><label>+k10 (1 pkt)<input type="number" name="dice${i}" value="0" min="0" step="1"></label><label>+Pen. (2 pkt)<input type="number" name="pen${i}" value="0" min="0" step="1"></label><label><input type="checkbox" name="prone${i}"> Powalenie (3 pkt)</label></fieldset>`).join('')}</div>`;
-  const answer=await foundry.applications.api.DialogV2.input({window:{resizable:true,title:'Wielostrzał — podział bonusów'},content,ok:{label:'Rozlicz salwę'}});
+  const answer=await DialogV2.input({window:{resizable:true,title:'Wielostrzał — podział bonusów'},content,ok:{label:'Rozlicz salwę'}});
   if(!answer)return null;
   return validateSalvo146(shots,points,{flatShot:Number(answer.flatShot),hits:Array.from({length:shots},(_,i)=>({damageDice:Number(answer['dice'+i]),penetration:Number(answer['pen'+i]),prone:!!answer['prone'+i]}))});
 }

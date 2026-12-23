@@ -1,3 +1,4 @@
+import {DialogV2} from "./okna.mjs";
 import {openAbilityImport} from './ability-import.mjs';
 import {walletValue} from './wallet-value.mjs';
 import {statusView147} from './status147.mjs';
@@ -48,7 +49,6 @@ import { WOUND_PROFILE_OPTIONS } from "./lingering-wounds.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2, ItemSheetV2 } = foundry.applications.sheets;
-const { DialogV2 } = foundry.applications.api;
 // Full character-sheet names sourced from the canonical Almanach statistics table.
 const STAT_FULL_LABELS=Object.freeze({"zyw":"Żywotność (ŻYW)","sf":"Siła Fizyczna (SF)","zr":"Zręczność (ZR)","sz":"Szybkość (SZ)","per":"Percepcja (PER)","er":"Erudycja (ER)","um":"Umiejętności Magiczne (UM)","og":"Ogłada (OG)","wia":"Wiara (WIA)","bgl":"Biegłość (BGL)"});
 
@@ -393,7 +393,7 @@ export class GahlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2){
     const statData=system.stats ?? {}, base=system.base ?? {};
     const baseRace=base.race ?? {}, basePath=base.lifePath ?? {}, baseRolls=base.rolls ?? {}, baseGrowth=base.growth ?? {}, upgradeCounts=base.statUpgradeCounts ?? {};
     const stats=STAT_KEYS.map(key=>({
-      key,label:STAT_LABELS[key],displayLabel:STAT_FULL_LABELS[key]??STAT_LABELS[key],value:Number(statData[key]??0),race:Number(baseRace[key]??0),path:Number(basePath[key]??0),
+      key,label:STAT_LABELS[key],displayLabel:STAT_FULL_LABELS[key]??STAT_LABELS[key],fullName:(STAT_FULL_LABELS[key]??STAT_LABELS[key]).replace(/ \(.*/,""),value:Number(statData[key]??0),race:Number(baseRace[key]??0),path:Number(basePath[key]??0),
       roll:Number(baseRolls[key]??0),growth:Number(baseGrowth[key]??0),upgrades:Number(upgradeCounts[key]??0)
     }));
     const hasCreationBase=Boolean(system.lifePath) && Object.values(baseRolls).some(v=>Number(v)!==0);
@@ -540,7 +540,7 @@ export class GahlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2){
   static async #sheetTool(_e,t){const key=t.dataset.sheetTool;if(['audit','session','boss','library','npc','encounter'].includes(key)&&!game.user.isGM)return ui.notifications.warn('Narzędzie dostępne tylko MG.');return game.gahla.executeTool(key,this.actor.uuid);}
   static async #useActiveTalent(_e,t){return game.gahla.executeTool('talent',this.actor.uuid,t.dataset.itemId);}
   static async #toggleDarkness(){if(!game.user.isGM)return ui.notifications.warn('Oznaczenie Mroku ustala MG.');await this.actor.setFlag('gahla-resurrected','creatureOfDarkness',!this.actor.flags?.['gahla-resurrected']?.creatureOfDarkness);}
-  static async #rollDerived(_e,t){const stat=t.dataset.stat;let againstCondition="";if(stat==='physicalResistance'&&fullForm119(this.actor)&&formRank119(this.actor,'Zmiennokształtny')>=2){const fd=await foundry.applications.api.DialogV2.input({window:{resizable:true,title:'Zmiennokształtny T2 — kontekst Odporności'},content:'<label>Przeciw czemu?<select name="againstCondition"><option value="">Inny efekt</option><option value="prone">Powalenie — Ułatwienie</option><option value="pushed">Pchnięcie — Ułatwienie</option></select></label>',ok:{label:'Wykonaj test'}});if(!fd)return;againstCondition=fd.againstCondition??"";}await this.actor.rollTest(stat,{label:`Odporność ${stat}`,againstCondition});}
+  static async #rollDerived(_e,t){const stat=t.dataset.stat;let againstCondition="";if(stat==='physicalResistance'&&fullForm119(this.actor)&&formRank119(this.actor,'Zmiennokształtny')>=2){const fd=await DialogV2.input({window:{resizable:true,title:'Zmiennokształtny T2 — kontekst Odporności'},content:'<label>Przeciw czemu?<select name="againstCondition"><option value="">Inny efekt</option><option value="prone">Powalenie — Ułatwienie</option><option value="pushed">Pchnięcie — Ułatwienie</option></select></label>',ok:{label:'Wykonaj test'}});if(!fd)return;againstCondition=fd.againstCondition??"";}await this.actor.rollTest(stat,{label:`Odporność ${stat}`,againstCondition});}
   static async #spendFate(){if(await this.actor.spendFate())ui.notifications.info("Wydano Punkt Losu.");else ui.notifications.warn("Brak Punktów Losu.");}
   static async #adjustFate(_e,t){
     const delta=Number(t.dataset.delta||0);if(!Number.isFinite(delta)||delta===0)return;
@@ -693,7 +693,7 @@ export class GahlaItemSheet extends HandlebarsApplicationMixin(ItemSheetV2){
   static async #approveRisk(){try{await approveRisk122(this.item);await this.render({force:true});}catch(e){ui.notifications.warn(e.message);}}
   static async #processSource(){try{await processSource120(this.item);await this.render({force:true});}catch(e){ui.notifications.warn(e.message);}}
   static async #chooseCraft(){try{await chooseCraft120(this.item);await this.render({force:true});}catch(e){ui.notifications.warn(e.message);}}
-  static async #craftTest(){const p=craftProfile120(this.item);if(!p.craft||!this.item.parent)return ui.notifications.warn('Wybierz fach i umieść talent na postaci.');const fd=await foundry.applications.api.DialogV2.input({window:{resizable:true,title:p.craft+' — test fachu'},content:'<label>Cecha<select name="stat"><option value="sf">SF</option><option value="zr">ZR</option><option value="er">ER</option><option value="um">UM</option><option value="wia">WIA</option></select></label><p>Użyj tylko do zadania z wybranego fachu.</p>',ok:{label:'Rzuć'}});if(fd)await this.item.parent.rollTest(fd.stat,{craft:p.craft,label:p.craft});}
+  static async #craftTest(){const p=craftProfile120(this.item);if(!p.craft||!this.item.parent)return ui.notifications.warn('Wybierz fach i umieść talent na postaci.');const fd=await DialogV2.input({window:{resizable:true,title:p.craft+' — test fachu'},content:'<label>Cecha<select name="stat"><option value="sf">SF</option><option value="zr">ZR</option><option value="er">ER</option><option value="um">UM</option><option value="wia">WIA</option></select></label><p>Użyj tylko do zadania z wybranego fachu.</p>',ok:{label:'Rzuć'}});if(fd)await this.item.parent.rollTest(fd.stat,{craft:p.craft,label:p.craft});}
   static async #configureSource(){await configureSource(this.item);}
   static async #toggleAspect(_e,t){const name=t.dataset.aspect;const current=[...(this.item.system.aspects||[])];const next=current.includes(name)?current.filter(x=>x!==name):[...current,name];await this.item.update({"system.aspects":next});}
   static async #recalculate(){

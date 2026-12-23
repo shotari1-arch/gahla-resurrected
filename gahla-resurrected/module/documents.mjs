@@ -1,3 +1,4 @@
+import {DialogV2} from "./okna.mjs";
 import {isTrigger146,armedTrigger146,armTrigger146,triggerControls146} from './trigger146.mjs';
 import {handsTier136,handsView136,handItem136,held136} from './hands136.mjs';
 import {rollModifierField129,parseRollModifier129} from './roll-dialog129.mjs';
@@ -39,7 +40,6 @@ import { talentAllowedForRace, talentAllowedForArchetype, archetypeTalentTierFor
 import { weaponTrainingBonusPoints } from "./talent-balance.mjs";
 import { inferWoundProfile, profileLabel, resolveLingeringWound } from "./lingering-wounds.mjs";
 
-const { DialogV2 } = foundry.applications.api;
 
 function weaponMetalBonuses(item){
   const metal=String(item?.system?.metal||"").toLowerCase();
@@ -170,11 +170,11 @@ export class GahlaActor extends Actor {
     const s=normalizeTrackerState({...this.system.combat,trackerBoss:this.trackerIsBoss},{reactionMax:this.trackerIsBoss?3:1,currentSegments:this.system.combat.currentSegments});
     const available=effectiveSegments(s),n=Number(cost);
     if(s.longDebt>0||s.longReady||s.done||s.passedThisRound||!Number.isInteger(n)||n<1)return null;
-    const wait=foundry?.applications?.api?.DialogV2?.wait;
+    const wait=DialogV2.wait;
     const actual=s.transferSegments>0?Math.max(2,n-s.transferSegments):n;
     if(typeof wait!=="function"){
-      if(allowConfirmFallback&&typeof foundry?.applications?.api?.DialogV2?.confirm==="function"){
-        const yes=await foundry.applications.api.DialogV2.confirm({window:{resizable:true,title:"Akcja Długa"},content:`<p>Rozpocząć Akcję Długą (${actual} OP)? Efekt rozstrzygnie się po pełnej opłacie segmentów; pozostałe segmenty nowej rundy pozostają do dyspozycji. Bez Reakcji w trakcie trwania Akcji Długiej.</p>`,rejectClose:false});
+      if(allowConfirmFallback&&typeof DialogV2.confirm==="function"){
+        const yes=await DialogV2.confirm({window:{resizable:true,title:"Akcja Długa"},content:`<p>Rozpocząć Akcję Długą (${actual} OP)? Efekt rozstrzygnie się po pełnej opłacie segmentów; pozostałe segmenty nowej rundy pozostają do dyspozycji. Bez Reakcji w trakcie trwania Akcji Długiej.</p>`,rejectClose:false});
         return yes?"long":null;
       }
       return null;
@@ -193,7 +193,7 @@ export class GahlaActor extends Actor {
     const n=Number(cost);
     const actual=s.transferSegments>0?Math.max(2,n-s.transferSegments):n;
     if(s.longDebt>0||s.longReady||s.done||s.passedThisRound||available<=0||!Number.isInteger(n)||n<1||actual<=available) return {offered:false,transferred:false};
-    const confirmFn=foundry?.applications?.api?.DialogV2?.confirm;
+    const confirmFn=DialogV2.confirm;
     if(typeof confirmFn!=="function") return {offered:false,transferred:false};
     const yes=await confirmFn({
       window:{resizable:true,title:"Przeniesienie Akcji"},

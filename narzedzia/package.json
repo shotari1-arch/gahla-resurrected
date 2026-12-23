@@ -1,0 +1,13 @@
+{
+  "name": "gahla-narzedzia",
+  "private": true,
+  "type": "module",
+  "description": "Podgląd interfejsu i silnik symulacji. Nie wchodzi w skład systemu dla Foundry.",
+  "scripts": {
+    "podglad": "node podglad/serwer.mjs"
+  },
+  "devDependencies": {
+    "@fortawesome/fontawesome-free": "6.7.2",
+    "handlebars": "4.7.8"
+  }
+}

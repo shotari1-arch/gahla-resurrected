@@ -57,13 +57,13 @@ Prototypy leżą w `docs/ui/prototypy/`. Zaczyna się od `index.html`. System w 
 - Pierwszy batch (Wycinanka, Kuźnia, Astrolabium, Kodeks): odrzucony, zostaje w commicie `bae4be4`.
 - Drugi batch: Karta najemnika odpada jako za jasna. Popiół i olej oraz Żelazna księga są bazą hybrydy. Kronika krwi zostaje jako klimat tutoriala i lore.
 - Hybryda „Żelazo i popiół” (`5-zelazo-i-popiol.html`): dobry kierunek, ale za kwadratowa.
-- Hybrydy „Pióra” (`6-piora.html`) i „Pociągnięcia” (`7-pociagniecia.html`): te same ekrany i liczby, inne kształty. Czekają na wybór.
+- Hybrydy „Pióra” (`6-piora.html`) i „Pociągnięcia” (`7-pociagniecia.html`): te same ekrany i liczby, inne kształty. Wybrane: Pióra (U1).
 
 ## Do decyzji właściciela
 
 | Nr | Pytanie | Moja propozycja |
 |---|---|---|
-| U1 | Który kształt hybrydy wdrożyć: Pióra czy Pociągnięcia? | Pióra, bo biorą formę z feniksa. Tutorial w klimacie Kroniki krwi |
+| U1 | Kształt hybrydy | Wybrane: Pióra, jako wersja robocza. Wdrożone w systemie 0.13.0-beta, dopieszczenie i tutorial w klimacie Kroniki krwi na końcu projektu |
 | U2 | Czy szansa trafienia ma być widoczna przed atakiem i przed Reakcją? Prototypy ją pokazują | Tak, z wyłącznikiem dla MG |
 | U3 | Czy licznik inicjatywy ma być oknem tylko dla MG? Dziś otwiera go też gracz i może rozliczać własną postać | Tak. Na karcie gracza zostaje Transfer segmentów |
 | U4 | Czy gracz ma móc wstawić na kartę własny portret? Hybrydy nie mają na niego miejsca | Nie na karcie. Portret i token zostają w ustawieniach Foundry |
@@ -86,4 +86,8 @@ Prototypy leżą w `docs/ui/prototypy/`. Zaczyna się od `index.html`. System w 
 | D10 | Usunąłem pliki pierwszego batcha, żeby nie mieszały się z nowymi | `git checkout bae4be4 -- docs/ui/prototypy` |
 | D11 | Feniks jest znakiem systemu. Przerysowałem go na wektor `docs/ui/logo/feniks.svg`, oryginał leży obok | Podmienić plik wektorowy |
 | D12 | Hybrydy nie mają ilustracji, rycin, portretów, run ani ikon. Klimat robią krój pisma, żelazo, farba i feniks. Tekstury są wygenerowane | Nie dotyczy |
-| D13 | Karta w prototypach 6 i 7 ma osiem zakładek i zawartość z `character-sheet.hbs`. Kolejność i segmenty są tylko w osobnym oknie licznika. „Edycja NPC”, menu narzędzi, drzewko talentów oraz kreatory manewrów i magii nie mają prototypu | Dostaną styl przy wdrożeniu |
+| D13 | Karta w prototypach 6 i 7 ma osiem zakładek i zawartość z `character-sheet.hbs`. Kolejność i segmenty są tylko w osobnym oknie licznika. „Edycja NPC”, menu narzędzi, drzewko talentów oraz kreatory manewrów i magii nie mają prototypu | Dostały styl przy wdrożeniu |
+| D14 | Styl jest w jednym nowym arkuszu `styles/gahla.css`, a stare dwa arkusze zniknęły. Układ okien narzędzi został, zmienił się wygląd | `git checkout bae4be4 -- gahla-resurrected/styles gahla-resurrected/templates gahla-resurrected/system.json` |
+| D15 | Karta nie pokazuje portretu; zmiana awatara jest w menu Narzędzia (U4) | Dodać obraz w `character-sheet.hbs` |
+| D16 | Wydania 0.13.0-beta nie ma jeszcze w GitHub Releases, a adres pobierania w `system.json` już na nie wskazuje | Opublikować wydanie po akceptacji |
+| D17 | Wygląd sprawdzony w przeglądarce na prawdziwym kodzie systemu i atrapie Foundry, nie w samym Foundry | Obejrzeć kartę, atak, czar i tracker w Foundry V14 |

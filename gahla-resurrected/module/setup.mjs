@@ -1,3 +1,4 @@
+import {DialogV2} from "./okna.mjs";
 import {exportPlayerCore147} from './player-core147.mjs';
 import {canonicalTalentName} from './canon-names.mjs';
 import { WEAPONS, ARMORS, SHIELDS, ALL_TALENTS, ELEMENTS, SPELL_ASPECTS, MANEUVER_ASPECTS, DEITY_TALENTS, RUNE_TYPES, METALS } from "./content.mjs";
@@ -5,7 +6,7 @@ import { GahlaCharacterCreator } from "./creator.mjs";
 import { captureApplicationScroll, restoreApplicationScroll } from "./ui-state.mjs";
 import { openStudioInbox, openGmStudioWeb, checkStudioPending, checkSystemUpdate, pinToolMacro } from "./web-studio-sync.mjs";
 
-const { ApplicationV2, HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
+const { ApplicationV2, HandlebarsApplicationMixin} = foundry.applications.api;
 
 export class GahlaSetupApp extends HandlebarsApplicationMixin(ApplicationV2){
   static DEFAULT_OPTIONS={classes:["gahla","gahla-tool120","gahla-setup"],tag:"form",form:{handler:GahlaSetupApp.#submit,closeOnSubmit:false},position:{width:820,height:700},window:{resizable:true,title:"Gahla Resurrected — Narzędzia",icon:"fas fa-toolbox"},actions:{exportPlayerCore:GahlaSetupApp.#exportPlayerCore,custom137:GahlaSetupApp.#custom137,magicItems:GahlaSetupApp.#magicItems,creator:GahlaSetupApp.#creator,tracker:GahlaSetupApp.#tracker,builder:GahlaSetupApp.#builder,encounter:GahlaSetupApp.#encounter,seed:GahlaSetupApp.#seed,updateFate:GahlaSetupApp.#updateFate,studioInbox:GahlaSetupApp.#studioInbox,openGmStudio:GahlaSetupApp.#openGmStudio,checkStudioUpdates:GahlaSetupApp.#checkStudioUpdates,checkSystemUpdate:GahlaSetupApp.#checkSystemUpdate,inboxToHotbar:GahlaSetupApp.#inboxToHotbar,setupToHotbar:GahlaSetupApp.#setupToHotbar}};

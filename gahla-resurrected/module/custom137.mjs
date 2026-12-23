@@ -1,10 +1,11 @@
+import {DialogV2} from "./okna.mjs";
 import {NS,itemsOf,TALENT_RULES,ruleValue,conditionLevel} from './effects-engine.mjs';
 import {ALL_TALENTS,CONDITIONS} from './rules.mjs';
 import {rankData,rankSteps} from './talent-ranks.mjs';
 import {requireGM,serial} from './automation-runtime.mjs';
 import {talentErrors} from './automation-rules.mjs';
 import {captureApplicationScroll,restoreApplicationScroll} from './ui-state.mjs';
-const {ApplicationV2,HandlebarsApplicationMixin,DialogV2}=foundry.applications.api;
+const {ApplicationV2,HandlebarsApplicationMixin}=foundry.applications.api;
 export const GROUPS137=[
  ['Cechy',{sf:'SF',zr:'ZR',per:'PER',er:'ER',um:'UM',wia:'WIA',og:'OG',zyw:'ŻYW',bgl:'BGŁ'}],
  ['Obrona i zasoby',{defense:'Obrona',speed:'SZ',auraMax:'Maksymalna Aura',physicalResistance:'Odporność Fizyczna',mentalResistance:'Odporność Psychiczna',magicalResistance:'Odporność Magiczna',spiritualResistance:'Odporność Duchowa',threshold:'Wszystkie Progi I / II'}],

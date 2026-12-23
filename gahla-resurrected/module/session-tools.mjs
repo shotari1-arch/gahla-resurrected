@@ -1,3 +1,4 @@
+import {DialogV2} from "./okna.mjs";
 import {captureApplicationScroll,restoreApplicationScroll} from './ui-state.mjs';
 import {currentRank,rankCost,rankStep} from './talent-ranks.mjs';
 import { awardOptionalFateXP } from './canonical-runtime.mjs';
@@ -7,7 +8,7 @@ import { NS, itemsOf, resourceState, activeRule, conditionLevel } from "./effect
 import { growthOffer, auditBuild, aggregateLog, talentErrors } from "./automation-rules.mjs";
 import { requireOwner, requireGM, serial, activateTalent, buyGrowth, purchaseTalent, resetResources, automation } from "./automation-runtime.mjs";
 import { ALL_TALENTS, CONDITIONS, randomUniform } from "./rules.mjs";
-const {ApplicationV2,HandlebarsApplicationMixin,DialogV2}=foundry.applications.api;
+const {ApplicationV2,HandlebarsApplicationMixin}=foundry.applications.api;
 const esc=s=>foundry.utils.escapeHTML(String(s??""));
 export async function deployEncounter(entries,partyIds=[],{name="Starcie Gahla",start=false}={}){
   requireGM();if(!Array.isArray(entries)||!entries.length)throw Error("Starcie jest puste.");

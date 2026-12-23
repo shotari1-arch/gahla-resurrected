@@ -1,3 +1,14 @@
+# Gahla Resurrected 0.13.0-beta — nowy wygląd „Pióra”
+
+- Nowy wygląd wszystkich okien: karta postaci, przedmioty, kreatory, drzewko talentów, tracker, generatory, okna dialogowe i karty na czacie.
+- Karta postaci: feniks wypala się od skrzydeł w dół wraz z Ranami (albo utratą HP), Rany, Bariera, Obrona, Szybkość, Biegłość, Aura i Los są zawsze widoczne z boku. Układ zakładek bez zmian.
+- Progi obrażeń w jednej tabeli dla obrażeń fizycznych, magicznych i duchowych; wzory w rozwinięciu. Test cechy uruchamia kliknięcie całej cechy.
+- Zmiana awatara przeniesiona do menu Narzędzia.
+- Jeden arkusz stylów zamiast dwóch: 57 KB zamiast 117 KB. Wygląd nie zależy od jasnego lub ciemnego motywu Foundry i dopasowuje się do szerokości okna.
+- Zasady, dane postaci i makra pozostają bez zmian.
+
+---
+
 # Gahla Resurrected 0.12.44-beta — Strefa MG w Gahla Web Studio (Etap 2)
 
 - Dodano przycisk „Otwórz Strefę MG (WWW)” w Narzędziach MG i Skrzynce Web Studio (auto-synchronizacja składu drużyny graczy do chmury).

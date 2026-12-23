@@ -1,7 +1,7 @@
+import {DialogV2} from "./okna.mjs";
 import {parseAbilityExport,prepareAbilityImport,equippedAbilityWeapons} from "./ability-import-core.mjs";
 import {saveAuraManeuver119} from "./talent-aura119.mjs";
 
-const DialogV2=()=>foundry.applications.api.DialogV2;
 const esc=value=>foundry.utils.escapeHTML(String(value??""));
 const n=value=>Number(value||0);
 const fail=message=>{throw Error(message);};
@@ -12,7 +12,7 @@ async function chooseEquippedWeapon(actor,parsed){
   const hint=String(parsed.state.w_name||"").toLocaleLowerCase("pl");
   const preferred=weapons.find(w=>w.id===parsed.state.weaponId)||weapons.find(w=>w.name.toLocaleLowerCase("pl")===hint)||weapons[0];
   const options=weapons.map(w=>'<option value="'+esc(w.id)+'"'+(w.id===preferred.id?' selected':'')+'>'+esc(w.name)+' · '+esc(w.system?.damage)+' · '+esc(w.system?.delay)+' OP</option>').join("");
-  const selected=await DialogV2().input({
+  const selected=await DialogV2.input({
     window:{title:"Gahla — dopasuj broń manewru",resizable:true},
     content:'<p>Manewr jest nakładką na atak. Wybierz wyposażoną broń tej postaci; nie korzystamy z ID broni zewnętrznego kreatora.</p><label>Broń postaci<select name="weaponId" style="width:100%;margin-top:8px">'+options+'</select></label>',
     ok:{label:"Sprawdź manewr"}
@@ -55,7 +55,7 @@ export async function importAbilityFromText(actor,text,{fileName="zdolnosc.json"
   if(parsed.type==="maneuver"&&!weapon)return {cancelled:true};
   const prepared=prepareAbilityImport(parsed,actor,{weapon});
   const duplicate=Array.from(actor.items?.contents??actor.items??[]).some(i=>i.type===parsed.type&&i.name.toLocaleLowerCase("pl")===prepared.data.name.toLocaleLowerCase("pl"));
-  const confirmed=await DialogV2().confirm({
+  const confirmed=await DialogV2.confirm({
     window:{title:"Gahla — potwierdzenie importu",resizable:true},
     content:previewBody(actor,prepared,duplicate),
     yes:{label:"Importuj jako nową zdolność"},

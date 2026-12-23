@@ -1,3 +1,4 @@
+import {DialogV2} from "./okna.mjs";
 import {calculateActorAbility} from './ability-automation.mjs';
 import {customRiskSignature122} from './spell-costs122.mjs';
 const NS='gahla-resurrected';
@@ -12,7 +13,7 @@ export async function approveRisk122(item){
  if(!game.user.isGM)throw Error('Akceptację własnego Ryzyka nadaje tylko MG.');
  const state=readSpellState122(item);if(!state||!Number(state.risks?.r_custom_cost))throw Error('Brak własnego Ryzyka.');
  if(!String(state.risks.r_custom_desc??'').trim())throw Error('Najpierw zapisz opis własnego Ryzyka w kreatorze.');
- const yes=await foundry.applications.api.DialogV2.confirm({window:{resizable:true,title:'Akceptacja własnego Ryzyka'},content:'<p>'+foundry.utils.escapeHTML(state.risks.r_custom_desc)+'</p><p>Redukcja: '+Number(state.risks.r_custom_cost)+'. Zatwierdzić?</p>'});
+ const yes=await DialogV2.confirm({window:{resizable:true,title:'Akceptacja własnego Ryzyka'},content:'<p>'+foundry.utils.escapeHTML(state.risks.r_custom_desc)+'</p><p>Redukcja: '+Number(state.risks.r_custom_cost)+'. Zatwierdzić?</p>'});
  if(yes)await item.update({['flags.'+NS+'.customRiskApproval122']:customRiskSignature122(state)});
 }
 export function registerSpell122(){

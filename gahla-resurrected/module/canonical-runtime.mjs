@@ -1,9 +1,10 @@
+import {DialogV2} from "./okna.mjs";
 import {handsTier136,handItem136} from './hands136.mjs';
 import {handsDialog136} from './hands-runtime136.mjs';
 import {accessWeapon120} from './weapon-access120.mjs';
 import { NS, itemsOf } from './effects-engine.mjs';
 import { preparationErrors, powerSourceProfile, elementKey, spellDamageType } from './canonical-rules.mjs';
-const dialog=()=>foundry.applications.api.DialogV2;
+const dialog=()=>DialogV2;
 const own=doc=>{if(!doc?.isOwner&&!game.user.isGM)throw Error('Brak uprawnień.');};
 export async function togglePreparationPlan(item){
  const actor=item.parent;if(!actor||!['spell','maneuver'].includes(item.type))return;own(actor);

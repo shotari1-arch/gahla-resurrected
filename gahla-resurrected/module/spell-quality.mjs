@@ -1,3 +1,4 @@
+import {DialogV2} from "./okna.mjs";
 import {conditionKeys122,NATURAL_END122} from './spell-costs122.mjs';
 import { calculateActorAbility, EXTRA_ASPECTS } from './ability-automation.mjs';
 import { serial, activateTalent } from './automation-runtime.mjs';
@@ -26,7 +27,7 @@ export async function allocateSpellQuality(state,actor,points){
  let current=structuredClone(state),left=points;const spent=[];
  while(left>0){
   const choices=qualityChoices(current,actor,left);if(!choices.length)break;
-  const fd=await foundry.applications.api.DialogV2.input({window:{resizable:true,title:'Jakość czaru — '+left+' pkt'},content:'<p>Wzmacniaj istniejące aspekty. OP pozostaje bez zmian.</p><select name="choice"><option value="">Zakończ</option>'+choices.map((c,i)=>'<option value="'+i+'">'+foundry.utils.escapeHTML(c.label)+' +1 ('+c.cost+' pkt)</option>').join('')+'</select>',ok:{label:'Wybierz'}});
+  const fd=await DialogV2.input({window:{resizable:true,title:'Jakość czaru — '+left+' pkt'},content:'<p>Wzmacniaj istniejące aspekty. OP pozostaje bez zmian.</p><select name="choice"><option value="">Zakończ</option>'+choices.map((c,i)=>'<option value="'+i+'">'+foundry.utils.escapeHTML(c.label)+' +1 ('+c.cost+' pkt)</option>').join('')+'</select>',ok:{label:'Wybierz'}});
   if(!fd||fd.choice==='')break;const choice=choices[Number(fd.choice)];if(!choice)break;
   current=choice.next;left-=choice.cost;spent.push(choice.label+' +1');
  }
@@ -65,7 +66,7 @@ export async function handleSpellCondition(button){
  const natural=itemsOf(target).find(i=>i.name==='Naturalna Obrona'&&i.system.learned&&Number(i.system.level)>=4);
  const eligible=natural&&resist==='physical'&&game.combat?.started&&(cast.mode==='weapon'||parseDiceFormula(cast.system?.damage).count>0)&&resourceState(target,natural)?.remaining>0;
  let roll,result;
- if(eligible&&await foundry.applications.api.DialogV2.confirm?.({window:{resizable:true,title:'Naturalna Obrona T4'},content:'<p>Użyć raz na rundę Ułatwienia do tego testu Odporności Fizycznej przeciw stanowi po otrzymanym trafieniu?</p>'})){
+ if(eligible&&await DialogV2.confirm?.({window:{resizable:true,title:'Naturalna Obrona T4'},content:'<p>Użyć raz na rundę Ułatwienia do tego testu Odporności Fizycznej przeciw stanowi po otrzymanym trafieniu?</p>'})){
   result=await activateTalent(target,natural.id);if(!result)return false;roll={final:result.roll};
  }else{roll=rollD100();result=key==='hasted'?{success:false}:evaluateTest(roll.final,threshold);}
  await target.setFlag(NS,'spellEffects',{...target.flags?.[NS]?.spellEffects,[id]:true});
