@@ -56,21 +56,22 @@ Prototypy leżą w `docs/ui/prototypy/`. Zaczyna się od `index.html`. System w 
 
 - Pierwszy batch (Wycinanka, Kuźnia, Astrolabium, Kodeks): odrzucony, zostaje w commicie `bae4be4`.
 - Drugi batch: Karta najemnika odpada jako za jasna. Popiół i olej oraz Żelazna księga są bazą hybrydy. Kronika krwi zostaje jako klimat tutoriala i lore.
-- Hybryda „Żelazo i popiół” (`5-zelazo-i-popiol.html`): czeka na decyzję.
+- Hybryda „Żelazo i popiół” (`5-zelazo-i-popiol.html`): dobry kierunek, ale za kwadratowa.
+- Hybrydy „Pióra” (`6-piora.html`) i „Pociągnięcia” (`7-pociagniecia.html`): te same ekrany i liczby, inne kształty. Czekają na wybór.
 
 ## Do decyzji właściciela
 
 | Nr | Pytanie | Moja propozycja |
 |---|---|---|
-| U1 | Czy wdrożyć hybrydę „Żelazo i popiół”? | Tak, a tutorial w klimacie Kroniki krwi |
+| U1 | Który kształt hybrydy wdrożyć: Pióra czy Pociągnięcia? | Pióra, bo biorą formę z feniksa. Tutorial w klimacie Kroniki krwi |
 | U2 | Czy szansa trafienia ma być widoczna przed atakiem i przed Reakcją? Prototypy ją pokazują | Tak, z wyłącznikiem dla MG |
 | U3 | Czy gracz ma widzieć Rany, HP i wolne segmenty przeciwników? Prototypy je pokazują | Segmenty tak, Rany i HP według ustawienia MG |
-| U4 | Czy gracz ma móc wstawić na kartę własny portret? Hybryda nie ma na niego miejsca | Nie na karcie. Portret i token zostają w ustawieniach Foundry |
+| U4 | Czy gracz ma móc wstawić na kartę własny portret? Hybrydy nie mają na niego miejsca | Nie na karcie. Portret i token zostają w ustawieniach Foundry |
 
 ## Dla współtwórcy: tylko oznaczone
 
 - **U5.** Radko, Herszt i Zbój, zdania kroniki oraz zdania o feniksie na końcu walki to treści zastępcze. Nie trafią do systemu bez zgody współtwórcy.
-- **U6.** W hybrydzie feniks gaśnie razem z Żywotnością, a po śmierci bohatera zostaje popiół. Czy to pasuje do znaczenia feniksa w świecie, skoro feniks zwykle się odradza?
+- **U6.** W hybrydach feniks gaśnie razem z Żywotnością, a po śmierci bohatera zostaje popiół. Czy to pasuje do znaczenia feniksa w świecie, skoro feniks zwykle się odradza?
 - **U7.** Tutorial ma mieć klimat Kroniki krwi, a jej ryciny nie przedstawiają świata Gahli. Czy mogą zostać w tutorialu?
 
 ## Decyzje, które podjąłem
@@ -82,4 +83,4 @@ Prototypy leżą w `docs/ui/prototypy/`. Zaczyna się od `index.html`. System w 
 | D9 | Kroje, ryciny, obrazy i ikony mają otwarte licencje. Spis jest w `docs/ui/prototypy/LICENCJE.txt` | Usunąć `fonts/` i `obrazy/` |
 | D10 | Usunąłem pliki pierwszego batcha, żeby nie mieszały się z nowymi | `git checkout bae4be4 -- docs/ui/prototypy` |
 | D11 | Feniks jest znakiem systemu. Przerysowałem go na wektor `docs/ui/logo/feniks.svg`, oryginał leży obok | Podmienić plik wektorowy |
-| D12 | Hybryda nie ma ilustracji, rycin, portretów, run ani ikon. Klimat robią krój pisma, żelazo, farba i feniks. Tekstury są wygenerowane | Nie dotyczy |
+| D12 | Hybrydy nie mają ilustracji, rycin, portretów, run ani ikon. Klimat robią krój pisma, żelazo, farba i feniks. Tekstury są wygenerowane | Nie dotyczy |

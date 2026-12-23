@@ -18,7 +18,7 @@ wiedzmy: William Holbrook Beard, Lightning Struck a Flock of Witches
 zmierzch: Edward Mitchell Bannister, Untitled (sunset with quarter moon and farmhouse), 1883
 pozoga: James Hamilton, Burning Oil Well at Night
 ZNAK (feniks): własność Gahla Resurrected, nie jest objęty otwartą licencją.
-Papier, pieczęć, żelazo, krew, grunt, krew-farba i zar: tekstury wygenerowane na potrzeby prototypów.
+Papier, pieczęć, żelazo, krew, grunt, krew-farba, zar i pliki p-*: tekstury wygenerowane na potrzeby prototypów.
 
 IKONY (lib/ikony.js): game-icons.net, CC BY 3.0.
 
