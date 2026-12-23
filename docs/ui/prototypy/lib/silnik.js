@@ -22,13 +22,13 @@ function postac({species,archetype,lifePath,sex='K',rolls,name,bron}){
   obrona:a.defense+ceil10(s.zr)+5,pancerz:{head:0,leftArm:1,rightArm:1,body:1,leftLeg:1,rightLeg:1},zbroja:'Lekka Zbroja',
   bron:DANE.bronie.find(b=>b.name===bron),progi:{min:Math.ceil(s.zyw/2),i:2*s.zyw+pas,ii:3*s.zyw+pas},passive:pas,bonus:0,rany:0,zycie:s.zyw};
 }
-const WZOR={species:'human',archetype:'wojownik',lifePath:'Błędny Rycerz',sex:'K',rolls:{zyw:2,sf:5,zr:6,per:7,er:4,um:3,og:8,wia:6},name:'Bronka',bron:'Długi Miecz'};
+const WZOR={species:'human',archetype:'wojownik',lifePath:'Błędny Rycerz',sex:'M',rolls:{zyw:2,sf:5,zr:6,per:7,er:4,um:3,og:8,wia:6},name:'Radko',bron:'Długi Miecz'};
 const wrogowie=()=>[
  {id:'herszt',name:'Herszt',kogo:'Herszta',opis:'Elita',wrog:true,s:{sz:8,bgl:100,zr:40,per:45,zyw:5},obrona:40,pancerz:{},bron:{name:'Topór',damage:'5k10',op:6,pen:0,traits:[]},progi:{min:3,i:11,ii:16},passive:0,bonus:1,rany:0,zycie:5},
  {id:'zboj',name:'Zbój',kogo:'Zbója',opis:'Płotka',wrog:true,s:{sz:8,bgl:80,zr:20,per:25,zyw:3},obrona:20,pancerz:{},bron:{name:'Pałka',damage:'3k10',op:5,pen:0,traits:[]},hp:15,hpMax:15}];
 
 const G={ekran:'postac',hero:postac(WZOR),sel:{cel:'herszt',tryb:'zwykly',silny:false,celny:false,miejsce:''},runda:1,log:[],wynik:null,czeka:null,koniec:'',nr:0,
- tw:{krok:0,species:'human',archetype:'wojownik',lifePath:'Błędny Rycerz',sex:'K',rolls:null,name:'',bron:'Długi Miecz'}};
+ tw:{krok:0,species:'human',archetype:'wojownik',lifePath:'Błędny Rycerz',sex:'M',rolls:null,name:'',bron:'Długi Miecz'}};
 
 const zywy=u=>u.hpMax?u.hp>0:u.rany<u.zycie;
 const wolne=u=>effectiveSegments(u.t);
