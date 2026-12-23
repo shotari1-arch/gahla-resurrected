@@ -1,6 +1,6 @@
 # Niepewności i pytania do weryfikacji
 
-Etap 1. Numery K, W, S i N odsyłają do `docs/audyt/AUDYT-ETAP-1.md`. Mechaniki nie zmieniałem w żadnym punkcie.
+Etapy 1–3. Numery K, W, S i N odsyłają do `docs/audyt/AUDYT-ETAP-1.md`. Mechaniki nie zmieniałem w żadnym punkcie.
 
 ## Najpierw: czego potrzebuję
 
@@ -91,3 +91,37 @@ Prototypy leżą w `docs/ui/prototypy/`. Zaczyna się od `index.html`. System w 
 | D15 | Karta nie pokazuje portretu; zmiana awatara jest w menu Narzędzia (U4) | Dodać obraz w `character-sheet.hbs` |
 | D16 | Wydania 0.13.0-beta nie ma jeszcze w GitHub Releases, a adres pobierania w `system.json` już na nie wskazuje | Opublikować wydanie po akceptacji |
 | D17 | Wygląd sprawdzony w przeglądarce na prawdziwym kodzie systemu i atrapie Foundry, nie w samym Foundry | Obejrzeć kartę, atak, czar i tracker w Foundry V14 |
+
+# Etap 3: testy i symulacje
+
+Wyniki i uzasadnienia są w `docs/symulacje/RAPORT.md`, narzędzia w `narzedzia/`. Żadna zasada w systemie nie została zmieniona.
+
+## Do decyzji właściciela
+
+| Nr | Pytanie | Moja propozycja | Stan teraz |
+|---|---|---|---|
+| P21 | Wojownik wygrywa 93% walk na 1. poziomie i 51% na 11., bo przeciwnikom ZR rośnie o 5 co poziom i parują na 90–95. Czy to zamierzone? | Ograniczyć wzrost ZR przeciwników do 2 co poziom i sprawdzić symulacją | Bez zmian |
+| P22 | Broń Wojownika zadaje tyle samo na 1. i 11. poziomie, a HP Żołnierza rośnie z 30 do 130. Czy obrażenia mają rosnąć? | +1k10 do broni na Tierach 2, 3 i 4, jeśli sam P21 nie wystarczy | Bez zmian |
+| P23 | Czy Bestia ma być tak mocna? Sama pokonuje około 5 Żołnierzy, inne klasy niecałych 3 | Zmniejszyć mnożnik cech pełnej formy z 1,5 do 1,25 | Bez zmian |
+| P24 | Półmag i Kapłan na 1. poziomie wygrywają 32% i 26%. Czy mają być aż tak zależni od drużyny? | Dać im na start +10 do rzucania albo jeden tańszy czar | Bez zmian |
+| P25 | Vampirs w dzień ma połowę cech i wygrywa 5–51% walk, a w nocy 95–100%. Czy kara ma być tak duża? | Mnożnik dzienny 0,75 zamiast 0,5 | Bez zmian |
+| P26 | Etykiety trudności straszą na wyrost przy grupach i uspokajają przy Bossach. Zmienić skalę? | Tak: „Śmiertelne” od stosunku około 2,5, a mnożnik Bossa z 4 na 7. Najpierw decyzja o P21, bo zmieni wyniki | Bez zmian |
+| P27 | 19 talentów bojowych nie ma reguły w kodzie (lista w raporcie, rozszerza K2 audytu). Zaprogramować, oznaczyć przy zakupie czy usunąć? | Najpierw te z gotowymi liczbami: Rozmach Olbrzyma, Uderzenie Tarczą, Grad Strzał. Resztę oznaczyć przy zakupie | Bez zmian |
+| P28 | Kolejne rangi Umiejętności Magicznych i Modlitwy nic nie dają, bo limit kosztu wynika z Tieru. Co ma ograniczać czar? | Ranga talentu, tak jak w jego opisie | Limit z Tieru |
+| P29 | Ile EXP dostaje się średnio na poziom? System tego nie mówi | Symulacja przyjmuje 200. Zmiana to jedna liczba w `narzedzia/silnik/bohaterowie.mjs` | Założenie |
+| P30 | Czary ignorują Obronę, BGŁ i Reakcje celu. Czy tak ma zostać? | Tak, dopóki magowie są słabi na niskich poziomach | Bez zmian |
+| P31 | Kreator zakłada naraz broń dwuręczną i drugą broń. Czy ma zostawić tylko dwuręczną? | Tak | Bez zmian |
+
+## Dla współtwórcy: tylko oznaczone
+
+- **U10.** Vampirs i Therianin zaczynają grę w słabszej postaci: w dzień i w formie ludzkiej. Czy tak ma wyglądać ich pierwsza scena?
+- **U11.** Pionier to Krasnolud Półmag z najniższym UM ze wszystkich Ścieżek Półmaga i wygrywa 4% walk. Czy ma być świadomie „magiem bez magii”?
+
+## Decyzje, które podjąłem
+
+| Nr | Decyzja | Jak cofnąć |
+|---|---|---|
+| D18 | Silnik uruchamia prawdziwy kod systemu na atrapie Foundry, zamiast liczyć zasady drugi raz | Nie dotyczy |
+| D19 | Wyniki surowe leżą w repozytorium (około 1 MB), żeby po zmianie zasady było z czym porównać | Usunąć `docs/symulacje/wyniki/` |
+| D20 | Bohater odpada, gdy ma tyle Ran, ile ŻYW, a walka bez zwycięzcy kończy się po 25 rundach | Limit `rundy` w `narzedzia/silnik/walka.mjs` |
+| D21 | Boty nie używają Punktów Losu, Sekwencji, dwóch broni ani tagów przeciwników | Rozbudować `narzedzia/silnik/walka.mjs` |

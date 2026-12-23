@@ -14,11 +14,13 @@ let licznikId=0;
 /** Identyfikatory są kolejne, nie losowe: ta sama symulacja daje ten sam przebieg. */
 function randomID(n=16){let x=++licznikId,s='';while(s.length<n){s=ZNAKI[x%62]+s;x=Math.floor(x/62);}return s;}
 const jestObiektem=v=>v!==null&&typeof v==='object'&&(Object.getPrototypeOf(v)===Object.prototype||Object.getPrototypeOf(v)===null);
-const kopia=v=>v===null||typeof v!=='object'?v:structuredClone(v);
+function kopia(v){if(v===null||typeof v!=='object')return v;if(Array.isArray(v))return v.map(kopia);if(!jestObiektem(v))return structuredClone(v);const w={};for(const k in v)w[k]=kopia(v[k]);return w;}
 function getProperty(o,k){if(!k)return undefined;let v=o;for(const p of String(k).split('.')){if(v==null)return undefined;v=v[p];}return v;}
 function setProperty(o,k,w){const c=String(k).split('.'),l=c.pop();let v=o;for(const p of c){if(!jestObiektem(v[p]))v[p]={};v=v[p];}const z=v[l]!==w;v[l]=w;return z;}
 function expandObject(o){const w={};for(const[k,v]of Object.entries(o)){const x=jestObiektem(v)?expandObject(v):v;const stare=getProperty(w,k);if(jestObiektem(stare)&&jestObiektem(x))mergeObject(stare,x);else setProperty(w,k,x);}return w;}
 function mergeObject(a,b){for(const[k,v]of Object.entries(b)){if(k.startsWith('-=')){delete a[k.slice(2)];continue;}if(jestObiektem(v)&&jestObiektem(a[k]))mergeObject(a[k],v);else a[k]=jestObiektem(v)?mergeObject({},v):kopia(v);}return a;}
+/** Jak mergeObject, ale zmienione gałęzie dostają nowe obiekty, a stare odwołania nie widzą zmian. */
+function dopisz(a,b){const w=jestObiektem(a)?{...a}:{};for(const[k,v]of Object.entries(b)){if(k.startsWith('-=')){delete w[k.slice(2)];continue;}w[k]=jestObiektem(v)?dopisz(w[k],v):kopia(v);}return w;}
 function flattenObject(o,p=''){const w={};for(const[k,v]of Object.entries(o??{})){const s=p?p+'.'+k:k;if(jestObiektem(v)&&Object.keys(v).length)Object.assign(w,flattenObject(v,s));else w[s]=v;}return w;}
 const escapeHTML=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#x27;'})[c]);
 
@@ -40,6 +42,8 @@ class Pole{
   constructor(o={}){this.o=o;this.persisted=o.persisted!==false;}
   poczatek(){const i=this.o.initial;return typeof i==='function'?i():kopia(i);}
   czysc(v){return v===undefined?this.poczatek():v;}
+  /** Odczyt danych, które zapis już oczyścił. */
+  wczytaj(v){return this.persisted&&v!==undefined?kopia(v):this.czysc(undefined);}
 }
 class NumberField extends Pole{
   czysc(v){if(v===undefined||v===null||v==='')return v===null&&this.o.nullable?null:(this.poczatek()??null);
@@ -52,8 +56,9 @@ class ArrayField extends Pole{constructor(e,o={}){super(o);this.e=e;}
   czysc(v){if(v===undefined)v=this.poczatek()??[];if(!Array.isArray(v))v=jestObiektem(v)?Object.values(v):[v];return v.map(x=>this.e.czysc(x));}}
 class ObjectField extends Pole{czysc(v){return v===undefined?(this.poczatek()??{}):kopia(v);}}
 class SchemaField extends Pole{
-  constructor(p,o={}){super(o);this.p=Object.entries(p);}
+  constructor(p,o={}){super(o);this.p=Object.entries(p);this.klucze=new Set(Object.keys(p));}
   czysc(v){const w={};for(const[k,f]of this.p)w[k]=f.czysc(f.persisted?v?.[k]:undefined);return w;}
+  wczytaj(v){if(!this.persisted||v===undefined)return this.czysc(undefined);const w={};for(const[k,f]of this.p)w[k]=f.wczytaj(v[k]);return w;}
 }
 const fields={DataField:Pole,NumberField,BooleanField,StringField,ArrayField,SetField:ArrayField,ObjectField,SchemaField,HTMLField:StringField,FilePathField:StringField};
 
@@ -63,7 +68,7 @@ class TypeDataModel{
   static get schema(){let s=schematy.get(this);if(!s)schematy.set(this,s=new SchemaField(this.defineSchema()));return s;}
   constructor(dane={},{parent=null}={}){
     Object.defineProperty(this,'parent',{value:parent,enumerable:false});
-    Object.assign(this,new.target.schema.czysc(dane));
+    for(const[k,f]of new.target.schema.p)this[k]=f.wczytaj(dane?.[k]);
   }
   toObject(){const w={};for(const[k,v]of Object.entries(this))w[k]=kopia(v);return w;}
   prepareBaseData(){}
@@ -120,7 +125,8 @@ class Dokument{
   getFlag(n,k){return getProperty(this.flags?.[n],k);}
   setFlag(n,k,v){return this.update({[`flags.${n}.${k}`]:v});}
   unsetFlag(n,k){const c=k.split('.'),l=c.pop();return this.update({[['flags',n,...c,'-='+l].join('.')]:null});}
-  updateSource(z){const e=expandObject(z);mergeObject(this._source,e);if(e.system&&this._Model)this._source.system=trwale(this._Model,this._source.system);this._zabrudz();return e;}
+  // Foundry odtwarza flagi po każdej zmianie, więc wcześniej pobrany obiekt flag zostaje stary.
+  updateSource(z){const e=expandObject(z),{flags,...r}=e;mergeObject(this._source,r);if(flags)this._source.flags=dopisz(this._source.flags,flags);if(e.system&&this._Model)trwale(this._Model,this._source.system,e.system);this._zabrudz();return e;}
   async update(z={},opcje={}){
     if(Object.keys(z).length===0)return this;
     const zmiany=expandObject(z);
@@ -154,7 +160,9 @@ class Dokument{
   }
   get sheet(){if(!this._arkusz)Object.defineProperty(this,'_arkusz',{value:zrobArkusz(this),writable:true,enumerable:false});return this._arkusz;}
 }
-function trwale(M,sys){const w={};for(const[k,f]of M.schema.p)if(f.persisted)w[k]=bezPochodnych(f,f.czysc(sys?.[k]));return w;}
+/** Czyści dane trwałe według schematu; z listą zmian poprawia na miejscu tylko dotknięte pola. */
+function trwale(M,sys,zmiany=null){const w=zmiany?sys:{};if(zmiany){for(const k in sys)if(!M.schema.klucze.has(k))delete sys[k];}
+  for(const[k,f]of M.schema.p)if(f.persisted){if(!zmiany||k in zmiany)w[k]=bezPochodnych(f,f.czysc(sys?.[k]));}else if(zmiany)delete w[k];return w;}
 function bezPochodnych(f,v){if(!(f instanceof SchemaField))return v;const w={};for(const[k,p]of f.p)if(p.persisted)w[k]=bezPochodnych(p,v?.[k]);return w;}
 const KOLEKCJA_WL={Item:'items',ActiveEffect:'effects',Combatant:'combatants',Token:'tokens'};
 const KOLEKCJA_SW={Actor:()=>G.game.actors,Item:()=>G.game.items,ChatMessage:()=>G.game.messages,Combat:()=>G.game.combats,Folder:()=>G.game.folders,Scene:()=>G.game.scenes,Macro:()=>G.game.macros,User:()=>G.game.users};
@@ -324,7 +332,7 @@ export function zalozSwiat({ziarno=1,cicho=true,wersja='0.0.0',mg=true}={}){
     applications:{instances:otwarte,api:{ApplicationV2,DialogV2,DocumentSheetV2,HandlebarsApplicationMixin},sheets:{ActorSheetV2,ItemSheetV2},handlebars:{renderTemplate},sidebar:{tabs:{}},ux:{TextEditor:{implementation:{enrichHTML:async s=>s}}},
       apps:{FilePicker:{implementation:class{async browse(){}}},DocumentSheetConfig:{registerSheet:zarejestruj,unregisterSheet(){},getSheetClassesForSubType:()=>({defaultClass:'gahla-resurrected.GahlaActorSheet'}),updateDefaultSheets(){}}}}
   };
-  if(!przegladarka)G.document??={addEventListener(){},removeEventListener(){},querySelector:()=>null,querySelectorAll:()=>[]};
+  if(!przegladarka)G.document??={sluchacze:[],addEventListener(t,f){this.sluchacze.push({t,f});},removeEventListener(){},querySelector:()=>null,querySelectorAll:()=>[]};
   G.Handlebars??={helpers:{},registerHelper(n,f){this.helpers[n]=f;},compile(){throw Error('Szablony renderuje tylko podgląd w przeglądarce.');}};
   const pomocnicy={eq:(a,b)=>a===b,ne:(a,b)=>a!==b,lt:(a,b)=>a<b,gt:(a,b)=>a>b,lte:(a,b)=>a<=b,gte:(a,b)=>a>=b,not:a=>!a,and:(...a)=>a.slice(0,-1).every(Boolean),or:(...a)=>a.slice(0,-1).some(Boolean),concat:(...a)=>a.slice(0,-1).join(''),checked:v=>v?'checked':'',disabled:v=>v?'disabled':'',localize:s=>s};
   for(const[n,f]of Object.entries(pomocnicy))if(!G.Handlebars.helpers[n])G.Handlebars.registerHelper(n,f);
@@ -338,8 +346,15 @@ export async function uruchomSystem(url){
 }
 /** Czeka, aż dokończą się zadania w tle uruchomione przez haki. */
 export const spokoj=()=>new Promise(r=>typeof setImmediate==='function'?setImmediate(r):setTimeout(r));
+/** Klika przycisk karty czatu w Node: woła te same procedury systemu, które w Foundry woła mysz. */
+export async function kliknij(wiadomosc,dane){
+  const b={dataset:{...dane},disabled:false,closest(w){return w.includes('data-message-id')?{dataset:{messageId:wiadomosc.id}}:w.includes('data-action')?b:null;}};
+  for(const{t,f}of[...G.document.sluchacze])if(t==='click')await f({target:b,preventDefault(){},stopPropagation(){}});return b;
+}
 export const ustawLos=f=>{G.CONFIG.Dice.randomUniform=f;};
 export const ustawDialog=f=>{odpowiadacz=f;};
+/** Numeracja od stałej liczby: kolejność remisów nie zależy od tego, co działo się wcześniej w procesie. */
+export const numerujOd=n=>{licznikId=n;};
 export function wyczyscSwiat(){for(const k of['actors','items','messages','combats','folders'])G.game[k].clear();poUuid.clear();G.game.combat=null;powiadomienia.length=0;bledy.length=0;}
 export async function utworzWalke(aktorzy){
   const c=await Combat.create({});G.game.combat=c;

@@ -4,6 +4,9 @@
   "type": "module",
   "description": "Podgląd interfejsu i silnik symulacji. Nie wchodzi w skład systemu dla Foundry.",
   "scripts": {
+    "test": "node --test testy/*.test.mjs",
+    "symulacje": "node symulacje.mjs wszystko && node raport.mjs",
+    "raport": "node raport.mjs",
     "podglad": "node podglad/serwer.mjs"
   },
   "devDependencies": {

@@ -1,0 +1,63 @@
+# Narzędzia Gahla Resurrected
+
+Pomoc dla autorów systemu. Nic z tego folderu nie trafia do paczki dla Foundry.
+
+Foundry nie jest potrzebne: `silnik/atrapa-foundry.mjs` udaje jego dokumenty, haki, czat i okna, a reszta to prawdziwy kod z `gahla-resurrected/`. Zmiana zasady w systemie od razu zmienia wynik testów i symulacji.
+
+## Przygotowanie
+
+Potrzebny jest Node 22 lub nowszy.
+
+```bash
+npm install
+```
+
+## Testy
+
+Trwają poniżej minuty. Sprawdzają rzuty k100, Progi, segmenty, wszystkie Ścieżki Życia, zakup każdego talentu, każdego przeciwnika z generatora, losowe czary i manewry oraz pełne walki.
+
+```bash
+npm test
+```
+
+## Symulacje
+
+Wszystkie badania i tabele (około 10 minut):
+
+```bash
+npm run symulacje
+```
+
+Jedno badanie, na przykład klasy, z inną liczbą walk:
+
+```bash
+node symulacje.mjs klasy --walk=40
+```
+
+| Badanie | Pytanie |
+|---|---|
+| `klasy` | Jak klasa radzi sobie z dwoma żołnierzami na poziomach 1–11 |
+| `sila` | Ilu żołnierzy naraz pokonuje jeden bohater |
+| `sciezki` | Czy Ścieżki Życia tej samej klasy są równe |
+| `talenty` | Co talent zmienia w walce przy tych samych rzutach |
+| `przeciwnicy` | Czy archetypy i kategorie z generatora są równie groźne |
+| `trudnosc` | Czy etykieta trudności w Generatorze Starć mówi prawdę |
+
+Wyniki surowe są w `docs/symulacje/wyniki/`, tabele w `docs/symulacje/TABELE.md`, a wnioski w `docs/symulacje/RAPORT.md`. To samo ziarno daje tę samą walkę, więc po zmianie zasady różnica w wynikach pochodzi z zasady, a nie z kości.
+
+## Jak grają boty
+
+- Wybierają atak, manewr albo czar o najlepszym stosunku spodziewanych Ran do segmentów i liczą się z parowaniem celu.
+- Bohaterowie skupiają ogień na najsłabszym wrogu. Przeciwnicy wybierają cel losowo.
+- Parują lub unikają za segmenty, których i tak nie zużyją na atak, a ranni także kosztem ataku.
+- Punkty bonusowe zamieniają na kości, nadmiar pancerza ratują jego uszkodzeniem, używają przerzutów i leczenia z talentów.
+
+Nie ma mapy, zasięgów, Punktów Losu, Sekwencji ani tagów przeciwników. Bohater odpada, gdy ma tyle Ran, ile Żywotności.
+
+## Podgląd okien
+
+```bash
+npm run podglad
+```
+
+`podglad/zrzuty.mjs` robi zrzuty wszystkich okien i szuka uciętych tekstów, a `podglad/bot.mjs` klika każdy przycisk.

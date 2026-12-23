@@ -26,7 +26,7 @@ export async function postac({nazwa='Postać',rasa='human',plec='M',archetyp='wo
   const a=await C.finalizeCreation(w,{fate:los});
   // Kreator zakłada obie bronie; przy dwuręcznej druga ręka jest zajęta.
   const p=a.items.find(i=>i.type==='weapon'&&i.name===bron);
-  if(p&&Number(p.system.hands)>=2)for(const i of a.items)if(i!==p&&(i.type==='weapon'||i.system.isShield)&&i.system.equipped)await i.update({'system.equipped':false});
+  if(p&&Number(p.system.hands)>=2)for(const i of a.items)if(i!==p&&(i.type==='weapon'||i.system.isShield)&&i.system.equipped)await i.update({'system.equipped':false},{gahlaEquip:true});
   if(poziom>1)await a.applyLevelProgression(poziom);
   if(faza)await a.update({'system.phase':faza});
   await a.update({'system.combat.aura.value':a.system.derived.auraMax});
