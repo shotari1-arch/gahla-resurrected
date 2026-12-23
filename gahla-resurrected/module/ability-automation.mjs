@@ -1,11 +1,12 @@
 import {customState125,customTotal125,activeCustom125,featureEntries125,favouriteBudget125,favouriteTalent125} from './gm-custom125.mjs';
 import {conditionCost122,conditionKeys122,directTimedConditions122,customRiskSignature122} from './spell-costs122.mjs';
 import {validateAuraPayment119} from './talent-aura119.mjs';
+import {profile119,tier119} from './talent-values119.mjs';
 import { powerSourceProfile, elementKey } from './canonical-rules.mjs';
-import { calculateSpell, calculateManeuver } from "./ability-builder-rules.mjs";
+import { calculateSpell, calculateManeuver, spellMinimumOp } from "./ability-builder-rules.mjs";
 import { collectModifiers, resolveModifiers, itemsOf, modified } from "./effects-engine.mjs";
 import { CONDITIONS } from "./rules.mjs";
-import { magicAccessTierForSchool } from "./talent-eligibility.mjs";
+import { magicAccessTierForSchool, spellCostRank } from "./talent-eligibility.mjs";
 export const EXTRA_ASPECTS={
   removeCondition:{label:"Usunięcie / odporność na stan",cost:2,max:1},removeAll:{label:"Usunięcie / odporność na wszystkie stany",cost:5,max:1},
   statBonus:{label:"Bonus wybranej cechy +10",cost:1},damageBonus:{label:"Bonus obrażeń +1k10",cost:2},resistance:{label:"Jedna odporność +10",cost:1},allResistance:{label:"Wszystkie odporności +10",cost:3},
@@ -15,6 +16,11 @@ export const EXTRA_ASPECTS={
   vulnerability:{label:"Nadwrażliwość na element",cost:6,max:1},trigger:{label:"Trigger (nie reakcja)",cost:1,max:1},
   asleep:{label:"Uśpienie",cost:7,max:1},blind:{label:"Ślepota",cost:5,max:1},fatigued:{label:"Zmęczenie",cost:6,max:1},burning:{label:"Podpalenie",cost:2,max:1},stunned:{label:"Oszołomienie",cost:4,max:1},frightened:{label:"Przerażenie",cost:4,max:1}
 };
+/** Rozmach Olbrzyma: tańszy Zamaszysty i dodatkowy cel, tylko z dwuręczną bronią do walki wręcz. */
+export function sweepTalent(actor,weapon){
+  const p=weapon&&Number(weapon.system.hands)===2&&!weapon.system.isRanged&&!weapon.system.reload?profile119('Rozmach Olbrzyma',tier119(actor,'Rozmach Olbrzyma')):null;
+  return {discount:Number(p?.sweepDiscount||0),targets:Number(p?.extraTargets||0)};
+}
 export function calculateActorAbility(state,actor,{customRiskApproval=null}={}){
   const errors=[],warnings=[],trace=[],s=customState125(state),modifiers=collectModifiers(actor),mode=s.mode??"spell";
   for(const [key,value] of Object.entries(s))if(typeof value==="number"&&(!Number.isFinite(value)||value<0||(!Number.isInteger(value)&&!(key==="w_hands"&&value===1.5))))errors.push(`Niepoprawna wartość: ${key}`);
@@ -22,8 +28,10 @@ export function calculateActorAbility(state,actor,{customRiskApproval=null}={}){
   if(s.favourite&&!favouriteTalent125(actor,mode))errors.push("Ulubione wymaga odpowiedniego talentu.");
   for(const m of activeCustom125(entries,cx))trace.push({source:m.source+" ("+m.target+")",before:0,after:m.value});
   if(mode==="maneuver"){
-    for(const [key,max]of Object.entries({strong:2,accurate:2,pen:2,sweep:3,fast:2}))if(Number(s[key]??0)>max+(s.favourite&&favouriteBudget>0?1:0))errors.push(`Aspekt ${key}: limit ${max+(s.favourite&&favouriteBudget>0?1:0)}.`);
-    const c=calculateManeuver({...s,favourite:Boolean(s.favourite&&favouriteBudget>0)}),weapon=itemsOf(actor).find(i=>i.id===s.weaponId&&i.type==="weapon"&&i.system.equipped);
+    const weapon=itemsOf(actor).find(i=>i.id===s.weaponId&&i.type==="weapon"&&i.system.equipped),giant=sweepTalent(actor,weapon);
+    for(const [key,max]of Object.entries({strong:2,accurate:2,pen:2,sweep:3+giant.targets,fast:2}))if(Number(s[key]??0)>max+(s.favourite&&favouriteBudget>0?1:0))errors.push(`Aspekt ${key}: limit ${max+(s.favourite&&favouriteBudget>0?1:0)}.`);
+    const c=calculateManeuver({...s,favourite:Boolean(s.favourite&&favouriteBudget>0),sweepLimit:3+giant.targets});
+    if(giant.discount&&c.extraTargets){const saved=Math.min(giant.discount,2*c.extraTargets-1);c.stars-=saved;c.bullets.push('Rozmach Olbrzyma: Zamaszysty −'+saved+'*');}
     c.normalStars=c.stars;c.customStars=custom('stars');c.baseStars=c.normalStars+c.customStars;
     c.favouriteBudget=favouriteBudget;c.favouriteCovered=Math.max(0,Math.min(c.baseStars,favouriteBudget));
     c.stars=Math.max(0,c.baseStars-c.favouriteCovered);c.balanced=c.stars===c.totalPaid;c.hasModification=c.hasModification||c.baseStars>0;
@@ -52,7 +60,8 @@ export function calculateActorAbility(state,actor,{customRiskApproval=null}={}){
     if(actor.type==="character"&&schoolAccessTier<=0)errors.push("Archetyp nie daje bezpośredniego dostępu do tej szkoły. Opisowy most wymaga rozstrzygnięcia MG.");
     else if(Number(s.tier)>Number(schoolAccessTier||actor.system.derived.tier))errors.push("Tier zdolności przekracza dostępny Tier postaci dla tej szkoły.");
   }
-  const c=calculateSpell(s),context={school},discount=(aspect,cost,extra={})=>{
+  const costRank=actor?.type==="character"?spellCostRank(actor,school):null;
+  const c=calculateSpell(costRank?{...s,costLimit:costRank.limit}:s),context={school},discount=(aspect,cost,extra={})=>{
     const r=resolveModifiers(cost,"aspectCost",modifiers,{...context,aspect,...extra},0);trace.push(...r.trace);return r.value-cost;
   };
   let change=0,extraCost=0;
@@ -86,14 +95,14 @@ export function calculateActorAbility(state,actor,{customRiskApproval=null}={}){
   if(!Number.isInteger(focusReduction)||focusReduction<0||focusReduction>focusLimit)errors.push("Skupienie: poziom musi być od 0 do Tieru dającego dostęp do magii.");
   if(Number(s.barrier)>0&&!(Number(s.duration)>0))errors.push("Bariera wymaga osobno wykupionej Długości co najmniej 1 rundy.");
   const finalCost=Math.max(0,complexityCost+custom('finalCost'));
-  const minOp=Number(s.tier)===2&&complexityCost>=6?5:Number(s.tier)===3&&complexityCost>=11?6:Number(s.tier)===4&&complexityCost>=16?7:4;
+  const minOp=spellMinimumOp(s.tier,complexityCost);
   const book=s.book?resolveModifiers(1,"bookDelay",modifiers,context,0).value:0;
   const extraDelay=3*focusReduction;
   const rawDelay=finalCost+1+extraDelay+book-Number(s.minusop||0)*3;
   const delayResult=resolveModifiers(rawDelay,"spellDelay",modifiers,context);trace.push(...delayResult.trace);
   const minimum=Math.max(0,modified(actor,minOp,"minimumDelay",{kind:"spell"}));
   const op=Math.max(minimum,modified(actor,delayResult.value,"delay",{kind:"spell"})+customTotal125(s.gmCustom??[],"op","spell"));
-  if(complexityCost>c.maxCost)errors.push(`Złożoność przekracza limit Tieru: ${complexityCost} / ${c.maxCost}. Skupienie jest już odjęte; nie obniża kosztu drugi raz.`);
+  if(complexityCost>c.maxCost)errors.push(`Złożoność przekracza ${costRank?`limit rangi talentu ${costRank.talent}`:"limit Tieru"}: ${complexityCost} / ${c.maxCost}.${costRank&&costRank.rank<4?` Wyższą złożoność daje ranga ${Math.min(4,Math.ceil(complexityCost/5))} tego talentu.`:""} Skupienie jest już odjęte; nie obniża kosztu drugi raz.`);
   if(conditionKeys122(s.state).length>1)errors.push("Historyczny wspólny Stan: wybierz jeden konkretny efekt w kreatorze.");
   if(directTimedConditions122(s).length&&!(Number(s.duration)>0))errors.push("Stan bez naturalnego końca wymaga Długości co najmniej 1 rundy.");
   if(school==="Półmag"&&Number(s.risks?.r_custom_cost)>0&&customRiskApproval!==customRiskSignature122(s))warnings.push("Własne Ryzyko: WYMAGA AKCEPTACJI MG; zapis jako projekt, rzucanie zablokowane.");

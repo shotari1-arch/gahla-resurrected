@@ -27,8 +27,14 @@ export async function purchaseTalent(actor,name,level,teacher=false){
     return actor._buyTalentUnchecked(name,Number(level),{teacher});
   });
 }
-export async function activateTalent(actor,itemId,{mode="use",condition="",index=0,targetUuid=""}={}){
+export async function activateTalent(actor,itemId,{mode="use",condition="",index=0,targetUuid="",targetUuids=[],area=null,disadvantage=false}={}){
   requireOwner(actor);
+  // Akcje Specjalne to pełne ataki: mogą zakończyć rundę i odnowić zasoby, więc nie blokują kolejki postaci.
+  const special=itemsOf(actor).find(i=>i.id===itemId),specialRule=activeRule(special)?.action;
+  if(['shieldBash','arrowHail'].includes(specialRule)){
+    if(!talentUsable119(actor,special))throw Error("Ten talent Wojownika działa wyłącznie w formie Hybrydy.");
+    return serial('special-action:'+actor.uuid,async()=>{const m=await import('./wiele-celow.mjs');return specialRule==='shieldBash'?m.shieldBash(actor,special,{targetUuid}):m.arrowHail(actor,special,{targetUuids,area});});
+  }
   return serial(actor.uuid,async()=>{
     const item=itemsOf(actor).find(i=>i.id===itemId),rule=activeRule(item);if(!rule)throw Error("Talent nie ma zdefiniowanej automatycznej aktywacji.");
     if(!talentUsable119(actor,item))throw Error("Ten talent Wojownika działa wyłącznie w formie Hybrydy.");
@@ -46,7 +52,7 @@ export async function activateTalent(actor,itemId,{mode="use",condition="",index
       const previous=a.resources[resourceKey]??{};
       a.resources[resourceKey]={remaining:0,combatId:game.combat.id,round:Number(game.combat.round)};await actor.setFlag(NS,'automation',a);
         let result;
-        try{result=await actor.rollTest('physicalResistance',{advantage:true,label:'Naturalna Obrona — stan po otrzymanym trafieniu'});return result;}
+        try{result=await actor.rollTest('physicalResistance',{advantage:true,disadvantage,label:'Naturalna Obrona — stan po otrzymanym trafieniu'});return result;}
         finally{if(!result){const current=automation(actor);current.resources[resourceKey]=previous;await actor.setFlag(NS,'automation',current);}}
     }
     let content=`${item.name}: aktywacja`,target=actor;
@@ -60,6 +66,8 @@ export async function activateTalent(actor,itemId,{mode="use",condition="",index
       if(state.remaining<=0)throw Error("Brak dostępnych przerzutów.");
       if(rule.attackMode){const weapon=await fromUuid(last.weapon);const ranged=Boolean(weapon?.system?.isRanged||weapon?.system?.reload);if(!weapon||(rule.attackMode==="ranged")!==ranged)throw Error("Niewłaściwy rodzaj ataku dla tego przerzutu.");}
       if(last.messageId&&actor.flags?.[NS]?.attacks?.[last.messageId]?.damageRolled)throw Error("Obrażenia zostały już rozliczone.");
+      const shared=last.kind==='attack'&&last.messageId?await import('./wiele-celow.mjs'):null,sharedCards=shared?.sharedAttackCards(last.messageId)??[];
+      if(shared?.sharedDamageRolled(actor,last.messageId))throw Error("Obrażenia jednego z celów zostały już rozliczone.");
       a.resources[resourceKey]={remaining:state.remaining-1,max:state.max,combatId:game.combat?.id};await actor.setFlag(NS,"automation",a);
       try{
         let result;
@@ -75,6 +83,7 @@ export async function activateTalent(actor,itemId,{mode="use",condition="",index
         }
         if(!result)throw Error("Przerzut nie został wykonany.");
         if(last.messageId)await actor.update({[`flags.${NS}.attacks.${last.messageId}`]:{damageRolled:true,replaced:true}});
+        await shared?.replaceSharedCards(actor,sharedCards);
         return result;
       }catch(error){const current=automation(actor);current.resources[resourceKey]={remaining:state.remaining,max:state.max,combatId:game.combat?.id};await actor.setFlag(NS,"automation",current);throw error;}
     }
@@ -87,7 +96,10 @@ export async function activateTalent(actor,itemId,{mode="use",condition="",index
       if(state.remaining!==null&&state.remaining<=0)throw Error("Brak dostępnych użyć.");
       if(rule.reset==="combat"&&!game.combat?.started)throw Error("Talent raz na walkę wymaga rozpoczętego starcia.");
       const update={};
-      if(rule.action==="firstAid"){
+      if(rule.action==='giantSwing'){
+        if(!actor.weapons.some(w=>w.system.equipped&&Number(w.system.hands)===2&&!w.system.isRanged&&!w.system.reload))throw Error('Wyposaż dwuręczną broń do walki wręcz.');
+        a.giantSwing={combatId:game.combat.id};content+=' — następny atak bronią dwuręczną ma bazowy koszt 4 OP';
+      }else if(rule.action==="firstAid"){
         const treated=Array.from(a.resources[resourceKey]?.treated??[]);
         if(treated.includes(target.uuid))throw Error("Ta postać udzieliła już temu celowi Pierwszej Pomocy w tej sesji.");
         if(target.usesHP)throw Error("Pierwsza Pomoc leczy Rany; przelicznik HP nie jest określony.");

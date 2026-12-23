@@ -1,8 +1,13 @@
 import {conditionCost122,conditionKeys122} from './spell-costs122.mjs';
 function i(v,d=0){const x=Number(v);return Number.isInteger(x)?x:d;}
 function bool(v){return v===true||v==="true"||v===1||v==="1";}
+/** Czar większy, niż pozwala jego Tier, liczy minimum OP jak czar Tieru odpowiadającego złożoności. */
+export function spellMinimumOp(tier,complexity){
+  const t=Math.min(4,Math.max(Number(tier)||1,Math.ceil(complexity/5)));
+  return t>1&&complexity>5*(t-1)?t+3:4;
+}
 export function calculateSpell(state){
-  const tier=i(state.tier,2),maxCost=tier*5; let baseCost=0; const bullets=[]; const risksList=[]; let effectStr=""; let opReduction=0;
+  const tier=i(state.tier,2),maxCost=i(state.costLimit,tier*5); let baseCost=0; const bullets=[]; const risksList=[]; let effectStr=""; let opReduction=0;
   const dmg=i(state.dmg); if(dmg>0){baseCost+=dmg;bullets.push(`Obrażenia ${dmg}k10`);effectStr+=`${dmg}k10 obrażeń. `;}
   const pen=i(state.pen); if(pen>0){baseCost+=pen*2;bullets.push(`Penetracja ${pen}`);}
   const elLevel=i(state.element); if(elLevel>0){baseCost+=elLevel===1?2:elLevel===2?5:9;const elName=state.elName||"Żywioł";bullets.push(`Element: ${elName} (Poz. ${elLevel})`);}
@@ -39,7 +44,7 @@ export function calculateSpell(state){
   const complexityCost=Math.max(0,baseCost-focusReduction-riskDiscount),finalCost=complexityCost;
   let op=finalCost+1+3*focusReduction+(bool(state.book)?1:0)-opReduction;
   if(bool(state.book))bullets.push("Z księgi (+1 OP)");
-  const minOp=tier===1?4:(tier===2&&complexityCost>=6?5:(tier===3&&complexityCost>=11?6:(tier===4&&complexityCost>=16?7:4)));
+  const minOp=spellMinimumOp(tier,complexityCost);
   op=Math.max(op,minOp);
   return {tier,maxCost,baseCost,riskDiscount,finalCost,op,minOp,range,rangeLabel:["Dotyk","Bliski","Średni","Daleki"][range]||"Daleki",target:isAoe?"Obszar":"1",bullets,risksList,effectStr,complexityCost,riskReduction:riskDiscount,constructionCost:finalCost,constructionBudget:maxCost,focusReduction,finalCastingCost:finalCost,valid:complexityCost<=maxCost&&focusReduction<=Math.max(1,i(state.magicAccessTier,tier))&&(!i(state.barrier)||dur>0)};
 }
@@ -48,7 +53,7 @@ export function calculateManeuver(state){
   let stars=0;const bullets=[];
   const baseOp=i(state.w_op),baseDmg=i(state.w_dmg);
   const extraLimit=state.favourite?1:0;
-  const strong=Math.max(0,Math.min(2+extraLimit,i(state.strong))),accurate=Math.max(0,Math.min(2+extraLimit,i(state.accurate))),pen=Math.max(0,Math.min(2+extraLimit,i(state.pen))),sweep=Math.max(0,Math.min(3+extraLimit,i(state.sweep)));
+  const strong=Math.max(0,Math.min(2+extraLimit,i(state.strong))),accurate=Math.max(0,Math.min(2+extraLimit,i(state.accurate))),pen=Math.max(0,Math.min(2+extraLimit,i(state.pen))),sweep=Math.max(0,Math.min(i(state.sweepLimit,3)+extraLimit,i(state.sweep)));
   const heavyWeapon=bool(state.weaponHeavy);
   const twoHandCapable=state.weaponTwoHandCapable===undefined?true:bool(state.weaponTwoHandCapable);
 

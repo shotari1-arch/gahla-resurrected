@@ -47,7 +47,7 @@
       <label>Darmowy talent bóstwa
         <select name="deityTalent">
           <option value="">— wybierz —</option>
-          {{#each deityTalentOptions}}<option value="{{name}}" {{#if (eq ../state.deityTalent name)}}selected{{/if}}>{{name}}</option>{{/each}}
+          {{#each deityTalentOptions}}<option value="{{name}}" {{#if (eq ../state.deityTalent name)}}selected{{/if}}>{{name}}{{#if byGM}} · rozstrzyga MG{{/if}}</option>{{/each}}
         </select>
       </label>
       {{/if}}
@@ -130,11 +130,11 @@
       <label>1 talent rasowy
         <select name="racialTalent">
           <option value="">— wybierz —</option>
-          {{#each racialTalents}}<option value="{{name}}" {{#if (eq ../state.racialTalent name)}}selected{{/if}}>{{name}} — {{requirements}}</option>{{/each}}
+          {{#each racialTalents}}<option value="{{name}}" {{#if (eq ../state.racialTalent name)}}selected{{/if}}>{{name}} — {{requirements}}{{#if byGM}} · rozstrzyga MG{{/if}}</option>{{/each}}
         </select>
       </label>
       <p class="gahla-note">{{racialTalentNote}}</p>
-      {{#if selectedRacialTalent}}<div class="gahla-creator-talent-preview"><b>{{selectedRacialTalent.name}}</b><span>{{selectedRacialTalent.requirements}}</span><p>{{selectedRacialTalent.description}}</p></div>{{/if}}
+      {{#if selectedRacialTalent}}<div class="gahla-creator-talent-preview"><b>{{selectedRacialTalent.name}}</b><span>{{selectedRacialTalent.requirements}}</span><p>{{selectedRacialTalent.description}}</p>{{#if selectedRacialTalent.byGM}}<p class="gahla-by-gm-note">{{gmNote}}</p>{{/if}}</div>{{/if}}
       {{#if isTherian}}
       <label>Darmowy talent przemiany Therianina
         <select name="therianFormTalent">
@@ -147,15 +147,15 @@
       <label>1 talent archetypowy T1 albo 2 ogólne
         <select name="archetypeTalent">
           <option value="">Brak — wybiorę 2 ogólne</option>
-          {{#each archetypeTalents}}<option value="{{name}}" {{#if (eq ../state.archetypeTalent name)}}selected{{/if}}>{{name}} — {{requirements}}</option>{{/each}}
+          {{#each archetypeTalents}}<option value="{{name}}" {{#if (eq ../state.archetypeTalent name)}}selected{{/if}}>{{name}} — {{requirements}}{{#if byGM}} · rozstrzyga MG{{/if}}</option>{{/each}}
         </select>
       </label>
-      {{#if selectedArchetypeTalent}}<div class="gahla-creator-talent-preview"><b>{{selectedArchetypeTalent.name}}</b><span>{{selectedArchetypeTalent.requirements}}</span><p>{{selectedArchetypeTalent.description}}</p></div>{{/if}}
+      {{#if selectedArchetypeTalent}}<div class="gahla-creator-talent-preview"><b>{{selectedArchetypeTalent.name}}</b><span>{{selectedArchetypeTalent.requirements}}</span><p>{{selectedArchetypeTalent.description}}</p>{{#if selectedArchetypeTalent.byGM}}<p class="gahla-by-gm-note">{{gmNote}}</p>{{/if}}</div>{{/if}}
       <label>Talent ogólny #1
-        <select id="creator-general-1" name="generalTalent"><option value="">—</option>{{#each generalTalents}}<option value="{{name}}" {{#if (eq ../state.generalTalent1 name)}}selected{{/if}}>{{name}}</option>{{/each}}</select>
+        <select id="creator-general-1" name="generalTalent"><option value="">—</option>{{#each generalTalents}}<option value="{{name}}" {{#if (eq ../state.generalTalent1 name)}}selected{{/if}}>{{name}}{{#if byGM}} · rozstrzyga MG{{/if}}</option>{{/each}}</select>
       </label>
       <label>Talent ogólny #2
-        <select id="creator-general-2" name="generalTalent"><option value="">—</option>{{#each generalTalents}}<option value="{{name}}" {{#if (eq ../state.generalTalent2 name)}}selected{{/if}}>{{name}}</option>{{/each}}</select>
+        <select id="creator-general-2" name="generalTalent"><option value="">—</option>{{#each generalTalents}}<option value="{{name}}" {{#if (eq ../state.generalTalent2 name)}}selected{{/if}}>{{name}}{{#if byGM}} · rozstrzyga MG{{/if}}</option>{{/each}}</select>
       </label>
       <p class="gahla-note">W kreatorze startowym lista pokazuje tylko bazowe talenty archetypowe dostępne na Tierze 1. Wybierz dokładnie 1 talent archetypowy albo 2 ogólne. Człowiek otrzymuje dodatkowe 2 losowe talenty ogólne, Olag 1. Kapłan wybiera 1 darmowy talent swojego bóstwa. Premie z Jestestwa rasy są dodawane automatycznie.</p>
     </section>
@@ -169,6 +169,7 @@
       <label>Broń / tarcza #2
         <select name="weapon2">{{#each startingWeapons}}<option value="{{name}}" {{#if (eq ../state.weapon2 name)}}selected{{/if}}>{{name}}{{#if system.damage}} — {{system.damage}}{{/if}}{{#if system.traits.length}} · {{join system.traits ", "}}{{/if}}</option>{{/each}}</select>
       </label>
+      {{#if twoHandedStart}}<p class="gahla-note"><b>{{twoHandedStart}}</b> zajmuje obie ręce. Postać zacznie tylko z tą bronią.</p>{{/if}}
       <label>Zbroja
         <select name="armor">{{#each armors}}<option value="{{name}}" {{#if (eq ../state.armor name)}}selected{{/if}}>{{name}}</option>{{/each}}</select>
       </label>

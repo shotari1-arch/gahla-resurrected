@@ -89,33 +89,50 @@ Prototypy leżą w `docs/ui/prototypy/`. Zaczyna się od `index.html`. System w 
 | D13 | Karta w prototypach 6 i 7 ma osiem zakładek i zawartość z `character-sheet.hbs`. Kolejność i segmenty są tylko w osobnym oknie licznika. „Edycja NPC”, menu narzędzi, drzewko talentów oraz kreatory manewrów i magii nie mają prototypu | Dostały styl przy wdrożeniu |
 | D14 | Styl jest w jednym nowym arkuszu `styles/gahla.css`, a stare dwa arkusze zniknęły. Układ okien narzędzi został, zmienił się wygląd | `git checkout bae4be4 -- gahla-resurrected/styles gahla-resurrected/templates gahla-resurrected/system.json` |
 | D15 | Karta nie pokazuje portretu; zmiana awatara jest w menu Narzędzia (U4) | Dodać obraz w `character-sheet.hbs` |
-| D16 | Wydania 0.13.0-beta nie ma jeszcze w GitHub Releases, a adres pobierania w `system.json` już na nie wskazuje | Opublikować wydanie po akceptacji |
+| D16 | Wydania 0.14.0-beta nie ma jeszcze w GitHub Releases, a adres pobierania w `system.json` już na nie wskazuje | Opublikować wydanie po akceptacji |
 | D17 | Wygląd sprawdzony w przeglądarce na prawdziwym kodzie systemu i atrapie Foundry, nie w samym Foundry | Obejrzeć kartę, atak, czar i tracker w Foundry V14 |
 
 # Etap 3: testy i symulacje
 
-Wyniki i uzasadnienia są w `docs/symulacje/RAPORT.md`, narzędzia w `narzedzia/`. Żadna zasada w systemie nie została zmieniona.
+Wyniki i uzasadnienia są w `docs/symulacje/RAPORT.md`, narzędzia w `narzedzia/`. Rozstrzygnięte zasady są w systemie od wersji 0.14.0-beta.
 
-## Do decyzji właściciela
+## Rozstrzygnięte
 
-| Nr | Pytanie | Moja propozycja | Stan teraz |
+| Nr | Decyzja | Stan |
+|---|---|---|
+| P21 | ZR przeciwników rośnie o 2 co poziom zamiast o 5 | Wdrożone. Wojownik na 11. poziomie: z 51% na 100% wygranych |
+| P22 | Broń +1k10 na Tierach 2–4, jeśli P21 nie wystarczy | **Niewdrożone, bo P21 wystarczył.** Wojownik wygrywa z dwoma Żołnierzami 94%–100% na każdym poziomie |
+| P23 | Mnożnik Bestii zostaje 1,5 | Bez zmian |
+| P24 | Bez premii startowej dla Półmaga i Kapłana | Bez zmian |
+| P25 | Mnożnik dzienny Vampirsa zostaje 0,5 | Bez zmian |
+| P26 | „Śmiertelne” od stosunku 2,5, Boss ×7 | Wdrożone |
+| P27 | Rozmach Olbrzyma, Uderzenie Tarczą i Grad Strzał działają w kodzie, reszta oznaczona przy zakupie | Wdrożone. Znak „Rozstrzyga MG” ma każdy talent, którego system nie liczy, także spoza walki |
+| P28 | Złożoność czaru ogranicza ranga Umiejętności Magicznych albo Modlitwy | Wdrożone |
+| P29 | Średnio 100 EXP za sesję plus dodatki | Symulacja liczy 100 EXP na poziom |
+| P30 | Czary dalej omijają Obronę, a efekty wymagają nieudanego testu odporności celu | Bez zmian |
+| P31 | Kreator przy broni dwuręcznej zostawia tylko ją | Wdrożone |
+
+## Do sprawdzenia po wdrożeniu
+
+Pytania są nowe, każde ma już działające rozwiązanie.
+
+| Nr | Pytanie | Co wybrałem | Jak zmienić |
 |---|---|---|---|
-| P21 | Wojownik wygrywa 93% walk na 1. poziomie i 51% na 11., bo przeciwnikom ZR rośnie o 5 co poziom i parują na 90–95. Czy to zamierzone? | Ograniczyć wzrost ZR przeciwników do 2 co poziom i sprawdzić symulacją | Bez zmian |
-| P22 | Broń Wojownika zadaje tyle samo na 1. i 11. poziomie, a HP Żołnierza rośnie z 30 do 130. Czy obrażenia mają rosnąć? | +1k10 do broni na Tierach 2, 3 i 4, jeśli sam P21 nie wystarczy | Bez zmian |
-| P23 | Czy Bestia ma być tak mocna? Sama pokonuje około 5 Żołnierzy, inne klasy niecałych 3 | Zmniejszyć mnożnik cech pełnej formy z 1,5 do 1,25 | Bez zmian |
-| P24 | Półmag i Kapłan na 1. poziomie wygrywają 32% i 26%. Czy mają być aż tak zależni od drużyny? | Dać im na start +10 do rzucania albo jeden tańszy czar | Bez zmian |
-| P25 | Vampirs w dzień ma połowę cech i wygrywa 5–51% walk, a w nocy 95–100%. Czy kara ma być tak duża? | Mnożnik dzienny 0,75 zamiast 0,5 | Bez zmian |
-| P26 | Etykiety trudności straszą na wyrost przy grupach i uspokajają przy Bossach. Zmienić skalę? | Tak: „Śmiertelne” od stosunku około 2,5, a mnożnik Bossa z 4 na 7. Najpierw decyzja o P21, bo zmieni wyniki | Bez zmian |
-| P27 | 19 talentów bojowych nie ma reguły w kodzie (lista w raporcie, rozszerza K2 audytu). Zaprogramować, oznaczyć przy zakupie czy usunąć? | Najpierw te z gotowymi liczbami: Rozmach Olbrzyma, Uderzenie Tarczą, Grad Strzał. Resztę oznaczyć przy zakupie | Bez zmian |
-| P28 | Kolejne rangi Umiejętności Magicznych i Modlitwy nic nie dają, bo limit kosztu wynika z Tieru. Co ma ograniczać czar? | Ranga talentu, tak jak w jego opisie | Limit z Tieru |
-| P29 | Ile EXP dostaje się średnio na poziom? System tego nie mówi | Symulacja przyjmuje 200. Zmiana to jedna liczba w `narzedzia/silnik/bohaterowie.mjs` | Założenie |
-| P30 | Czary ignorują Obronę, BGŁ i Reakcje celu. Czy tak ma zostać? | Tak, dopóki magowie są słabi na niskich poziomach | Bez zmian |
-| P31 | Kreator zakłada naraz broń dwuręczną i drugą broń. Czy ma zostawić tylko dwuręczną? | Tak | Bez zmian |
+| P32 | Ile sesji trwa jeden poziom? Od tego zależy siła drużyny: na 11. poziomie Bossa Brutala pokonuje w 34% walk przy 100 EXP na poziom i w około 80% przy 200 | Jedna sesja to jeden poziom, czyli 100 EXP | `EXP_NA_POZIOM` w `narzedzia/silnik/bohaterowie.mjs` |
+| P33 | Jaki limit czaru ma postać bez Umiejętności Magicznych albo Modlitwy? | 5, tak jak na pierwszej randze. Pierwsza ranga sama nic więc nie daje, tylko otwiera drugą | `spellCostRank` w `module/talent-eligibility.mjs` |
+| P34 | Rangi 1–4 Umiejętności Magicznych i Modlitwy kosztują 100, 200, 300 i 400 EXP. Komplet to wszystkie punkty do 11. poziomu, a mag z rangą 4 wypada gorzej niż z 2 lub 3 i innymi talentami. Czy tak ma być? | Bez zmian | Koszty w `module/talent-ranks.mjs` |
+| P35 | Łuk też jest dwuręczny, więc zestaw „miecz i łuk” zostawia na starcie sam łuk. Dotyczy to też Erusanina z czterema rękami. Czy o to chodziło? | Tak, zgodnie z P31. Kreator uprzedza o tym przy wyborze | `startingWeapons` w `module/creator.mjs` |
+| P36 | Jak rozliczać atak w kilka celów? | Jeden rzut porównany z Obroną każdego celu, każdy broni się osobno. Punkty bonusu i stany z Manewru dotyczą tylko głównego celu, połowa obrażeń zaokrąglona w górę | `module/wiele-celow.mjs` i `rollAttack` w `module/documents.mjs` |
+| P37 | Uderzenie Tarczą „ogłusza”, a z bonusem „powala”. Od razu czy po teście? | Po nieudanym teście odporności celu, tak jak w P30 | `shieldBash` w `module/wiele-celow.mjs` |
+| P38 | „Test Uniku” przeciw Gradowi Strzał na obszar: co się rzuca? | Zwykły test ZR, bez kosztu Reakcji. Porażka to 3k10 bez premii broni | `handleHail` w `module/wiele-celow.mjs` |
+| P39 | Grad Strzał prawie nie zmienia wyniku walki: Utrudnienie zjada to, co daje drugi cel. Wzmocnić talent? | Bez zmian. Propozycja: zdjąć Utrudnienie od T3 | `arrowHail` w `module/wiele-celow.mjs` |
+| P40 | Broń dwuręczna przegrywa z resztą: na 8. poziomie bez innych talentów topór dwuręczny daje 39% wygranych, miecz półtoraręczny 83%, a miecz z tarczą 89%. Wzmocnić? | Bez zmian. Propozycja: koszt ataku niższy o 1 segment | `delay` broni w `module/content.mjs` |
+| P41 | Na 11. poziomie walka z Bossem trwa ponad 20 rund, a z Czołgiem zwykle nie kończy się w 25. Skrócić? | Bez zmian. Propozycja: Pula Ran Bossa ×2,5 zamiast ×3 | `wounds_multiplier` w `data/bestiary_tags.json` |
 
 ## Dla współtwórcy: tylko oznaczone
 
 - **U10.** Vampirs i Therianin zaczynają grę w słabszej postaci: w dzień i w formie ludzkiej. Czy tak ma wyglądać ich pierwsza scena?
-- **U11.** Pionier to Krasnolud Półmag z najniższym UM ze wszystkich Ścieżek Półmaga i wygrywa 4% walk. Czy ma być świadomie „magiem bez magii”?
+- **U11.** Pionier to Krasnolud Półmag z najniższym UM ze wszystkich Ścieżek Półmaga i wygrywa 11% walk. Czy ma być świadomie „magiem bez magii”?
 
 ## Decyzje, które podjąłem
 
@@ -125,3 +142,6 @@ Wyniki i uzasadnienia są w `docs/symulacje/RAPORT.md`, narzędzia w `narzedzia/
 | D19 | Wyniki surowe leżą w repozytorium (około 1 MB), żeby po zmianie zasady było z czym porównać | Usunąć `docs/symulacje/wyniki/` |
 | D20 | Bohater odpada, gdy ma tyle Ran, ile ŻYW, a walka bez zwycięzcy kończy się po 25 rundach | Limit `rundy` w `narzedzia/silnik/walka.mjs` |
 | D21 | Boty nie używają Punktów Losu, Sekwencji, dwóch broni ani tagów przeciwników | Rozbudować `narzedzia/silnik/walka.mjs` |
+| D22 | Przeciwnicy z generatora zostają przy limicie czaru z Tieru, bo nie kupują talentów | `spellCostRank` w `module/talent-eligibility.mjs` |
+| D23 | Czar zapisany wcześniej ponad nowy limit nie znika, ale nie da się go rzucić bez wyższej rangi | Nie dotyczy |
+| D24 | Boty inaczej niż poprzednio wyceniają leczenie i Bariery oraz używają Zamaszystego, więc wyników magów i Wojownika nie da się porównać co do punktu ze starym raportem | Nie dotyczy |

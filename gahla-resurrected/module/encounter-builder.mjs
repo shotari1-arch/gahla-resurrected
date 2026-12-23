@@ -48,7 +48,7 @@ export function computeEncounterMonsterStats(data,archetype,rule,tier,partyCount
   const level=Math.max(1,Math.min(11,Number(combatLevel??levelFromTierFallback(tier))||1));
   const L=level-1;
   const powerTier=powerTierFromLevel(level);
-  const levelStep=scaling.level_step||{skill:10,defense:10,vitality:1,wounds:1,attributes:5,resistance:2};
+  const levelStep=scaling.level_step||{skill:10,defense:10,vitality:1,wounds:1,attributes:5,zr:2,resistance:2};
   const hpMode=Boolean(mods.hp_instead_of_wounds || rule?.key==="plotka_minion" || rule?.key==="zolnierz_standard");
   const speedMilestones=Array.isArray(scaling.speed_level_milestones)?scaling.speed_level_milestones:[3,6,11];
   const speedBonus=speedMilestones.filter(x=>level>=Number(x)).length;
@@ -61,11 +61,12 @@ export function computeEncounterMonsterStats(data,archetype,rule,tier,partyCount
   const thresholdBonus=baseThresholdBonus(archetype);
   const attrScaling=scaling.attribute_scaling||{};
   const attrLevelStep=Number(levelStep.attributes??attrScaling.level_step??5);
+  const attrStepFor=key=>Number(levelStep[key]??attrLevelStep);
   const attrMin=Number(attrScaling.minimum||5),attrMax=Number(attrScaling.maximum||95);
   const attrCategoryMod=Number(mods.attributes||0);
   const baseAttrs=base.attributes||{};
   const attributeKeys=["sf","zr","per","er","um","og","wia"];
-  const attributes=Object.fromEntries(attributeKeys.map(key=>[key,clamp(Number(baseAttrs[key]||25)+L*attrLevelStep+attrCategoryMod,attrMin,attrMax)]));
+  const attributes=Object.fromEntries(attributeKeys.map(key=>[key,clamp(Number(baseAttrs[key]||25)+L*attrStepFor(key)+attrCategoryMod,attrMin,attrMax)]));
   const resBase=Number(attrScaling.resistance_base||10);
   const resLevelStep=Number(levelStep.resistance??attrScaling.resistance_level_step??2);
   const resCategoryMod=Number(mods.resistance||0);
@@ -124,7 +125,7 @@ export function monsterCostV2(monster,speedDivisor=SPEED_DIVISOR_FALLBACK){
 
 export function monsterCostLegacy(monster){ return Number(monster.count||1)*Number(monster.ruleMult||1)*Number(monster.tier||1); }
 
-function difficultyFor(data,ratio){
+export function difficultyFor(data,ratio){
   const scale=data.system_info.difficulty_scale||[];
   for(const d of scale){
     if(d.max_ratio==null)return d;

@@ -1,3 +1,4 @@
+import { resolvedByGM, GM_RESOLVED_NOTE } from "./talent-presentation.mjs";
 import {RACE_IDENTITY,POWER_SOURCE_PACKAGES} from './creation-catalog147.mjs';
 import { RACES, ARCHETYPES, LIFE_PATHS, WEAPONS, ARMORS, SHIELDS, RACIAL_TALENTS, GENERAL_TALENTS, ARCHETYPE_TALENTS, DEITY_TALENTS, DEITIES, ELEMENTS } from "./content.mjs";
 import { talentAllowedForRace, talentAllowedForArchetype, archetypeTalentAvailableAtCreation } from "./talent-eligibility.mjs";
@@ -43,6 +44,16 @@ async function rollStartingStats(){
  * draft: used by the local wizard and, for players without the Foundry "create actor" permission,
  * again by the GM client so the character is always checked against the same rules.
  */
+/** Broń dwuręczna zajmuje obie ręce, więc wyklucza drugi przedmiot startowy. */
+export function twoHandedStart(draft){
+  const all=[...WEAPONS,...SHIELDS],picked=[WEAPONS.find(w=>w.name===draft.weapon1)||WEAPONS[0],all.find(w=>w.name===draft.weapon2)||all[0]];
+  return picked.find(w=>Number(w?.system?.hands)>=2)||null;
+}
+function startingWeapons(draft){
+  const all=[...WEAPONS,...SHIELDS],twoHanded=twoHandedStart(draft);
+  if(twoHanded)return {first:twoHanded,second:null};
+  return {first:WEAPONS.find(w=>w.name===draft.weapon1)||WEAPONS[0],second:all.find(w=>w.name===draft.weapon2)||all[0]};
+}
 export function buildCreation(draft,{folderId=null}={}){
   const species=draft.species||"human", sex=draft.sex||"M", archetype=draft.archetype||"wojownik";
   const race=RACES[species], arch=ARCHETYPES[archetype];
@@ -110,8 +121,7 @@ export function buildCreation(draft,{folderId=null}={}){
 
   if(arch.combat){
     if(draft.armor && !STARTING_ARMORS.some(a=>a.name===draft.armor))return {error:"Ta zbroja nie jest dostępna na start. Wybierz ubranie, lekką lub średnią zbroję."};
-    const first=WEAPONS.find(w=>w.name===draft.weapon1) || WEAPONS[0];
-    const second=[...WEAPONS,...SHIELDS].find(w=>w.name===draft.weapon2) || [...WEAPONS,...SHIELDS][0];
+    const {first,second}=startingWeapons(draft);
     const armor=STARTING_ARMORS.find(a=>a.name===draft.armor) || STARTING_ARMORS[0];
     if(first) startItems.push({...first,system:{...first.system,equipped:true}});
     if(second) startItems.push({...second,system:{...second.system,equipped:true}});
@@ -262,7 +272,7 @@ export class GahlaCharacterCreator extends HandlebarsApplicationMixin(Applicatio
   async _onRender(context, options){
     await super._onRender(context, options);
     const rerender=async()=>{this.#captureForm(); captureApplicationScroll(this); await this.render({force:true});};
-    this.element.querySelectorAll("[name=species],[name=archetype],[name=sex],[name=deity],[name=lifePath],[name=statMode],[name=manualRolls],[name=racialTalent],[name=archetypeTalent],[name=therianFormTalent],[name^=roll_]").forEach(el=>el.addEventListener("change",rerender,{once:true}));
+    this.element.querySelectorAll("[name=species],[name=archetype],[name=sex],[name=deity],[name=lifePath],[name=statMode],[name=manualRolls],[name=racialTalent],[name=archetypeTalent],[name=therianFormTalent],[name=weapon1],[name=weapon2],[name^=roll_]").forEach(el=>el.addEventListener("change",rerender,{once:true}));
     restoreApplicationScroll(this);
   }
 
@@ -300,16 +310,17 @@ export class GahlaCharacterCreator extends HandlebarsApplicationMixin(Applicatio
     const isPointBuy=this.draft.statMode==="pointbuy";
     const pointBuySpent=isPointBuy?POINT_BUY_STATS.reduce((sum,k)=>sum+Number(this.draft.rolls?.[k]||0),0):0;
     const pointBuyRemaining=POINT_BUY_POOL-pointBuySpent;
-    return {
+    const mark=t=>t&&{...t,byGM:resolvedByGM(t.name)};
+    return {gmNote:GM_RESOLVED_NOTE,
       raceOptions:Object.values(RACES).filter(r=>r.playable),archetypeOptions:allowedArchetypeKeys.map(key=>ARCHETYPES[key]).filter(Boolean),pathOptions:paths,
       state:this.draft,isPointBuy,pointBuySpent,pointBuyRemaining,pointBuyPool:POINT_BUY_POOL,pointBuyMax:POINT_BUY_MAX,pointBuyZyw:POINT_BUY_ZYW,previewStats:preview,previewGrowth:{...(path?.growth||{})},raceBaseStats,pathBaseStats,path,race,archetype:ARCHETYPES[arch],raceIdentity:RACE_IDENTITY[species]||null,
-      racialTalents:RACIAL_TALENTS.filter(t=>!/WIP/i.test(t.description)&&talentAllowedForRace(t,species) && !(species==="therian"&&["Zmiennokształtny","Bestialska Hybryda"].includes(t.name))),generalTalents:GENERAL_TALENTS,archetypeTalents,
-      selectedRacialTalent:RACIAL_TALENTS.find(t=>t.name===this.draft.racialTalent)||null,
+      racialTalents:RACIAL_TALENTS.filter(t=>!/WIP/i.test(t.description)&&talentAllowedForRace(t,species) && !(species==="therian"&&["Zmiennokształtny","Bestialska Hybryda"].includes(t.name))).map(mark),generalTalents:GENERAL_TALENTS.map(mark),archetypeTalents:archetypeTalents.map(mark),
+      selectedRacialTalent:mark(RACIAL_TALENTS.find(t=>t.name===this.draft.racialTalent))||null,
       isTherian:species==="therian",therianFormTalents:RACIAL_TALENTS.filter(t=>["Zmiennokształtny","Bestialska Hybryda"].includes(t.name)),
-      selectedArchetypeTalent:ARCHETYPE_TALENTS.find(t=>t.name===this.draft.archetypeTalent)||null,
+      selectedArchetypeTalent:mark(ARCHETYPE_TALENTS.find(t=>t.name===this.draft.archetypeTalent))||null,
       racialTalentNote:species==="niziolek"?"Wybierz 1 z czterech talentów Niziołka. Każdy ma dwie rangi: pierwszą od T1, drugą od T3.":"Talenty z wymogiem „wszyscy” są rasowe, ale dostępne każdej rasie. Specjalistyczne talenty rasowe są filtrowane wg wybranej rasy.",
-      weapons:WEAPONS,startingWeapons:[...WEAPONS,...SHIELDS],armors:STARTING_ARMORS,
-      deities:DEITIES,deityTalentOptions,powerSourcePackages:Object.entries(POWER_SOURCE_PACKAGES).map(([key,label])=>({key,label})),
+      weapons:WEAPONS,twoHandedStart:twoHandedStart(this.draft)?.name||"",startingWeapons:[...WEAPONS,...SHIELDS],armors:STARTING_ARMORS,
+      deities:DEITIES,deityTalentOptions:deityTalentOptions.map(mark),powerSourcePackages:Object.entries(POWER_SOURCE_PACKAGES).map(([key,label])=>({key,label})),
       elements:Object.entries(ELEMENTS).map(([key,v])=>({key,label:v.label})),hasDeity:arch==="kaplan",isCombat:Boolean(ARCHETYPES[arch]?.combat),
       sourceNote:"Statystyki na karcie są wynikiem kreatora: rasa + Ścieżka Życia + rzuty + późniejszy rozwój."
     };

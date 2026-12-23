@@ -7,7 +7,7 @@
  */
 import * as F from './wezel.mjs';
 const M='../../gahla-resurrected/module/';
-const [{nextGahlaCombatant,effectiveSegments,applyTrackerPass},{effectiveThresholds,thresholdWounds,powerSourceProfile,auraAccess},{reloadWeapon},{calculateActorAbility},{activateTalent},{activeRule,resourceState},{reloadCost},{aim119,tier119},{talentRank}]=await Promise.all(['tracker-rules','canonical-rules','canon-actions','ability-automation','automation-runtime','effects-engine','canon-mechanics','talent-values119','canon-names'].map(n=>import(M+n+'.mjs')));
+const [{nextGahlaCombatant,effectiveSegments,applyTrackerPass},{effectiveThresholds,thresholdWounds,powerSourceProfile,auraAccess},{reloadWeapon},{calculateActorAbility},{activateTalent},{activeRule,resourceState},{reloadCost},{aim119,tier119,profile119},{talentRank},{sweepShare}]=await Promise.all(['tracker-rules','canonical-rules','canon-actions','ability-automation','automation-runtime','effects-engine','canon-mechanics','talent-values119','canon-names','wiele-celow'].map(n=>import(M+n+'.mjs')));
 const P=F.postacie.zasady,NS='gahla-resurrected';
 
 // ───────────── karty czatu ─────────────
@@ -37,7 +37,7 @@ const salwa=a=>{const r=talentRank(a,'Wielostrzał');return r>=4?3:r>=3?2:1;};
 const szansa=n=>Math.min(.95,Math.max(.05,n/100)),kosci=s=>Number(String(s??'').match(/^(\d+)/)?.[1]??0);
 function profilManewru(m){try{return JSON.parse(m.system.builderState).calculated??{};}catch{return{};}}
 /** Lista działań bota z przybliżoną wartością. */
-function dzialania(a,cele,druzyna){
+function dzialania(a,cele,druzyna,wrogowie=cele){
   const w=[],s=a.system,op=(n,k)=>Math.max(1,n);
   const br=a.type==='character'?a.weapons.filter(b=>b.system.equipped):[a.mainWeapon].filter(Boolean);
   for(const cel of cele){
@@ -48,11 +48,13 @@ function dzialania(a,cele,druzyna){
       const k0=kosci(b.system.damage),pen=Number(b.system.penetration||0),op0=Number(b.system.delay||3)+Number(s.derived.actionDelayMod||0),cykl=pusta?reloadCost(a,b,strzaly):0;let naj=0;
       for(const m of[null,...(b===a.mainWeapon?a.items.filter(i=>i.type==='maneuver'&&i.system.prepared):[])]){
         const p=m?profilManewru(m):{},k=k0+Number(p.damageDiceDelta||0),o=Math.max(1,op0+Number(p.delayDelta||0)),pp=szansa(baza+Number(p.modHit||0));
-        const v=cios*pp*ubytek(cel,Math.max(0,k-Math.max(0,pan-pen-Number(p.penetrationBonus||0)))+.6,typ);
+        const v0=cios*pp*ubytek(cel,Math.max(0,k-Math.max(0,pan-pen-Number(p.penetrationBonus||0)))+.6,typ),inne=Number(p.extraTargets||0)?wrogowie.filter(x=>x!==cel).slice(0,Number(p.extraTargets)):[];
+        // Kolejne cele Zamaszystego: ten sam rzut, własna obrona, zwykle połowa obrażeń.
+        const v=v0+inne.reduce((n,x,i)=>n+(1-paruje(x,a,dyst))*szansa(baza+cel.system.derived.defense-x.system.derived.defense+Number(p.modHit||0))*sweepShare(a,b,i)*ubytek(x,Math.max(0,k-Math.max(0,srPancerz(x)*(typ==='physical'?1:.5)-pen))+.6,typ),0);
         // Przycelowanie wydłuża atak, więc bot sprawdza każdą liczbę segmentów.
         for(let c=0;c<=(dyst&&tier119(a,'Przycelowanie')?tier119(a,'Celny Strzał')?6:4:0);c++){
           const p2=c?aim119(a,c):{hit:0,dice:0},v2=(c?cios*szansa(baza+Number(p.modHit||0)+p2.hit)*ubytek(cel,Math.max(0,k+p2.dice-Math.max(0,pan-pen-Number(p.penetrationBonus||0)))+.6,typ):v)*strzaly;
-          if(pusta)naj=Math.max(naj,v2*wazny/(o+c+cykl));else w.push({typ:'atak',b,m,cel,cele:c,op:op(o+c),wart:v2*wazny/(o+c)});
+          if(pusta)naj=Math.max(naj,v2*wazny/(o+c+cykl));else w.push({typ:'atak',b,m,cel,inne,cele:c,op:op(o+c),wart:v2*wazny/(o+c)});
         }
       }
       if(pusta)w.push({typ:'laduj',b,cel,wart:naj,op:cykl});
@@ -64,9 +66,23 @@ function dzialania(a,cele,druzyna){
     }
   }
   for(const c of a.items.filter(i=>i.type==='spell'&&i.system.prepared)){
-    const st=stanCzaru(c),z=()=>calculateActorAbility(st,a);
-    if(Number(st.heal))for(const t of druzyna)if(!t.usesHP&&t.system.combat.wounds.value>=Number(st.heal)&&zostalo(t)<.55)w.push({typ:'czar',c,cel:t,op:z().op,wart:.06*(1-zostalo(t))+.02});
-    if(Number(st.barrier)){const t=druzyna.find(x=>!x.usesHP&&!(x.system.combat.barrier?.value>0)&&zostalo(x)<.9);if(t)w.push({typ:'czar',c,cel:t,op:z().op,wart:.025*Number(st.barrier)});}
+    // Rana uleczona albo pochłonięta jest warta tyle, co ten sam ułamek zdrowia odebrany wrogowi.
+    const st=stanCzaru(c);if(!Number(st.heal)&&!Number(st.barrier))continue;const z=calculateActorAbility(st,a);if(!z.valid)continue;
+    const pp=szansa((st.spellClass==='Kapłan'?s.stats.wia:s.stats.um)+(z.sourceBonus??0)),wart=(t,n,k)=>k*pp*n/limit(t)*(1+.35*(1-zostalo(t)))/z.op;
+    if(Number(st.heal))for(const t of druzyna)if(!t.usesHP&&t.system.combat.wounds.value>=Number(st.heal)&&zostalo(t)<.55)w.push({typ:'czar',c,cel:t,op:z.op,wart:wart(t,Number(st.heal),1)});
+    if(Number(st.barrier))for(const t of druzyna)if(!t.usesHP&&!(t.system.combat.barrier?.value>0)&&zostalo(t)<.9)w.push({typ:'czar',c,cel:t,op:z.op,wart:wart(t,Number(st.barrier),.8)});
+  }
+  for(const i of a.type==='character'?wlasne(a):[]){const r=activeRule(i);if(!dostepny(a,i))continue;
+    if(r.action==='shieldBash'){const t=a.activeArmor.find(x=>x.system.isShield),cel=cele[0];if(!t||!cel)continue;const o=profile119('Uderzenie Tarczą',tier119(a,'Uderzenie Tarczą')).segments,n=Math.ceil(s.stats.per/10)+s.stats.bgl-cel.system.derived.defense;
+      // Oszołomiony traci akcję (5 segmentów), a ataki przeciw niemu mają Ułatwienie: bot wycenia to na ćwierć celu.
+      w.push({typ:'talent',i,cel,op:o,wart:(1-paruje(cel,a,false))*szansa(n)*(ubytek(cel,kosci(t.system.damage),'physical')+.25*(1-szansa(cel.system.derived.physicalResistance)))/o});}
+    if(r.action==='arrowHail'){const b=a.weapons.find(x=>x.system.equipped&&(x.system.isRanged||x.system.reload)),p=profile119('Grad Strzał',tier119(a,'Grad Strzał'));if(!b||b.flags?.[NS]?.loadedShots===0)continue;
+      const cel=cele[0],l=[cel,...wrogowie.filter(x=>x!==cel)],pen=Number(b.system.penetration||0),sz=x=>szansa(Math.ceil(s.stats.per/10)+s.stats.bgl-x.system.derived.defense),k=Math.max(0,kosci(b.system.damage)+p.dicePenalty);
+      // Grad zużywa jeden nabój na wszystkie cele, więc porównujemy całe cykle: strzał razem z przeładowaniem.
+      const lad=reloadCost(a,b,1),strzal=w.filter(x=>x.typ==='atak'&&x.b===b).sort((x,y)=>y.wart-x.wart)[0];if(!strzal)continue;
+      const wart=(v,op)=>strzal.wart*(v/(op+lad))/Math.max(1e-6,strzal.wart*strzal.op/(strzal.op+lad)),dodaj=(grad,obszar,op,v)=>w.push({typ:'talent',i,cel,grad,obszar,op,wart:wart(v,op)}),g=l.slice(0,p.targets);
+      dodaj(g,false,p.segments,g.reduce((n,x)=>n+sz(x)**1.6*ubytek(x,Math.max(0,k-Math.max(0,srPancerz(x)-pen))+.6,'physical'),0));
+      if(p.areaTier<=tier119(a,'Grad Strzał'))dodaj(l,true,p.segments+p.areaExtraCost,l.reduce((n,x)=>n+(1-szansa(x.system.stats.zr))*ubytek(x,Math.max(0,p.areaDice-srPancerz(x)),'physical'),0));}
   }
   return w.sort((x,y)=>y.wart-x.wart);
 }
@@ -129,6 +145,7 @@ async function rozlicz(){
     if(at){const a=await fromUuid(at.attacker);if(a){licz(a,'ataki');if(at.success){licz(a,'trafienia');if(at.critical)licz(a,'krytyki');}klika=a;}const d=at.declaredDefense,c=d&&d.kind!=='none'?await fromUuid(at.defender):null;if(c){licz(c,'reakcje');if(at.stopped)licz(c,'sparowane');}if(a&&!at.success&&!at.critical&&!at.stopped&&await przerzut(a,'attack'))continue;}
     else{const r=m.flags?.[NS]?.spellCast;if(r&&!r.success){const a=await fromUuid(r.attacker??'');if(a&&await przerzut(a,'spell'))continue;}klika=r?await fromUuid(r.attacker??''):sprawca.get(m)??null;}
     let k=b.find(x=>x.action.startsWith('gahla-auto-'));if(k)await F.kliknij(m,k);
+    for(const x of b.filter(x=>x.action==='gahla-hail-dodge')){const c=await fromUuid(x.target);if(c&&zyje(c))await F.kliknij(m,x);}
     if(k=jest('gahla-spell-damage'))await F.kliknij(m,k);
     if(k=jest('gahla-spell-heal'))await F.kliknij(m,k);
     if(k=jest('gahla-spell-barrier'))await F.kliknij(m,k);
@@ -166,11 +183,15 @@ export async function walka(strony,{ziarno=1,rundy=25,taktyka={},przygotuj=null}
     if(a.system.combat.longReady){await a.resolveLongAction();await rozlicz();continue;}
     // Przeciwnicy rozkładają ataki losowo, drużyna skupia ogień na najsłabszym.
     const cele=i===1?[wr[Math.floor(wybor()*wr.length)]]:[...wr].sort((x,y)=>zostalo(x)*limit(x)-zostalo(y)*limit(y)).filter((x,n)=>n<2||!paruje(x,a,false));
-    const przed=[c.round,a.system.combat.currentSegments,a.system.combat.reservedSZ,a.system.combat.done,a.system.combat.longDebt,a.system.combat.wounds.value,a.flags?.[NS]?.stunConsumed].join(),d=dzialania(a,cele,stoi(i))[0];
+    const przed=[c.round,a.system.combat.currentSegments,a.system.combat.reservedSZ,a.system.combat.done,a.system.combat.longDebt,a.system.combat.wounds.value,a.flags?.[NS]?.stunConsumed].join(),d=dzialania(a,cele,stoi(i),wr)[0];
     if(d){
       if(d.typ==='laduj')await reloadWeapon(a,d.b).catch(e=>F.bledy.push({gdzie:'przeładowanie',error:e}));
       else if(d.typ==='czar'){licz(a,'czary');await d.c.roll({target:d.cel,promptModifier:false});}
-      else await a.rollAttack(d.cel,d.b,{promptModifier:false,maneuver:d.m,aimSegments:d.cele??0});
+      else if(d.typ==='talent'){licz(a,'talenty');await activateTalent(a,d.i.id,{targetUuid:d.cel.uuid,targetUuids:d.grad?.map(x=>x.uuid),area:d.grad?Boolean(d.obszar):null}).catch(e=>F.bledy.push({gdzie:d.i.name,error:e}));}
+      else{
+        if(Number(d.b.system.hands)===2)for(const t of wlasne(a))if(activeRule(t).action==='giantSwing'&&dostepny(a,t))await uzyj(a,t);
+        await a.rollAttack(d.cel,d.b,{promptModifier:false,maneuver:d.m,aimSegments:d.cele??0,extraTargets:d.inne?.map(x=>x.uuid)??[]});
+      }
     }
     await rozlicz();
     const po=[c.round,a.system.combat.currentSegments,a.system.combat.reservedSZ,a.system.combat.done,a.system.combat.longDebt,a.system.combat.wounds.value,a.flags?.[NS]?.stunConsumed].join();

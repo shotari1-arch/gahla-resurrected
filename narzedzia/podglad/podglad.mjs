@@ -15,15 +15,15 @@ const P=await import('../silnik/postacie.mjs');
 czat.hidden=true;
 
 const przepisy={
-  async wojownik(){const a=await P.postac({nazwa:'Bram Kruk',sciezka:'Bojownik',rasowy:'Mocna Skóra',poziom:5,nacisk:['sf','zr','per'],bron:'Miecz Półtoraręczny',druga:'Krótki Łuk'});
+  async wojownik(){const a=await P.postac({nazwa:'Bram Kruk',sciezka:'Bojownik',rasowy:'Mocna Skóra',poziom:5,nacisk:['sf','zr','per'],bron:'Miecz Półtoraręczny',druga:'Sztylet'});
     for(const[t,r]of[['Celny Cios',3],['Mocny Cios',2],['Doświadczony Wojak',2],['Szkolenie Oręża',2]])await P.kupTalent(a,t,r);
-    await P.ekwipunek(a,'Lekka Tarcza',{zaloz:false});
+    await P.ekwipunek(a,'Lekka Tarcza',{zaloz:false});await P.ekwipunek(a,'Krótki Łuk',{zaloz:false});
     await P.manewr(a,'Cięcie zza pleców',{strong:2,accurate:1,pay_op:2,pay_hit:1});await P.manewr(a,'Podcięcie',{knockdown:true,pay_dmg:1,pay_op:2});
     await a.update({'system.combat.wounds.value':4,'system.wallet':{copper:37,silver:12,gold:3},'system.xp':150});await a.toggleCondition('bleeding',true);return a;},
   async mag(){const a=await P.postac({nazwa:'Selka z Popielisk',plec:'K',archetyp:'polmag',sciezka:'Dimidiagus',rasowy:'Mocna Skóra',poziom:5,nacisk:['um','er','per']});
-    await P.czar(a,'Kula Żaru',{dmg:8,element:1,elName:'fire'});await P.czar(a,'Ściana mrozu',{dmg:3,element:1,elName:'ice',state:'stunned',focus:1});await P.czar(a,'Osłona',{barrier:3,duration:3});return a;},
+    await P.kupTalent(a,'Umiejętności Magiczne',3);await P.czar(a,'Kula Żaru',{dmg:8,element:1,elName:'fire'});await P.czar(a,'Ściana mrozu',{dmg:3,element:1,elName:'ice',state:'stunned',focus:1});await P.czar(a,'Osłona',{barrier:3,duration:3});return a;},
   async kaplan(){const a=await P.postac({nazwa:'Ojciec Goran',archetyp:'kaplan',sciezka:'Namiestnik Światła',rasowy:'Mocna Skóra',bostwo:'Gida',poziom:3,nacisk:['wia','er','zyw'].filter(k=>k!=='zyw')});
-    await P.czar(a,'Dotyk łaski',{heal:3,range:0});await P.czar(a,'Święty grom',{dmg:6});return a;},
+    await P.kupTalent(a,'Modlitwa',2);await P.czar(a,'Dotyk łaski',{heal:3,range:0});await P.czar(a,'Święty grom',{dmg:6});return a;},
   async lowca(){const a=await P.postac({nazwa:'Ysa Cichostopa',plec:'K',archetyp:'lowca',sciezka:'Tropiciel',rasowy:'Mocna Skóra',poziom:2,nacisk:['per','zr'],bron:'Długi Łuk',druga:'Sztylet',zbroja:'Lekka Zbroja'});return a;},
   async boss(){const[a]=await P.przeciwnicy({archetyp:'bestia_brutal',kategoria:'boss',poziom:5,druzyna:3,nazwa:'Matka Wilków'});return a;},
   async zolnierz(){const[a]=await P.przeciwnicy({kategoria:'zolnierz_standard',poziom:4,nazwa:'Zbrojny z Gór'});return a;},

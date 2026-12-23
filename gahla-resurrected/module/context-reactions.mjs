@@ -36,7 +36,7 @@ export async function handleContextAction(button){
       const {promptAttackBonusAllocation}=await import("./sheets.mjs");allocation=await promptAttackBonusAllocation(attack.bonusPoints);if(!allocation)return;
     }
     const maneuver=attack.maneuver?await fromUuid(attack.maneuver):null;
-    const result=await attacker.rollDamageAgainst(defender,weapon,{success:true,bonus:attack.bonus,criticalSuccess:attack.critical,location:attack.location,roll:attack.roll,maneuver,aiming:attack.aiming,sequenceEffect:attack.sequenceEffect,spirit:attack.spirit,infusion:attack.infusion},{maneuver,damageDice:allocation.damageDice??0,penetration:allocation.penetration??0,applyProne:allocation.prone??false});
+    const result=await attacker.rollDamageAgainst(defender,weapon,{success:true,bonus:attack.bonus,criticalSuccess:attack.critical,location:attack.location,roll:attack.roll,maneuver,aiming:attack.aiming,sequenceEffect:attack.sequenceEffect,spirit:attack.spirit,infusion:attack.infusion,special:attack.special,damageShare:attack.damageShare,shared:Boolean(attack.sharedFrom)},{maneuver,damageDice:allocation.damageDice??0,penetration:allocation.penetration??0,applyProne:allocation.prone??false});
     if(result){await attacker.update({[`flags.${NS}.attacks.${message.id}`]:{damageRolled:true}});button.disabled=true;}
   });return true;
 }

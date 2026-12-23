@@ -756,16 +756,19 @@ async function handleGahlaChatAction(button,action){
       const message=game.messages.get(button.closest('[data-message-id]')?.dataset.messageId),attack=message?.flags?.['gahla-resurrected']?.attack;
       const attacker=await fromUuid(button.dataset.actor),target=await fromUuid(button.dataset.target),weapon=await fromUuid(button.dataset.weapon),maneuver=button.dataset.maneuver?await fromUuid(button.dataset.maneuver):null;
       if(!attacker||!target||!weapon||!attacker.isOwner||!attack?.declaredDefense)return;
-      if(attacker.flags?.['gahla-resurrected']?.attacks?.[message.id]?.damageRolled)return;
+      const shared=await import('./wiele-celow.mjs'),sharedCards=shared.sharedAttackCards(message.id);
+      if(attacker.flags?.['gahla-resurrected']?.attacks?.[message.id]?.damageRolled||shared.sharedDamageRolled(attacker,message.id))return;
       if(!(await attacker.spendFate()))return;
-      await attacker.rollAttack(target,weapon,{modifier:Number(button.dataset.modifier||0),calledShot:button.dataset.calledShot==="true",calledShotLocation:button.dataset.calledShotLocation||"body",advantage:button.dataset.advantage==="true",disadvantage:button.dataset.disadvantage==="true",promptModifier:false,maneuver,free:true,actingLocation:attack.actingLocation,aimSegments:Number(attack.aiming?.segments||0),sequence:attack.sequence,sequence119Previous:attack.sequence119Previous,promoteSequenceBonus:attack.promoteSequenceBonus,declaredSpirit:attack.spirit,declaredShots:attack.shots,declaredDefense:{...attack.declaredDefense,parryChat:null}});
+      await attacker.rollAttack(target,weapon,{modifier:Number(button.dataset.modifier||0),calledShot:button.dataset.calledShot==="true",calledShotLocation:button.dataset.calledShotLocation||"body",advantage:button.dataset.advantage==="true",disadvantage:button.dataset.disadvantage==="true",promptModifier:false,maneuver,free:true,actingLocation:attack.actingLocation,aimSegments:Number(attack.aiming?.segments||0),sequence:attack.sequence,sequence119Previous:attack.sequence119Previous,promoteSequenceBonus:attack.promoteSequenceBonus,declaredSpirit:attack.spirit,declaredShots:attack.shots,special:attack.special,extraTargets:attack.extraTargets,declaredDefense:{...attack.declaredDefense,parryChat:null}});
       await attacker.update({["flags.gahla-resurrected.attacks."+message.id]:{damageRolled:true,replaced:true}});
+      await shared.replaceSharedCards(attacker,sharedCards);
     }
     if(action==="gahla-fate-damage"){
       const attacker=await fromUuid(button.dataset.attacker),target=await fromUuid(button.dataset.target),weapon=await fromUuid(button.dataset.weapon),maneuver=button.dataset.maneuver?await fromUuid(button.dataset.maneuver):null; if(!attacker||!target||!weapon||!(await attacker.spendFate())) return;
       const damageMessage=game.messages.get(button.closest('[data-message-id]')?.dataset.messageId);
       await attacker.rollDamageAgainst(target,weapon,{...damageMessage?.flags?.['gahla-resurrected']?.damage?.attackContext,bonus:button.dataset.bonus==="true",criticalSuccess:button.dataset.critical==="true",location:button.dataset.location,roll:Number(button.dataset.roll||100),maneuver},{singleAttackFlat146:damageMessage?.flags?.['gahla-resurrected']?.damage?.singleAttackFlat146,maneuver,damageDice:Number(button.dataset.damageDice||0),penetration:Number(button.dataset.penetration||0),applyProne:button.dataset.prone==="true",skipAuraPrompt:true,auraSpent:Number(button.dataset.auraSpent||0),auraDiceReduced:Number(button.dataset.auraDiceReduced||0),auraDicePerPoint:Number(button.dataset.auraDicePerPoint||1)});
     }
+    if(action==='gahla-hail-dodge'){await (await import('./wiele-celow.mjs')).handleHail(button);return;}
     if(await handleHealing124(button))return;
     if(action==='gahla-duration-round'){await manualDurationRound146(await fromUuid(button.dataset.actor));return;}
     if(await handleTrigger146(button))return;

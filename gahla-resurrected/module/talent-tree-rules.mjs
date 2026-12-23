@@ -1,3 +1,4 @@
+import {resolvedByGM} from './talent-presentation.mjs';
 import {currentRank,rankStep,rankCost,rankSteps,effectTier} from './talent-ranks.mjs';
 import { ALL_TALENTS } from "./content.mjs";
 import { talentRelevantToActor, archetypeTalentTierForActor, minimumTalentTier, secondaryArchetypeBridge } from "./talent-eligibility.mjs";
@@ -95,7 +96,7 @@ export function buildTalentTree(actor, definitions=ALL_TALENTS){
     for(const def of defs){
       const status=statusFor(def,known,actor);
       const relevant=talentRelevantToActor(def,actor)&&!/WIP/i.test(def.description)&&!['Wybraniec Boży','Święty Wojownik','Błogosławiony'].includes(def.name);
-      nodes.set(def.name,{...def,...status,relevant,canAttempt:status.canAttempt&&relevant,descriptionShort:String(def.description||"").length>150?`${String(def.description||"").slice(0,149)}…`:String(def.description||""),categoryLabel:TALENT_CATEGORY_LABELS[def.category]||def.category,children:[],depth:0,parent:"",search:`${def.name} ${def.requirements||""} ${def.description||""} ${def.deity||""}`.toLocaleLowerCase("pl")});
+      nodes.set(def.name,{...def,...status,relevant,canAttempt:status.canAttempt&&relevant,byGM:resolvedByGM(def.name)&&!/WIP/i.test(def.description),descriptionShort:String(def.description||"").length>150?`${String(def.description||"").slice(0,149)}…`:String(def.description||""),categoryLabel:TALENT_CATEGORY_LABELS[def.category]||def.category,children:[],depth:0,parent:"",search:`${def.name} ${def.requirements||""} ${def.description||""} ${def.deity||""}`.toLocaleLowerCase("pl")});
     }
     const roots=[];
     for(const node of nodes.values()){

@@ -1,3 +1,17 @@
+# Gahla Resurrected 0.14.0-beta — balans po symulacjach
+
+- **Przeciwnicy z Generatora Starć:** ZR rośnie o 2 za poziom zamiast o 5. Pozostałe cechy rosną jak dotąd. Przeciwnicy utworzeni wcześniej zachowują swoje liczby.
+- **Skala trudności:** Boss liczy się ×7 zamiast ×4, a „Śmiertelne” zaczyna się od stosunku 2,5 zamiast 1,6.
+- **Złożoność czaru** ogranicza ranga talentu Umiejętności Magiczne albo Modlitwa: 5, 10, 15 i 20. Postać bez talentu ma limit 5. Czar zapisany wcześniej ponad ten limit wymaga wyższej rangi albo przebudowy. Przeciwnicy zostają przy limicie z Tieru.
+- **Rozmach Olbrzyma:** tańszy Zamaszysty, od T2 dodatkowy cel i −10 do Obrony, od T3 pełne obrażenia dla trzech celów, na T4 raz na walkę atak bronią dwuręczną o bazowym koszcie 4 OP.
+- **Uderzenie Tarczą:** Akcja Specjalna z liczbą użyć na walkę. Oszałamia, od T3 przy bonusie także Powala, na T4 cel testuje odporność z Utrudnieniem.
+- **Grad Strzał:** Akcja Specjalna na 2–3 cele albo, na T4, na obszar z testem Uniku każdego celu.
+- **Zamaszysty** rozlicza kolejne zaznaczone cele: jeden rzut, osobna obrona każdego celu, połowa obrażeń.
+- **Talenty bez automatyki** mają oznaczenie „Rozstrzyga MG” w drzewku, w oknie zakupu, w kreatorze postaci i w panelu sesji.
+- **Kreator postaci:** broń dwuręczna, także łuk, zajmuje obie ręce i postać zaczyna tylko z nią.
+
+---
+
 # Gahla Resurrected 0.13.0-beta — nowy wygląd „Pióra”
 
 - Nowy wygląd wszystkich okien: karta postaci, przedmioty, kreatory, drzewko talentów, tracker, generatory, okna dialogowe i karty na czacie.

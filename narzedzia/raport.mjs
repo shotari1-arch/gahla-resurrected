@@ -40,7 +40,7 @@ pisz('### Nie zmieniły walki, bo działają poza nią',nz.filter(n=>POZA_WALKA.
 const o=[...new Map(odm).entries()];if(o.length)pisz('### Niedostępne dla badanego bohatera',tabela(['Talent','Powód odmowy'],o));}
 // przeciwnicy
 {const A=['bestia_brutal','czolg_obronca','skrytobojca_lowca','adept_mroku_mag'],K=['plotka_minion','zolnierz_standard','elita_lieutenant','boss'];
-pisz('## Przeciwnicy: drużyna czterech bohaterów przeciw starciu o tym samym budżecie','Drużyna: Wojownik, Łowca, Półmag, Kapłan. W komórce: wygrane, a w nawiasie średnia liczba pokonanych bohaterów i rundy. Generator nazywa te starcia zbalansowanymi (stosunek 0,7–1,2).');
+pisz('## Przeciwnicy: drużyna czterech bohaterów przeciw starciu o tym samym budżecie','Drużyna: Wojownik, Łowca, Półmag, Kapłan. W komórce: wygrane, a w nawiasie średnia liczba pokonanych bohaterów i rundy. Grupy mają stosunek 0,7–1,2, czyli etykietę „Zbalansowane” (Czołg na niskich poziomach „Łatwe”). Boss liczy się ×7, więc ma 1,2–2,0 i zwykle etykietę „Trudne”.');
 for(const p of POZ)pisz('### Poziom '+p,tabela(['Archetyp',...K.map(k=>NAZWY[k])],A.map(a=>[NAZWY[a],...K.map(k=>{const x=pw[[p,k,a].join('|')];return`${pr(wygr(x))} (${l1(kol(x,4))}; ${l1(kol(x,1))})`;})])));}
 pisz('## Czy etykieta trudności mówi prawdę','Mieszane grupy Żołnierzy przeciw tej samej drużynie.',tabela(['Poziom','Żołnierzy','Stosunek','Etykieta generatora','Wygrane','Pokonani bohaterowie','Zostaje Żywotności','Rundy'],Object.entries(tr).map(([id,x])=>[...id.split('|'),String(x.stosunek.s).replace('.',','),x.stosunek.etykieta,pr(wygr(x)),l1(kol(x,4)),pr(kol(x,2)),l1(kol(x,1))])));
 await writeFile(kat+'TABELE.md',out.join('\n').replace(/\n{3,}/g,'\n\n').trim()+'\n');console.log('Zapisano docs/symulacje/TABELE.md');

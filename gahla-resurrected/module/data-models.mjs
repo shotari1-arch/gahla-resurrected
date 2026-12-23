@@ -1,7 +1,7 @@
 import {talentUsable119} from './talent-eligibility.mjs';
 import {fullForm119,partialForm119} from './form-canon119.mjs';
 import {reservedAura119} from './talent-aura119.mjs';
-import {artBonus} from './talent-values119.mjs';
+import {artBonus,tier119} from './talent-values119.mjs';
 import {bodyRuneCost,runeMasterBonus} from './canon-mechanics.mjs';
 import { powerSourceProfile } from './canonical-rules.mjs';
 import { modified, withModifierCache } from "./effects-engine.mjs";
@@ -232,7 +232,9 @@ export class GahlaActorData extends foundry.abstract.TypeDataModel {
     const mainWeapon=equippedWeapons[0];
     if(mainWeapon){
       const traits=(mainWeapon.system.traits||[]).map(t=>String(t).toLowerCase());
-      if(traits.includes("nieporęczna")) this.derived.defense-=10;
+      // Rozmach Olbrzyma od T2 czyni dwuręczną broń do walki wręcz Nieporęczną.
+      const unwieldy=traits.includes("nieporęczna")||(Number(mainWeapon.system.hands)===2&&!mainWeapon.system.isRanged&&!mainWeapon.system.reload&&tier119(actor,"Rozmach Olbrzyma")>=2);
+      if(unwieldy) this.derived.defense-=10;
       if(traits.includes("ciężka")) {
         const sfVal=Number(stats.sf||0);
         this.derived.defense-=25;

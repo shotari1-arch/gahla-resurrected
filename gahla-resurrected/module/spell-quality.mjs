@@ -5,6 +5,7 @@ import { serial, activateTalent } from './automation-runtime.mjs';
 import { NS, itemsOf, resourceState } from './effects-engine.mjs';
 import { CONDITIONS, ELEMENTS, evaluateTest, rollD100, parseDiceFormula } from './rules.mjs';
 import { elementKey } from './canonical-rules.mjs';
+import { controlDisadvantage, holdControl } from './wiele-celow.mjs';
 export function qualityChoices(state,actor,remaining){
  state={...state,...(!state.selfTarget&&!state.aoe?{targetCount:Number(state.targetCount)||1}:{}),...(state.aoe?{areaUnits:Number(state.areaUnits)||1}:{})};
  const base=calculateActorAbility(state,actor),choices=[];
@@ -65,11 +66,13 @@ export async function handleSpellCondition(button){
  const resist=element?.condition===key?element.resist:def.resist,threshold=Number(target.system.derived[resist+'Resistance']||0);
  const natural=itemsOf(target).find(i=>i.name==='Naturalna Obrona'&&i.system.learned&&Number(i.system.level)>=4);
  const eligible=natural&&resist==='physical'&&game.combat?.started&&(cast.mode==='weapon'||parseDiceFormula(cast.system?.damage).count>0)&&resourceState(target,natural)?.remaining>0;
+ const disadvantage=controlDisadvantage(target,cast,key,resist);
  let roll,result;
  if(eligible&&await DialogV2.confirm?.({window:{resizable:true,title:'Naturalna Obrona T4'},content:'<p>Użyć raz na rundę Ułatwienia do tego testu Odporności Fizycznej przeciw stanowi po otrzymanym trafieniu?</p>'})){
-  result=await activateTalent(target,natural.id);if(!result)return false;roll={final:result.roll};
- }else{roll=rollD100();result=key==='hasted'?{success:false}:evaluateTest(roll.final,threshold);}
+  result=await activateTalent(target,natural.id,{disadvantage});if(!result)return false;roll={final:result.roll};
+ }else{roll=rollD100({disadvantage});result=key==='hasted'?{success:false}:evaluateTest(roll.final,threshold);}
  await target.setFlag(NS,'spellEffects',{...target.flags?.[NS]?.spellEffects,[id]:true});
+ await holdControl(target,cast);
  if(!result.success){
   if(key==='shocked'&&(target.system.combat.longDebt||target.system.combat.longReady))await target.trackerCancelLong();
   if(key==='auraWeak')await target.update({'system.combat.aura.value':Math.max(0,Number(target.system.combat.aura.value)-Math.max(1,Number(cast.state.element)||1))});
@@ -88,6 +91,6 @@ export async function handleSpellCondition(button){
    if(key==='shocked'&&(target.system.combat.longDebt||target.system.combat.longReady))await target.trackerCancelLong();
   }
  }
- await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor:target}),content:'<p>'+def.label+': odporność '+roll.final+'/'+threshold+' — '+(result.success?'uniknięto stanu':'efekt rozstrzygnięty')+'. Obrażenia są rozliczane osobno.</p>'});return true;
+ await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor:target}),content:'<p>'+def.label+': odporność '+roll.final+'/'+threshold+(disadvantage?' (Utrudnienie)':'')+' — '+(result.success?'uniknięto stanu':'efekt rozstrzygnięty')+'. Obrażenia są rozliczane osobno.</p>'});return true;
  });
 }

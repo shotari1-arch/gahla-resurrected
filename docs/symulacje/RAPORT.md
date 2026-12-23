@@ -1,116 +1,145 @@
 # Raport z symulacji: klasy, talenty, przeciwnicy
 
-Boty rozegrały ponad 21 tysięcy walk na prawdziwym kodzie systemu, bez Foundry. Żadna walka nie skończyła się błędem. Pełne liczby są w [TABELE.md](TABELE.md), a sposób uruchomienia w [opisie narzędzi](../../narzedzia/README.md).
-
-Nie zmieniłem żadnej zasady. Propozycje czekają w [NIEPEWNOSCI.md](../../NIEPEWNOSCI.md) pod numerami P21–P31.
+Drugi przebieg, na zasadach wersji 0.14.0-beta. Boty rozegrały ponad 22 tysiące walk na prawdziwym kodzie systemu, bez Foundry. Żadna walka nie skończyła się błędem. Pełne liczby są w [TABELE.md](TABELE.md), sposób uruchomienia w [opisie narzędzi](../../narzedzia/README.md), a otwarte pytania w [NIEPEWNOSCI.md](../../NIEPEWNOSCI.md) pod numerami P32–P41.
 
 ## Najważniejsze
 
-1. **Wojownik słabnie z poziomem.** Z dwoma Żołnierzami wygrywa 93% walk na 1. poziomie i 51% na 11., a walka wydłuża się z 5 do 21 rund.
-2. **Bestia jest o klasę mocniejsza od reszty.** Sama pokonuje około 5 Żołnierzy, gdy Wojownik i Łowca niecałych 3.
-3. **Półmag i Kapłan są bardzo słabi na początku.** Na 1. poziomie wygrywają 32% i 26%, na 11. już 97% i 94%.
-4. **Generator Starć przecenia grupy i nie docenia Bossów.** Starcie „Śmiertelne” z 8 Żołnierzami drużyna wygrywa w 83–100%. „Zbalansowany” Boss Skrytobójca na poziomach 3–8 wygrywa większość walk.
-5. **19 talentów bojowych nic nie robi w kodzie**, a gracz płaci za nie EXP.
-6. **Vampirs w dzień prawie nie istnieje w walce.** Wojownik wygrywa 26% w dzień i 99% w nocy.
+1. **Wojownik już nie słabnie.** Z dwoma Żołnierzami wygrywa 94–100% walk na każdym poziomie. Na 11. było to 51%.
+2. **Broń +1k10 nie jest potrzebna**, bo wystarczyło ograniczyć wzrost ZR przeciwników.
+3. **Etykiety trudności zgadzają się z wynikami od 5. poziomu.** Na 1. poziomie drużyna przegrywa większość walk już przy stosunku 2,2, choć etykieta mówi „Trudne”.
+4. **Rozmach Olbrzyma działa mocno, Uderzenie Tarczą i Grad Strzał prawie nie.**
+5. **Magowie zależą od rangi swojego talentu.** Opłacają się rangi 2–3, a czwarta kosztuje za dużo.
+6. **Boss na 11. poziomie jest za długi i za trudny przy 100 EXP na poziom.** Walka trwa ponad 20 rund.
+
+## Co dała zmiana wzrostu ZR
+
+Te same boty, te same rzuty i 100 EXP na poziom. Różni się tylko wzrost ZR przeciwników. Wojownik przeciw dwóm Żołnierzom, 100 walk na pole:
+
+| Poziom | ZR +5 co poziom | ZR +2 co poziom | Rundy przedtem → teraz |
+|---|---|---|---|
+| 1 | 94% | 95% | 4,7 → 4,3 |
+| 5 | 86% | 94% | 10,6 → 7,0 |
+| 8 | 63% | 100% | 16,3 → 9,3 |
+| 11 | 51% | 100% | 20,0 → 10,2 |
+
+Pozostałe klasy prawie tego nie odczuły: strzał i czar trudniej albo wcale nie da się sparować, a Bestia wygrywała i tak. Skraca się za to walka Bestii z bronią, na 11. poziomie z 10,8 do 6,2 rundy.
+
+Brutal na 11. poziomie paruje teraz przy progu 60 zamiast 90, a Skrytobójca 70 zamiast 95.
 
 ## Klasy
 
-Jeden bohater przeciw dwóm Żołnierzom, 100 walk na pole:
+Wygrane jednego bohatera z dwoma Żołnierzami, 100 walk na pole. Druga część to liczba Żołnierzy, przy której wygrywa połowę walk:
 
-| Klasa | Poz. 1 | Poz. 5 | Poz. 11 | Ilu Żołnierzy naraz pokonuje (poz. 1 / 5 / 11) |
+| Klasa | Poz. 1 | Poz. 5 | Poz. 11 | Ilu Żołnierzy naraz (poz. 1 / 5 / 11) |
 |---|---|---|---|---|
 | Bestia (pazury) | 100% | 100% | 100% | 4,9 / ponad 6 / ponad 6 |
-| Bestia (broń) | 100% | 100% | 98% | 5,7 / 5,6 / 4,7 |
-| Łowca (łuk) | 92% | 97% | 100% | 2,8 / 3,1 / 4,7 |
-| Wojownik | 93% | 89% | 51% | 2,8 / 2,7 / 2,1 |
-| Półmag | 32% | 81% | 97% | 1,7 / 2,4 / 2,8 |
-| Kapłan | 26% | 70% | 94% | 1,7 / 2,4 / 2,5 |
+| Bestia (broń) | 100% | 100% | 100% | 5,9 / 5,4 / 5,3 |
+| Łowca (łuk) | 92% | 98% | 98% | 2,8 / 3,8 / 3,9 |
+| Wojownik | 95% | 94% | 100% | 3,1 / 3,0 / 3,3 |
+| Półmag | 36% | 49% | 75% | 1,8 / 2,0 / 2,5 |
+| Kapłan | 22% | 42% | 88% | 1,6 / 1,8 / 2,6 |
 
-### Dlaczego Wojownik słabnie
+Bestia, Półmag i Kapłan zostali bez zmian zgodnie z decyzjami P23 i P24, więc dalej odstają.
 
-Bohater dostaje za poziom ŻYW, BGŁ i Obronę, ale jego ZR stoi. Przeciwnikowi cechy rosną o 5 co poziom, a Parowanie to ZR + BGŁ − BGŁ atakującego:
+### Ile zmienia tempo EXP
 
-| Poziom | Wojownik trafia | Wojownik paruje | Brutal paruje | Skrytobójca paruje | HP Brutala |
-|---|---|---|---|---|---|
-| 1 | 55 | 48 | 40 | 50 | 30 |
-| 5 | 55 | 48 | 60 | 70 | 70 |
-| 11 | 55 | 48 | 90 | 95 | 130 |
+Ten sam test przy 200 EXP na poziom:
 
-Na 11. poziomie prawie każde trafienie zostaje sparowane, dopóki wróg ma Reakcję, a HP jest cztery razy większe przy tej samej broni 6k10. Gdy przeciwnicy nie używają Reakcji, Wojownik wygrywa 100% i kończy w 7 rund. Dla Łowcy i Bestii różnica jest mała, a czarów nie da się sparować, więc dla Półmaga i Kapłana nie ma jej wcale.
-
-### Dlaczego magowie zaczynają słabo
-
-Czar to jeden rzut na UM albo WIA, bez premii z poziomu. O sile Ścieżki decyduje więc jedna cecha startowa. Na 3. poziomie:
-
-| Ścieżka Półmaga | UM | Wygrane |
+| Klasa | Poz. 5: 100 → 200 EXP | Poz. 11: 100 → 200 EXP |
 |---|---|---|
-| Pionier | 37 | 4% |
-| Magnetyk | 47 | 18% |
-| Biały Magik | 52 | 31% |
-| Dimidiagus | 57 | 46% |
+| Wojownik | 94% → 97% | 100% → 99% |
+| Łowca | 98% → 97% | 98% → 100% |
+| Półmag | 49% → 62% | 75% → 93% |
+| Kapłan | 42% → 73% | 88% → 98% |
 
-## Ścieżki Życia
+Wolniejszy rozwój uderza prawie wyłącznie w magów, bo muszą kupować rangi, żeby w ogóle rzucać mocniejsze czary.
 
-Ścieżki Wojownika i Łowcy są równe: wszystkie poza Vampirsem mają 90–99% wygranych. Odstają:
+### Która ranga talentu magów się opłaca
 
-- **Vampirs:** 5–51% w dzień, 95–100% w nocy. Kreator zaczyna w dzień.
-- **Therianin:** 55% w formie ludzkiej, 100% w formie bestii. Kreator zaczyna w formie ludzkiej.
-- **Pionier:** Krasnolud Półmag z UM o 10 niższym niż Magnetyk, 4%.
-- **Znawca Run:** 9%, bo ma niską WIA, a run symulacja nie używa.
-- **Guślarz:** 65%, ponad dwa razy więcej niż inni Kapłani, dzięki WIA 53 i ŻYW 15.
+Mniejsza próba, 60 walk na pole. Bohater ma 100 EXP na poziom i resztę punktów wydaje na inne talenty:
+
+| Klasa i poziom | Bez talentu | Ranga 2 | Ranga 3 | Ranga 4 |
+|---|---|---|---|---|
+| Półmag 8 | 47% | 75% | 63% | za droga |
+| Półmag 11 | 35% | 82% | 68% | 62% |
+| Kapłan 8 | 57% | 50% | 88% | za droga |
+| Kapłan 11 | 53% | 57% | 92% | 73% |
+
+## Ścieżki Życia na 3. poziomie
+
+- **Wojownik i Łowca:** wszystkie Ścieżki poza Vampirsem mają 88–100%.
+- **Vampirs:** 1–40% w dzień, 96–100% w nocy (P25 bez zmian).
+- **Therianin:** 60% w formie ludzkiej, 100% w formie bestii.
+- **Półmag:** od 11% (Pionier) do 51% (Dimidiagus). Decyduje startowe UM.
+- **Kapłan:** od 5% (Znawca Run, którego run symulacja nie używa) do 34% (Guślarz).
 
 ## Talenty
 
 Każdy talent porównałem na 8. poziomie z tym samym bohaterem bez talentu, przy tych samych rzutach. „Przewaga” mówi, o ile punktów procentowych więcej Żywotności zostaje bohaterowi niż wrogom.
 
-**Największy zysk:** Biegłość Magiczna 4 (+71, wygrane z 19% na 78%), Szkolenie Mnicha 2 (+63), Duchowa Pięść 4 (+40), Szybkie Przeładowanie 4 (+40), Potencjał Magiczny 2 (+31), Sokole Oko (+28).
+### Nowo zaprogramowane
 
-**Najlepszy zysk na 100 EXP:** Szkolenie Mnicha 1 (+41), Potencjał Magiczny 1 (+37), Święty Płomień (+19), Mocny Cios (+15).
+| Talent | EXP | Przewaga | Wygrane |
+|---|---|---|---|
+| Umiejętności Magiczne 4 | 1000 | +46 | 18% → 64% |
+| Modlitwa 4 | 1000 | +38 | 5% → 24% |
+| Rozmach Olbrzyma 4 | 1000 | +35 | 39% → 71% |
+| Rozmach Olbrzyma 1 | 100 | +8 | 39% → 46% |
+| Uderzenie Tarczą 3 | 900 | +6 (w granicach błędu) | 89% → 95% |
+| Grad Strzał 4 | 1000 | +4 (w granicach błędu) | 76% → 78% |
 
-**Drogie, a prawie niewidoczne:**
+Grad Strzał obejmuje więcej celów, ale Utrudnienie prawie tyle samo zabiera (P39).
 
-| Talent | EXP | Przewaga |
-|---|---|---|
-| Szkolenie Oręża 4 | 1000 | +9 |
-| Mistrz Parowania 4 | 1000 | +6 (w granicach błędu) |
-| Mistrzostwo Aury 4 | 1000 | +4 (w granicach błędu) |
+### Najmocniejsze i najsłabsze
 
-Talentów Bestii tak nie ocenisz: ona i bez nich wygrywa prawie bez strat, więc nie ma czego poprawić.
+**Największy zysk:** Szkolenie Mnicha 2 (+58), Szybkie Przeładowanie 4 (+51), Umiejętności Magiczne 4 (+46), Duchowa Pięść 4 (+41), Sokole Oko (+40).
 
-### Talenty bez reguły w kodzie
+**Najlepszy zysk na 100 EXP:** Szkolenie Mnicha 1 (+42), Święty Płomień (+30), Doświadczenie Strzelca 1 (+20), Szybkie Przeładowanie 1 (+18), Potencjał Duchowy 1 (+18).
 
-Oburęczny, Strateg, Łamacz Zbroi, Magiczne Powidoki, Energia Krwi, Żelazne Natarcie, Mistrz Broni, Wojak, Szybki Refleks, Szybka Wymiana, Rozmach Olbrzyma, Mistrz Bloku, Uderzenie Tarczą, Grad Strzał, Błyskawiczne Otwarcie, Zwierzęcy Szał, Magiczne Manewry, Krok Widma, Niosący Sprawiedliwość.
+**Drogie, a prawie niewidoczne** (każdy 1000 EXP): Szkolenie Oręża 4 (+8), Mistrz Parowania 4 (+7), Mistrzostwo Aury 4 (+4, w granicach błędu), Mistrz Tarczy 4 (+1).
 
-To rozszerza punkt K2 audytu. Rozmach Olbrzyma, Uderzenie Tarczą i Grad Strzał mają w kodzie gotowe tabele liczb, ale nic ich nie czyta.
+### Broń dwuręczna
 
-Umiejętności Magiczne i Modlitwa są w kodzie, ale kolejne rangi nic nie dają: limit kosztu czaru wynika z Tieru postaci.
+Wojownik na 8. poziomie bez innych talentów: topór dwuręczny 39%, miecz półtoraręczny 83%, miecz z tarczą 89%. Nawet Rozmach Olbrzyma 4 za 1000 EXP podnosi topór tylko do 71% (P40).
 
-Kolejne talenty mają regułę, której ta symulacja nie uruchamia, na przykład Sekwencje, dwie bronie, Punkty Losu i leczenie sojuszników. O nich raport nic nie mówi. Lista z powodami jest w [TABELE.md](TABELE.md).
+### Talenty, które rozstrzyga MG
+
+16 talentów bojowych nadal nie ma reguły w kodzie: Oburęczny, Strateg, Łamacz Zbroi, Magiczne Powidoki, Energia Krwi, Żelazne Natarcie, Mistrz Broni, Wojak, Szybki Refleks, Szybka Wymiana, Mistrz Bloku, Błyskawiczne Otwarcie, Zwierzęcy Szał, Magiczne Manewry, Krok Widma, Niosący Sprawiedliwość.
+
+Gracz widzi teraz przy nich „Rozstrzyga MG” w drzewku, w oknie zakupu i w kreatorze. Test pilnuje, żeby oznaczenie zgadzało się z kodem. Lista talentów, których ta symulacja nie uruchamia, jest w [TABELE.md](TABELE.md).
 
 ## Przeciwnicy
 
-Drużyna: Wojownik, Łowca, Półmag, Kapłan. Budżet każdego starcia generator uznaje za zbalansowany, w kilku przypadkach za łatwy.
+Drużyna: Wojownik, Łowca, Półmag, Kapłan.
 
-- **Płotki, Żołnierze i Elita** przegrywają w 97–100% walk na każdym poziomie. Zwykle nie pokonują ani jednego bohatera.
-- **Boss** jest jedyną groźną kategorią. Drużyna wygrywa ze Skrytobójcą 41% / 31% / 28% na poziomach 3 / 5 / 8, a z Brutalem 59–69%.
-- **Boss Czołg** na 11. poziomie nikogo nie pokonuje, ale połowa walk nie kończy się w 25 rund.
-- **Adept Mroku / Mag** jest najsłabszy w każdej kategorii, także jako Boss (97–100% wygranych drużyny). Generator nie daje mu ani jednego czaru.
+- **Płotki, Żołnierze i Elita** w liczbie zbalansowanej przegrywają w 97–100% walk na każdym poziomie.
+- **Boss do 5. poziomu** przegrywa w 100% walk, tylko Czołg wygrywa czasem (drużyna 91% na 3. i 81% na 5. poziomie).
+- **Boss na 11. poziomie** jest skokowo trudniejszy: drużyna wygrywa z Brutalem 34%, z Czołgiem 28%, ze Skrytobójcą 22%. Wiele tych walk nie kończy się w 25 rund i nie liczy się jako wygrane (P41).
+- **Skąd ten skok:** głównie z wolniejszego rozwoju. W próbie 24 walk przy 200 EXP na poziom drużyna pokonuje Brutala w 79%, a Skrytobójcę w 38%. Stary wzrost ZR nic by tu nie pomógł (33% i 17%).
+- **Adept Mroku / Mag** dalej jest najsłabszy, także jako Boss. Generator nie daje mu ani jednego czaru.
 
 ### Czy etykieta trudności mówi prawdę
 
-| Etykieta | Żołnierzy | Wygrane drużyny (poz. 1 / 5 / 11) | Zostaje Żywotności (poz. 1 / 5 / 11) |
-|---|---|---|---|
-| Zbalansowane | 5 | 100% / 100% / 100% | 89% / 87% / 88% |
-| Trudne | 6 | 96% / 100% / 100% | 80% / 82% / 84% |
-| Śmiertelne | 8 | 83% / 100% / 100% | 53% / 67% / 71% |
+Mieszane grupy Żołnierzy, 24 walki na pole:
 
-Wzór liczy SZ i poziom, a nie widzi ŻYW, obrażeń ani skupienia ognia. Bossowi liczy zwykłą SZ, choć w walce ma ją pomnożoną przez liczbę graczy, i mnożnik 4.
+| Etykieta | Żołnierzy | Stosunek | Wygrane drużyny (poz. 1 / 5 / 11) | Zostaje Żywotności (poz. 1 / 5 / 11) |
+|---|---|---|---|---|
+| Zbalansowane | 5 | 1,1 | 100% / 100% / 100% | 86% / 85% / 84% |
+| Trudne | 8 | 1,8 | 88% / 100% / 100% | 57% / 61% / 65% |
+| Trudne | 10 | 2,2 | 42% / 88% / 96% | 26% / 38% / 42% |
+| Śmiertelne | 12 | 2,7 | 25% / 42% / 83% | 9% / 13% / 21% |
+| Śmiertelne | 14 | 3,1 | 8% / 8% / 13% | 1% / 1% / 2% |
+
+**Dla drużyny na 1. poziomie nie przekraczaj stosunku 1,8.** Jeden próg nie pasuje do wszystkich poziomów, bo początkujący mają mniej Żywotności.
+
+Boss z mnożnikiem 7 ma stosunek 1,2–2,0. Do 5. poziomu zostawia drużynie 56–90% Żywotności, podobnie jak grupa o zbliżonym stosunku, więc mnożnik pasuje. Od 8. poziomu Boss Brutal i Czołg są trudniejsi, niż mówi etykieta.
 
 ## Na ile temu wierzyć
 
-- **Błąd pomiaru:** około 10 punktów przy 100 walkach i 17 przy 32. Różnice kilku punktów pomijaj.
+- **Błąd pomiaru:** około 10 punktów przy 100 walkach, 17 przy 32 i 20 przy 24. Różnice kilku punktów pomijaj.
+- **Nie porównuj co do punktu z poprzednim raportem.** Zmieniły się też boty: inaczej wyceniają leczenie i Bariery i używają Zamaszystego. Wpływ ZR i EXP policzyłem dlatego osobno, na tych samych botach.
+- **100 EXP na poziom** zakłada, że jedna sesja to jeden poziom (P32).
 - **Boty grają rozsądnie, nie genialnie.** Drużyna skupia ogień, a wrogowie wybierają cele losowo, więc prawdziwy MG może być groźniejszy.
 - **Nie ma mapy.** Łowca nie musi uciekać, a mag nie boi się podejścia wroga. Ich wyniki są raczej zawyżone.
 - **Nie ma Punktów Losu, Sekwencji ani tagów przeciwników.** Tagi generatora to opisy dla MG, więc Elita i Boss są w grze silniejsi niż tutaj.
-- **200 EXP na poziom** to moje założenie, bo system nie podaje tempa. Bohater kupuje talenty typowe dla klasy.
 - **Foundry nie brało udziału.** Zasady są prawdziwe, ale dokumenty i czat udaje atrapa.

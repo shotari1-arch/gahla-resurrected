@@ -1,12 +1,12 @@
 /**
  * Wzorcowi bohaterowie do porównań. Każda klasa dostaje ten sam zestaw reguł budowy:
- * 40 punktów cech, wyposażenie z kreatora, 200 EXP za każdy poziom powyżej 1. i tyle zdolności, ile ma slotów.
+ * 40 punktów cech, wyposażenie z kreatora, 100 EXP za każdy poziom powyżej 1. i tyle zdolności, ile ma slotów.
  * Manewry i czary dobiera automat: przegląda poprawne konstrukcje kreatora zdolności i bierze najwydajniejsze.
  */
 import * as F from './wezel.mjs';
 const K=F.postacie,P=K.zasady,M='../../gahla-resurrected/module/';
-const [{calculateActorAbility},{powerSourceProfile}]=await Promise.all(['ability-automation','canonical-rules'].map(n=>import(M+n+'.mjs')));
-export const EXP_NA_POZIOM=200;
+const [{calculateActorAbility,sweepTalent},{powerSourceProfile},{sweepShare}]=await Promise.all(['ability-automation','canonical-rules','wiele-celow'].map(n=>import(M+n+'.mjs')));
+export const EXP_NA_POZIOM=100;
 export const KLASY={
   wojownik:{nazwa:'Wojownik',baza:{archetyp:'wojownik',sciezka:'Bojownik',rasowy:'Mocna Skóra',archetypowy:'Mocny Cios',nacisk:['sf','zr','per'],bron:'Miecz Półtoraręczny',druga:'Sztylet',zbroja:'Średnia Zbroja'},
     rozwoj:['Celny Cios','Żywotny','Większa Muskulatura','Doświadczony Wojak','Garda Weterana','Mistrz Parowania','Szybki','Mocny Cios','Śmiertelny Cios','Odporny Fizycznie']},
@@ -15,16 +15,20 @@ export const KLASY={
   bestia:{nazwa:'Bestia',baza:{rasa:'therian',archetyp:'bestia',sciezka:'Mieszaniec',rasowy:'Mocna Skóra',archetypowy:'Pazury i Kły',nacisk:['sf','zr','per'],bron:'Długi Miecz',druga:'Sztylet',zbroja:'Lekka Zbroja'},faza:'beast',
     rozwoj:['Naturalna Obrona','Żywotny','Pazury i Kły','Szybka Regeneracja','Mocny Cios','Celny Cios','Większa Muskulatura','Szybki','Śmiertelny Cios']},
   pazury:{nazwa:'Bestia (pazury)',klasa:'bestia',piesci:true},
-  polmag:{nazwa:'Półmag',baza:{archetyp:'polmag',sciezka:'Dimidiagus',rasowy:'Mocna Skóra',archetypowy:'Biegłość Magiczna',nacisk:['um','er','per'],bron:'Sztylet',druga:'Krótki Miecz',zbroja:'Szaty Półmaga'},
-    rozwoj:['Uczony','Żywotny','Biegłość Magiczna','Doświadczenie Magiczne / Kapłańskie','Umiejętności Magiczne','Szybki','Osłona Koncentracji','Potencjał Magiczny','Mistrzostwo Aury']},
-  kaplan:{nazwa:'Kapłan',baza:{archetyp:'kaplan',sciezka:'Namiestnik Światła',rasowy:'Mocna Skóra',bostwo:'Gida',nacisk:['wia','er','per'],bron:'Krótki Miecz',druga:'Sztylet',zbroja:'Szaty Kapłana'},
-    rozwoj:['Święty Płomień','Niezłomna Wiara','Żywotny','Doświadczenie Magiczne / Kapłańskie','Święte Dłonie','Szybki','Osłona Koncentracji','Potencjał Duchowy']}
+  polmag:{nazwa:'Półmag',baza:{archetyp:'polmag',sciezka:'Dimidiagus',rasowy:'Mocna Skóra',archetypowy:'Umiejętności Magiczne',nacisk:['um','er','per'],bron:'Sztylet',druga:'Krótki Miecz',zbroja:'Szaty Półmaga'},
+    rozwoj:['Umiejętności Magiczne:2','Uczony','Żywotny','Biegłość Magiczna','Doświadczenie Magiczne / Kapłańskie','Szybki','Osłona Koncentracji','Potencjał Magiczny','Mistrzostwo Aury']},
+  kaplan:{nazwa:'Kapłan',baza:{archetyp:'kaplan',sciezka:'Namiestnik Światła',rasowy:'Mocna Skóra',archetypowy:'Modlitwa',bostwo:'Gida',nacisk:['wia','er','per'],bron:'Krótki Miecz',druga:'Sztylet',zbroja:'Szaty Kapłana'},
+    rozwoj:['Modlitwa:3','Święty Płomień','Niezłomna Wiara','Żywotny','Doświadczenie Magiczne / Kapłańskie','Święte Dłonie','Szybki','Osłona Koncentracji','Potencjał Duchowy']}
 };
-/** Kupuje listę talentów po kolei, ranga po randze, tak długo jak starcza EXP i pozwalają wymogi. */
+/**
+ * Kupuje talenty za EXP. Najpierw cele z zapisem „nazwa:ranga”, w podanej kolejności, bo na drogą rangę trzeba oszczędzać;
+ * potem resztę listy po kolei, ranga po randze, tak długo jak starcza EXP i pozwalają wymogi.
+ */
 export async function rozwin(a,lista,exp){
-  await a.update({'system.xp':exp});let postep=true;const kupione=[];
-  while(postep){postep=false;for(const n of lista){const r=a.items.filter(i=>i.type==='talent'&&i.name===n&&i.system.learned).reduce((m,i)=>Math.max(m,Number(i.system.rank)||1),0);
-    const w=await K.kupTalent(a,n,r+1,{gratis:false}).catch(()=>({ok:false}));if(w.ok){postep=true;kupione.push(n+' '+(r+1));}}}
+  await a.update({'system.xp':exp});let postep=true;const kupione=[],ma=n=>a.items.filter(i=>i.type==='talent'&&i.name===n&&i.system.learned).reduce((m,i)=>Math.max(m,Number(i.system.rank)||1),0);
+  const kup=async(n,r)=>{const w=await K.kupTalent(a,n,r,{gratis:false}).catch(()=>({ok:false}));if(w.ok)kupione.push(n+' '+r);return w.ok;};
+  for(const c of lista.filter(x=>x.includes(':'))){const[n,r]=c.split(':');while(ma(n)<+r&&await kup(n,ma(n)+1));}
+  while(postep){postep=false;for(const n of lista)if(!n.includes(':')&&await kup(n,ma(n)+1))postep=true;}
   return kupione;
 }
 KLASY.pazury={...KLASY.bestia,...KLASY.pazury};
@@ -32,16 +36,16 @@ const wzorzec=(poziom)=>({obrona:60+10*(poziom-1),zyw:7+Math.floor((poziom-1)/2)
 /** Najwydajniejsze manewry: spodziewane Rany na segment przeciw przeciętnemu przeciwnikowi tego poziomu. */
 export async function dobierzManewry(a,ile=a.system.derived.maneuverSlots){
   const b=a.mainWeapon;if(!b||ile<1)return[];const {obrona,zyw}=wzorzec(a.system.level),baza=Math.ceil(a.system.stats.per/10)+a.system.stats.bgl-obrona,k=parseInt(b.system.damage)||1,op=Number(b.system.delay)+Number(a.system.derived.actionDelayMod||0);
-  const l=[],proby=[];
-  for(let strong=0;strong<=2;strong++)for(let accurate=0;accurate<=2;accurate++)for(let pen=0;pen<=1;pen++)for(const dod of[{},{knockdown:true},{stun:true},{bloody:true}])for(let fast=0;fast<=2;fast++){
-    const cena=strong+accurate+2*pen+(dod.knockdown?3:0)+(dod.stun||dod.bloody?4:0);
-    for(let op1=0;op1<=cena;op1++)for(let d=0;d+op1<=cena;d++)proby.push({strong,accurate,pen,fast,...dod,pay_op:op1,pay_dmg:d,pay_hit:cena-op1-d});
+  const l=[],proby=[],zniz=sweepTalent(a,b).discount;
+  for(let sweep=0;sweep<=1;sweep++)for(let strong=0;strong<=2;strong++)for(let accurate=0;accurate<=2;accurate++)for(let pen=0;pen<=1;pen++)for(const dod of[{},{knockdown:true},{stun:true},{bloody:true}])for(let fast=0;fast<=2;fast++){
+    const cena=strong+accurate+2*pen+(dod.knockdown?3:0)+(dod.stun||dod.bloody?4:0)+(sweep?Math.max(1,2-zniz):0);
+    for(let op1=0;op1<=cena;op1++)for(let d=0;d+op1<=cena;d++)proby.push({strong,accurate,pen,fast,sweep,...dod,pay_op:op1,pay_dmg:d,pay_hit:cena-op1-d});
   }
   for(const s of proby){const c=stanManewru(a,s);if(!c.valid)continue;
     const kk=k+Number(c.damageDiceDelta||0),o=op+Number(c.delayDelta||0),h=Math.min(95,Math.max(5,baza+Number(c.modHit||0)))/100;if(kk<1||o<1)continue;
-    const rany=5.5*kk/(3*zyw)+.35,stany=(s.stun?.45:0)+(s.knockdown?.3:0)+(s.bloody?.35:0);l.push({s,w:h*(rany+stany)/o});}
+    const rany=5.5*kk/(3*zyw)+.35,stany=(s.stun?.45:0)+(s.knockdown?.3:0)+(s.bloody?.35:0);l.push({s,w:h*(rany*(1+(s.sweep?sweepShare(a,b,0):0))+stany)/o});}
   l.sort((x,y)=>y.w-x.w);const wyb=[],znane=new Set();
-  for(const{s}of l){const klucz=[s.strong>0,s.accurate>0,s.pen>0,s.knockdown,s.stun,s.bloody,s.fast>0].join();if(znane.has(klucz))continue;znane.add(klucz);
+  for(const{s}of l){const klucz=[s.strong>0,s.accurate>0,s.pen>0,s.knockdown,s.stun,s.bloody,s.fast>0,s.sweep>0].join();if(znane.has(klucz))continue;znane.add(klucz);
     const n='Manewr '+(wyb.length+1);try{await K.manewr(a,n,s);wyb.push(s);}catch{continue;}if(wyb.length>=ile)break;}
   return wyb;
 }

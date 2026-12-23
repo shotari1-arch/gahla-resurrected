@@ -8,7 +8,7 @@
     {{#each offer.choices}}<label><input type="checkbox" name="growth" value="{{key}}">{{label}} +{{growth}} (kupiono {{count}})</label>{{/each}}
     <button type="button" data-action="growth">Wydaj 50 EXP</button>
     <h3>Talenty — następny poziom</h3><p>Zakupy z nauczycielem są dostępne w istniejącym Drzewku Talentów.</p>
-    <table><thead><tr><th>Talent</th><th>Ranga / Tier / koszt</th><th>Legalność</th></tr></thead><tbody>{{#each talents}}<tr><td>{{name}}</td><td>R{{level}} · Tier {{requiredTier}} · ×{{costLevel}} = {{cost}} EXP</td><td>{{#if available}}<button type="button" data-action="talent" data-name="{{name}}" data-level="{{level}}">Kup</button>{{else}}{{errors}}{{/if}}</td></tr>{{/each}}</tbody></table>
+    <table><thead><tr><th>Talent</th><th>Ranga / Tier / koszt</th><th>Legalność</th></tr></thead><tbody>{{#each talents}}<tr><td>{{name}}{{#if byGM}}<br><small>Rozstrzyga MG</small>{{/if}}</td><td>R{{level}} · Tier {{requiredTier}} · ×{{costLevel}} = {{cost}} EXP</td><td>{{#if available}}<button type="button" data-action="talent" data-name="{{name}}" data-level="{{level}}">Kup</button>{{else}}{{errors}}{{/if}}</td></tr>{{/each}}</tbody></table>
   {{/if}}
   {{#if audit}}<h3>Audyt</h3><p>„review” oznacza wymaganie opisowe do sprawdzenia przez MG. Audyt niczego nie odbiera postaci.</p>{{#each issues}}<p><b>{{severity}}</b> — {{message}}</p>{{else}}<p>Brak naruszeń w regułach obsługiwanych przez audyt.</p>{{/each}}{{/if}}
   {{#if showActors}}{{#each rows}}

@@ -64,7 +64,7 @@ export const BADANIA={
     // Vampirs i Therianin mają dwie fazy z innymi mnożnikami cech; kreator zaczyna od słabszej.
     .concat(P.LIFE_PATHS.filter(p=>!p.special&&['vampir','therian'].includes(p.species)).map(p=>({id:[p.species,p.archetype,p.lifePath,p.species==='vampir'?'noc':'forma ludzka'].join('|'),typ:'bohater',kto:{klasa:p.archetype,poziom:3,baza:{...sciezka(p),faza:p.species==='vampir'?'night':'human'}},walk:n??80}))),
   przeciwnicy:n=>POZ.flatMap(poziom=>[['plotka_minion',8],['zolnierz_standard',4],['elita_lieutenant',2],['boss',1]].flatMap(([k,ile])=>ARCHETYPY.map(a=>({id:[poziom,k,a].join('|'),typ:'druzyna',druzyna:DRUZYNA,poziom,wrogowie:[[a,k,ile]],walk:n??32})))),
-  trudnosc:n=>[1,5,11].flatMap(poziom=>[2,3,4,5,6,8].map(ile=>({id:poziom+'|'+ile,typ:'druzyna',druzyna:DRUZYNA,poziom,wrogowie:ARCHETYPY.map((a,i)=>[a,'zolnierz_standard',Math.floor(ile/4)+(i<ile%4?1:0)]).filter(w=>w[2]),walk:n??24}))),
+  trudnosc:n=>[1,5,11].flatMap(poziom=>[2,3,4,5,6,8,10,12,14].map(ile=>({id:poziom+'|'+ile,typ:'druzyna',druzyna:DRUZYNA,poziom,wrogowie:ARCHETYPY.map((a,i)=>[a,'zolnierz_standard',Math.floor(ile/4)+(i<ile%4?1:0)]).filter(w=>w[2]),walk:n??24}))),
   talenty:(n,etap,zywe)=>zadaniaTalentow(n,etap,zywe)
 };
 export const DRUZYNA=['wojownik','lowca','polmag','kaplan'];
@@ -74,6 +74,8 @@ function sciezka(p){
 }
 /** Wymagane talenty: dostaje je także postać porównawcza, więc mierzymy sam badany talent. */
 const WYMAGA={'Medycyna Zaawansowana':'Pierwsza Pomoc:2','Kartograf':'Czytanie/Pisanie:1','Opanowanie Instrumentu':'Większa Ogłada:1','Strateg':'Uczony:1','Mistrz Sekwencji':'Walka Wręcz:1','Sokole Oko':'Przycelowanie:1','Celny Strzał':'Przycelowanie:1,Sokole Oko:1','Duchowa Pięść':'Szkolenie Mnicha:1'};
+/** Czarujący porównywani są z rangą, od której opłaca się rzucać: bez niej każdy czar jest jednakowo słaby. */
+const CZARY={polmag:['Umiejętności Magiczne',2],kaplan:['Modlitwa',3]};
 /** Klasa i wyposażenie, na których dany talent ma szansę zadziałać. */
 const DLA={'Mistrz Tarczy':['wojownik','tarcza'],'Mistrz Bloku':['wojownik','tarcza'],'Uderzenie Tarczą':['wojownik','tarcza'],'Rozmach Olbrzyma':['wojownik','dwureczna'],'Nieustępliwe Uderzenie':['wojownik','dwureczna'],'Łamacz Zbroi':['wojownik','dwureczna'],'Chwyt Tytana':['wojownik','dwureczna'],'Oburęczny':['wojownik','dwie'],'Garda Weterana':['wojownik',''],
   'Duchowa Pięść':['kaplan','mnich'],'Szkolenie Mnicha':['kaplan','mnich'],'Wybraniec Boży':['wojownik','rycerz'],'Święty Wojownik':['wojownik','rycerz'],'Błogosławiony':['wojownik','rycerz'],'Mistrz Run':['kaplan','runy'],
@@ -84,7 +86,8 @@ export function talentyDoBadania(){
     const w=t.requirements??'';let [klasa,zestaw]=DLA[t.name]??[];
     if(!klasa)klasa=t.category==='deity'?'kaplan':/Wojownik/.test(w)&&!/Półmag/.test(w)?'wojownik':/Łowca/.test(w)&&!/Półmag/.test(w)?'lowca':/Bestia/.test(w)?'bestia':/Półmag|Mag/.test(w)?'polmag':/Kapłan/.test(w)?'kaplan':'wojownik';
     if(/Strzał|Strzelca|Celny Strzał|Przycelowanie|Precyzyjny/.test(t.name))klasa='lowca';
-    return{nazwa:t.name,kategoria:t.category,klasa,zestaw:(zestaw??'')+(WYMAGA[t.name]?'+'+WYMAGA[t.name]:''),max:Number(t.maxRank??t.maxLevel??1),t};});
+    const cz=CZARY[klasa],w2=[cz&&zestaw!=='mnich'&&cz[0]!==t.name?cz.join(':'):'',WYMAGA[t.name]].filter(Boolean).join();
+    return{nazwa:t.name,kategoria:t.category,klasa,zestaw:(zestaw??'')+(w2?'+'+w2:''),max:Number(t.maxRank??t.maxLevel??1),t};});
 }
 /** Talenty startowe, które niczego nie zmieniają w walce: baza ma być czysta. */
 const NEUTRALNE={wojownik:'Mistrz Broni',lowca:'Cichy Ruch',bestia:'Zwierzęcy Szał',polmag:'Magiczne Powidoki',kaplan:'Modlitwa'};

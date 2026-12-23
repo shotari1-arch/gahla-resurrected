@@ -1,4 +1,5 @@
 import {DialogV2} from "./okna.mjs";
+import { resolvedByGM, GM_RESOLVED_NOTE } from "./talent-presentation.mjs";
 import { buildTalentTree } from "./talent-tree-rules.mjs";
 import { captureApplicationScroll, restoreApplicationScroll } from "./ui-state.mjs";
 
@@ -81,7 +82,7 @@ export class GahlaTalentTree extends HandlebarsApplicationMixin(ApplicationV2){
     const fd=await DialogV2.input({
       window:{resizable:true,title:current?"Ulepszenie talentu":"Nauka talentu"},
       position:{width:560,height:"auto"},
-      content:`<p><b>${foundry.utils.escapeHTML(name)}</b> — ranga ${next}</p><p>Koszt: <b>${normal} EXP</b>. Nauczyciel redukuje koszt o połowę.</p><label><input type="checkbox" name="teacher" value="1"> Korzystam z nauczyciela (−50%)</label>`,
+      content:`<p><b>${foundry.utils.escapeHTML(name)}</b> — ranga ${next}</p><p>Koszt: <b>${normal} EXP</b>. Nauczyciel redukuje koszt o połowę.</p><label><input type="checkbox" name="teacher" value="1"> Korzystam z nauczyciela (−50%)</label>${resolvedByGM(name)?`<p class="gahla-note gahla-by-gm-note">${GM_RESOLVED_NOTE}</p>`:""}`,
       ok:{label:current?"Ulepsz":"Kup"}
     });
     if(!fd) return;

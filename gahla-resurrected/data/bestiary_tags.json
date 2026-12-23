@@ -69,7 +69,7 @@
         "name": "Boss",
         "tag_points": 10,
         "max_tag_tier": 4,
-        "mc_multiplier": 4,
+        "mc_multiplier": 7,
         "description": "Finałowe starcie (Solo). 3 Reakcje na rundę, Pula Ran x3, Szybkość x liczba graczy oraz ochrona przed alpha strike: maks. 3 Rany z pojedynczego trafienia. Tier steruje tagami, poziom drużyny statystykami.",
         "reactions": 3,
         "stat_mods": {
@@ -111,8 +111,8 @@
       {
         "id": "hard",
         "label": "Trudne (Wymaga taktyki)",
-        "max_ratio": 1.6,
-        "inclusive": true,
+        "max_ratio": 2.5,
+        "inclusive": false,
         "description": "Poważne zagrożenie. Gracze będą musieli spalać Punkty Losu i Aurę, aby przeżyć."
       },
       {
@@ -172,7 +172,7 @@
         "maximum": 95,
         "resistance_base": 10,
         "resistance_tier_step": 5,
-        "note": "Bazowe cechy pochodzą z archetypu. Każdy poziom powyżej 1 daje +5 do cech, kategoria dodaje własny modyfikator; wartości 5–95. Odporności rosną dodatkowo o +2 za poziom powyżej 1."
+        "note": "Bazowe cechy pochodzą z archetypu. Każdy poziom powyżej 1 daje +5 do cech, a do ZR +2; kategoria dodaje własny modyfikator; wartości 5–95. Odporności rosną dodatkowo o +2 za poziom powyżej 1."
       },
       "hp_formula": {
         "plotka_minion": "HP = ŻYW × 5",
@@ -185,6 +185,7 @@
         "vitality": 1,
         "wounds": 1,
         "attributes": 5,
+        "zr": 2,
         "resistance": 2
       },
       "speed_level_milestones": [
@@ -195,7 +196,7 @@
       "damage_dice_per_power_tier": 1,
       "boss_single_hit_wound_cap": 3
     },
-    "balance_note": "Wzór v2 jest heurystyką do kalibracji playtestami. Szybkość Bossa × liczba graczy wpływa na jego rzeczywistą pulę SZ, ale nie jest ponownie mnożona w MC, ponieważ mnożnik kategorii Boss ×4 już reprezentuje pakiet solo."
+    "balance_note": "Wzór v2 jest heurystyką do kalibracji playtestami. Szybkość Bossa × liczba graczy wpływa na jego rzeczywistą pulę SZ, ale nie jest ponownie mnożona w MC, ponieważ mnożnik kategorii Boss ×7 już reprezentuje pakiet solo."
   },
   "archetypes": [
     {

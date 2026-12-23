@@ -32,6 +32,7 @@
                   {{#if current}}<span class="gahla-tree-level">Ranga {{current}}</span>{{else}}<span class="gahla-tree-level muted">Nieznany</span>{{/if}}
                   <span class="gahla-tree-category-badge">{{categoryLabel}}</span>
                   {{#if deity}}<span class="gahla-tree-deity">{{deity}}</span>{{/if}}
+                  {{#if byGM}}<span class="gahla-tree-by-gm" title="System nie liczy tego talentu. Ustal z MG, kiedy i jak działa.">Rozstrzyga MG</span>{{/if}}
                 </div>
                 <div class="gahla-tree-node-meta">
                   {{#if requirements}}<span><i class="fas fa-lock"></i> {{requirements}}</span>{{/if}}

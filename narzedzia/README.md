@@ -14,7 +14,7 @@ npm install
 
 ## Testy
 
-Trwają poniżej minuty. Sprawdzają rzuty k100, Progi, segmenty, wszystkie Ścieżki Życia, zakup każdego talentu, każdego przeciwnika z generatora, losowe czary i manewry oraz pełne walki.
+Trwają poniżej minuty. Sprawdzają rzuty k100, Progi, segmenty, wszystkie Ścieżki Życia, zakup każdego talentu, każdego przeciwnika z generatora, losowe czary i manewry, atak w kilka celów, skalę trudności oraz pełne walki.
 
 ```bash
 npm test
@@ -50,7 +50,10 @@ Wyniki surowe są w `docs/symulacje/wyniki/`, tabele w `docs/symulacje/TABELE.md
 - Wybierają atak, manewr albo czar o najlepszym stosunku spodziewanych Ran do segmentów i liczą się z parowaniem celu.
 - Bohaterowie skupiają ogień na najsłabszym wrogu. Przeciwnicy wybierają cel losowo.
 - Parują lub unikają za segmenty, których i tak nie zużyją na atak, a ranni także kosztem ataku.
+- Zamaszystym i Gradem Strzał obejmują kolejnych wrogów, jeśli to się opłaca w przeliczeniu na segmenty razem z przeładowaniem.
 - Punkty bonusowe zamieniają na kości, nadmiar pancerza ratują jego uszkodzeniem, używają przerzutów i leczenia z talentów.
+
+Bohater dostaje 100 EXP na poziom. Tę liczbę zmienia `EXP_NA_POZIOM` w `silnik/bohaterowie.mjs`.
 
 Nie ma mapy, zasięgów, Punktów Losu, Sekwencji ani tagów przeciwników. Bohater odpada, gdy ma tyle Ran, ile Żywotności.
 
