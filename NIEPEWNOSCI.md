@@ -52,22 +52,26 @@ Etap 1. Numery K, W, S i N odsyłają do `docs/audyt/AUDYT-ETAP-1.md`. Mechaniki
 
 # Etap 2: prototypy UI
 
-Prototypy drugiego batcha leżą w `docs/ui/prototypy/`. Zaczyna się od `index.html`. System w `gahla-resurrected/` nie został zmieniony. Pierwszy batch (Wycinanka, Kuźnia, Astrolabium, Kodeks) jest odrzucony i zostaje w historii, w commicie `bae4be4`.
+Prototypy leżą w `docs/ui/prototypy/`. Zaczyna się od `index.html`. System w `gahla-resurrected/` nie został zmieniony.
+
+- Pierwszy batch (Wycinanka, Kuźnia, Astrolabium, Kodeks): odrzucony, zostaje w commicie `bae4be4`.
+- Drugi batch: Karta najemnika odpada jako za jasna. Popiół i olej oraz Żelazna księga są bazą hybrydy. Kronika krwi zostaje jako klimat tutoriala i lore.
+- Hybryda „Żelazo i popiół” (`5-zelazo-i-popiol.html`): czeka na decyzję.
 
 ## Do decyzji właściciela
 
 | Nr | Pytanie | Moja propozycja |
 |---|---|---|
-| U1 | Który styl wdrożyć: Karta najemnika, Kronika krwi, Popiół i olej czy Żelazna księga? Można łączyć | Żelazna księga jako okno w Foundry, a tutorial w układzie Kroniki krwi |
+| U1 | Czy wdrożyć hybrydę „Żelazo i popiół”? | Tak, a tutorial w klimacie Kroniki krwi |
 | U2 | Czy szansa trafienia ma być widoczna przed atakiem i przed Reakcją? Prototypy ją pokazują | Tak, z wyłącznikiem dla MG |
 | U3 | Czy gracz ma widzieć Rany, HP i wolne segmenty przeciwników? Prototypy je pokazują | Segmenty tak, Rany i HP według ustawienia MG |
-| U4 | Czy w gotowym systemie zostają dawne ryciny, czy powstaną własne ilustracje? | Zacząć od rycin, bo są wolne od praw, i wymieniać je na własne |
+| U4 | Czy gracz ma móc wstawić na kartę własny portret? Hybryda nie ma na niego miejsca | Nie na karcie. Portret i token zostają w ustawieniach Foundry |
 
 ## Dla współtwórcy: tylko oznaczone
 
-- **U5.** Radko, Herszt i Zbój oraz zdania kroniki to treści zastępcze. Nie trafią do systemu bez zgody współtwórcy.
-- **U6.** W Żelaznej księdze każda cecha ma runę. To tylko ozdoba. Jakie runy obowiązują w świecie i co znaczą?
-- **U7.** Obrazy i ryciny nie przedstawiają świata Gahli. Czy ich nastrój pasuje do krwiopijców, therian i kapłanów?
+- **U5.** Radko, Herszt i Zbój, zdania kroniki oraz zdania o feniksie na końcu walki to treści zastępcze. Nie trafią do systemu bez zgody współtwórcy.
+- **U6.** W hybrydzie feniks gaśnie razem z Żywotnością, a po śmierci bohatera zostaje popiół. Czy to pasuje do znaczenia feniksa w świecie, skoro feniks zwykle się odradza?
+- **U7.** Tutorial ma mieć klimat Kroniki krwi, a jej ryciny nie przedstawiają świata Gahli. Czy mogą zostać w tutorialu?
 
 ## Decyzje, które podjąłem
 
@@ -77,4 +81,5 @@ Prototypy drugiego batcha leżą w `docs/ui/prototypy/`. Zaczyna się od `index.
 | D8 | Zasady i dane prototypów pochodzą z kodu systemu. Statystyki obu przeciwników są przykładowe, a przeciwnicy nie używają Reakcji | Dane odświeża `lib/zbuduj-dane.mjs` |
 | D9 | Kroje, ryciny, obrazy i ikony mają otwarte licencje. Spis jest w `docs/ui/prototypy/LICENCJE.txt` | Usunąć `fonts/` i `obrazy/` |
 | D10 | Usunąłem pliki pierwszego batcha, żeby nie mieszały się z nowymi | `git checkout bae4be4 -- docs/ui/prototypy` |
-| D11 | Feniks jest znakiem systemu. Przerysowałem go na wektor `docs/ui/logo/feniks.svg`, oryginał leży obok. Na pieczęci jest odciśnięty w wosku | Podmienić plik wektorowy |
+| D11 | Feniks jest znakiem systemu. Przerysowałem go na wektor `docs/ui/logo/feniks.svg`, oryginał leży obok | Podmienić plik wektorowy |
+| D12 | Hybryda nie ma ilustracji, rycin, portretów, run ani ikon. Klimat robią krój pisma, żelazo, farba i feniks. Tekstury są wygenerowane | Nie dotyczy |

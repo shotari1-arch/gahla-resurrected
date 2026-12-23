@@ -1,41 +1,44 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Prototypy UI Gahli</title>
-<meta name="claude:search" content="Cztery klikalne prototypy mrocznego interfejsu gry fabularnej k100: Karta najemnika, Kronika krwi, Popiół i olej, Żelazna księga. Wyglądają jak karta postaci i podręcznik RPG: pergamin, drzeworyty, krew, wosk i kute żelazo. W każdym można obejrzeć postać, rozegrać walkę na segmentach i stworzyć bohatera.">
+<meta name="claude:search" content="Klikalna hybryda interfejsu gry fabularnej k100 „Żelazo i popiół”: ciemna farba olejna, kute żelazo, ogromne liczby i feniks, który gaśnie razem z Żywotnością. Postać, walka na segmentach i kreator. Niżej cztery wcześniejsze style do porównania.">
 <link rel="icon" href="obrazy/feniks-zloto.svg" type="image/svg+xml">
-<link rel="stylesheet" href="lib/font-karta.css"><link rel="stylesheet" href="lib/font-kronika.css"><link rel="stylesheet" href="lib/font-popiol.css"><link rel="stylesheet" href="lib/font-zelazo.css"><link rel="stylesheet" href="lib/brzeg.css">
+<link rel="stylesheet" href="lib/font-zelazo.css">
 <style>
-:root{color-scheme:dark}*{box-sizing:border-box;min-width:0}
-body{margin:0;background:#1a1411 url(obrazy/papier.webp);color:#e8dcc4;font:19px/1.45 Alegreya,serif;overflow-x:clip}body *{font-variant-numeric:lining-nums}
-.w{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
-header{position:relative;padding:76px 0 40px;overflow:hidden}header:before{content:"";position:absolute;inset:0;background:linear-gradient(#1a141155,#1a1411),url(obrazy/wiedzmy.webp) 50% 62%/cover}header .w{position:relative}
-h1{font:400 clamp(52px,8vw,96px)/.9 'Pirata One';margin:0 0 16px;text-shadow:0 2px 14px #000}header p{max-width:62ch;margin:0 0 8px;text-shadow:0 1px 6px #000}
-.st{display:grid;grid-template-columns:1fr 1fr;gap:44px 34px;padding-block:22px 54px}
-article img{width:100%;height:auto;display:block;box-shadow:0 12px 34px #000;border:1px solid #6d5836}
-h2{font-size:40px;line-height:1;margin:20px 0 9px}article p{margin:0 0 9px}article a.b{display:inline-block;margin-top:5px;padding:12px 22px;min-height:44px;background:#9c1a14;color:#fff3df;text-decoration:none;font-weight:700}a.b:hover{background:#bd261e}a:focus-visible{outline:3px solid #f0cf8a;outline-offset:3px}
-.pap{color:#241a13;background:url(obrazy/papier.webp),radial-gradient(ellipse at 50% 45%,#ecdcb8 55%,#cfb27d 90%,#9b7743);padding:38px clamp(20px,4vw,54px) 42px;margin-bottom:46px}.pap h2{font:400 42px/1 'Pirata One';margin:0 0 14px;color:#8c1713}.pap h2:not(:first-child){margin-top:32px}
-.s{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 16px 9px 0;border-bottom:1px solid #6b513888;vertical-align:top}thead th{border-bottom:3px solid #241a13}.pap a{color:#7a1310}.pap p{max-width:74ch;margin:12px 0 0}
-@media(max-width:800px){.st{grid-template-columns:1fr}table{min-width:560px}}
+:root{color-scheme:dark}*{box-sizing:border-box;min-width:0}body *{font-variant-numeric:lining-nums}
+body{margin:0;background:url(obrazy/grunt.webp) #17110e;color:#ede2cc;font:19px/1.45 'Alegreya Sans',sans-serif;overflow-x:clip}
+.w{max-width:1160px;margin:0 auto;padding:0 max(4vw,16px)}h1,h2,h3{font-family:Texturina;font-weight:800;margin:0;line-height:1.05}p{margin:0}
+.pret{height:12px;background:url(obrazy/zelazo.webp);box-shadow:inset 0 1px 0 #a69e95,inset 0 -2px 2px #000,0 3px 8px #000}
+header{padding:44px 0 34px}h1{font-size:clamp(46px,7vw,84px)}header p{max-width:60ch;margin-top:14px;font-size:21px;color:#d6c8ad}
+img{display:block;width:100%;height:auto}.g{display:block;box-shadow:0 18px 50px #000}
+.b{display:inline-grid;place-items:center;min-height:62px;padding:8px 32px;margin:22px 0 40px;font:800 27px Texturina;color:#fff3df;text-decoration:none;background:url(obrazy/krew-farba.webp);box-shadow:inset 0 0 0 1px #d0644a,inset 0 0 0 3px #2a0705;text-shadow:0 2px 3px #300}.b:hover{filter:brightness(1.15)}a:focus-visible{outline:3px solid #ffd58a;outline-offset:3px}
+.sek{padding-block:36px 44px}.sek h2{font-size:36px;color:#d8b169;margin-bottom:18px}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;vertical-align:top;padding:11px 20px 11px 0;border-bottom:1px solid #6b5a45}th{color:#b9a88a;font-weight:400}td:first-child{font-weight:700}
+.st{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}.st a{color:inherit;text-decoration:none;display:block}.st img{border:1px solid #6b5a45;margin-bottom:12px}.st h3{font-size:22px;margin-bottom:5px}.st a:hover h3{text-decoration:underline}.st p{font-size:17px;line-height:1.3;color:#c7b897}
+.male{font-size:16px;color:#b9a88a;margin-top:30px;max-width:90ch}
+@media(max-width:860px){.st{grid-template-columns:1fr 1fr}}@media(max-width:560px){td,th{padding-right:12px}.st{gap:16px 12px}}
 </style></head><body>
-<header><div class="w"><img src="obrazy/feniks-zloto.svg" alt="Feniks, znak Gahli" style="width:132px;float:right;margin:-34px 4vw 0 24px;filter:drop-shadow(0 3px 10px #000)"><h1>Gahla: drugi batch</h1><p>Cztery mroczne style oparte na prawdziwych kartach postaci i podręcznikach. W każdym rzucisz na cechę, rozegrasz walkę i stworzysz postać według zasad systemu.</p><p>Imiona, przeciwnicy i zdania kroniki to treści zastępcze. Ryciny i obrazy pokazują klimat, docelowe ilustracje wybierzecie sami.</p></div></header>
-<main class="w st">
-<article><a class="o" href="1-karta.html" aria-label="Otwórz Kartę najemnika"><img src="podglad/1-karta.webp" width="1200" height="900" alt="Pergaminowa karta postaci z drzeworytem zbrojnego, pieczęcią i krwią"></a><h2 style="font-family:Metamorphous;font-weight:400;font-size:33px">Karta najemnika</h2><p>Jeden arkusz papieru, jak z teczki gracza. Rubryki, kratki na Rany, drzeworyt i pieczęć.</p><p><b>Dla kogo:</b> dla tych, którzy chcą mieć całą postać na jednej kartce.</p><a class="b" href="1-karta.html">Otwórz Kartę</a></article>
-<article><a class="o" href="2-kronika.html" aria-label="Otwórz Kronikę krwi"><img src="podglad/2-kronika.webp" width="1200" height="900" alt="Otwarta księga ze Śmiercią na koniu i kolejnością walki"></a><h2 style="font-family:'Pirata One';font-weight:400">Kronika krwi</h2><p>Otwarty podręcznik: wielkie tytuły, inicjały, dopiski na marginesach. Walka spisuje się sama po prawej.</p><p><b>Dla kogo:</b> dla tych, którzy stawiają na klimat. Najlepiej wygląda na szerokim oknie.</p><a class="b" href="2-kronika.html">Otwórz Kronikę</a></article>
-<article><a class="o" href="3-popiol.html" aria-label="Otwórz Popiół i olej"><img src="podglad/3-popiol.webp" width="1200" height="900" alt="Ciemny ekran walki pod obrazem olejnym z wiedźmami"></a><h2 style="font-family:'Bona Nova SC';font-size:37px">Popiół i olej</h2><p>Ciemne malarstwo olejne i stare złoto. Nastrój Dark Souls, wszystko na ciemnym tle.</p><p><b>Dla kogo:</b> dla grających wieczorem. Najdalej mu do papierowej karty.</p><a class="b" href="3-popiol.html">Otwórz Popiół</a></article>
-<article><a class="o" href="4-zelazo.html" aria-label="Otwórz Żelazną księgę"><img src="podglad/4-zelazo.webp" width="1200" height="900" alt="Okno w kutej żelaznej ramie z runami, portretem i pergaminem"></a><h2 style="font-family:Texturina;font-size:37px">Żelazna księga</h2><p>Pergamin w kutej ramie z nitami, runy na płytkach cech, portret i Rany zawsze widoczne z boku.</p><p><b>Dla kogo:</b> dla stołu w Foundry. Układ od początku mieści się w oknie karty.</p><a class="b" href="4-zelazo.html">Otwórz Księgę</a></article>
-</main>
-<div class="w"><section class="pap brzeg"><h2>Co wziąłem z prawdziwych gier</h2><div class="s"><table><thead><tr><th>Skąd</th><th>Co tam działa</th><th>Gdzie to jest tutaj</th></tr></thead><tbody>
-<tr><td><a href="https://www.youtube.com/watch?v=3TDGjzsYTrQ">The One Ring 2e</a>, karta</td><td>Dwa kolory tuszu, rubryki i rycina postaci na karcie</td><td>Karta najemnika</td></tr>
-<tr><td><a href="https://www.youtube.com/watch?v=5WGkUNok5EQ">Warhammer 4e</a>, podręcznik</td><td>Postać wycięta z tła obok gęstej tabeli</td><td>Karta najemnika, Kronika krwi</td></tr>
-<tr><td><a href="https://www.youtube.com/watch?v=PQYw_hHjZ5w">Symbaroum</a>, podręcznik</td><td>Gotycki tytuł, gruba linia, wielki obraz na stronie</td><td>Kronika krwi</td></tr>
-<tr><td><a href="https://www.youtube.com/watch?v=cnySvII4yKc">Dragonbane</a>, podręcznik</td><td>Ciemne ramki na zasady, które trzeba szybko znaleźć</td><td>Kronika krwi: „Ile boli cios”</td></tr>
-<tr><td><a href="https://www.youtube.com/watch?v=x16YJqrSIkg">D&amp;D 5e w Foundry</a>, karta</td><td>Portret i zdrowie stale z boku, cechy w rzędzie, zakładki na krawędzi</td><td>Żelazna księga</td></tr>
-<tr><td>Kuźnia z pierwszego batcha</td><td>Koszt i szansa na każdym przycisku, segmenty na wspólnej skali</td><td>Wszystkie cztery</td></tr></tbody></table></div>
-<h2>Autorzy rycin i obrazów</h2><p>Albrecht Dürer: „Śmierć i lancknecht”, „Rycerz, Śmierć i Diabeł”, „Potwór morski”, „Pięciu lancknechtów”. Stefano della Bella: „Śmierć na polu bitwy”. William Holbrook Beard: „Piorun uderza w stado wiedźm”. Edward Mitchell Bannister: pejzaż o zmierzchu. James Hamilton: „Płonący szyb naftowy nocą”. Skany: Smithsonian Open Access, CC0. Ikony: game-icons.net, CC BY 3.0.</p></section></div>
-<iframe id="okno" title="Prototyp" hidden style="position:fixed;inset:0;width:100%;height:100%;border:0;background:#1a1411;z-index:9"></iframe>
+<header><div class="w"><h1>Żelazo i popiół</h1><p>Hybryda Popiołu i oleju z Żelazną księgą. Bez ilustracji: klimat robią farba, żelazo, krój pisma i feniks. Rzuć na cechę, rozegraj walkę, stwórz postać.</p></div></header>
+<main><div class="w"><a class="o g" href="5-zelazo-i-popiol.html#walka" aria-label="Otwórz hybrydę na ekranie walki"><img src="podglad/5-walka.webp" width="1200" height="840" alt="Ekran walki: feniks, ogromne liczby i segmenty trzech walczących"></a><a class="o b" href="5-zelazo-i-popiol.html">Otwórz hybrydę</a></div>
+<div class="pret"></div>
+<section class="w sek"><h2>Co z czego wynika</h2><table><thead><tr><th>Twoja uwaga</th><th>Co jest w hybrydzie</th></tr></thead><tbody>
+<tr><td>Ogromne liczby</td><td>Cechy, Żywotność, szansa, koszt i obrażenia czytasz z daleka</td></tr>
+<tr><td>Wyraźne zakładki</td><td>Żelazne płyty, aktywna wyższa i czerwona</td></tr>
+<tr><td>Mocne separatory</td><td>Kute pręty dzielą każdą część karty</td></tr>
+<tr><td>Szybkie skanowanie w walce</td><td>Trzy rzędy na jednej skali segmentów, a pod nimi szansa, koszt i jeden czerwony przycisk</td></tr>
+<tr><td>Mrok i olej, ale bez obrazków</td><td>Gruba ciemna farba na tle, krwista na przyciskach, żar w feniksie</td></tr>
+<tr><td>Logo feniksa</td><td>Gaśnie od skrzydeł w dół razem z Żywotnością, rozbłyska przy krytycznym sukcesie</td></tr></tbody></table></section>
+<div class="pret"></div>
+<section class="w sek"><h2>Drugi batch, do porównania</h2><div class="st">
+<a class="o" href="3-popiol.html"><img src="podglad/3-popiol.webp" width="1200" height="900" alt=""><h3>Popiół i olej</h3><p>Źródło mroku hybrydy, bez jego obrazów</p></a>
+<a class="o" href="4-zelazo.html"><img src="podglad/4-zelazo.webp" width="1200" height="900" alt=""><h3>Żelazna księga</h3><p>Źródło układu hybrydy</p></a>
+<a class="o" href="2-kronika.html"><img src="podglad/2-kronika.webp" width="1200" height="900" alt=""><h3>Kronika krwi</h3><p>Klimat tutoriala i lore</p></a>
+<a class="o" href="1-karta.html"><img src="podglad/1-karta.webp" width="1200" height="900" alt=""><h3>Karta najemnika</h3><p>Odpada, za jasna</p></a></div>
+<p class="male">Ryciny i obrazy w drugim batchu: Albrecht Dürer, Stefano della Bella, William Holbrook Beard, Edward Mitchell Bannister, James Hamilton. Skany Smithsonian Open Access, CC0. Ikony: game-icons.net, CC BY 3.0. Hybryda ich nie używa.</p></section></main>
+<iframe id="okno" title="Prototyp" hidden style="position:fixed;inset:0;width:100%;height:100%;border:0;background:#0b0807;z-index:9"></iframe>
 <script>{
 // Prototyp otwiera się w tej samej karcie, a „Inne style" wraca tutaj
 const o=document.getElementById('okno');let skad;
-document.addEventListener('click',e=>{const a=e.target.closest('article a');if(!a||e.ctrlKey||e.metaKey||e.button)return;e.preventDefault();skad=a;o.src=a.getAttribute('href');o.hidden=false;document.body.style.overflow='hidden';o.focus();});
+document.addEventListener('click',e=>{const a=e.target.closest('a.o');if(!a||e.ctrlKey||e.metaKey||e.button)return;e.preventDefault();skad=a;o.src=a.getAttribute('href');o.hidden=false;document.body.style.overflow='hidden';o.focus();});
 addEventListener('message',e=>{if(e.source===o.contentWindow&&e.data==='inne-style'){o.hidden=true;o.removeAttribute('src');document.body.style.overflow='';skad?.focus();}});
 }</script></body></html>
