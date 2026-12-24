@@ -1,6 +1,6 @@
 # Pięć kierunków stylu (odrzucone)
 
-Żaden z tych kierunków nie został wybrany. Nowe szkice są w `docs/ui/szkice/`. Motywy zostają w ustawieniach, dopóki nie ma finalnego stylu. Domyślny wygląd systemu się nie zmienił, a każdy kierunek jest osobnym motywem do włączenia w ustawieniach. Żaden nie rozwija „Piór”: mają inne kroje, kolory, materiały, zakładki i układ paska z Ranami. Motyw pióra feniksa ma tylko kierunek 5, zrobiony od nowa.
+Żaden z tych kierunków nie został wybrany. Nowe karty są w `docs/ui/karty/`. Motywy zostają w ustawieniach, dopóki nie ma finalnego stylu. Domyślny wygląd systemu się nie zmienił, a każdy kierunek jest osobnym motywem do włączenia w ustawieniach. Żaden nie rozwija „Piór”: mają inne kroje, kolory, materiały, zakładki i układ paska z Ranami. Motyw pióra feniksa ma tylko kierunek 5, zrobiony od nowa.
 
 Wszystkie pięć pokazuje te same okna, dane i przyciski. Zmienia się tylko wygląd.
 

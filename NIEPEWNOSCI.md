@@ -339,7 +339,7 @@ Każdy punkt ma działające rozwiązanie, więc nic nie blokuje gry.
 
 | Nr | Pytanie | Co wybrałem | Jak zmienić |
 |---|---|---|---|
-| P68 | Który kierunek stylu zostaje? | **Żaden z pięciu.** Powstały cztery nowe szkice, każdy z innym układem karty: „Czarny kodeks”, „Ochra i tusz”, „Ognisko” i „Sztandar i lak”. Domyślny wygląd bez zmian | `docs/ui/szkice/`. Wybrany szkic trzeba dopiero przenieść do systemu, a odrzucone motywy i „Pióra” usunąć z paczki |
+| P68 | Który kierunek stylu zostaje? | **Żaden z pięciu motywów i żaden z czterech szkiców.** Kierunek: klasyczna karta z podręcznika, w klimacie WFRP 2 i 4 edycji oraz D&D. Powstały trzy karty: „Pergamin”, „Czarny druk” i „Karta bohatera”. Domyślny wygląd bez zmian | `docs/ui/karty/`. Wybraną kartę trzeba dopiero przenieść do systemu, a odrzucone motywy i „Pióra” usunąć z paczki |
 | P69 | Czy inspiracje kierunków pasują do świata? (współtwórca) | Łupek: krasnoludy i runy. Grynszpan: monety i metale. Witraż: sanktuaria. Kość: Karda i Olagowie. Pióro: feniks z logo. To tylko skojarzenia do wyglądu, nie nowe fakty o świecie | `docs/ui/kierunki/README.md` |
 | P70 | Magiczne Manewry (P67): czy wariant B może mieć jeden wspólny rzut? | **Tak. Zrobione w 0.18.0-beta.** Jeden rzut k100 i dwa progi: trafienie oraz UM lub WIA | `weaveTest` w `module/magiczny-manewr.mjs` |
 | P71 | Magiczne Manewry (P67): czy talent za 100 EXP ma dawać wyczuwalną siłę? | **Zniżka podniesiona do 1/2/4/6 w 0.18.0-beta.** Sama magia daje teraz +3,2 ± 3,1 punktu procentowego wygranych | `WEAVE_DISCOUNT` w `module/magiczny-manewr.mjs` |

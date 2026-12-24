@@ -1,6 +1,6 @@
-# Cztery szkice karty postaci
+# Cztery szkice karty postaci (odrzucone)
 
-Szkice do wyboru stylu. Każdy ma inny układ karty, a nie tylko inny materiał. Nie są jeszcze częścią systemu.
+Żaden szkic nie został wybrany. Następne karty są w `docs/ui/karty/`. Każdy ma inny układ karty, a nie tylko inny materiał. Nie są jeszcze częścią systemu.
 
 Otwórz `index.html` w przeglądarce. Działają przełącznik szkiców, zakładki Postać i Walka, rzuty na cechy i ataki oraz zaznaczanie Ran.
 

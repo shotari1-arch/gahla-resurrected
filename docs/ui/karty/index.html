@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><title>Klasyczne karty Gahli</title>
+<meta name="claude:search" content="Trzy klikalne karty postaci do mrocznej gry fabularnej k100 w stylu papierowych formularzy z podręczników: pergamin z tabelą cech, czarno-biały gotycki druk w ramie z czaszkami oraz karta z tarczą i tabliczkami cech. Działają zakładki, rzuty i zaznaczanie Ran.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="kroje.css"><link rel="stylesheet" href="wspolne.css"><link rel="stylesheet" href="kronika.css"><link rel="stylesheet" href="druk.css"><link rel="stylesheet" href="bohater.css">
+</head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<filter id="druk" x="-3%" y="-6%" width="106%" height="112%"><feTurbulence type="fractalNoise" baseFrequency=".11" numOctaves="3" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3" xChannelSelector="R" yChannelSelector="G"/></filter>
+<symbol id="tabliczka" viewBox="0 0 120 136"><path class="pap" d="M20 6H100Q102 16 113 18V104Q102 106 100 116H20Q18 106 7 104V18Q18 16 20 6Z"/><path class="kres" d="M20 6H100Q102 16 113 18V104Q102 106 100 116H20Q18 106 7 104V18Q18 16 20 6Z"/><path class="cien" d="M25 11H95Q98 20 108 23V99Q98 102 95 111H25Q22 102 12 99V23Q22 20 25 11Z"/><path class="pelne" d="M60 1L66 6L60 11L54 6ZM10 5L15 10L10 15L5 10ZM110 5L115 10L110 15L105 10ZM10 107L15 112L10 117L5 112ZM110 107L115 112L110 117L105 112Z"/><ellipse class="pap kres" cx="60" cy="116" rx="30" ry="17"/><ellipse class="cien" cx="60" cy="116" rx="26" ry="13"/></symbol>
+<symbol id="tarcza" viewBox="0 0 120 136"><path class="pap kres" d="M60 5Q84 17 111 17Q116 88 60 131Q4 88 9 17Q36 17 60 5Z"/><path class="cien" d="M60 12Q84 23 105 23Q108 84 60 123Q12 84 15 23Q36 23 60 12Z"/></symbol>
+</defs></svg>
+<nav id="wybor" aria-label="Wybór karty"></nav><main id="karta"></main><div id="wynik" role="status" aria-live="polite" hidden></div>
+<script src="ikony.js"></script><script src="karty.js"></script></body></html>

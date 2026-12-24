@@ -1,0 +1,38 @@
+@font-face{font-family:"Alegreya Sans";font-weight:400;font-display:swap;src:url(kroje/alegreya-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Alegreya Sans";font-weight:700;font-display:swap;src:url(kroje/alegreya-sans-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Alegreya Sans";font-weight:400;font-display:swap;src:url(kroje/alegreya-sans-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20C0,U+2113}
+@font-face{font-family:"Alegreya Sans";font-weight:700;font-display:swap;src:url(kroje/alegreya-sans-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20C0,U+2113}
+@font-face{font-family:"Baskervville";font-weight:400;font-display:swap;src:url(kroje/baskervville-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Baskervville";font-weight:600;font-display:swap;src:url(kroje/baskervville-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Baskervville";font-weight:700;font-display:swap;src:url(kroje/baskervville-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Baskervville";font-weight:400;font-display:swap;src:url(kroje/baskervville-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20C0,U+2113}
+@font-face{font-family:"Baskervville";font-weight:600;font-display:swap;src:url(kroje/baskervville-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20C0,U+2113}
+@font-face{font-family:"Baskervville";font-weight:700;font-display:swap;src:url(kroje/baskervville-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20C0,U+2113}
+@font-face{font-family:"Baskervville SC";font-weight:400;font-display:swap;src:url(kroje/baskervville-sc-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Baskervville SC";font-weight:600;font-display:swap;src:url(kroje/baskervville-sc-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Baskervville SC";font-weight:700;font-display:swap;src:url(kroje/baskervville-sc-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Baskervville SC";font-weight:400;font-display:swap;src:url(kroje/baskervville-sc-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20C0,U+2113}
+@font-face{font-family:"Baskervville SC";font-weight:600;font-display:swap;src:url(kroje/baskervville-sc-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20C0,U+2113}
+@font-face{font-family:"Baskervville SC";font-weight:700;font-display:swap;src:url(kroje/baskervville-sc-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20C0,U+2113}
+@font-face{font-family:"EB Garamond";font-weight:400;font-display:swap;src:url(kroje/eb-garamond-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"EB Garamond";font-weight:600;font-display:swap;src:url(kroje/eb-garamond-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"EB Garamond";font-weight:700;font-display:swap;src:url(kroje/eb-garamond-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"EB Garamond";font-weight:400;font-display:swap;src:url(kroje/eb-garamond-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20C0,U+2113}
+@font-face{font-family:"EB Garamond";font-weight:600;font-display:swap;src:url(kroje/eb-garamond-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20C0,U+2113}
+@font-face{font-family:"EB Garamond";font-weight:700;font-display:swap;src:url(kroje/eb-garamond-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20C0,U+2113}
+@font-face{font-family:"Grenze Gotisch";font-weight:400;font-display:swap;src:url(kroje/grenze-gotisch-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Grenze Gotisch";font-weight:600;font-display:swap;src:url(kroje/grenze-gotisch-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Grenze Gotisch";font-weight:700;font-display:swap;src:url(kroje/grenze-gotisch-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Grenze Gotisch";font-weight:400;font-display:swap;src:url(kroje/grenze-gotisch-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20C0,U+2113}
+@font-face{font-family:"Grenze Gotisch";font-weight:600;font-display:swap;src:url(kroje/grenze-gotisch-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20C0,U+2113}
+@font-face{font-family:"Grenze Gotisch";font-weight:700;font-display:swap;src:url(kroje/grenze-gotisch-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20C0,U+2113}
+@font-face{font-family:"Grenze";font-weight:400;font-display:swap;src:url(kroje/grenze-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Grenze";font-weight:600;font-display:swap;src:url(kroje/grenze-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Grenze";font-weight:700;font-display:swap;src:url(kroje/grenze-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Grenze";font-weight:400;font-display:swap;src:url(kroje/grenze-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20C0,U+2113}
+@font-face{font-family:"Grenze";font-weight:600;font-display:swap;src:url(kroje/grenze-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20C0,U+2113}
+@font-face{font-family:"Grenze";font-weight:700;font-display:swap;src:url(kroje/grenze-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20C0,U+2113}
+@font-face{font-family:"Libre Caslon Text";font-weight:400;font-display:swap;src:url(kroje/libre-caslon-text-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Libre Caslon Text";font-weight:700;font-display:swap;src:url(kroje/libre-caslon-text-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Libre Caslon Text";font-weight:400;font-display:swap;src:url(kroje/libre-caslon-text-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20C0,U+2113}
+@font-face{font-family:"Libre Caslon Text";font-weight:700;font-display:swap;src:url(kroje/libre-caslon-text-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20C0,U+2113}
