@@ -60,7 +60,7 @@
         <p class="gahla-note">Bonus jest dodawany wyłącznie na aktualnie wybranych lokacjach tarczy.</p>
       {{else}}
         <label>Pancerz bazowy / opisowy <input name="system.armor" type="number" min="0" value="{{system.armor}}"></label>
-        <p class="gahla-note">W walce system czyta przede wszystkim wartości z sekcji „Pancerz na lokacjach”.</p>
+        <p class="gahla-note">W walce obowiązują wartości z sekcji „Pancerz na lokacjach”.</p>
       {{/if}}
       <label>Modyfikator Obrony <input name="system.defenseMod" type="number" value="{{system.defenseMod}}"></label>
       <label>Magiczna <input name="system.magical" type="checkbox" {{checked system.magical}}></label>
@@ -103,7 +103,7 @@
       <label>Wyuczony <input name="system.learned" type="checkbox" {{checked system.learned}}></label>
       <label>Bóstwo <input name="system.deity" value="{{system.deity}}"></label>
     </div>
-    <div class="gahla-panel"><h2>Mechanika</h2><p class="gahla-note">Efekty, których źródło nie definiuje jako prostego modyfikatora, pozostają opisem i nie są automatycznie dopowiadane.</p></div>
+    <div class="gahla-panel"><h2>Mechanika</h2><p class="gahla-note">Efektów zapisanych tylko w opisie system nie nalicza. Rozstrzyga je MG.</p></div>
   </section>
   {{/if}}
 
@@ -142,7 +142,7 @@
   {{#if (eq type "maneuver")}}
   <section class="gahla-grid">
     <div class="gahla-panel"><h2>Manewr — nakładka na atak</h2>
-      <p class="gahla-note">Manewr nie przechowuje własnej bazowej broni. W chwili wykonania wybierasz broń, a system nakłada poniższe delty.</p>
+      <p class="gahla-note">Broń wybiera się przy wykonaniu manewru. Poniższe wartości dodaje się do wartości broni.</p>
       <div class="gahla-derived-grid">
         <div><small>Obrażenia</small><b>{{maneuverView.damageText}}</b></div>
         <div><small>Opóźnienie</small><b>{{maneuverView.delayText}}</b></div>
@@ -156,7 +156,7 @@
     </div>
     <div class="gahla-panel"><h2>Efekty</h2>
       {{#each system.effects}}<span class="gahla-tag">{{this}}</span>{{else}}<p class="gahla-note">Brak zapisanych efektów.</p>{{/each}}
-      <p class="gahla-note">Efekty specjalne pozostają opisem, jeśli materiały nie definiują kompletnej procedury automatycznej.</p>
+      <p class="gahla-note">Efektów specjalnych bez ustalonej procedury system nie nalicza. Rozstrzyga je MG.</p>
     </div>
   </section>
   {{/if}}
@@ -168,7 +168,7 @@
       <p>Baza +5 UM/WIA. Każdy Tier = jeden wybór umagicznienia.</p><button type="button" data-action="configureSource">Wybierz umagicznienie</button><p>{{system.enchantments}}</p>
       {{#if embedded}}<label>Aktywne <input name="system.equipped" type="checkbox" {{checked system.equipped}}></label>{{/if}}
     </div>
-    <div class="gahla-panel"><p class="gahla-note">Efekty specjalne zależne od talentów pozostają zgodne z opisem talentu; arkusz nie dopowiada ich automatycznie.</p></div>
+    <div class="gahla-panel"><p class="gahla-note">Efekty specjalne zależne od talentów działają zgodnie z opisem talentu. System ich nie nalicza.</p></div>
   </section>
   {{/if}}
 
@@ -179,7 +179,7 @@
       <label>Koszt <input name="system.costXP" type="number" min="0" value="{{system.costXP}}"></label>
       <label>Wymóg <input name="system.requirements" value="{{system.requirements}}"></label>
     </div>
-    <div class="gahla-panel"><p class="gahla-note">Runa jako osobny Item jest wzorcem. Aktywne runy przypisuje się do przedmiotu, który posiada sloty runiczne.</p></div>
+    <div class="gahla-panel"><p class="gahla-note">Ta runa jest wzorem. Działa dopiero po umieszczeniu w przedmiocie ze slotami runicznymi.</p></div>
   </section>
   {{/if}}
 
@@ -193,7 +193,7 @@
     </div>
     <div class="gahla-panel"><h2>Cechy</h2>
       <label>Tagi / cechy <textarea name="system.traits" rows="5" placeholder="Oddziel przecinkiem lub nową linią">{{traitsText}}</textarea></label>
-      <p class="gahla-note">Zwykły ekwipunek nie dostaje automatycznych bonusów, jeśli źródło ich nie definiuje. Opis i cechy pozostają danymi użytkownika.</p>
+      <p class="gahla-note">Zwykły ekwipunek nie daje premii liczbowych. Jego zastosowanie wynika z opisu.</p>
     </div>
   </section>
   {{/if}}

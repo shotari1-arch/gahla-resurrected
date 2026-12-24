@@ -10,7 +10,7 @@ test('plik samouczka jest złożony z aktualnych źródeł i zasad',async()=>{
   assert.equal(await readFile(new URL('../../gahla-resurrected/samouczek/gahla-samouczek.html',import.meta.url),'utf8'),strona,'uruchom: node narzedzia/samouczek.mjs');
 });
 test('samouczek jest jednym plikiem bez adresów zewnętrznych i niewypełnionych miejsc',()=>{
-  assert.doesNotMatch(strona,/(?:src|href)="https?:|url\((?!data:)|@import|\/\*(?:STYL|ZASADY|DANE|LICZENIE|SKRYPT)\*\/|\{\{WERSJA/);
+  assert.doesNotMatch(strona,/(?:src|href)="https?:|url\((?!"?data:)|@import|\/\*(?:STYL|ZASADY|DANE|LICZENIE|SKRYPT)\*\/|\{\{WERSJA/);
 });
 test('każdy wynik k100 ma w samouczku ten sam rodzaj co w systemie',()=>{
   for(const cel of[-5,3,10,47,59,99,120])for(let n=1;n<=100;n++){

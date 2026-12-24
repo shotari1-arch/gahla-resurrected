@@ -339,7 +339,7 @@ Każdy punkt ma działające rozwiązanie, więc nic nie blokuje gry.
 
 | Nr | Pytanie | Co wybrałem | Jak zmienić |
 |---|---|---|---|
-| P68 | Który kierunek stylu zostaje? | **„Smoła i ciernie”, domyślny od 0.19.0-beta.** Pięć propozycji (Łupek, Grynszpan, Witraż, Kość i rzemień, Czarne pióro) usunięte z systemu. „Pióra” zostają do wyboru do końcowej akceptacji. Okna samego Foundry (ustawienia, menu, dymek, powiadomienia) sprawdzone tylko w podglądzie | `module/motywy.mjs`, `styles/motyw-ciernie.css`. Do sprawdzenia w prawdziwym Foundry V14 |
+| P68 | Który kierunek stylu zostaje? | **„Smoła i ciernie”, domyślny od 0.19.0-beta.** Pięć propozycji (Łupek, Grynszpan, Witraż, Kość i rzemień, Czarne pióro) usunięte z systemu. „Pióra” usunięte po akceptacji karty, system ma jeden wygląd. Okna samego Foundry (ustawienia, menu, dymek, powiadomienia) sprawdzone tylko w podglądzie | `module/wyglad.mjs`, `styles/motyw-ciernie.css`. Do sprawdzenia w prawdziwym Foundry V14 |
 | P69 | Czy inspiracje kierunków pasują do świata? (współtwórca) | Łupek: krasnoludy i runy. Grynszpan: monety i metale. Witraż: sanktuaria. Kość: Karda i Olagowie. Pióro: feniks z logo. To tylko skojarzenia do wyglądu, nie nowe fakty o świecie | `docs/ui/kierunki/README.md` |
 | P70 | Magiczne Manewry (P67): czy wariant B może mieć jeden wspólny rzut? | **Tak. Zrobione w 0.18.0-beta.** Jeden rzut k100 i dwa progi: trafienie oraz UM lub WIA | `weaveTest` w `module/magiczny-manewr.mjs` |
 | P71 | Magiczne Manewry (P67): czy talent za 100 EXP ma dawać wyczuwalną siłę? | **Zniżka podniesiona do 1/2/4/6 w 0.18.0-beta.** Sama magia daje teraz +3,2 ± 3,1 punktu procentowego wygranych | `WEAVE_DISCOUNT` w `module/magiczny-manewr.mjs` |
@@ -351,7 +351,7 @@ Każdy punkt ma działające rozwiązanie, więc nic nie blokuje gry.
 
 | Nr | Decyzja | Jak zmienić |
 |---|---|---|
-| D48 | Motyw wybiera każdy użytkownik u siebie, a zmiana działa od razu. Samouczek HTML ma nadal swój wygląd | `module/motywy.mjs` |
+| D48 | Nieaktualne: nie ma już wyboru motywu. Karta, okna i samouczek HTML mają ten sam wygląd | `module/wyglad.mjs` |
 | D49 | Układ karty: na pasku z boku jest to, co zmienia się w grze, na pierwszej zakładce to, na co się rzuca, a w Walce jedna tabela na turę. Sakwa przeszła do Ekwipunku, a duża tabela progów z Walki na pasek z boku | `templates/actor/character-sheet.hbs` |
 | D50 | Symulacja Magicznych Manewrów: Tier części magicznej to niższa z dwóch wartości, czyli dostęp archetypu i ranga talentu. Strzała może przenieść czar o zasięgu Dotyk | `narzedzia/silnik/magiczne-manewry.mjs` |
 | D51 | Boty zaniżają siłę Wojownika na 8. poziomie. Zmuszone do Manewru, który mieści się w jednej rundzie, wygrywały o około 17 punktów procentowych więcej (postacie z dwoma dostępami). Starszych tabel nie przeliczałem | `dzialania` w `narzedzia/silnik/walka.mjs` |
@@ -361,3 +361,7 @@ Każdy punkt ma działające rozwiązanie, więc nic nie blokuje gry.
 | D55 | Ulubiony czar ma we wplecionej części połowę darmowego budżetu, jak w Almanachu. Ulubiony Manewr nie przenosi budżetu wcale, a Manewru opłaconego Aurą nie da się połączyć | `weaveSpell`, `weaveData` |
 | D56 | Magiczny Manewr to osobna zdolność, więc zmiana Manewru źródłowego go nie zmienia. Czar jest wspólny: jego edycja działa też w Magicznym Manewrze, a usunięcie go blokuje | `weaveData` |
 | D57 | Przy Zamaszystym czar trafia tylko główny cel. Przy przerzucie ataku oba testy liczą się od nowa, ale nie po rozliczeniu czaru | `rollAttack` w `module/documents.mjs` |
+| D58 | Godło na karcie jest zawsze czarne. Rany pokazuje samo tło, które czerwienieje od dołu. Efekt usuwa skasowanie jednej reguły | `.gahla-feniks::before` w `styles/motyw-ciernie.css` |
+| D59 | Bariera podniesiona ręcznie z 0 nie dziedziczy czasu trwania dawnego czaru. Trwa, aż ktoś ją zmieni lub zbiją ją trafienia | `manualBarrier123` w `module/barrier123.mjs` |
+| D60 | Z samouczka zniknęły krótkie scenki otwierające rozdziały. Zastąpiły je definicje i przykłady z Bramem. Teksty fabularne może w to miejsce dopisać współtwórca | `docs/samouczek/zrodlo/samouczek.html` |
+| D61 | Nowe wpisy przy awansie nazywają się „Doświadczenie z Poziomu 3 (do wpisania)” i „Cecha Specjalna z Poziomu 3 (do ustalenia z MG)”. Wpisy już zapisane na kartach nie zmieniają się | `module/development-ledger.mjs`, `module/documents.mjs` |

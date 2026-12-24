@@ -34,13 +34,13 @@ async function przebieg(nazwa,opcje){
   await p.locator('#test-cechy button').first().click();await klik('[data-mod="0"]');await klik('#test-rzut');await zrzut('test','#stol-test');
   // Ułatwienie: znane przykłady
   await idz('ulatwienie');const wynik=async(n,wzor)=>{await klik(`#ul-pokaz [data-n="${n}"]`);const t=await tekst('#ul-wynik');if(!wzor.test(t))zle(nazwa,`rzut ${n}: ${t}`);};
-  await wynik(74,/Liczy się 47\. Sukces/);await wynik(10,/Liczy się 1\. Krytyczny sukces/);await wynik(55,/dublet/);await wynik(100,/Liczy się 100\. Krytyczna porażka/);
-  await klik('#ile-ut [data-o="1"]');await wynik(74,/Liczy się 74\. Porażka/);await klik('#ile-ul [data-o="-1"]');await wynik(81,/Liczy się 81/);
+  await wynik(74,/Obowiązuje 47\. Sukces/);await wynik(10,/Obowiązuje 1\. Krytyczny sukces/);await wynik(55,/dublet/);await wynik(100,/Obowiązuje 100\. Krytyczna porażka/);
+  await klik('#ile-ut [data-o="1"]');await wynik(74,/Obowiązuje 74\. Porażka/);await klik('#ile-ul [data-o="-1"]');await wynik(81,/Obowiązuje 81/);
   for(let i=0;i<20;i++){await klik('#ul-rzut');if(/dublet/.test(await tekst('#ul-wynik')))zle(nazwa,'dublet mimo przerzutu');}
   await klik('#ile-ut [data-o="-1"]');await klik('#ile-ul [data-o="1"]');await wynik(74,/47/);await zrzut('ulatwienie','#stol-ulatwienie');
   // walka: kilka pełnych starć, także z celowym wyborem Przeniesienia i Akcji Długiej
   const ciosy=new Set(),decyzja=async a=>{
-    const obiecane=a==='atak'?(await tekst('[data-a="atak"]')).match(/trafisz w (\d+)%/)?.[1]:null;await klik(`#w-decyzja [data-a="${a}"]`);if(!obiecane)return;
+    const obiecane=a==='atak'?(await tekst('[data-a="atak"]')).match(/szansa trafienia: (\d+)%/)?.[1]:null;await klik(`#w-decyzja [data-a="${a}"]`);if(!obiecane)return;
     const wpis=(await p.locator('#w-kronika li').allInnerTexts()).find(t=>/Bram Kruk (trafia|chybia)/.test(t));ciosy.add(obiecane);
     if(wpis?.match(/cel (\d+)/)?.[1]!==obiecane)zle(nazwa,`przycisk obiecał ${obiecane}%, a wpis mówi: ${wpis}`);};
   await idz('segmenty');const plan=['przenies','dluga','unik2','parowanie','pas'];let konce=0,widziane=new Set(),zdjecie=false;
@@ -80,10 +80,10 @@ async function przebieg(nazwa,opcje){
   for(let i=0;i<8;i++){await klik('[data-x="sesja"]');await klik('[data-x="poziom"]');}if(!await p.locator('[data-x="poziom"]').isDisabled())zle(nazwa,'Poziom ponad 11');
   for(let i=0;i<12;i++){const t=p.locator('[data-x="talent"]:not(:disabled)');if(!await t.count())break;await t.first().click();klikniecia++;}await uklad('rozwoj po');
   // pytania: najpierw źle, potem dobrze
-  for(const r of ROZDZIALY.slice(1,-1)){await idz(r);for(let q=0;q<await ile(`#r-${r} fieldset`);q++){const f=p.locator(`#r-${r} fieldset`).nth(q),n=await f.locator('button').count();let ok=0;for(let j=0;j<n;j++){await f.locator('button').nth(j).click();klikniecia++;if((await f.locator('.dlaczego').innerText()).startsWith('Tak.'))ok++;}if(ok!==1)zle(`${nazwa} ${r}`,`pytanie ${q+1} ma ${ok} dobrych odpowiedzi`);}await uklad(r+' pytania');}
-  await p.reload();await idz('sciaga');if(!/płonie/.test(await p.locator('#postep').textContent()))zle(nazwa,'postęp nie przetrwał odświeżenia');await zrzut('sciaga');
+  for(const r of ROZDZIALY.slice(1,-1)){await idz(r);for(let q=0;q<await ile(`#r-${r} fieldset`);q++){const f=p.locator(`#r-${r} fieldset`).nth(q),n=await f.locator('button').count();let ok=0;for(let j=0;j<n;j++){await f.locator('button').nth(j).click();klikniecia++;if((await f.locator('.dlaczego').innerText()).startsWith('Dobrze.'))ok++;}if(ok!==1)zle(`${nazwa} ${r}`,`pytanie ${q+1} ma ${ok} dobrych odpowiedzi`);}await uklad(r+' pytania');}
+  await p.reload();await idz('sciaga');if(!/6 z 6/.test(await p.locator('#postep').textContent()))zle(nazwa,'postęp nie przetrwał odświeżenia');await zrzut('sciaga');
   if(await p.locator('#spis-przycisk').isVisible()){await klik('#spis-przycisk');await p.waitForTimeout(100);await p.screenshot({path:`${cel}${nazwa}-spis.jpg`,type:"jpeg",quality:80});await klik('#spis a[data-id="poczatek"]');if(await p.locator('#spis').isVisible())zle(nazwa,'spis został otwarty');}
-  await idz('sciaga');await klik('#s-od-nowa');await p.waitForSelector('#r-poczatek:not([hidden])');if(!/Odpowiedz/.test(await p.locator('#postep').textContent()))zle(nazwa,'postęp się nie wyczyścił');
+  await idz('sciaga');await klik('#s-od-nowa');await p.waitForSelector('#r-poczatek:not([hidden])');if(!/0 z 6/.test(await p.locator('#postep').textContent()))zle(nazwa,'postęp się nie wyczyścił');
   await ctx.close();
 }
 await Promise.all([przebieg('komputer',{viewport:{width:1366,height:900},deviceScaleFactor:2}),przebieg('telefon',{viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true})]);

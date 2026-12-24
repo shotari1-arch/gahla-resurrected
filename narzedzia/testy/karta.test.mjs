@@ -38,3 +38,12 @@ test('stan w czarze ma na karcie polską nazwę',async()=>{
   F.wyczyscSwiat();const a=await P.postac({nazwa:'Selka',archetyp:'polmag',sciezka:'Dimidiagus',rasowy:'Mocna Skóra',poziom:5,nacisk:['um','er','per']});await P.kupTalent(a,'Umiejętności Magiczne',3);await P.czar(a,'Ściana mrozu',{dmg:3,state:'stunned'});
   const[c]=(await a.sheet._prepareContext({})).spells,n=c.spellAspectTags.map(t=>t.label).find(l=>l.startsWith('Stan: '));assert.match(n,/^Stan: Oszołomienie \(\d+\)$/);
 });
+test('Barierę zmienia się przyciskami i wpisem, także u wroga na HP',async()=>{
+  const a=await wojownik(),bariera=()=>a.system.combat.barrier.value,czas=()=>a.flags['gahla-resurrected']?.barrier123??null,{grantBarrier123}=await import('../../gahla-resurrected/module/barrier123.mjs');
+  await klik(a,'adjustResource',{resource:'barrier',delta:'-1'});assert.equal(bariera(),0);
+  await grantBarrier123(a,1,3);assert.equal(bariera(),1);assert.equal(czas().rounds,3);
+  await klik(a,'adjustResource',{resource:'barrier',delta:'1'});assert.equal(bariera(),2);assert.equal(czas().rounds,3);
+  await a.update({'system.combat.barrier.value':0});await klik(a,'adjustResource',{resource:'barrier',delta:'1'});assert.equal(bariera(),1);assert.equal(czas(),null,'czas dawnego czaru');
+  await grantBarrier123(a,4,2);assert.equal(czas().rounds,2);await a.update({system:{combat:{barrier:{value:0}}}});await a.update({system:{combat:{barrier:{value:5}}}});assert.equal(bariera(),5);assert.equal(czas(),null);
+  const[z]=await P.przeciwnicy({kategoria:'zolnierz_standard',poziom:4,ile:1});await klik(z,'adjustResource',{resource:'barrier',delta:'1'});assert.equal(z.system.combat.barrier.value,1);
+});

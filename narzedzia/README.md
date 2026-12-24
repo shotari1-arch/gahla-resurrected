@@ -68,11 +68,11 @@ npm run podglad
 
 `podglad/zrzuty.mjs` robi zrzuty wszystkich okien i szuka uciętych tekstów, a `podglad/bot.mjs` klika każdy przycisk.
 
+`node podglad/skala.mjs [katalog]` otwiera kartę w 14 szerokościach od 360 do 1500 pikseli, w każdej zakładce i dla czterech postaci, także z bardzo długimi nazwami. Szuka tekstów ucinanych, nachodzących na siebie i wychodzących poza kartę.
+
 `node podglad/zamach.mjs` sprawdza atak w kilka celów na komputerze i telefonie: osobne testy, przerzut jednego z nich i układ kart. Zrzuty trafiają do `docs/ui/zamach/`.
 
 `node podglad/nowosci.mjs` sprawdza najnowsze okna na komputerze i telefonie: samouczek z kreatora, wybór broni, drugą reakcję, drugą broń w oknie ataku, panel walki gracza i jego zgodność z licznikiem MG. Zrzuty trafiają do `docs/ui/nowosci/`.
-
-W podglądzie motyw włącza parametr `&motyw=piora` w adresie. Bez niego widać domyślny.
 
 `node podglad/pokaz.mjs <katalog>` składa stronę pokazową motywu „Smoła i ciernie”: karta, czat, ustawienia i pozostałe okna jako zwykły HTML, bez Foundry. Ustawienia, menu, dymek i powiadomienia należą do Foundry, więc są tam odtworzone z grubsza.
 

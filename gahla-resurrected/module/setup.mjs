@@ -4,7 +4,7 @@ import {canonicalTalentName} from './canon-names.mjs';
 import { WEAPONS, ARMORS, SHIELDS, ALL_TALENTS, ELEMENTS, SPELL_ASPECTS, MANEUVER_ASPECTS, DEITY_TALENTS, RUNE_TYPES, METALS } from "./content.mjs";
 import { GahlaCharacterCreator } from "./creator.mjs";
 import { captureApplicationScroll, restoreApplicationScroll } from "./ui-state.mjs";
-import { zarejestrujMotywy } from "./motywy.mjs";
+import { wczytajWyglad } from "./wyglad.mjs";
 import { openStudioInbox, openGmStudioWeb, checkStudioPending, checkSystemUpdate, pinToolMacro } from "./web-studio-sync.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin} = foundry.applications.api;
@@ -168,7 +168,7 @@ export class GahlaSetupApp extends HandlebarsApplicationMixin(ApplicationV2){
 }
 
 export function registerSettings(){
-  zarejestrujMotywy();
+  wczytajWyglad();
   game.settings.register("gahla-resurrected","useCharacterCreator",{name:"Gahla — Kreator przy tworzeniu postaci",hint:"Gdy tworzysz nowego Aktora typu character, zamiast pustej karty otwiera Kreator postaci.",scope:"world",config:true,type:Boolean,default:true});
   game.settings.register("gahla-resurrected","groupFatePool",{name:"Gahla — Grupowe Punkty Losu",hint:"Wspólna pula Punktów Losu dla drużyny.",scope:"world",config:true,type:Number,default:0});
   game.settings.register("gahla-resurrected","useDeadlyCrits",{name:"Archiwalne Deadly CRITS (nieaktywne)",hint:"Zastąpione punktami jakości w 0.11.",scope:"world",config:false,type:Boolean,default:false});

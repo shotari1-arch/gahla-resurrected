@@ -1,8 +1,5 @@
 KROJE PISMA (folder kroje), licencja SIL Open Font License 1.1:
 
-Copyright 2013 The Alegreya Sans Project Authors (https://github.com/huertatipografica/Alegreya-Sans) AlegreyaSans-ThinItalic.ttf: Copyright 2013 The Alegreya Sans Project Authors (https://github.com/huertatipografica/Alegreya-Sans) AlegreyaSans-Light.ttf: Copyright 2013 The Alegreya Sans Project Au
-Copyright 2020 The Texturina Project Authors (https://github.com/Omnibus-Type/Texturina) Texturina-Italic[opsz,wght].ttf: Copyright 2020 The Texturina Project Authors (https://github.com/Omnibus-Type/Texturina)
-
 EB Garamond: Copyright 2017 The EB Garamond Project Authors (https://github.com/octaviopardo/EBGaramond12)
 Libre Caslon Text: Copyright 2012 The Libre Caslon Text Project Authors (https://github.com/impallari/Libre-Caslon-Text)
 

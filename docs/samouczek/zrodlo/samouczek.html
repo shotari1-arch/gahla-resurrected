@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>Gahla Resurrected: samouczek</title>
-<meta name="description" content="Samouczek gry fabularnej Gahla Resurrected dla osób, które nigdy nie grały: test k100, Ułatwienie i Utrudnienie, segmenty w walce, tworzenie i rozwój postaci.">
-<meta name="claude:search" content="Interaktywny samouczek gry fabularnej Gahla Resurrected dla początkujących: test k100, Ułatwienie i Utrudnienie, segmenty i reakcje w walce, trafienie i Rany, tworzenie postaci, rozwój przez EXP i poziomy, ściąga.">
+<meta name="description" content="Podstawowe zasady gry fabularnej Gahla Resurrected: test k100, Ułatwienie i Utrudnienie, walka na segmenty, Rany, tworzenie i rozwój postaci.">
+<meta name="claude:search" content="Interaktywny samouczek gry fabularnej Gahla Resurrected dla początkujących: test k100, Ułatwienie i Utrudnienie, segmenty i reakcje w walce, trafienie i Rany, tworzenie postaci, rozwój przez EXP i poziomy, skrót zasad.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>/*STYL*/</style>
 </head>
@@ -12,7 +12,7 @@
 <a class="pomin" href="#tresc">Przejdź do treści</a>
 <div class="uklad">
   <nav class="szyna" aria-label="Rozdziały">
-    <a class="znak" href="#poczatek" aria-label="Gahla Resurrected, początek"><i class="feniks" id="postep-znak"></i></a>
+    <a class="znak" href="#poczatek" aria-label="Gahla Resurrected, początek"><i class="feniks"></i></a>
     <p class="postep" id="postep"></p>
     <button type="button" class="spis-przycisk" id="spis-przycisk" aria-expanded="false" aria-controls="spis">Rozdziały</button>
     <ol class="spis" id="spis"></ol>
@@ -24,35 +24,36 @@
     <div class="ptak" aria-hidden="true"></div>
     <div>
       <h1>Gahla Resurrected</h1>
-      <p class="motto">Samouczek dla kogoś, kto nigdy nie trzymał w ręku karty postaci.</p>
-      <p>W grze fabularnej kilka osób opowiada wspólną historię. Ty decydujesz, co robi jedna postać. Mistrz Gry, w skrócie MG, opisuje świat i wciela się w całą resztę: karczmarzy, zbójów, potwory. Gdy nie wiadomo, czy coś się uda, rozstrzygają kości.</p>
-      <p>Nie musisz niczego zapamiętywać przed pierwszą sesją. Przejdź rozdziały po kolei, rzuć kilka razy, a ostatni zostaw otwarty przy grze.</p>
-      <a class="ostrze-przycisk" href="#test">Zacznij od pierwszego rzutu</a>
+      <p class="motto">Podstawowe zasady gry</p>
+      <p>Gahla Resurrected to gra fabularna. Jedna osoba zostaje Mistrzem Gry (w skrócie MG): opisuje świat, odgrywa jego mieszkańców i rozstrzyga o skutkach działań. Pozostali gracze tworzą po jednej postaci i decydują o jej słowach oraz czynach. Jeżeli wynik działania jest niepewny, rozstrzyga go rzut kośćmi.</p>
+      <p>Kolejne rozdziały opisują testy, walkę, tworzenie i rozwój postaci. Każdy zawiera ćwiczenie oraz pytania kontrolne. Ostatni rozdział zbiera zasady potrzebne podczas sesji.</p>
+      <a class="ostrze-przycisk" href="#test">Przejdź do testów k100</a>
     </div>
   </div>
   <div class="pret"></div>
-  <h2>Poznaj Brama</h2>
-  <p>Bram Kruk to przykładowa postać i będzie z tobą do końca. To najemny wojownik, a jego karta wygląda tak samo jak karta, którą dostaniesz ty. Najważniejsze jest siedem piór, czyli cech. Im wyższa liczba, tym łatwiej coś zrobić.</p>
+  <h2>Cechy</h2>
+  <p>Postać opisuje siedem cech. Wartość cechy określa szansę na powodzenie działań, które od niej zależą: im wyższa, tym większa. W przykładach występuje Bram Kruk, najemny wojownik o następujących cechach:</p>
   <div class="piora" id="bram-piora"></div>
   <dl class="cechy-opis">
-    <div><dt>Siła Fizyczna (SF)</dt><dd>dźwiganie, siłowanie się, wyważanie drzwi</dd></div>
+    <div><dt>Siła Fizyczna (SF)</dt><dd>dźwiganie, wspinaczka, wyważanie drzwi</dd></div>
     <div><dt>Zręczność (ZR)</dt><dd>skradanie, równowaga, refleks</dd></div>
     <div><dt>Percepcja (PER)</dt><dd>wzrok, słuch, tropienie, celność</dd></div>
     <div><dt>Erudycja (ER)</dt><dd>wiedza, nauka, część magii</dd></div>
     <div><dt>Umiejętności Magiczne (UM)</dt><dd>czary i ich rozpoznawanie</dd></div>
-    <div><dt>Ogłada (OG)</dt><dd>rozmowa, kłamstwo, targowanie</dd></div>
+    <div><dt>Ogłada (OG)</dt><dd>przekonywanie, kłamstwo, targowanie się</dd></div>
     <div><dt>Wiara (WIA)</dt><dd>cuda i więź z bóstwem</dd></div>
   </dl>
-  <p>Są jeszcze trzy liczby, których potrzebujesz głównie w walce: Żywotność (ŻYW), Szybkość (SZ) i Biegłość (BGŁ). Wrócimy do nich, gdy ktoś wyciągnie miecz.</p>
+  <p>Kartę uzupełniają trzy wartości używane głównie w walce: Żywotność (ŻYW), Szybkość (SZ) i Biegłość (BGŁ). Ich działanie opisują rozdziały o walce.</p>
 </section>
 
 <section class="rozdzial" id="r-test" data-tytul="Test k100">
   <h1>Test k100</h1>
-  <p class="kronika">Deszcz zmył ścieżkę. Za plecami Brama słychać psy, a przed nim jest tylko mur, wysoki na trzech ludzi i śliski od mchu.</p>
-  <p>Mówisz: „Wspinam się”. MG odpowiada: „Rzuć na Siłę Fizyczną”. To jest <b>test</b>. Rzucasz k100, czyli kością o wyniku od 1 do 100, i porównujesz ją z cechą. <b>Wynik równy cesze albo niższy to sukces.</b> Im niżej, tym lepiej.</p>
+  <p class="kronika">Test rozstrzyga działanie, którego powodzenie jest niepewne, a porażka ma znaczenie. Mistrz Gry wskazuje cechę, a gracz rzuca kością stuścienną (k100).</p>
+  <p><b>Wynik równy wartości cechy lub niższy oznacza sukces</b>, wyższy oznacza porażkę. Liczbę, której nie można przekroczyć, nazywa się celem testu.</p>
+  <div class="przyklad"><b>Przykład.</b> Bram ucieka przed pościgiem i chce wspiąć się na mur. Mistrz Gry zarządza test Siły Fizycznej. Bram ma SF 59, więc na k100 musi wypaść 59 lub mniej.</div>
   <div class="stol" id="stol-test">
-    <h2>Rzuć za Brama</h2>
-    <p>Wybierz cechę i okoliczności, potem rzuć.</p>
+    <h2>Ćwiczenie: test cechy</h2>
+    <p>Wybierz cechę i modyfikator, a następnie wykonaj rzut.</p>
     <div class="piora wybor" id="test-cechy" role="group" aria-label="Cecha do testu"></div>
     <div class="rzadek" id="test-mod" role="group" aria-label="Modyfikator"></div>
     <div class="cel-i-kosci">
@@ -63,31 +64,40 @@
     <div class="skala" id="test-skala"></div>
     <p class="wynik" id="test-wynik" aria-live="polite"></p>
   </div>
-  <h2>Jak czytać wynik</h2>
+  <h2>Poziomy wyniku</h2>
   <dl class="wyniki">
-    <div class="ks"><dt>1–5</dt><dd><b>Krytyczny sukces.</b> Udaje się zawsze, nawet gdy cel jest niższy niż 5.</dd></div>
-    <div class="b"><dt>do połowy celu</dt><dd><b>Sukces z bonusem.</b> Udało się wyraźnie lepiej. Połowę zaokrąglasz w górę: przy celu 59 to wyniki 6–30.</dd></div>
-    <div class="s"><dt>do celu</dt><dd><b>Sukces.</b> Po prostu się udało.</dd></div>
-    <div class="p"><dt>powyżej celu</dt><dd><b>Porażka.</b> Nie wyszło, a MG mówi, co z tego wynika.</dd></div>
-    <div class="kp"><dt>96–100</dt><dd><b>Krytyczna porażka.</b> Zawsze porażka, nawet przy celu 120.</dd></div>
+    <div class="ks"><dt>1–5</dt><dd><b>Krytyczny sukces.</b> Test udaje się niezależnie od wartości celu.</dd></div>
+    <div class="b"><dt>do połowy celu</dt><dd><b>Sukces z bonusem.</b> Działanie przynosi dodatkową korzyść. Połowę zaokrągla się w górę: przy celu 59 są to wyniki 6–30.</dd></div>
+    <div class="s"><dt>do celu</dt><dd><b>Sukces.</b> Postać osiąga zamierzony skutek.</dd></div>
+    <div class="p"><dt>powyżej celu</dt><dd><b>Porażka.</b> Działanie się nie udaje. Konsekwencje określa Mistrz Gry.</dd></div>
+    <div class="kp"><dt>96–100</dt><dd><b>Krytyczna porażka.</b> Test kończy się porażką, nawet jeżeli cel wynosi 100 lub więcej.</dd></div>
   </dl>
-  <p><b>Modyfikator zmienia cel, nie kość.</b> Dobra lina może dać +20, więc zamiast 59 masz 79. Ulewa może dać −10 i zostaje 49. Kości zawsze czytasz tak, jak wypadły.</p>
-  <p class="wskazowka"><b>Prawdziwe kości.</b> Rzuć dwiema kośćmi dziesięciościennymi: jedna to dziesiątki, druga jedności. 4 i 7 to 47, 0 i 7 to 7, a 0 i 0 to 100. W Foundry wystarczy kliknąć cechę na karcie.</p>
-  <h3>Punkt Losu</h3>
-  <p>Masz też mały zapas szczęścia. Za 1 Punkt Losu możesz przerzucić własny test, przerzucić wszystkie kości swoich obrażeń albo zdjąć z siebie Stan, jeśli sytuacja na to pozwala. Zwykle odzyskujesz 1 na sesję, więc nie chowaj ich na wieczność.</p>
+  <h2>Modyfikatory</h2>
+  <p>Mistrz Gry może przyznać modyfikator zależny od okoliczności. <b>Modyfikator zmienia cel testu, nigdy wynik na kościach.</b></p>
+  <div class="przyklad"><b>Przykład.</b> Bram wspina się po linie, za co otrzymuje +20. Cel testu rośnie z 59 do 79. Gdyby lał deszcz, a liny by nie było, Mistrz Gry mógłby nałożyć −10 i cel wyniósłby 49.</div>
+  <h2>Rzut k100</h2>
+  <p>Do rzutu k100 służą dwie kości dziesięciościenne. Pierwsza wskazuje dziesiątki, druga jedności: 4 i 7 to 47, 0 i 7 to 7, a 0 i 0 to 100. W Foundry test wykonuje się kliknięciem cechy na karcie postaci.</p>
+  <h2>Punkty Losu</h2>
+  <p>Gracz może wydać 1 Punkt Losu, aby:</p>
+  <ul>
+    <li>powtórzyć własny test,</li>
+    <li>powtórzyć rzut na obrażenia (wszystkimi kośćmi),</li>
+    <li>usunąć ze swojej postaci jeden Stan, jeżeli pozwala na to sytuacja.</li>
+  </ul>
+  <p>Postać odzyskuje zwykle 1 Punkt Losu na sesję.</p>
   <div class="pytania" data-rozdzial="test"></div>
 </section>
 
 <section class="rozdzial" id="r-ulatwienie" data-tytul="Ułatwienie i Utrudnienie">
   <h1>Ułatwienie i Utrudnienie</h1>
-  <p class="kronika">Na szczycie muru ktoś zostawił zwisającą linę. Z dołu dobiega krzyk, pierwszy pies już znalazł ślad.</p>
-  <p>Czasem okoliczności pomagają albo przeszkadzają bardziej, niż opisze to zwykłe +10. Wtedy MG lub talent daje <b>Ułatwienie</b> albo <b>Utrudnienie</b>. Rzucasz tylko raz, ale każdy rzut ma lustrzane odbicie: <b>te same cyfry w odwrotnej kolejności</b>. 81 to także 18.</p>
+  <p class="kronika">Ułatwienie oznacza wyraźnie sprzyjające okoliczności, Utrudnienie wyraźnie niesprzyjające. Przyznaje je Mistrz Gry albo talent, zaklęcie lub inna zasada.</p>
+  <p>Test z Ułatwieniem lub Utrudnieniem wykonuje się jednym rzutem k100. Wynik odczytuje się dwukrotnie: normalnie oraz <b>z zamienionymi cyframi dziesiątek i jedności</b>. Rzut 81 daje wyniki 81 i 18.</p>
   <ul class="dwa">
-    <li><b>Ułatwienie:</b> liczy się niższy z dwóch wyników.</li>
-    <li><b>Utrudnienie:</b> liczy się wyższy z dwóch wyników.</li>
+    <li><b>Ułatwienie:</b> obowiązuje niższy z dwóch wyników.</li>
+    <li><b>Utrudnienie:</b> obowiązuje wyższy z dwóch wyników.</li>
   </ul>
   <div class="stol" id="stol-ulatwienie">
-    <h2>Odwróć cyfry</h2>
+    <h2>Ćwiczenie: odwracanie wyniku</h2>
     <div class="liczniki">
       <div class="licznik" id="ile-ul"></div>
       <div class="licznik" id="ile-ut"></div>
@@ -98,65 +108,66 @@
     <p class="wynik" id="ul-wynik" aria-live="polite"></p>
     <div class="rzadek">
       <button type="button" class="ostrze-przycisk" id="ul-rzut">Rzuć k100</button>
-      <span class="podpis" id="ul-pokaz-podpis">albo pokaż rzut:</span>
+      <span class="podpis" id="ul-pokaz-podpis">lub wybierz wynik:</span>
       <span class="rzadek" id="ul-pokaz" role="group" aria-labelledby="ul-pokaz-podpis"></span>
     </div>
-    <h3>Ile to naprawdę daje</h3>
+    <h3>Szansa na sukces</h3>
     <div class="szanse" id="ul-szanse"></div>
   </div>
-  <h2>Trzy drobne zasady</h2>
+  <h2>Zasady szczegółowe</h2>
   <ul>
-    <li><b>Znoszą się parami.</b> Jedno Ułatwienie i jedno Utrudnienie to zwykły rzut. Dwa Ułatwienia i jedno Utrudnienie to po prostu Ułatwienie. Kilka Ułatwień naraz działa tak samo jak jedno.</li>
-    <li><b>Dublety rzucasz ponownie.</b> 11, 22, 33 i kolejne wyglądają tak samo po odwróceniu, więc przy Ułatwieniu i Utrudnieniu rzucasz jeszcze raz.</li>
-    <li><b>100 zostaje setką.</b> Tego nie uratuje żadna lina. Za to 10 po odwróceniu daje 01, czyli krytyczny sukces.</li>
+    <li><b>Znoszenie.</b> Każde Utrudnienie znosi jedno Ułatwienie. Test wykonuje się według tego, co pozostanie. Kilka Ułatwień lub kilka Utrudnień działa tak samo jak jedno.</li>
+    <li><b>Dublety.</b> Jeżeli przy Ułatwieniu lub Utrudnieniu wypadną dwie takie same cyfry (11, 22, 33 i tak dalej), rzut należy powtórzyć.</li>
+    <li><b>Wynik 100.</b> Setki nie odwraca się: pozostaje krytyczną porażką. Wynik 10 po odwróceniu daje 1, czyli krytyczny sukces.</li>
   </ul>
   <div class="pytania" data-rozdzial="ulatwienie"></div>
 </section>
 
 <section class="rozdzial" id="r-segmenty" data-tytul="Walka na segmenty">
   <h1>Walka na segmenty</h1>
-  <p class="kronika">Po drugiej stronie muru czeka człowiek z toporem. Nie pyta o imię.</p>
-  <p>Walka dzieli się na rundy. Na początku rundy dostajesz tyle <b>segmentów</b>, ile wynosi twoja <b>Szybkość (SZ)</b>. Segmenty to twój czas. Każda akcja ma cenę zwaną <b>OP</b>, a OP płacisz właśnie segmentami. Cios długim mieczem kosztuje 6, sztyletem 4.</p>
-  <p><b>Działa ten, komu zostało najwięcej segmentów.</b> Przy remisie pierwszeństwo ma wyższa Zręczność. Po każdej akcji porównujecie pule od nowa, więc szybka postać z lekką bronią potrafi uderzyć dwa razy, zanim ktoś z dwuręcznym młotem się zamachnie.</p>
+  <p class="kronika">Walkę dzieli się na rundy. Na początku rundy każdy uczestnik otrzymuje liczbę segmentów równą swojej Szybkości (SZ). Za segmenty wykonuje akcje i reakcje.</p>
+  <p>Koszt akcji w segmentach określa jej wartość <b>OP</b>. Atak długim mieczem ma OP 6, atak sztyletem OP 4.</p>
+  <h2>Kolejność działania</h2>
+  <p><b>Działa uczestnik, któremu pozostało najwięcej segmentów.</b> Przy równej liczbie pierwszeństwo ma wyższa Zręczność. Po rozliczeniu każdej akcji kolejność ustala się ponownie. Postać z lekką bronią może więc zaatakować kilka razy, zanim zadziała przeciwnik z bronią ciężką.</p>
   <div class="stol" id="stol-walka">
-    <h2>Zagraj rundę</h2>
-    <div class="runda"><b id="w-runda"></b><button type="button" class="lisc" id="w-nowa">Zacznij walkę od nowa</button></div>
+    <h2>Ćwiczenie: Bram przeciwko Zbójowi</h2>
+    <div class="runda"><b id="w-runda"></b><button type="button" class="lisc" id="w-nowa">Rozpocznij walkę od nowa</button></div>
     <div class="szranki" id="w-szranki"></div>
     <div class="decyzja" id="w-decyzja" aria-live="polite"></div>
-    <h3>Kronika walki</h3>
+    <h3>Przebieg walki</h3>
     <ol class="kronika-walki" id="w-kronika"></ol>
   </div>
-  <h2>Co możesz zrobić z segmentami</h2>
+  <h2>Akcje i reakcje</h2>
   <dl class="haslo">
-    <div><dt>Akcja</dt><dd>Płacisz jej OP. Resztę segmentów masz na później.</dd></div>
-    <div><dt>Reakcja</dt><dd>Jedna na rundę, gdy ktoś cię atakuje. Płacisz segmentami, które ci zostały, i <b>decydujesz przed rzutem</b> atakującego.
-      <br><b>Unik</b> kosztuje od 1 do 4 segmentów i daje +5 Obrony za każdy.
-      <br><b>Parowanie</b> kosztuje połowę OP twojej broni, zaokrągloną w górę. To test: twoja ZR + twoja BGŁ − BGŁ atakującego. Sukces zatrzymuje cios, a sukces z bonusem daje darmowy kontratak.</dd></div>
-    <div><dt>PAS</dt><dd>Kończysz swoje akcje w tej rundzie. Nadal możesz reagować, ale niewykorzystane segmenty przepadają.</dd></div>
-    <div><dt>Przeniesienie</dt><dd>Kończysz działania w tej rundzie, a <b>wszystkie</b> pozostałe segmenty obniżą koszt twojej pierwszej akcji w następnej rundzie. Nie spadnie on poniżej 2, a nadwyżka przepada. Oddajesz wszystko, więc w tej rundzie nie zostaje nic na reakcję.</dd></div>
-    <div><dt>Akcja Długa</dt><dd>Zaczynasz akcję, na którą cię nie stać. Płacisz tyle, ile masz, a resztę spłacasz w kolejnych rundach. Do końca nie możesz normalnie reagować. Gdy przerwiesz, segmenty nie wracają.</dd></div>
+    <div><dt>Akcja</dt><dd>Postać płaci OP akcji. Pozostałe segmenty zachowuje na dalszą część rundy.</dd></div>
+    <div><dt>Reakcja</dt><dd>Zaatakowana postać może wykonać jedną reakcję na rundę, o ile ma na nią segmenty. <b>Reakcję deklaruje się przed rzutem atakującego.</b>
+      <br><b>Unik</b> kosztuje od 1 do 4 segmentów. Każdy wydany segment zwiększa Obronę o 5 przeciwko temu atakowi.
+      <br><b>Parowanie</b> kosztuje połowę OP broni postaci, zaokrągloną w górę. Broniący się wykonuje test o celu równym ZR + BGŁ − BGŁ atakującego. Sukces zatrzymuje atak, a sukces z bonusem pozwala dodatkowo na darmowy kontratak.</dd></div>
+    <div><dt>PAS</dt><dd>Postać kończy swoje akcje w tej rundzie. Może nadal reagować. Niewydane segmenty przepadają z końcem rundy.</dd></div>
+    <div><dt>Przeniesienie</dt><dd>Postać kończy działania w tej rundzie i przenosi <b>wszystkie</b> pozostałe segmenty na następną. Obniżają one koszt jej pierwszej akcji, do minimum 2 segmentów. Nadwyżka przepada. Postać, która przeniosła segmenty, nie może już w tej rundzie reagować.</dd></div>
+    <div><dt>Akcja Długa</dt><dd>Postać rozpoczyna akcję, na którą nie ma dość segmentów. Płaci wszystkie posiadane, a brakujące spłaca w kolejnych rundach. Do zakończenia akcji nie może normalnie reagować. Segmenty wydane na przerwaną akcję przepadają.</dd></div>
   </dl>
-  <p class="wskazowka"><b>Dobry nawyk.</b> Zanim wydasz ostatnie segmenty, spójrz, czy wróg jeszcze zdąży uderzyć. Trzy segmenty zostawione na Unik często są warte więcej niż pośpiech.</p>
-  <p>W Foundry kolejkę i segmenty liczy tracker walki, który prowadzi MG. Ty wybierasz akcję albo reakcję, a system odejmuje koszt.</p>
+  <div class="przyklad"><b>Przykład.</b> Bram ma 9 segmentów i atakuje mieczem za 6. Zostają mu 3. To za mało na drugi atak, ale wystarczy na Unik, który zwiększy jego Obronę o 15.</div>
+  <p>W Foundry kolejność i segmenty śledzi tracker walki prowadzony przez Mistrza Gry. Gracz wybiera akcję lub reakcję, a system odejmuje jej koszt.</p>
   <div class="pytania" data-rozdzial="segmenty"></div>
 </section>
 
 <section class="rozdzial" id="r-cios" data-tytul="Cios i Rany">
   <h1>Cios i Rany</h1>
-  <p class="kronika">Ostrze trafia w obojczyk. Bram słyszy trzask pancerza, zanim poczuje ból.</p>
-  <p>Atak to ten sam test k100, tylko cel liczysz inaczej: <b>dziesiąta część PER (w górę) + BGŁ − Obrona celu</b>. Dla Brama to <span id="c-wzor"></span> Reszta wynika już z tego jednego rzutu.</p>
+  <p class="kronika">Atak jest testem k100. Jeden rzut określa zarówno trafienie, jak i trafioną część ciała.</p>
+  <p>Cel ataku oblicza się następująco: <b>dziesiąta część PER (zaokrąglona w górę) + BGŁ − Obrona celu</b>. Dla Brama jest to <span id="c-wzor"></span></p>
   <div class="stol" id="stol-cios">
-    <h2>Rozbierz cios na części</h2>
-    <p>Zbój uderza Brama. Rzuć i patrz, jak z jednej kości powstają trafienie, miejsce i Rany.</p>
+    <h2>Ćwiczenie: rozliczenie ataku</h2>
+    <p>Zbój atakuje Brama toporem. Wykonaj rzut, aby zobaczyć kolejne kroki rozliczenia.</p>
     <button type="button" class="ostrze-przycisk" id="c-rzut">Rzuć za Zbója</button>
     <ol class="przebieg" id="c-przebieg" aria-live="polite"></ol>
   </div>
   <h2>Miejsce trafienia</h2>
-  <p>Miejsce to <b>odwrócone cyfry samego rzutu</b>. Nie rzucasz drugi raz. Rzut 74 odwraca się w 47, więc obrywa korpus.</p>
+  <p>Trafioną część ciała wskazuje <b>wynik rzutu na trafienie z zamienionymi cyframi</b>. Rzut 74 odczytuje się jako 47, co oznacza korpus.</p>
   <div class="miejsca" id="c-miejsca"></div>
-  <p>Możesz też powiedzieć, w co celujesz. Taki cios dostaje −30 do trafienia.</p>
-  <h2>Od obrażeń do Ran</h2>
-  <p>Nie odejmujesz obrażeń od paska życia. Sprawdzasz, <b>ile progów</b> przebiły. Dlatego lekkie draśnięcie może nie zrobić nic, a jeden potężny cios potrafi dać trzy Rany naraz.</p>
+  <p>Atakujący może przed rzutem wybrać miejsce trafienia. Otrzymuje wtedy −30 do trafienia.</p>
+  <h2>Obrażenia i Rany</h2>
+  <p>Sumę obrażeń porównuje się z progami trafionej postaci. <b>Najwyższy osiągnięty próg określa liczbę otrzymanych Ran.</b> Obrażenia niższe od pierwszego progu nie zadają Rany.</p>
   <div class="stol" id="stol-rany">
     <div class="liczniki">
       <label class="suwak"><span>Żywotność <output id="r-zyw-liczba"></output></span><input type="range" id="r-zyw" min="4" max="16" value="9"></label>
@@ -165,24 +176,27 @@
     <div class="progi" id="r-progi"></div>
     <p class="wynik" id="r-wynik" aria-live="polite"></p>
   </div>
-  <p>Do dwóch wyższych progów dodajesz jeszcze dziesiątą część odpowiedniej Odporności, zaokrągloną w dół. Bram ma <span id="c-odp"></span> W Foundry wszystko to liczy karta.</p>
-  <p>Gdy masz tyle Ran, ile Żywotności, jesteś w stanie śmiertelnym, ale wciąż działasz. Każde kolejne trafienie ponad ten limit grozi Trwałą Raną, a w końcu śmiercią. Prostsi przeciwnicy nie mają Ran, tylko zwykłe punkty HP: od nich odejmujesz obrażenia wprost.</p>
-  <h2>Na co wydać dobry rzut</h2>
-  <p>Sukces z bonusem przy ataku daje 2 Punkty Bonusowe, a krytyczny sukces 4. Wydajesz je od razu:</p>
-  <dl class="cennik"><div><dt>1 punkt</dt><dd>dodatkowa kość obrażeń (+1k10)</dd></div><div><dt>2 punkty</dt><dd>+1 Penetracji, czyli pancerz słabszy o 1</dd></div><div><dt>3 punkty</dt><dd>próba Powalenia celu</dd></div></dl>
+  <p>Dwa wyższe progi zwiększa się o dziesiątą część odpowiedniej Odporności, zaokrągloną w dół. Bram ma <span id="c-odp"></span> W Foundry progi oblicza karta postaci.</p>
+  <h3>Stan śmiertelny</h3>
+  <p>Postać, która otrzymała tyle Ran, ile wynosi jej Żywotność, znajduje się w stanie śmiertelnym. Może nadal działać, ale każde kolejne trafienie ponad ten limit grozi Trwałą Raną lub śmiercią.</p>
+  <h3>Przeciwnicy z HP</h3>
+  <p>Pomniejsi przeciwnicy nie otrzymują Ran. Mają punkty HP, od których odejmuje się pełne obrażenia.</p>
+  <h2>Punkty Bonusowe</h2>
+  <p>Atak zakończony sukcesem z bonusem daje 2 Punkty Bonusowe, a krytycznym sukcesem 4. Punkty wydaje się od razu, przed rzutem na obrażenia:</p>
+  <dl class="cennik"><div><dt>1 punkt</dt><dd>dodatkowa kość obrażeń (+1k10)</dd></div><div><dt>2 punkty</dt><dd>+1 Penetracji (pancerz celu niższy o 1)</dd></div><div><dt>3 punkty</dt><dd>próba Powalenia celu</dd></div></dl>
   <div class="pytania" data-rozdzial="cios"></div>
 </section>
 
 <section class="rozdzial" id="r-postac" data-tytul="Twoja postać">
   <h1>Twoja postać</h1>
-  <p class="kronika">Bram ma już blizny. Ty masz jeszcze czystą kartę.</p>
-  <p>Zrób teraz pierwszą postać. Kolejność jest ta sama co w kreatorze w Foundry, a wartości pochodzą wprost z systemu. Najpierw jednak zadaj sobie jedno pytanie: <b>kim jest ta osoba i czego chce?</b> Liczby mają do tego pasować, nie odwrotnie.</p>
+  <p class="kronika">Postać powstaje w siedmiu krokach: rasa, archetyp, Ścieżka Życia, cechy, talenty, ekwipunek oraz imię i Doświadczenie.</p>
+  <p>Przed pierwszym rzutem warto ustalić, kim jest postać i do czego dąży. Ułatwia to wybór rasy, archetypu i talentów. Kolejność kroków i wszystkie wartości są takie same jak w kreatorze w Foundry.</p>
   <div class="stol kreator" id="stol-postac">
     <ol class="kroki" id="k-kroki"></ol>
     <div id="k-krok"></div>
     <div class="rzadek k-nawigacja"><button type="button" class="lisc" id="k-wstecz">Wróć</button><button type="button" class="ostrze-przycisk" id="k-dalej">Dalej</button><p id="k-brak" aria-live="polite"></p></div>
   </div>
-  <h2>Skąd biorą się liczby</h2>
+  <h2>Obliczanie wartości</h2>
   <dl class="haslo">
     <div><dt>Siedem cech</dt><dd>rasa + Ścieżka Życia + 1k10</dd></div>
     <div><dt>Żywotność</dt><dd>rasa + Ścieżka Życia + 1k3</dd></div>
@@ -191,77 +205,78 @@
     <div><dt>Obrona</dt><dd>archetyp + dziesiąta część ZR (w górę) + premie i kary ekwipunku</dd></div>
     <div><dt>Punkty Losu</dt><dd>1 + 1k3</dd></div>
   </dl>
-  <p>Domyślnie rzucasz raz na każdą cechę. MG może jednak wybrać inny sposób: pulę rzutów do rozdzielenia, rozdział <span id="k-punkty"></span> albo wartości ustalone wspólnie. Zapytaj przed sesją.</p>
-  <p>Vampirsa i Therianina, a także specjalne Ścieżki, znajdziesz w kreatorze w Foundry. Zagraj nimi dopiero za zgodą MG.</p>
+  <h3>Inne sposoby ustalania cech</h3>
+  <p>Domyślnie gracz wykonuje po jednym rzucie na każdą cechę. Mistrz Gry może wybrać inną metodę: pulę rzutów do rozdzielenia, rozdział <span id="k-punkty"></span> albo wartości ustalone wspólnie.</p>
+  <h3>Rasy i Ścieżki za zgodą MG</h3>
+  <p>Vampirs, Therianin oraz specjalne Ścieżki Życia są dostępne w kreatorze w Foundry i wymagają zgody Mistrza Gry.</p>
   <div class="pytania" data-rozdzial="postac"></div>
 </section>
 
 <section class="rozdzial" id="r-rozwoj" data-tytul="Rozwój postaci">
   <h1>Rozwój postaci</h1>
-  <p class="kronika">Zima minęła. Bram uderza mniej razy niż kiedyś i częściej trafia.</p>
-  <p>Postać rośnie na dwa niezależne sposoby.</p>
+  <p class="kronika">Postać rozwija się na dwa sposoby: wydaje punkty doświadczenia (EXP) oraz zdobywa Poziomy.</p>
   <div class="dwie-drogi">
-    <div><h2>Mikro: EXP</h2><p>Po sesji dostajesz EXP, średnio 100. Wydajesz je <b>sam, między sesjami</b>, na cechy i talenty. Możesz wydać od razu albo zbierać na coś droższego. EXP nie przepada.</p></div>
-    <div><h2>Makro: Poziom</h2><p>Poziom przyznaje <b>wyłącznie MG</b>, za kamień milowy w historii. Nie kosztuje EXP i nie da się go kupić. Poziomy od 1 do 11 układają się w cztery Tiery.</p></div>
+    <div><h2>EXP</h2><p>Po każdej sesji postać otrzymuje EXP, średnio 100. Gracz wydaje je <b>między sesjami</b> na cechy i talenty. Niewydane EXP zachowuje.</p></div>
+    <div><h2>Poziom</h2><p>Poziom przyznaje <b>Mistrz Gry</b> za osiągnięcie kamienia milowego. Nie kosztuje EXP i nie można go kupić. Poziomy od 1 do 11 dzielą się na cztery Tiery.</p></div>
   </div>
   <div class="stol" id="stol-rozwoj">
-    <h2>Przeżyj kilka sesji</h2>
+    <h2>Ćwiczenie: rozwój między sesjami</h2>
     <p id="x-kto"></p>
     <div id="x-panel"></div>
   </div>
-  <h2>Ceny i granice</h2>
+  <h2>Koszty i limity</h2>
   <ul>
-    <li><b>Pakiet cech: 50 EXP.</b> Wybierasz trzy różne cechy. Każda rośnie o wartość zapisaną przy twojej Ścieżce Życia.</li>
-    <li><b>Limit na cechę zależy od Tieru.</b> Każdą cechę rozwiniesz łącznie najwyżej 1 raz w Tierze 1, 4 razy w Tierze 2, 7 w Tierze 3 i 11 w Tierze 4.</li>
-    <li><b>Talent ogólny lub rasowy: 50 EXP razy poziom kosztu.</b> Archetypowy, specjalny lub boski: 100 EXP razy poziom kosztu. Musisz spełniać wymagania, a właściwy nauczyciel może obniżyć cenę o połowę.</li>
-    <li><b>Każdy nowy Poziom</b> daje +1 ŻYW, +10 BGŁ i +10 Obrony. Poziomy 3, 6 i 11 dodają +1 SZ, nowe Doświadczenie i Cechę Specjalną.</li>
+    <li><b>Pakiet cech: 50 EXP.</b> Gracz wybiera trzy różne cechy. Każda rośnie o wartość podaną przy Ścieżce Życia postaci.</li>
+    <li><b>Limit rozwinięć.</b> Łączna liczba rozwinięć jednej cechy wynosi najwyżej 1 w Tierze 1, 4 w Tierze 2, 7 w Tierze 3 i 11 w Tierze 4.</li>
+    <li><b>Talent ogólny lub rasowy: 50 EXP × poziom kosztu.</b> Talent archetypowy, specjalny lub boski: 100 EXP × poziom kosztu. Postać musi spełniać wymagania talentu. Nauka u odpowiedniego nauczyciela może obniżyć koszt o połowę.</li>
+    <li><b>Nowy Poziom</b> zwiększa ŻYW o 1, BGŁ o 10 i Obronę o 10. Na Poziomach 3, 6 i 11 postać otrzymuje także +1 SZ, nowe Doświadczenie i Cechę Specjalną.</li>
   </ul>
   <div class="pytania" data-rozdzial="rozwoj"></div>
 </section>
 
-<section class="rozdzial" id="r-sciaga" data-tytul="Ściąga na stół">
-  <h1>Ściąga na stół</h1>
-  <p>Zostaw tę stronę otwartą podczas pierwszych sesji. Więcej nie potrzebujesz, żeby zacząć grać.</p>
+<section class="rozdzial" id="r-sciaga" data-tytul="Skrót zasad">
+  <h1>Skrót zasad</h1>
+  <p>Tabele zbierają zasady używane najczęściej podczas sesji.</p>
   <div class="sciaga">
     <section><h2>Test</h2><table><tbody>
       <tr><th>Sukces</th><td>rzut ≤ cel</td></tr><tr><th>Z bonusem</th><td>rzut ≤ połowa celu, w górę</td></tr><tr><th>Krytyczny sukces</th><td>1–5</td></tr><tr><th>Krytyczna porażka</th><td>96–100</td></tr>
-      <tr><th>Ułatwienie</th><td>niższy z wyniku i odbicia</td></tr><tr><th>Utrudnienie</th><td>wyższy z wyniku i odbicia</td></tr></tbody></table></section>
+      <tr><th>Ułatwienie</th><td>niższy z wyniku i wyniku odwróconego</td></tr><tr><th>Utrudnienie</th><td>wyższy z wyniku i wyniku odwróconego</td></tr></tbody></table></section>
     <section><h2>Runda</h2><table><tbody>
       <tr><th>Segmenty</th><td>tyle, ile SZ</td></tr><tr><th>Kto działa</th><td>najwięcej segmentów, potem ZR</td></tr><tr><th>Unik</th><td>1–4 segmenty, +5 Obrony za każdy</td></tr><tr><th>Parowanie</th><td>połowa OP broni, w górę</td></tr><tr><th>Reakcje</th><td>1 na rundę, przed rzutem</td></tr><tr><th>Przeniesienie</th><td>koszt − przeniesione, minimum 2</td></tr></tbody></table></section>
-    <section><h2>Cios</h2><table><tbody>
-      <tr><th>Trafienie</th><td>PER ÷ 10 w górę + BGŁ − Obrona</td></tr><tr><th>Miejsce</th><td>odwrócone cyfry rzutu</td></tr><tr><th>Pancerz</th><td>zabiera kości przed rzutem</td></tr><tr><th>1 Rana</th><td>od połowy ŻYW, w górę</td></tr><tr><th>2 Rany</th><td>od 2 × ŻYW + Odporność ÷ 10</td></tr><tr><th>3 Rany</th><td>od 3 × ŻYW + Odporność ÷ 10</td></tr></tbody></table></section>
+    <section><h2>Atak</h2><table><tbody>
+      <tr><th>Trafienie</th><td>PER ÷ 10 w górę + BGŁ − Obrona</td></tr><tr><th>Miejsce</th><td>odwrócone cyfry rzutu</td></tr><tr><th>Pancerz</th><td>odejmuje kości obrażeń przed rzutem</td></tr><tr><th>1 Rana</th><td>od połowy ŻYW, w górę</td></tr><tr><th>2 Rany</th><td>od 2 × ŻYW + Odporność ÷ 10</td></tr><tr><th>3 Rany</th><td>od 3 × ŻYW + Odporność ÷ 10</td></tr></tbody></table></section>
     <section><h2>Rozwój</h2><table><tbody>
-      <tr><th>Pakiet cech</th><td>50 EXP, trzy różne cechy</td></tr><tr><th>Talent ogólny, rasowy</th><td>50 EXP × poziom kosztu</td></tr><tr><th>Talent archetypowy</th><td>100 EXP × poziom kosztu</td></tr><tr><th>Poziom</th><td>od MG, za kamień milowy</td></tr><tr><th>Limit na cechę</th><td>T1: 1, T2: 4, T3: 7, T4: 11</td></tr></tbody></table></section>
+      <tr><th>Pakiet cech</th><td>50 EXP, trzy różne cechy</td></tr><tr><th>Talent ogólny, rasowy</th><td>50 EXP × poziom kosztu</td></tr><tr><th>Talent archetypowy</th><td>100 EXP × poziom kosztu</td></tr><tr><th>Poziom</th><td>przyznaje MG za kamień milowy</td></tr><tr><th>Limit na cechę</th><td>T1: 1, T2: 4, T3: 7, T4: 11</td></tr></tbody></table></section>
   </div>
-  <h2>Broń i jej koszt</h2>
+  <h2>Broń</h2>
   <div class="przewin"><table class="bron" id="s-bron"></table></div>
   <h2>Słowniczek</h2>
   <dl class="slownik">
-    <div><dt>Aura</dt><dd>Osłona magiczna. Punkty Aury zabierają kości obrażeń, zanim wróg nimi rzuci. Zwykły pancerz ją blokuje, szaty nie.</dd></div>
-    <div><dt>Doświadczenie</dt><dd>Kawałek przeszłości postaci, na przykład „lata na szlaku”. Gdy pasuje do sytuacji, MG daje Ułatwienie albo premię.</dd></div>
-    <div><dt>EXP</dt><dd>Waluta rozwoju. To nie to samo co Doświadczenie.</dd></div>
-    <div><dt>MG</dt><dd>Mistrz Gry. Prowadzi historię i ma ostatnie słowo w spornych sprawach.</dd></div>
-    <div><dt>OP</dt><dd>Cena akcji w segmentach.</dd></div>
-    <div><dt>Odporność</dt><dd>Fizyczna, Psychiczna, Magiczna i Duchowa. Podnosi progi Ran i pozwala oprzeć się Stanom.</dd></div>
-    <div><dt>Penetracja</dt><dd>O tyle słabszy jest pancerz trafionego.</dd></div>
-    <div><dt>Segment</dt><dd>Najmniejsza jednostka czasu w walce.</dd></div>
-    <div><dt>Stan</dt><dd>Chwilowy kłopot, na przykład Krwawienie albo Powalenie.</dd></div>
-    <div><dt>SZ</dt><dd>Szybkość, czyli ile segmentów masz na rundę.</dd></div>
-    <div><dt>Tier</dt><dd>Etap kariery. T1 to Poziom 1, T2 to 2–4, T3 to 5–7, T4 to 8–11.</dd></div>
+    <div><dt>Aura</dt><dd>Magiczna osłona. Każdy punkt Aury odejmuje kości z obrażeń przed rzutem. Aury nie można używać w zwykłym pancerzu, można w szatach.</dd></div>
+    <div><dt>Doświadczenie</dt><dd>Zapis z przeszłości postaci, na przykład „lata na szlaku”. Jeżeli dotyczy wykonywanego testu, MG może przyznać Ułatwienie albo premię. Nie mylić z EXP.</dd></div>
+    <div><dt>EXP</dt><dd>Punkty wydawane na rozwój cech i talentów.</dd></div>
+    <div><dt>MG</dt><dd>Mistrz Gry. Prowadzi sesję i rozstrzyga kwestie sporne.</dd></div>
+    <div><dt>OP</dt><dd>Koszt akcji wyrażony w segmentach.</dd></div>
+    <div><dt>Odporność</dt><dd>Fizyczna, Psychiczna, Magiczna lub Duchowa. Zwiększa progi Ran i służy do testów przeciwko Stanom.</dd></div>
+    <div><dt>Penetracja</dt><dd>Wartość, o którą atak obniża pancerz celu.</dd></div>
+    <div><dt>Segment</dt><dd>Jednostka czasu w walce. Segmentami płaci się za akcje i reakcje.</dd></div>
+    <div><dt>Stan</dt><dd>Efekt wpływający na postać przez pewien czas, na przykład Krwawienie albo Powalenie.</dd></div>
+    <div><dt>SZ</dt><dd>Szybkość. Określa liczbę segmentów na rundę.</dd></div>
+    <div><dt>Tier</dt><dd>Przedział Poziomów: T1 to Poziom 1, T2 to 2–4, T3 to 5–7, T4 to 8–11.</dd></div>
   </dl>
   <h2>Przed pierwszą sesją</h2>
   <ol class="lista-kontrolna">
-    <li>Ustal z MG, jaka to historia i jak losujecie cechy.</li>
-    <li>Zrób postać i wymyśl jedno zdanie o tym, czego chce.</li>
-    <li>Znajdź na karcie cechy, broń i Punkty Losu.</li>
-    <li>Nie wiesz, co wolno? Powiedz, co robi postać. Zasady znajdzie MG.</li>
+    <li>Ustalcie z MG temat przygody i sposób losowania cech.</li>
+    <li>Stwórz postać i określ jej cel.</li>
+    <li>Odszukaj na karcie cechy, broń i Punkty Losu.</li>
+    <li>Podczas gry opisuj działania postaci. O tym, czy potrzebny jest test, decyduje MG.</li>
   </ol>
   <p class="wskazowka" id="s-koniec"></p>
-  <button type="button" class="lisc" id="s-od-nowa">Wyczyść postępy i zacznij od nowa</button>
+  <button type="button" class="lisc" id="s-od-nowa">Wyczyść postępy</button>
 </section>
 
   <div class="dalej" id="dalej"></div>
-  <footer>Gahla Resurrected {{WERSJA}}. Liczby i zasady pochodzą wprost z systemu dla Foundry.</footer>
+  <footer>Gahla Resurrected {{WERSJA}}. Wartości zgodne z systemem dla Foundry VTT.</footer>
   </main>
 </div>
 <script>

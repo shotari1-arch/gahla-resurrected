@@ -33,4 +33,9 @@ export async function handleBarrier123(button){
   ui.notifications.info(result.replaced?'Bariera: '+result.value:'Słabsza Bariera: wartość i czas bez zmian.');return true;
  });
 }
-export function registerBarrier123(){Hooks.on('updateWorldTime',async()=>{const gm=Array.from(game.users??[]).filter(u=>u.isGM&&u.active).sort((a,b)=>a.id.localeCompare(b.id))[0];if(gm?.id!==game.user.id)return;const actors=new Map(Array.from(game.actors??[]).map(a=>[a.uuid,a]));for(const scene of game.scenes??[])for(const token of scene.tokens??[])if(token.actor&&!token.actorLink)actors.set(token.actor.uuid,token.actor);for(const a of actors.values())if(a.flags?.[NS]?.barrier123)await expireBarrier123(a,game.combat);});}
+/** Bariera wpisana ręcznie od zera nie dziedziczy czasu po dawnym czarze, więc nie zniknie razem z nim. */
+export function manualBarrier123(actor,changes){
+ const next=foundry.utils.getProperty(changes,'system.combat.barrier.value'),flag='flags.'+NS+'.barrier123';
+ if(Number(next)>0&&!(Number(actor.system.combat.barrier?.value)>0)&&actor.flags?.[NS]?.barrier123&&!foundry.utils.hasProperty(changes,flag))foundry.utils.setProperty(changes,flag,null);
+}
+export function registerBarrier123(){Hooks.on('preUpdateActor',manualBarrier123);Hooks.on('updateWorldTime',async()=>{const gm=Array.from(game.users??[]).filter(u=>u.isGM&&u.active).sort((a,b)=>a.id.localeCompare(b.id))[0];if(gm?.id!==game.user.id)return;const actors=new Map(Array.from(game.actors??[]).map(a=>[a.uuid,a]));for(const scene of game.scenes??[])for(const token of scene.tokens??[])if(token.actor&&!token.actorLink)actors.set(token.actor.uuid,token.actor);for(const a of actors.values())if(a.flags?.[NS]?.barrier123)await expireBarrier123(a,game.combat);});}

@@ -13,7 +13,6 @@
   .gahla-szyna::after{content:none}
   .gahla-feniks{width:64px;height:64px;margin:0 0 10px;filter:none}
   .gahla-feniks i{background:var(--sygnet)}
-  .gahla-piora-ran{height:22px;background:linear-gradient(90deg,var(--rana-tak) var(--udzial),var(--rana-nie) var(--udzial));mask:var(--znak) 0/calc(100%/max(var(--pula),1)) 100%}
   .gahla-trzy{background:var(--kreska) top/100% 1px no-repeat}
   /* nagłówek i zakładki */
   .gahla-gora::after{content:none}

@@ -1,18 +1,8 @@
 # Pięć kierunków stylu (odrzucone)
 
-Żaden z tych kierunków nie został wybrany. Nowe karty są w `docs/ui/karty/`. Motywy zostają w ustawieniach, dopóki nie ma finalnego stylu. Domyślny wygląd systemu się nie zmienił, a każdy kierunek jest osobnym motywem do włączenia w ustawieniach. Żaden nie rozwija „Piór”: mają inne kroje, kolory, materiały, zakładki i układ paska z Ranami. Motyw pióra feniksa ma tylko kierunek 5, zrobiony od nowa.
+Archiwum prób. Żaden z tych kierunków nie został wybrany i nie ma ich już w systemie. Obowiązuje „Smoła i ciernie” (`gahla-resurrected/styles/motyw-ciernie.css`), a zrzuty kart z kolejnych prób są w `docs/ui/karty/`.
 
 Wszystkie pięć pokazuje te same okna, dane i przyciski. Zmienia się tylko wygląd.
-
-## Jak przełączyć motyw
-
-1. W Foundry otwórz **Ustawienia gry → Konfiguracja ustawień → Gahla Resurrected**.
-2. W polu **„Gahla — Motyw wyglądu”** wybierz kierunek i zapisz.
-3. Karta, kreator, okna i licznik zmieniają się od razu, bez przeładowania.
-
-Każdy wybiera motyw u siebie, więc MG i gracze mogą porównywać różne naraz. Powrót: „Pióra (obecny, roboczy)”.
-
-Bez Foundry: `cd narzedzia && npm run podglad`, a potem dopisz do adresu `&motyw=lupek`, `grynszpan`, `witraz`, `kosc` albo `czarnepioro`.
 
 ## Porównanie
 

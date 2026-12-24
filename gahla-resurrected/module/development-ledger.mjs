@@ -65,7 +65,7 @@ export function levelProgressionPatch(actor,target){
  const old=Number(actor.system.appliedLevel||1),level=Number(target);
  if(!Number.isInteger(level)||level<=old||level>11)return {};
  const experiences=[...(actor.system.experiences??[])],features=[...(actor.system.classFeatures??[])];
- for(const lvl of [3,6,11])if(lvl>old&&lvl<=level){experiences.push('Experience poziomu '+lvl+' — wpisz własne doświadczenie');features.push('Osobny Feature Ścieżki — poziom '+lvl+' — ustal z MG na podstawie wydarzeń, relacji i treningu');}
+ for(const lvl of [3,6,11])if(lvl>old&&lvl<=level){experiences.push('Doświadczenie z Poziomu '+lvl+' (do wpisania)');features.push('Cecha Specjalna z Poziomu '+lvl+' (do ustalenia z MG)');}
  return {'system.appliedLevel':level,'system.experiences':experiences,'system.classFeatures':features};
 }
 /** Każdą cechę można rozwijać: postać z zerowym przyrostem dostaje przyrost ze swojej Ścieżki Życia. */

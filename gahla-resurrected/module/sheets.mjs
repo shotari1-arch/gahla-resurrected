@@ -175,7 +175,7 @@ export async function openAttackAction(actor,weaponId=""){
       <label>Modyfikator rzutu ${rollModifierField129}</label>
       <label class="gahla-check-line"><span>Atak celowany −30</span><input type="checkbox" name="calledShot"></label>
       <label data-called-location hidden>Lokacja <select name="calledShotLocation">${ARMOR_LOCATIONS.map(loc=>safeOption(loc.key,loc.label,loc.key==="body")).join("")}</select></label>
-      <p class="gahla-note">Najpierw wybierz broń, potem opcjonalną nakładkę manewru. Podgląd pokazuje obie składowe przed rzutem.</p>
+      <p class="gahla-note">Wybierz broń i ewentualnie manewr. Podgląd pokazuje wartości broni oraz zmiany wynikające z manewru.</p>
     </div>
   </div>`;
   const fd=await DialogV2.input({window:{resizable:true,title:`Atak → ${target.name}`},position:{width:780,height:"auto"},content,render:(_event,dialog)=>{
@@ -476,7 +476,7 @@ export class GahlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2){
     try{groupFate=Number(game.settings.get("gahla-resurrected","groupFatePool")||0);}catch(e){console.warn("[Gahla] Nie można odczytać groupFatePool.",e);}
     return {
       ...context,walkaHTML:combatPanelHTML(actor),hasCharacterChoices140:artView(actor).has||monkView(actor).has||masterView(actor).has,weaponMaster:masterView(actor),runeItems140,status147:statusView147(actor),effects139:effectsView139(actor),art:artView(actor),levelProgress:levelView(actor),sessionXP:SESSION_XP,monk:monkView(actor),canCreateMagic:canCreateMagic(actor),hasActiveTalents:talents.some(t=>t.active),creatureOfDarkness:Boolean(actor.flags?.["gahla-resurrected"]?.creatureOfDarkness),movementFactor:movementFactor(actor),dead:Boolean(actor.flags?.["gahla-resurrected"]?.dead),injuries:injuriesOf(actor).map(i=>({...i,locationLabel:ARMOR_LOCATIONS.find(l=>l.key===i.location)?.label??i.location})),developmentLedger:ledgerView(actor),auraAccess:auraAccess(actor),isGM:game.user.isGM,document:actor,actor,system,stats,talents,talentGroups,conditions,classFeatures:system.classFeatures||[],groupFate,
-             walletSummary:walletValue(system.wallet),archetypeLabel:ARCHETYPES[system.archetype]?.label||system.archetype||"Postać",speciesLabel:RACES[system.species]?.label||system.species||"—",editable:this.isEditable,creatorLabel:"Kreator postaci",creationComplete,isNPC,isMinion,usesHP,npcTypeLabel,
+             nameLength:Math.max(1,this.actor.name.length),longName:this.actor.name.length>26,walletSummary:walletValue(system.wallet),archetypeLabel:ARCHETYPES[system.archetype]?.label||system.archetype||"Postać",speciesLabel:RACES[system.species]?.label||system.species||"—",editable:this.isEditable,creatorLabel:"Kreator postaci",creationComplete,isNPC,isMinion,usesHP,npcTypeLabel,
       secondaryArchetypeView,secondaryArchetypeOptions,deityOptions:DEITIES,
       preparationPlanNames:(actor.flags?.["gahla-resurrected"]?.preparationPlan??actor.items.filter(i=>i.system.prepared).map(i=>i.id)).map(id=>actor.items.get(id)?.name).filter(Boolean).join(", "),weapons,armors,powerSources,otherEquipment,maneuvers,spells,preparedManeuvers,preparedSpells,preparedMiracles,armorLocations,woundBands,hands136:handsView136(actor),
       equippedWeapons:weapons.filter(i=>i.equipped).map(w=>({...w,hit:Number(system.derived?.[w.isRanged?"hitRanged":"hitMelee"]||0)})),
@@ -578,9 +578,9 @@ export class GahlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2){
   static async #toggleDarkness(){if(!game.user.isGM)return ui.notifications.warn('Oznaczenie Mroku ustala MG.');await this.actor.setFlag('gahla-resurrected','creatureOfDarkness',!this.actor.flags?.['gahla-resurrected']?.creatureOfDarkness);}
   static async #rollDerived(_e,t){const stat=t.dataset.stat;let againstCondition="";if(stat==='physicalResistance'&&fullForm119(this.actor)&&formRank119(this.actor,'Zmiennokształtny')>=2){const fd=await DialogV2.input({window:{resizable:true,title:'Zmiennokształtny T2 — kontekst Odporności'},content:'<label>Przeciw czemu?<select name="againstCondition"><option value="">Inny efekt</option><option value="prone">Powalenie — Ułatwienie</option><option value="pushed">Pchnięcie — Ułatwienie</option></select></label>',ok:{label:'Wykonaj test'}});if(!fd)return;againstCondition=fd.againstCondition??"";}await this.actor.rollTest(stat,{label:`Odporność ${RESISTANCES[stat]??stat}`,againstCondition});}
   static async #spendFate(){if(await this.actor.spendFate())ui.notifications.info("Wydano Punkt Losu.");else ui.notifications.warn("Brak Punktów Losu.");}
-  /** Przyciski − i + na szynie: Rany albo HP. */
+  /** Przyciski − i + na szynie: Rany, HP albo Bariera. */
   static async #adjustResource(_e,t){
-    const key=t.dataset.resource,delta=Number(t.dataset.delta||0);if(!["wounds","hp"].includes(key)||!delta)return;
+    const key=t.dataset.resource,delta=Number(t.dataset.delta||0);if(!["wounds","hp","barrier"].includes(key)||!delta)return;
     const {value,max}=this.actor.system.combat[key],next=Math.max(0,Number(value||0)+delta);
     captureApplicationScroll(this);
     await this.actor.update({[`system.combat.${key}.value`]:key==="hp"?Math.min(Number(max||0),next):next});

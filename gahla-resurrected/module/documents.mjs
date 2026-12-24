@@ -762,8 +762,8 @@ export class GahlaActor extends Actor {
     const experiences=[...(this.system.experiences||[])]; const features=[...(this.system.classFeatures||[])];
     for(const lvl of [3,6,11]){
       if(lvl>old&&lvl<=target){
-        experiences.push(`Experience poziomu ${lvl} — wpisz własne doświadczenie`);
-        features.push(`Osobny Feature Ścieżki — poziom ${lvl} — ustal z MG na podstawie wydarzeń, relacji i treningu`);
+        experiences.push(`Doświadczenie z Poziomu ${lvl} (do wpisania)`);
+        features.push(`Cecha Specjalna z Poziomu ${lvl} (do ustalenia z MG)`);
       }
     }
     await this.update({"system.level":target,"system.appliedLevel":target,"system.experiences":experiences,"system.classFeatures":features});

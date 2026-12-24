@@ -4,7 +4,7 @@
       <span class="gahla-tool-icon"><i class="fas fa-wand-magic-sparkles"></i></span>
       <div>
         <h2>Kreator zdolności</h2>
-        <div class="gahla-note">Buduj zdolność krok po kroku. Podgląd pokazuje kartę zdolności zapisywaną w systemie.</div>
+        <div class="gahla-note">Kolejne kroki określają działanie i koszt zdolności. Podgląd pokazuje jej kartę.</div>
       </div>
     </div>
     <div class="gahla-tool-actions">
@@ -72,7 +72,7 @@
 
       <div class="gahla-builder-mode {{#unless (eq state.mode "maneuver")}}hidden{{/unless}}">
         <section class="gahla-builder-section hero">
-          <header><div><span class="gahla-step">START</span><h2>Manewr</h2></div><p>Zaczynasz od czystego ataku wyposażoną bronią. Nic nie jest dodawane automatycznie.</p></header>
+          <header><div><span class="gahla-step">START</span><h2>Manewr</h2></div><p>Podstawą manewru jest zwykły atak wyposażoną bronią.</p></header>
           {{#if hasManeuverWeapons}}
             <div class="gahla-builder-weapon-base">
               <label><span>Założona broń bazowa</span>
@@ -92,7 +92,7 @@
         </section>
 
         <section class="gahla-builder-section">
-          <header><div><span class="gahla-step">1</span><h3>Kup efekty za gwiazdki *</h3></div><p>Ta sekcja tworzy wymagany koszt. Jeszcze niczego nim nie płacisz.</p></header>
+          <header><div><span class="gahla-step">1</span><h3>Kup efekty za gwiazdki *</h3></div><p>Wybrane efekty określają koszt manewru w gwiazdkach. Opłaca się go w następnym kroku.</p></header>
           <div class="gahla-effect-grid">
             <label><span><b>Silny</b><small>1* → +1k10 · max 2</small></span><input id="m_strong" type="number" min="0" max="2" value="{{state.strong}}"></label>
             <label><span><b>Celny</b><small>1* → +10 traf. · max 2</small></span><input id="m_accurate" type="number" min="0" max="2" value="{{state.accurate}}"></label>
