@@ -4,7 +4,7 @@ EB Garamond: Copyright 2017 The EB Garamond Project Authors (https://github.com/
 Libre Caslon Text: Copyright 2012 The Libre Caslon Text Project Authors (https://github.com/impallari/Libre-Caslon-Text)
 
 ZNAK (motyw/feniks.svg): własność Gahla Resurrected, nie jest objęty otwartą licencją.
-Tekstury (motyw/*.webp, motywy/*.webp): materiał własny Gahla Resurrected.
+Tekstury (motyw/*.webp, motywy/*.webp) i znak kości (motyw/kosc.svg): materiał własny Gahla Resurrected.
 Ikony pancerza (motywy/ikona-*.svg): game-icons.net, licencja CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/).
 
 -----------------------------------------------------------

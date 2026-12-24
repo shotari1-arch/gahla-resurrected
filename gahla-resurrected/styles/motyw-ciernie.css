@@ -58,13 +58,30 @@
   /* ── karta postaci ── */
   .gahla-character-sheet{grid-template-columns:268px minmax(0,1fr)}
   .gahla-szyna{padding:4px 20px 24px 14px;align-content:start}.gahla-karta{border-left:1px solid var(--linia-panelu)}
-  /* czarne godło na kościanej farbie; farba nasiąka krwią od dołu wraz z Ranami, godło zostaje czarne */
-  .gahla-feniks{--krew:min(var(--ile)/max(var(--pula),1),1);width:184px;height:204px;margin:0 auto 10px;padding:10px 0 12px;background:none;position:relative;isolation:isolate}
+  /* czarne godło na papirusie, który napełnia się krwią wraz z Ranami */
+  .gahla-feniks{--krew:min(var(--ile)/max(var(--pula),1),1);width:182px;height:202px;margin:0 auto 6px;padding:18px 0 20px;background:none;position:relative;isolation:isolate}
   .gahla-feniks.z-hp{--krew:calc(1 - min(var(--ile)/max(var(--pula),1),1))}
-  .gahla-feniks::before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(0deg,#a5402a calc(var(--krew)*100% - 14%),#c9ae7e00 calc(var(--krew)*100% + 6%)),#c9ae7e;background-blend-mode:multiply;mask:var(--pedzel-kosc) 50% 0/100% 38% no-repeat,var(--pedzel-kosc) 50% 50%/94% 40% no-repeat,var(--pedzel-kosc) 50% 100%/98% 38% no-repeat,linear-gradient(#000,#000) 50% 50%/87% 84% no-repeat}
+  .gahla-feniks::before{content:"";position:absolute;z-index:-1;inset:0;background:url(../assets/motywy/krew-papirus.webp) 0 calc((var(--krew)*1.04 + min(var(--krew)*99,1)*.12 - 1)*100%)/100% 200% no-repeat,url(../assets/motywy/papirus.webp) 0/100% 100% no-repeat;background-blend-mode:multiply,normal;mask:url(../assets/motywy/papirus.webp) 0/100% 100% no-repeat;transition:background-position .9s cubic-bezier(.3,.1,.2,1)}
   .gahla-feniks i{background:#0b0705}
+  @media(prefers-reduced-motion:reduce){.gahla-feniks::before{transition:none}}
   .gahla .window-content .gahla-zywot input[type=number]{font-size:56px;color:var(--zar)}.gahla-zywot label small{font-size:25px}.gahla-zywot span{font:700 18px/1.1 var(--tytul)}.gahla .gahla-szyna :is(.gahla-zywot,.gahla-bariera) span{font:700 18px/1.15 var(--tytul);color:var(--kosc)}
-  .gahla .window-content .gahla-plus-minus button{background:var(--dol);box-shadow:inset 0 0 0 1px var(--rysa);color:var(--zloto)}.gahla .window-content .gahla-plus-minus button:hover{background:var(--pedzel) 50%/120% 120% no-repeat;color:#fbecca}
+  /* Rany i Bariera: liczba w osi papirusu, po bokach małe − i + */
+  .gahla-szyna :is(.gahla-zywot,.gahla-bariera){display:grid;grid-template-columns:24px 132px 24px;justify-content:center;align-items:end;gap:0}.gahla-szyna :is(.gahla-zywot,.gahla-bariera) .gahla-plus-minus{display:contents}
+  .gahla-szyna :is(.gahla-zywot,.gahla-bariera)>label{grid-area:1/2;grid-template-columns:auto auto;justify-content:center}.gahla-szyna :is(.gahla-zywot,.gahla-bariera)>label span{text-align:center}.gahla-szyna .gahla-bariera>label{grid-template-columns:auto}.gahla .window-content .gahla-bariera input[type=number]{justify-self:center;text-align:center}.gahla-plus-minus [data-delta="-1"]{grid-area:1/1}.gahla-plus-minus [data-delta="1"]{grid-area:1/3}
+  .gahla .window-content :is(.gahla-plus-minus,.gahla-fate-adjust) button{--kreska-znaku:linear-gradient(currentcolor,currentcolor);position:relative;width:24px;min-width:0;height:24px;min-height:0;padding:0;border-radius:50%;color:var(--zloto);background:var(--kreska-znaku) 50%/10px 1.5px no-repeat;box-shadow:inset 0 0 0 1px var(--obrys)}
+  .gahla .window-content :is(.gahla-plus-minus,.gahla-fate-adjust) button[data-delta="1"]{background:var(--kreska-znaku) 50%/10px 1.5px no-repeat,var(--kreska-znaku) 50%/1.5px 10px no-repeat}
+  .gahla .window-content :is(.gahla-plus-minus,.gahla-fate-adjust) button:hover{color:#fbecca;background-color:var(--krew);box-shadow:inset 0 0 0 1px var(--zar)}.gahla .window-content :is(.gahla-plus-minus,.gahla-fate-adjust) button:focus-visible{box-shadow:0 0 0 2px var(--fokus)}
+  .gahla-szyna :is(.gahla-plus-minus,.gahla-fate-adjust) button::after{content:"";position:absolute;inset:-6px}
+  .gahla-zywot .gahla-plus-minus button{margin-bottom:15px}.gahla-bariera .gahla-plus-minus button{margin-bottom:5px}
+  .gahla .window-content .gahla-fate-adjust button{width:18px;height:18px;background-size:8px 1.5px,1.5px 8px}.gahla-fate-adjust{grid-template-columns:18px auto 18px;gap:4px}
+  /* kość: znak, że pole wykonuje rzut */
+  .gahla-kosc{display:inline-block;flex:none;width:1em;height:1em;background:currentcolor;mask:url(../assets/motyw/kosc.svg) 50%/contain no-repeat}
+  .gahla-stat>.gahla-kosc{width:30px;height:30px;margin-top:3px;color:var(--zloto);opacity:.9}.gahla-stat:is(.zyw,.sz,.bgl){grid-template-columns:auto auto auto}.gahla-stat:is(.zyw,.sz,.bgl)>.gahla-kosc{order:1;width:24px;height:24px;margin:0}.gahla-stat:has(.gahla-stat-test:is(:hover,:focus-visible))>.gahla-kosc{opacity:1;color:#fbecca;rotate:20deg}.gahla-stat>.gahla-kosc{transition:rotate .15s}
+  .gahla .window-content .gahla-stat:has(.gahla-stat-test:is(:hover,:focus-visible)){background:linear-gradient(#8c160c,#5a0f08);filter:none}.gahla .window-content .gahla-stat button.gahla-stat-test:hover{background:none;box-shadow:none}.gahla-stat:has(.gahla-stat-test:is(:hover,:focus-visible)) abbr{color:#fbecca}
+  .gahla-derived-grid button .gahla-kosc{width:22px;height:22px;margin-left:4px;vertical-align:-1px;color:var(--zloto);opacity:.9}.gahla-derived-grid button:is(:hover,:focus-visible) .gahla-kosc{opacity:1;color:var(--zar)}
+  .gahla-legenda{display:flex;align-items:center;gap:8px}.gahla-legenda .gahla-kosc{width:26px;height:26px;color:var(--zloto)}
+  .gahla-atut small .gahla-kosc,.gahla-tura button .gahla-kosc{width:20px;height:20px;vertical-align:-5px;color:var(--zloto)}.gahla-big-action>.gahla-kosc{width:36px;height:36px;margin-right:6px}
+  .gahla-progi caption b{display:block;font:700 18px/1.2 var(--tytul);color:var(--kosc)}.gahla-szyna .gahla-szyna-stany .gahla-smiertelny{flex-basis:100%;text-align:center;font-weight:700}
   .gahla .window-content table.gahla-progi-szyna tbody td{font-weight:700}
   .gahla .window-content .gahla-szyna :is(.gahla-trzy,.gahla-bariera) input[type=number]:not(:focus-visible){box-shadow:0 1px 0 var(--rysa)}.gahla .window-content .gahla-zywot input[type=number]:not(:focus-visible){box-shadow:none}.gahla .window-content .gahla-zywot input[type=number]:hover:not(:focus-visible){box-shadow:0 2px 0 var(--rysa)}.gahla .window-content .gahla-szyna input[type=number]:focus-visible{box-shadow:0 2px 0 var(--fokus)}
   .gahla-trzy{padding-top:10px;margin-top:12px}.gahla-trzy b,.gahla-trzy+.gahla-trzy b,.gahla .window-content :is(.gahla-trzy,.gahla-bariera) input[type=number]{font-size:30px}.gahla-szyna span{font-size:16px;color:var(--jasny)}
@@ -155,7 +172,7 @@
     .gahla-gora{padding:14px 16px 0}.gahla-tab-content.active{padding:18px 16px 34px}
   }
   @container okno (max-width:560px){
-    .gahla .window-content .gahla-plus-minus button{width:46px;height:44px}.gahla .window-content .gahla-fate-adjust{grid-template-columns:36px auto 36px}.gahla .window-content .gahla-fate-adjust button{width:36px;min-height:44px}.gahla-trzy b,.gahla-trzy+.gahla-trzy b,.gahla .window-content .gahla-trzy input[type=number]{font-size:25px}
+    .gahla-szyna :is(.gahla-plus-minus,.gahla-fate-adjust) button::after{inset:-11px}.gahla .window-content .gahla-fate-adjust button{width:22px;height:22px}.gahla-fate-adjust{grid-template-columns:22px auto 22px;gap:8px}.gahla-trzy b,.gahla-trzy+.gahla-trzy b,.gahla .window-content .gahla-trzy input[type=number]{font-size:25px}
     .gahla-szyna{grid-template-columns:auto minmax(0,1fr)}.gahla-szyna,.gahla-gora,.gahla-tab-content.active,.gahla-tool120>.window-content>:is(div,section){padding-inline:8px}
     .gahla-tag-cards{grid-template-columns:minmax(0,1fr)}.gahla-body-armor-grid{grid-template-columns:84px 74px 74px 84px}
   }
@@ -165,8 +182,9 @@
   .gahla-character-sheet{mask:linear-gradient(#000 calc(100% - 14px),#0000)}
   .gahla-karta{container:karta/inline-size;min-width:0}
   .gahla-title-block{container:imie/inline-size;min-width:0}
-  .gahla .window-content input.gahla-name{font-size:clamp(15px,calc(100cqi/(var(--znaki,12)*.6)),52px)}
+  .gahla .window-content input.gahla-name{font-size:clamp(15px,calc(100cqi/(var(--znaki,12)*.63)),52px)}
   .gahla .window-content .gahla-dlugie input.gahla-name{margin-block:2px;letter-spacing:0;filter:none}
+  .gahla-sheet-menus{flex-wrap:wrap}.gahla .window-content .gahla-sheet-menus a.gahla-tutorial-link{margin:0}
   .gahla-atuty h3,.gahla-atut+h3{margin-top:18px}
   .gahla .window-content .gahla-main-tabs button,.gahla .window-content .gahla-main-tabs button.active{font-size:clamp(14px,2.25cqi,17px);padding:0 4px}
   .gahla-stat abbr{font-size:clamp(17px,3cqi,22px)}.gahla-stat b{font-size:clamp(30px,6.2cqi,46px)}.gahla-stat span{font-size:clamp(14px,2.1cqi,16px);min-height:2.2em}
@@ -179,21 +197,21 @@
   .gahla-trzy>:is(div,label){display:grid;grid-template-columns:auto auto;grid-template-rows:36px auto;justify-content:center;align-items:end;justify-items:center;text-align:center}
   .gahla-trzy>*>:is(b,.gahla-fate-adjust),.gahla-szyna .gahla-trzy>*>span{grid-column:1/-1}.gahla-trzy>*>:is(b,input,small,.gahla-fate-adjust){align-self:baseline}
   .gahla-szyna .gahla-trzy span{white-space:nowrap;font-size:15.5px}
-  .gahla-fate-adjust{align-items:baseline}.gahla .window-content .gahla-fate-adjust button{min-height:30px;line-height:30px}
-  .gahla-bariera{margin-top:10px}
+  .gahla-fate-adjust{align-items:center}
+  .gahla-bariera{margin-top:8px}
   .gahla-derived-grid b{font-size:clamp(23px,4cqi,30px)}
 
   @container karta (max-width:800px){.gahla-character-header.gahla-dlugie{grid-template-columns:minmax(0,1fr);gap:8px}}
   @container karta (max-width:740px){.gahla-derived-sections{grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:14px 20px}.gahla-derived-sections>:first-child{grid-column:1/-1}.gahla .window-content .gahla-inventory-row .gahla-row-actions button:not(.gahla-icon-action){padding-inline:8px}}
   @container karta (max-width:690px){
+    .gahla-character-header{grid-template-columns:minmax(0,1fr);gap:8px}
     .gahla-main-tabs{display:grid;grid-template-columns:repeat(4,auto)}.gahla .window-content .gahla-main-tabs button,.gahla .window-content .gahla-main-tabs button.active{height:42px;font-size:clamp(13.5px,3.6cqi,16.5px)}
     .gahla-tab-content .gahla-section-grid,.gahla-character-side,.gahla-inventory-grid{grid-template-columns:minmax(0,1fr)}
     .gahla-gora{position:static}
   }
   @container karta (max-width:600px){
-    .gahla-character-header{grid-template-columns:minmax(0,1fr);gap:8px}
     .gahla-stat-grid{grid-template-columns:repeat(12,minmax(0,1fr))}.gahla-stat:is(.um,.og,.wia){grid-column:span 4;border-top:1px solid var(--linia-panelu)}.gahla-stat.er{box-shadow:none}
-    .gahla-stat b{font-size:38px}.gahla-stat abbr{font-size:20px}.gahla-stat span{font-size:15px;min-height:0}.gahla-stat:is(.zyw,.sz,.bgl){grid-column:span 4;gap:0 7px;padding-inline:4px}.gahla-stat:is(.zyw,.sz,.bgl) b{font-size:24px}
+    .gahla-stat b{font-size:38px}.gahla-stat abbr{font-size:20px}.gahla-stat span{font-size:15px;min-height:0}.gahla-stat:is(.zyw,.sz,.bgl){grid-column:span 4;gap:0 6px;padding-inline:4px}.gahla-stat:is(.zyw,.sz,.bgl) b{font-size:24px}
     /* tabela ataków jako wpisy: nazwa, cztery liczby, przycisk */
     .gahla-tura thead{display:none}.gahla-tura td[data-l]::before{content:attr(data-l);display:block;font:400 15px/1.2 var(--proza);color:var(--slaby)}
     .gahla .window-content .gahla-tura :is(tr,tbody){display:block}.gahla .window-content .gahla-tura tr:not(.gahla-tura-dzial){display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 104px;align-items:end;gap:2px 6px;padding:9px 0;border-bottom:1px solid var(--linia)}
@@ -203,19 +221,19 @@
     .gahla-editable-row{grid-template-columns:repeat(2,auto) 1fr}.gahla-editable-row>:is(input,textarea){grid-column:1/-1}.gahla .window-content .gahla-editable-row input{font-size:16px;padding-inline:8px}
     .gahla .window-content .gahla-tura tr:not(.gahla-tura-dzial){grid-template-columns:repeat(4,minmax(0,1fr))}.gahla .window-content .gahla-tura tr>td:last-child:not([colspan]){grid-column:1/-1}
     .gahla-derived-grid{gap:0 4px}.gahla-derived-grid :is(small,span){font-size:14.5px}
-    .gahla-stat b{font-size:32px}.gahla-stat span{font-size:14px}.gahla-stat:is(.zyw,.sz,.bgl){grid-column:span 12;grid-template-columns:1fr auto;justify-content:stretch;justify-items:start;text-align:left;padding-inline:8px}
+    .gahla-stat b{font-size:32px}.gahla-stat span{font-size:14px}.gahla-stat:is(.zyw,.sz,.bgl){grid-column:span 12;grid-template-columns:1fr auto auto;justify-content:stretch;justify-items:start;text-align:left;padding-inline:8px}
   }
   /* pasek nad kartą */
   @container okno (max-width:820px){
     .gahla-szyna{grid-template-columns:auto minmax(0,1fr) minmax(0,1.15fr);gap:6px 22px;align-items:center}
-    .gahla-szyna>.gahla-feniks{grid-area:1/1/3/2;width:126px;height:142px;margin:0;padding:7px 0 8px}
+    .gahla-szyna>.gahla-feniks{grid-area:1/1/3/2;width:128px;height:142px;margin:0;padding:13px 0 14px}
     .gahla-szyna>.gahla-zywot{grid-area:1/2}.gahla-szyna>.gahla-bariera{grid-area:2/2;margin:0}
     .gahla-szyna>.gahla-trzy:nth-child(1 of .gahla-trzy){grid-area:1/3;margin:0;background:none}.gahla-szyna>.gahla-trzy:nth-last-child(1 of .gahla-trzy){grid-area:2/3;margin:0}
-    .gahla-szyna>:is(.gahla-progi-szyna,.gahla-szyna-stany){grid-column:1/-1;grid-row:auto;margin-top:6px}
+    .gahla-szyna>:is(.gahla-progi-szyna,.gahla-szyna-stany){grid-column:1/-1;grid-row:auto;margin-top:6px}.gahla .window-content table.gahla-progi-szyna{max-width:400px}
     .gahla-szyna .gahla-note,:not([data-active-tab=combat])>.window-content .gahla-progi-szyna{display:none}
   }
   @container okno (max-width:560px){
-    .gahla-szyna{grid-template-columns:auto minmax(0,1fr);gap:4px 16px}.gahla-szyna>.gahla-feniks{width:100px;height:114px;padding:5px 0 6px}
+    .gahla-szyna{grid-template-columns:auto minmax(0,1fr);gap:4px 16px}.gahla-szyna>.gahla-feniks{width:104px;height:116px;padding:10px 0 11px}
     .gahla-szyna>.gahla-trzy:nth-child(1 of .gahla-trzy){grid-area:3/1/4/-1;background:var(--kreska) top/100% 1px no-repeat}.gahla-szyna>.gahla-trzy:nth-last-child(1 of .gahla-trzy){grid-area:4/1/5/-1}
     .gahla .window-content .gahla-zywot input[type=number]{font-size:42px}
   }

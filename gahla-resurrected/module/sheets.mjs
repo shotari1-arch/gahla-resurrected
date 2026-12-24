@@ -63,6 +63,7 @@ const STAT_FULL_LABELS=Object.freeze({"zyw":"Żywotność (ŻYW)","sf":"Siła Fi
 
 /** Zapis czaru trzyma klucz stanu; na ekranie pokazujemy jego nazwę. */
 const aspectLabel=label=>String(label).replace(/^Stan: (.+?)(?= \(|$)/,(_,keys)=>"Stan: "+keys.split(" / ").map(k=>CONDITIONS[k]?.label??k).join(" / "));
+const STAT_USES=Object.freeze({zyw:"Tyle Ran wprowadza postać w stan śmiertelny.",sf:"Dźwiganie, wspinaczka, wyważanie drzwi.",zr:"Skradanie, równowaga, refleks.",sz:"Pośpiech i liczba segmentów na rundę.",per:"Wzrok, słuch, tropienie, celność.",er:"Wiedza, nauka, część magii.",um:"Czary i ich rozpoznawanie.",og:"Przekonywanie, kłamstwo, targowanie się.",wia:"Cuda i więź z bóstwem.",bgl:"Zwiększa Trafienie i parowanie."});
 const RESISTANCES=Object.freeze({physicalResistance:"Fizyczna",mentalResistance:"Psychiczna",magicalResistance:"Magiczna",spiritualResistance:"Duchowa"});
 const signed=value=>`${Number(value)>=0?"+":""}${Number(value)||0}`;
 
@@ -424,7 +425,7 @@ export class GahlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2){
     const statData=system.stats ?? {}, base=system.base ?? {};
     const baseRace=base.race ?? {}, basePath=base.lifePath ?? {}, baseRolls=base.rolls ?? {}, baseGrowth=base.growth ?? {}, upgradeCounts=base.statUpgradeCounts ?? {};
     const stats=STAT_KEYS.map(key=>({
-      key,label:STAT_LABELS[key],displayLabel:STAT_FULL_LABELS[key]??STAT_LABELS[key],fullName:(STAT_FULL_LABELS[key]??STAT_LABELS[key]).replace(/ \(.*/,""),value:Number(statData[key]??0),race:Number(baseRace[key]??0),path:Number(basePath[key]??0),
+      key,label:STAT_LABELS[key],displayLabel:STAT_FULL_LABELS[key]??STAT_LABELS[key],use:STAT_USES[key]??"",fullName:(STAT_FULL_LABELS[key]??STAT_LABELS[key]).replace(/ \(.*/,""),value:Number(statData[key]??0),race:Number(baseRace[key]??0),path:Number(basePath[key]??0),
       roll:Number(baseRolls[key]??0),growth:Number(baseGrowth[key]??0),upgrades:Number(upgradeCounts[key]??0)
     }));
     const hasCreationBase=Boolean(system.lifePath) && Object.values(baseRolls).some(v=>Number(v)!==0);
@@ -476,7 +477,7 @@ export class GahlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2){
     try{groupFate=Number(game.settings.get("gahla-resurrected","groupFatePool")||0);}catch(e){console.warn("[Gahla] Nie można odczytać groupFatePool.",e);}
     return {
       ...context,walkaHTML:combatPanelHTML(actor),hasCharacterChoices140:artView(actor).has||monkView(actor).has||masterView(actor).has,weaponMaster:masterView(actor),runeItems140,status147:statusView147(actor),effects139:effectsView139(actor),art:artView(actor),levelProgress:levelView(actor),sessionXP:SESSION_XP,monk:monkView(actor),canCreateMagic:canCreateMagic(actor),hasActiveTalents:talents.some(t=>t.active),creatureOfDarkness:Boolean(actor.flags?.["gahla-resurrected"]?.creatureOfDarkness),movementFactor:movementFactor(actor),dead:Boolean(actor.flags?.["gahla-resurrected"]?.dead),injuries:injuriesOf(actor).map(i=>({...i,locationLabel:ARMOR_LOCATIONS.find(l=>l.key===i.location)?.label??i.location})),developmentLedger:ledgerView(actor),auraAccess:auraAccess(actor),isGM:game.user.isGM,document:actor,actor,system,stats,talents,talentGroups,conditions,classFeatures:system.classFeatures||[],groupFate,
-             nameLength:Math.max(1,this.actor.name.length),longName:this.actor.name.length>26,walletSummary:walletValue(system.wallet),archetypeLabel:ARCHETYPES[system.archetype]?.label||system.archetype||"Postać",speciesLabel:RACES[system.species]?.label||system.species||"—",editable:this.isEditable,creatorLabel:"Kreator postaci",creationComplete,isNPC,isMinion,usesHP,npcTypeLabel,
+             nameLength:Math.max(1,this.actor.name.length),longName:this.actor.name.length>26,mortal:!isNPC&&Number(system.combat?.wounds?.value||0)>=Math.max(1,Number(system.stats?.zyw)||1),walletSummary:walletValue(system.wallet),archetypeLabel:ARCHETYPES[system.archetype]?.label||system.archetype||"Postać",speciesLabel:RACES[system.species]?.label||system.species||"—",editable:this.isEditable,creatorLabel:"Kreator postaci",creationComplete,isNPC,isMinion,usesHP,npcTypeLabel,
       secondaryArchetypeView,secondaryArchetypeOptions,deityOptions:DEITIES,
       preparationPlanNames:(actor.flags?.["gahla-resurrected"]?.preparationPlan??actor.items.filter(i=>i.system.prepared).map(i=>i.id)).map(id=>actor.items.get(id)?.name).filter(Boolean).join(", "),weapons,armors,powerSources,otherEquipment,maneuvers,spells,preparedManeuvers,preparedSpells,preparedMiracles,armorLocations,woundBands,hands136:handsView136(actor),
       equippedWeapons:weapons.filter(i=>i.equipped).map(w=>({...w,hit:Number(system.derived?.[w.isRanged?"hitRanged":"hitMelee"]||0)})),
@@ -490,6 +491,10 @@ export class GahlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2){
   async _onRender(context,options){
     await super._onRender(context,options);
     const root=this.element;
+    // Krew na papirusie dopływa od poprzedniej liczby Ran do obecnej.
+    const godlo=root.querySelector('.gahla-feniks'),ile=godlo?.style.getPropertyValue('--ile');
+    if(godlo&&this._krew!==undefined&&this._krew!==ile){godlo.style.setProperty('--ile',this._krew);void godlo.offsetWidth;godlo.style.setProperty('--ile',ile);}
+    this._krew=ile;
     // Live, read-only exchange-rate preview. The actual balances are saved
     // only by Foundry's existing form handling; preview never converts coins.
     const walletInputs=[...root.querySelectorAll('.gahla-wallet-grid input[name^="system.wallet."]')];

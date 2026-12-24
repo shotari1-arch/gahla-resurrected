@@ -1,8 +1,10 @@
 # Gahla Resurrected 0.19.0-beta — nowa karta postaci
 
 - **Nowy wygląd „Smoła i ciernie”** na karcie, w oknach systemu, na czacie i w samouczku. Zastępuje „Pióra” i jest jedynym wyglądem systemu.
-- **Godło:** na karcie i w samouczku jest czarny feniks z logo. Tło godła czerwienieje od dołu, gdy przybywa Ran albo ubywa HP.
+- **Godło:** na karcie i w samouczku jest czarny feniks z logo. Papirus pod godłem na karcie napełnia się krwią, gdy przybywa Ran albo ubywa HP.
 - **Pasek z boku karty** pokazuje wszystko, co zmienia się w trakcie gry: Rany albo HP z przyciskami − i +, Barierę z przyciskami − i +, Progi obrażeń, Aurę, Los i aktywne stany. Widać go w każdej zakładce.
+- **Kość przy rzutach:** pole ze znakiem kości wykonuje rzut. Mają go cechy, Odporności, Doświadczenia oraz przyciski ataku, manewru i magii. Liczby bez kości służą tylko do odczytu.
+- **Podpowiedzi:** po najechaniu na wartość karta podaje, do czego ona służy. Przycisk „Zasady” otwiera samouczek, a postać z Ranami równymi Żywotności ma na pasku napis „Stan śmiertelny”.
 - **Skalowanie:** wielkość liter i układ zależą od szerokości karty. Długie imiona, tabele i przyciski mieszczą się w oknie od 360 do 1500 pikseli.
 - **Postać:** Odporności, Trafienie i Sloty są od razu pod cechami, a Odporność rzucasz jednym kliknięciem. Pod nimi są Doświadczenia z rzutem z Ułatwieniem, Cechy Specjalne i nowe pole Notatki.
 - **Walka:** jedna tabela zbiera broń w ręku, przygotowane manewry i przygotowaną magię. Każdy wiersz ma liczby i przycisk użycia. „Atak” przy broni otwiera okno ataku z tą bronią.

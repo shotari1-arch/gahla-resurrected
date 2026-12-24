@@ -47,3 +47,13 @@ test('Barierę zmienia się przyciskami i wpisem, także u wroga na HP',async()=
   await grantBarrier123(a,4,2);assert.equal(czas().rounds,2);await a.update({system:{combat:{barrier:{value:0}}}});await a.update({system:{combat:{barrier:{value:5}}}});assert.equal(bariera(),5);assert.equal(czas(),null);
   const[z]=await P.przeciwnicy({kategoria:'zolnierz_standard',poziom:4,ile:1});await klik(z,'adjustResource',{resource:'barrier',delta:'1'});assert.equal(z.system.combat.barrier.value,1);
 });
+test('każdy przycisk rzutu na karcie ma znak kości',()=>{
+  const rzuty=[...HBS.matchAll(/<button[^>]*data-action="(rollStat|rollDerived|rollExperience|attack|useManeuver|itemRoll|castSpell)"[^>]*>.*?<\/button>/gs)].map(m=>[m[1],m.index,m[0]]).filter(([,i])=>i<HBS.indexOf('data-tab="equipment"'));
+  assert.equal(new Set(rzuty.map(r=>r[0])).size,7);
+  for(const[akcja,i,b]of rzuty)assert.ok((akcja==='rollStat'?HBS.slice(i-90,i):b).includes('gahla-kosc'),akcja);
+});
+test('karta oznacza stan śmiertelny, gdy Rany dorównują Żywotności',async()=>{
+  const a=await wojownik(),smiertelny=async()=>(await a.sheet._prepareContext({})).mortal,zyw=a.system.stats.zyw;
+  await a.update({'system.combat.wounds.value':zyw-1});assert.equal(await smiertelny(),false);
+  await a.update({'system.combat.wounds.value':zyw});assert.equal(await smiertelny(),true);
+});

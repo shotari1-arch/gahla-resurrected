@@ -11,7 +11,7 @@ const uciete=()=>{const w=[],opis=e=>`${e.tagName.toLowerCase()}.${[...e.classLi
     for(const e of wc.querySelectorAll('*')){if(!e.checkVisibility?.({visibilityProperty:true}))continue;const c=getComputedStyle(e),b=e.getBoundingClientRect();if(!b.width)continue;
       const tekst=[...e.childNodes].some(n=>n.nodeType===3&&n.data.trim());if(tekst&&parseFloat(c.fontSize)<13&&e.tagName!=='OPTION')w.push('mały tekst '+c.fontSize+' '+opis(e));
       if(tekst&&(b.right>r.right+2||b.left<r.left-2))w.push('poza oknem '+opis(e));
-      if((e.tagName==='BUTTON'||c.overflowX!=='visible')&&c.overflowX!=='auto'&&!['INPUT','SELECT'].includes(e.tagName)&&e.scrollWidth>e.clientWidth+2&&e!==wc)w.push('ucięte '+opis(e));}}
+      if((e.tagName==='BUTTON'&&e.textContent.trim()||c.overflowX!=='visible')&&c.overflowX!=='auto'&&!['INPUT','SELECT'].includes(e.tagName)&&e.scrollWidth>e.clientWidth+2&&e!==wc)w.push('ucięte '+opis(e));}}
   return [...new Set(w)].slice(0,8);};
 const s=await start(0),port=s.address().port,b=await chromium.launch();
 const kolejka=[...lista];let zle=0;

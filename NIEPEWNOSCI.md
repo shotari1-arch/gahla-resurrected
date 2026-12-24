@@ -361,7 +361,9 @@ Każdy punkt ma działające rozwiązanie, więc nic nie blokuje gry.
 | D55 | Ulubiony czar ma we wplecionej części połowę darmowego budżetu, jak w Almanachu. Ulubiony Manewr nie przenosi budżetu wcale, a Manewru opłaconego Aurą nie da się połączyć | `weaveSpell`, `weaveData` |
 | D56 | Magiczny Manewr to osobna zdolność, więc zmiana Manewru źródłowego go nie zmienia. Czar jest wspólny: jego edycja działa też w Magicznym Manewrze, a usunięcie go blokuje | `weaveData` |
 | D57 | Przy Zamaszystym czar trafia tylko główny cel. Przy przerzucie ataku oba testy liczą się od nowa, ale nie po rozliczeniu czaru | `rollAttack` w `module/documents.mjs` |
-| D58 | Godło na karcie jest zawsze czarne. Rany pokazuje samo tło, które czerwienieje od dołu. Efekt usuwa skasowanie jednej reguły | `.gahla-feniks::before` w `styles/motyw-ciernie.css` |
+| D58 | Godło na karcie jest zawsze czarne. Papirus pod nim napełnia się krwią od dołu: przy 0 Ran jest czysty, pierwsza Rana zostawia ślad przy dolnym brzegu, a pełna Żywotność wypełnia go cały | `.gahla-feniks::before` w `styles/motyw-ciernie.css`, obrazy z `docs/ui/karty/papirus.py` |
 | D59 | Bariera podniesiona ręcznie z 0 nie dziedziczy czasu trwania dawnego czaru. Trwa, aż ktoś ją zmieni lub zbiją ją trafienia | `manualBarrier123` w `module/barrier123.mjs` |
 | D60 | Z samouczka zniknęły krótkie scenki otwierające rozdziały. Zastąpiły je definicje i przykłady z Bramem. Teksty fabularne może w to miejsce dopisać współtwórca | `docs/samouczek/zrodlo/samouczek.html` |
 | D61 | Nowe wpisy przy awansie nazywają się „Doświadczenie z Poziomu 3 (do wpisania)” i „Cecha Specjalna z Poziomu 3 (do ustalenia z MG)”. Wpisy już zapisane na kartach nie zmieniają się | `module/development-ledger.mjs`, `module/documents.mjs` |
+| D62 | Znakiem rzutu jest kość dziesięciościenna, bo k100 rzuca się dwiema k10. Inny rysunek wystarczy podmienić w jednym pliku | `assets/motyw/kosc.svg` |
+| D63 | Podpowiedzi przy cechach powtarzają opisy z samouczka. Zmiana opisu w samouczku wymaga zmiany także na karcie | `STAT_USES` w `module/sheets.mjs` |
