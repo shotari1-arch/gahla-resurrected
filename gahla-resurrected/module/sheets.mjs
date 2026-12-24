@@ -61,6 +61,8 @@ const { ActorSheetV2, ItemSheetV2 } = foundry.applications.sheets;
 const STAT_FULL_LABELS=Object.freeze({"zyw":"Żywotność (ŻYW)","sf":"Siła Fizyczna (SF)","zr":"Zręczność (ZR)","sz":"Szybkość (SZ)","per":"Percepcja (PER)","er":"Erudycja (ER)","um":"Umiejętności Magiczne (UM)","og":"Ogłada (OG)","wia":"Wiara (WIA)","bgl":"Biegłość (BGL)"});
 
 
+/** Zapis czaru trzyma klucz stanu; na ekranie pokazujemy jego nazwę. */
+const aspectLabel=label=>String(label).replace(/^Stan: (.+?)(?= \(|$)/,(_,keys)=>"Stan: "+keys.split(" / ").map(k=>CONDITIONS[k]?.label??k).join(" / "));
 const RESISTANCES=Object.freeze({physicalResistance:"Fizyczna",mentalResistance:"Psychiczna",magicalResistance:"Magiczna",spiritualResistance:"Duchowa"});
 const signed=value=>`${Number(value)>=0?"+":""}${Number(value)||0}`;
 
@@ -123,7 +125,7 @@ function itemChoicePreview(item,{weapon=false}={}){
   const esc=foundry.utils.escapeHTML;
   const description=esc(shortText(item.system?.description));
   if(item.type==="spell"){
-    const aspects=(item.system?.aspects||[]).slice(0,8).map(x=>`<span>${esc(String(x))}</span>`).join("");
+    const aspects=(item.system?.aspects||[]).slice(0,8).map(x=>`<span>${esc(aspectLabel(x))}</span>`).join("");
     return `<div class="gahla-choice-card"><div class="gahla-choice-head"><b>${esc(item.name)}</b><span>Koszt ${Number(item.system?.spellCost||0)} · OP ${spellStoredDelay(item.system||{})}</span></div><div class="gahla-choice-meta"><span>Zasięg: ${esc(item.system?.range||"—")}</span><span>Cel: ${esc(item.system?.target||"—")}</span>${item.system?.duration?`<span>Czas: ${esc(item.system.duration)}</span>`:""}</div><p>${description}</p>${aspects?`<div class="gahla-choice-tags">${aspects}</div>`:""}</div>`;
   }
   if(item.type==="maneuver"){
@@ -368,7 +370,7 @@ function itemView(i){
   const maneuver=maneuverDisplay(i.system||{});
   let spellBuilderData={};
   if(i.type==="spell"&&i.system?.builderState){try{spellBuilderData=JSON.parse(i.system.builderState)||{};}catch(_e){}}
-  const spellAspectTags=i.type==="spell"?(Array.isArray(i.system?.aspects)?i.system.aspects:[]).filter(Boolean).map(label=>({label:String(label),description:describeSpellAspect(label,spellBuilderData)})):[];
+  const spellAspectTags=i.type==="spell"?(Array.isArray(i.system?.aspects)?i.system.aspects:[]).filter(Boolean).map(label=>({label:aspectLabel(label),description:describeSpellAspect(label,spellBuilderData)})):[];
   const spellRiskTags=i.type==="spell"?(Array.isArray(i.system?.risks)?i.system.risks:[]).filter(Boolean).map(label=>({label:String(label),description:describeSpellRisk(label,spellBuilderData)})):[];
   return {
     id:i.id,name:i.name,type:i.type,

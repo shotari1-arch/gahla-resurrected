@@ -34,3 +34,7 @@ test('każde pole zapisu jest na karcie gracza raz, a każda akcja ma obsługę'
   for(const n of['system.combat.wounds.value','system.combat.hp.value','system.combat.aura.value','system.combat.barrier.value','system.combat.transferSegments','system.notes','system.wallet.gold'])assert.equal(HBS.split(`name="${n}"`).length-1,1,n);
   const znane=Object.keys(akcje([...game.actors][0]));for(const[,n]of HBS.matchAll(/data-action="([\w]+)"/g))assert.ok(znane.includes(n),n);
 });
+test('stan w czarze ma na karcie polską nazwę',async()=>{
+  F.wyczyscSwiat();const a=await P.postac({nazwa:'Selka',archetyp:'polmag',sciezka:'Dimidiagus',rasowy:'Mocna Skóra',poziom:5,nacisk:['um','er','per']});await P.czar(a,'Ściana mrozu',{dmg:3,state:'stunned'});
+  const[c]=(await a.sheet._prepareContext({})).spells,n=c.spellAspectTags.map(t=>t.label).find(l=>l.startsWith('Stan: '));assert.match(n,/^Stan: Oszołomienie \(\d+\)$/);
+});
