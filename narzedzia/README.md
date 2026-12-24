@@ -65,3 +65,13 @@ npm run podglad
 ```
 
 `podglad/zrzuty.mjs` robi zrzuty wszystkich okien i szuka uciętych tekstów, a `podglad/bot.mjs` klika każdy przycisk.
+
+## Samouczek dla nowych graczy
+
+Gotowy plik to `docs/samouczek/gahla-samouczek.html`. Otwiera się go w przeglądarce, bez internetu i bez Foundry. Źródła są w `docs/samouczek/zrodlo/`, a zasady i liczby skrypt bierze z systemu.
+
+```bash
+npm run samouczek
+```
+
+Po każdej zmianie zasad, talentów lub Ścieżek trzeba złożyć go ponownie; w przeciwnym razie test `samouczek.test.mjs` nie przejdzie. `podglad/samouczek.mjs` przeklikuje całość na komputerze i telefonie i robi zrzuty do `docs/samouczek/zrzuty/`.

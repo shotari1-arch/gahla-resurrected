@@ -4,7 +4,7 @@ Etapy 1–3. Numery K, W, S i N odsyłają do `docs/audyt/AUDYT-ETAP-1.md`. Mech
 
 ## Najpierw: czego potrzebuję
 
-- **M1. Tutoriale HTML i Kreator Zdolności HTML.** Nie ma ich w repozytorium, więc nie mogłem ich ocenić. Almanach jest na stronie Gahla Web Studio (`/almanach.html`). Sprawdziłem w nim na razie tylko limity rozwoju cech (P51) i przyrosty ZR (P53), a nie całość.
+- **M1. Kreator Zdolności HTML.** Nie ma go w repozytorium, więc nie mogłem go ocenić. Samouczek HTML już jest: `docs/samouczek/gahla-samouczek.html` (etap 4). Almanach jest na stronie Gahla Web Studio (`/almanach.html`). Sprawdziłem w nim na razie tylko limity rozwoju cech (P51) i przyrosty ZR (P53), a nie całość.
 - **M2. Wiedza z poprzednich gier i research.** Też ich tu nie ma. Czy mam z nich korzystać i skąd?
 
 ## Pytania o mechanikę
@@ -74,7 +74,7 @@ Prototypy leżą w `docs/ui/prototypy/`. Zaczyna się od `index.html`. System w 
 
 - **U5.** Radko, Herszt i Zbój, zdania kroniki oraz zdania o feniksie na końcu walki to treści zastępcze. Nie trafią do systemu bez zgody współtwórcy.
 - **U6.** W hybrydach feniks gaśnie razem z Żywotnością, a po śmierci bohatera zostaje popiół. Czy to pasuje do znaczenia feniksa w świecie, skoro feniks zwykle się odradza?
-- **U7.** Tutorial ma mieć klimat Kroniki krwi, a jej ryciny nie przedstawiają świata Gahli. Czy mogą zostać w tutorialu?
+- **U7.** Nieaktualne. Samouczek ma nastrój Kroniki krwi w tekście, inicjałach i kolorze, ale nie używa jej rycin. Jedynym obrazem jest feniks.
 
 ## Decyzje, które podjąłem
 
@@ -190,3 +190,26 @@ Każde pytanie ma już działające rozwiązanie. W nawiasie jest dawny numer.
 | D26 | Domyślnie gracz ma tylko jeden rzut na cechę. Rozdział punktów i ręczne wpisywanie, dotąd zawsze dostępne, włącza MG | Ustawienie świata „Cechy startowe graczy” |
 | D27 | Wymóg opisowy, na przykład „historia” przy Rzemieślniku, potwierdza kupujący za zgodą MG, bo system nie umie go sprawdzić | `teacherRequirement` w `module/automation-rules.mjs` |
 | D28 | Podpowiedź nagrody za sesję to 100 EXP zamiast 50 | `SESSION_XP` w `module/development-ledger.mjs` |
+
+# Etap 4: samouczek HTML
+
+## Do decyzji właściciela
+
+| Nr | Pytanie | Moja propozycja | Jak jest teraz |
+|---|---|---|---|
+| P54 | Gdzie gracz ma znaleźć samouczek? | Dodać go do systemu i otwierać przyciskiem przy tworzeniu postaci | Osobny plik w `docs/samouczek/`, poza paczką dla Foundry |
+| P55 | Czy startowa postać może mieć Obronę 0? Kobieta Czarny Rycerz z SF poniżej 50, Młotem Dwuręcznym i Średnią Zbroją ma kary większe niż cała Obrona | Zostawić, ale opisać w Almanachu, że Obrona nie spada poniżej 0 | System zatrzymuje Obronę na 0, a kreator o tym nie mówi, zgodnie z P35 |
+
+## Dla współtwórcy: tylko oznaczone
+
+- W samouczku występują Bram Kruk i bezimienny Zbój, a sześć rozdziałów otwierają krótkie wstępy: ucieczka przez mur, starcie, zima. Celowo nie ma w nich miejsc, rodów ani bóstw ze świata Gahli. Można je podmienić w `docs/samouczek/zrodlo/samouczek.html` (akapity z klasą `kronika`).
+
+## Decyzje, które podjąłem
+
+| Nr | Decyzja | Jak cofnąć lub zmienić |
+|---|---|---|
+| D29 | Samouczek to jeden plik działający bez internetu. Zasady i liczby są wstawiane z kodu systemu, a test pilnuje, żeby plik był aktualny | Po zmianie zasad: `node narzedzia/samouczek.mjs` |
+| D30 | Doszedł krótki rozdział o ciosie i Ranach, bo bez niego nie widać, po co są segmenty i Żywotność | Usunąć sekcję `r-cios` i jej pytania |
+| D31 | Vampirs, Therianin i specjalne Ścieżki są tylko wspomniane, a po bóstwo i Źródło Mocy samouczek odsyła do kreatora w Foundry | Dane w `narzedzia/samouczek.mjs`, kroki w `samouczek.js` |
+| D32 | Przeciwnik w ćwiczeniu to Bestia / Brutal z kategorii elity na 1. Poziomie. Używa Ran jak bohater, więc nowy gracz uczy się jednego sposobu liczenia | `kategoria` w `narzedzia/samouczek.mjs` |
+| D33 | W ćwiczeniu walki Punkty Bonusowe idą zawsze w dodatkowe kości. Inne wydatki opisuje rozdział o ciosie | `punktyBonusowe` w `samouczek.js` |
