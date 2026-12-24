@@ -318,7 +318,7 @@ Każdy punkt ma działające rozwiązanie, więc nic nie blokuje gry.
 | P64 | Zwierzęcy Szał: czym jest „test opanowania”? | Testem Odporności Psychicznej. Szał rusza sam po przekroczeniu połowy maksymalnych Ran, a wyjść można udanym testem także powyżej tej granicy | `toggleRage` i `rageAfterWounds` w `module/talenty-walki.mjs` |
 | P65 | Żelazne Natarcie: kto ma Ułatwienie? | Wojownik w trakcie własnej Sekwencji, gdy sam broni się przed Powalaniem lub Pchnięciem. Drugie możliwe odczytanie: ułatwia mu powalanie innych | `resistanceAdvantage` w `module/talenty-walki.mjs` |
 | P66 | Energia Krwi: czy 2–5 punktów obniża też Złożoność przed limitem rangi? | Tak, działa jak Ryzyko. Rana wchodzi przy rzuceniu, bez Pancerza, Aury i Progów | `bloodEnergy` w `module/ability-automation.mjs` |
-| P67 | Magiczne Manewry: czy zrobić je jako osobny etap? Almanach ma pełne zasady łączenia Manewru z czarem | Na razie rozstrzyga MG | Nowy moduł |
+| P67 | Magiczne Manewry: który z trzech wariantów wdrożyć? A wierny Almanachowi, B splot gotowych zdolności, C zaklęty cios | Polecam B. W grze nadal rozstrzyga MG, bo żaden wariant nie jest wdrożony. Reguły, koszty i symulacje: `docs/symulacje/MAGICZNE-MANEWRY.md` | Wybór wariantu, potem nowy moduł |
 
 ## Decyzje, które podjąłem
 
@@ -341,6 +341,10 @@ Każdy punkt ma działające rozwiązanie, więc nic nie blokuje gry.
 |---|---|---|---|
 | P68 | Który kierunek stylu zostaje? | Domyślny wygląd bez zmian, pięć propozycji do włączenia. Polecam „Kość i rzemień”. Zrzuty i opis: `docs/ui/kierunki/README.md` | Ustawienie „Gahla — Motyw wyglądu”. Po wyborze pozostałe motywy i „Pióra” trzeba usunąć z paczki |
 | P69 | Czy inspiracje kierunków pasują do świata? (współtwórca) | Łupek: krasnoludy i runy. Grynszpan: monety i metale. Witraż: sanktuaria. Kość: Karda i Olagowie. Pióro: feniks z logo. To tylko skojarzenia do wyglądu, nie nowe fakty o świecie | `docs/ui/kierunki/README.md` |
+| P70 | Magiczne Manewry (P67): czy wariant B może mieć jeden wspólny rzut? Almanach chce dwóch osobnych testów | W symulacji B rzuca raz. Z dwoma testami czar wchodzi prawie dwa razy rzadziej | Reguła wariantu B |
+| P71 | Magiczne Manewry (P67): czy talent za 100 EXP ma dawać wyczuwalną siłę? | Żaden wariant jej nie daje: sama magia to od −2,2 do +2,4 punktu procentowego wygranych, w granicach błędu | Zniżki OP albo limity Złożoności części magicznej |
+| P72 | Magiczne Manewry (P67): czy wymiana gwiazdek może przekroczyć limit Złożoności? | W symulacji tak: najpierw wymiana, potem limit. Dotyczy tylko wariantu A | `dodajMagiczny` w `narzedzia/silnik/magiczne-manewry.mjs` |
+| P73 | Magiczne Manewry (P67): co dzieje się z magicznym wzmocnieniem siebie, gdy cios nie trafi? | Almanach tego nie rozstrzyga. Zostaje u MG | Reguła wybranego wariantu |
 
 ## Decyzje, które podjąłem
 
@@ -348,3 +352,5 @@ Każdy punkt ma działające rozwiązanie, więc nic nie blokuje gry.
 |---|---|---|
 | D48 | Motyw wybiera każdy użytkownik u siebie, a zmiana działa od razu. Samouczek HTML ma nadal swój wygląd | `module/motywy.mjs` |
 | D49 | Ścięte rogi Łupku wymagają nowej przeglądarki. W starszej rogi są zaokrąglone, reszta działa tak samo | `styles/motyw-lupek.css` |
+| D50 | Symulacja Magicznych Manewrów: Tier części magicznej to niższa z dwóch wartości, czyli dostęp archetypu i ranga talentu. Strzała może przenieść czar o zasięgu Dotyk | `narzedzia/silnik/magiczne-manewry.mjs` |
+| D51 | Boty zaniżają siłę Wojownika na 8. poziomie. Zmuszone do Manewru, który mieści się w jednej rundzie, wygrywały o około 17 punktów procentowych więcej (postacie z dwoma dostępami). Starszych tabel nie przeliczałem | `dzialania` w `narzedzia/silnik/walka.mjs` |

@@ -18,6 +18,8 @@ async function miara(poziom){
   return wzory.get(poziom);
 }
 export const WARIANTY=['A','A0','B','C'];
+/** Kontrola: ten sam sposób szukania i to samo wymuszanie, ale sam Manewr, bez części magicznej. */
+export const KONTROLA='M';
 /** Limit Złożoności części magicznej i zniżka OP według Tieru dostępu (Almanach). */
 export const LIMIT=[0,3,5,8,10],ZNIZKA=[0,0,1,2,3];
 /** Wariant C: ile kości można dopłacić, po 1 OP za kość. */
@@ -46,21 +48,21 @@ const znane=new Map(),odcisk=(a,...x)=>JSON.stringify([a.system.stats,a.system.d
 export async function dodajMagiczny(a,h,w,nr=1,maxOP=99){
   const b=a.mainWeapon,t=dostep(a,h),limit=LIMIT[t],{obrona,rany}=await miara(a.system.level),baza=Math.ceil(a.system.stats.per/10)+a.system.stats.bgl-obrona,k=parseInt(b.system.damage)||1,op=Number(b.system.delay)+Number(a.system.derived.actionDelayMod||0);
   const cecha=h.szkola==='Kapłan'?a.system.stats.wia:a.system.stats.um,prog=cecha+powerSourceProfile(a.powerSource,'').test,stat=cecha/10,typ=b.system.magical?'magical':b.system.damageType||'physical',penB=Number(b.system.penetration||0);
-  const wymiana=w==='A'?limit:0,mag=w==='C'?Array.from({length:DOPLATA[t]},(_,i)=>({doplata:i+1})):null,klucz=odcisk(a,h.szkola,w,maxOP);let naj=znane.get(klucz)??null;
+  const wymiana=w==='A'?limit:0,mag=w===KONTROLA?[{doplata:0}]:w==='C'?Array.from({length:DOPLATA[t]},(_,i)=>({doplata:i+1})):null,klucz=odcisk(a,h.szkola,w,maxOP);let naj=znane.get(klucz)??null;
   const gotowe=znane.has(klucz),lista=gotowe?[]:mag??czary(a,h,t,limit+wymiana),boj=[];if(!gotowe)for(const twoHanded of Number(b.system.hands||1)>=1.5?[false,true]:[false])for(let strong=0;strong<=2;strong++)for(let accurate=0;accurate<=2;accurate++)for(const dod of[{},{knockdown:true},{stun:true}])for(let fast=0;fast<=2;fast++)for(let x=0;x<=wymiana;x++){
     const cena=strong+accurate+(dod.knockdown?3:0)+(dod.stun?4:0)+x;for(let po=0;po<=cena;po++)for(let d=0;d+po<=cena;d++){const s={twoHanded,strong,accurate,fast,...dod,customCost:x,pay_op:po,pay_dmg:d,pay_hit:cena-po-d},c=calculateActorAbility(manewrStan(b,s),a);
       if(c.errors.some(e=>!/czysty atak/.test(e)))continue;const kk=k+Number(c.damageDiceDelta||0)+(twoHanded?Math.ceil(k/2):0),o=op+Number(c.delayDelta||0),n=baza+Number(c.modHit||0);if(kk>=1&&o>=1)boj.push({s,c,x,kk,o,n});}}
   for(const m of boj)for(const z of lista){
     let v,o;const st=(m.s.stun?.04:0)+(m.s.knockdown?.025:0);
-    if(w==='C'){o=m.o+z.doplata;v=sz(m.n)*(rany(m.kk+z.doplata,typ,penB)+st);}
+    if(mag){o=m.o+z.doplata;v=sz(m.n)*(rany(m.kk+z.doplata,typ,penB)+st);}
     else{const koszt=z.koszt-m.x;if(koszt<0||koszt>limit)continue;o=m.o+Math.max(0,koszt+z.skup-ZNIZKA[t]);const q=w==='B'?Math.min(sz(m.n),sz(prog+10*z.s.focus)):sz(m.n)*sz(prog+10*z.s.focus);v=sz(m.n)*(rany(m.kk,typ,penB)+st)+q*(rany(z.kosci+(z.s.statdmg?stat/5.5:0),'magical',z.s.pen||0)+(z.s.element?.01:0));}
     if(o<=maxOP&&(!naj||v/o>naj.v+1e-9))naj={v:v/o,m,z,o};}
-  znane.set(klucz,naj);if(!naj)return null;const{m,z}=naj,doplata=w==='C'?z.doplata:Math.max(0,z.koszt-m.x+z.skup-ZNIZKA[t]),c={...m.c,delayDelta:Number(m.c.delayDelta||0)+doplata,damageDiceDelta:Number(m.c.damageDiceDelta||0)+(w==='C'?z.doplata:0)};let czar=null;
-  if(w!=='C'){ // kości ponad zwykły limit rangi (możliwe tylko dzięki wymianie) idą jako premia do puli czaru
+  znane.set(klucz,naj);if(!naj)return null;const{m,z}=naj,doplata=mag?z.doplata:Math.max(0,z.koszt-m.x+z.skup-ZNIZKA[t]),c={...m.c,delayDelta:Number(m.c.delayDelta||0)+doplata,damageDiceDelta:Number(m.c.damageDiceDelta||0)+(mag?z.doplata:0)};let czar=null;
+  if(!mag){ // kości ponad zwykły limit rangi (możliwe tylko dzięki wymianie) idą jako premia do puli czaru
     let s={...z.s},ponad=0,cc=calculateActorAbility(pusty(h,t,s),a);while(!cc.valid&&s.dmg>1){s={...s,dmg:s.dmg-1};ponad++;cc=calculateActorAbility(pusty(h,t,s),a);}if(!cc.valid)throw Error('Część magiczna: '+cc.errors.join('; '));
     [czar]=await a.createEmbeddedDocuments('Item',[{name:'Część magiczna '+nr,type:'spell',system:{...spellItemSystem(pusty(h,t,s),cc),prepared:true,damageBonusDice:ponad}}],{gahlaPreparation:true});}
-  await a.createEmbeddedDocuments('Item',[{name:'Magiczny Manewr '+nr,type:'maneuver',flags:{[NS]:{badanieMM:{wariant:w,nr,kosci:w==='C'?0:z.kosci,pen:Number(z.s?.pen||0),stat:z.s?.statdmg?stat:0,prog:w==='C'?0:prog+10*z.s.focus,wspolny:w==='B'}}},system:{...maneuverItemSystem(manewrStan(b,m.s),c),prepared:true}}],{gahlaPreparation:true});
-  return{wariant:w,tier:t,manewr:m.s,czar:z.s??null,doplata,op:naj.o,szansaTrafienia:sz(m.n),szansaCzaru:w==='C'?1:sz(prog+10*(z.s.focus||0)),wymiana:m.x,wynik:+naj.v.toFixed(4)};
+  await a.createEmbeddedDocuments('Item',[{name:'Magiczny Manewr '+nr,type:'maneuver',flags:{[NS]:{badanieMM:{wariant:w,nr,kosci:mag?0:z.kosci,pen:Number(z.s?.pen||0),stat:z.s?.statdmg?stat:0,prog:mag?0:prog+10*z.s.focus,wspolny:w==='B'}}},system:{...maneuverItemSystem(manewrStan(b,m.s),c),prepared:true}}],{gahlaPreparation:true});
+  return{wariant:w,tier:t,manewr:m.s,czar:z.s??null,doplata,op:naj.o,szansaTrafienia:sz(m.n),szansaCzaru:mag?1:sz(prog+10*(z.s.focus||0)),wymiana:m.x,wynik:+naj.v.toFixed(4)};
 }
 /** Zwykły czar bojowy hybrydy, taki sam w każdym wariancie i w punkcie odniesienia. */
 async function zwyklyCzar(a,h){
@@ -76,7 +78,7 @@ export async function hybryda(nazwa,poziom,wariant=''){
   const a=await B.bohater(h.klasa,poziom,{baza:h.baza,zdolnosci:false,rozwoj:lista,poprzed:async a=>{await a.update({'system.secondaryArchetype':{archetype:h.drugi,mode:h.tryb,tier:1,note:'Badanie P67'}});if(!a.powerSource)await a.createEmbeddedDocuments('Item',[zr]);if(h.bron)await K.ekwipunek(a,h.bron);}});
   const czar=await zwyklyCzar(a,h),op=[];
   // Najwydajniejsza konstrukcja, którą da się opłacić w jednej rundzie; droższa tylko wtedy, gdy żadna się nie mieści.
-  if(WARIANTY.includes(wariant))op.push(await dodajMagiczny(a,h,wariant,1,a.system.derived.speedBase)??await dodajMagiczny(a,h,wariant,1));
+  if([...WARIANTY,KONTROLA].includes(wariant))op.push(await dodajMagiczny(a,h,wariant,1,a.system.derived.speedBase)??await dodajMagiczny(a,h,wariant,1));
   const man=await B.dobierzManewry(a,Math.max(0,a.system.derived.maneuverSlots-op.length));
   await a.update({'system.combat.aura.value':a.system.derived.auraMax});return Object.assign(a,{opis:{...a.opis,czary:[czar],manewry:man,mm:op}});
 }

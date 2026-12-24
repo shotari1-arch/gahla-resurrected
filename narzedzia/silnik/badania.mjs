@@ -5,7 +5,7 @@
 import * as F from './wezel.mjs';
 import * as W from './walka.mjs';
 import * as B from './bohaterowie.mjs';
-import{hybryda,HYBRYDY,WARIANTY}from'./magiczne-manewry.mjs';
+import{hybryda,HYBRYDY,WARIANTY,KONTROLA}from'./magiczne-manewry.mjs';
 const K=F.postacie,P=K.zasady,E=K.starcia;
 export const ARCHETYPY=['bestia_brutal','czolg_obronca','skrytobojca_lowca','adept_mroku_mag'];
 /** Cztery pary żołnierzy, zmieniane co walkę, by wynik nie zależał od jednego typu wroga. */
@@ -85,7 +85,7 @@ const WROGOWIE_MM=[['bestia_brutal','elita_lieutenant',2],['skrytobojca_lowca','
 function magiczne(n){
   const wyn=[],liczniki=['mm','mmTraf','mmWszedl'],klasy=['wojownik','lowca','polmag','kaplan'];
   for(const[zn,od]of Object.entries(ZIARNA_MM))for(const poziom of POZIOMY_MM){
-    const kto=[...Object.keys(HYBRYDY).flatMap(hybryda=>['',...WARIANTY].flatMap(wariant=>[{hybryda,poziom,wariant},{hybryda,poziom,wariant,chetnie:true}]).concat({hybryda,poziom,wariant:'inne'})),...klasy.map(klasa=>({klasa,poziom}))];
+    const kto=[...Object.keys(HYBRYDY).flatMap(hybryda=>['',...WARIANTY].flatMap(wariant=>[{hybryda,poziom,wariant},{hybryda,poziom,wariant,chetnie:true}]).concat({hybryda,poziom,wariant:'inne'},{hybryda,poziom,wariant:KONTROLA,chetnie:true})),...klasy.map(klasa=>({klasa,poziom}))];
     for(const{chetnie,...k}of kto){const nz=(k.hybryda??k.klasa)+'|'+(k.hybryda?(k.wariant||'bez')+(chetnie?'+':''):'klasa')+'|'+poziom,taktyka=chetnie?{magiczne:'chetnie',czary:'nigdy'}:undefined;for(const ile of ILE_MM)wyn.push({id:nz+'|'+ile+'|'+zn,typ:'magiczne',kto:k,ile,od,walk:n,liczniki,taktyka});
       // Drużyna: postać badana zajmuje miejsce swojej klasy, przeciw pięciu elitom.
       const wlasna=k.hybryda?HYBRYDY[k.hybryda].klasa:k.klasa;if(poziom===8)wyn.push({id:nz+'|druzyna|'+zn,typ:'magiczne',kto:k,reszta:klasy.filter(x=>x!==wlasna),wrogowie:WROGOWIE_MM,od,walk:n,liczniki,taktyka});}

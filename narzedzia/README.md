@@ -34,6 +34,8 @@ Jedno badanie, na przykład klasy, z inną liczbą walk:
 node symulacje.mjs klasy --walk=40
 ```
 
+Badanie Magicznych Manewrów (P67) jest osobne i nie wchodzi do `wszystko`: `node symulacje.mjs magiczne`, a potem `node raport-magiczne.mjs`. `--filtr=wyrażenie` liczy tylko pasujące próby i dopisuje je do istniejących wyników.
+
 | Badanie | Pytanie |
 |---|---|
 | `klasy` | Jak klasa radzi sobie z dwoma żołnierzami na poziomach 1–11 |
