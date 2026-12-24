@@ -355,6 +355,7 @@ export async function kliknij(wiadomosc,dane){
   for(const{t,f}of[...G.document.sluchacze])if(t==='click')await f({target:b,preventDefault(){},stopPropagation(){}});return b;
 }
 export const ustawLos=f=>{G.CONFIG.Dice.randomUniform=f;};
+export const dajLos=()=>G.CONFIG.Dice.randomUniform;
 export const ustawDialog=f=>{odpowiadacz=f;};
 /** Numeracja od stałej liczby: kolejność remisów nie zależy od tego, co działo się wcześniej w procesie. */
 export const numerujOd=n=>{licznikId=n;};

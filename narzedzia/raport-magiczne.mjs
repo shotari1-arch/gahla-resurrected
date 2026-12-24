@@ -1,0 +1,34 @@
+#!/usr/bin/env node
+/** Tabele P67 z docs/symulacje/wyniki/magiczne.json: node raport-magiczne.mjs → docs/symulacje/MAGICZNE-MANEWRY-TABELE.md. Różnice liczone parami: ta sama postać, ten sam wróg, to samo ziarno. */
+import{readFile,writeFile}from'node:fs/promises';
+const D=new URL('../docs/symulacje/',import.meta.url),W=JSON.parse(await readFile(new URL('wyniki/magiczne.json',D),'utf8'));
+const WAR=['A','A0','B','C'],HYB=['wojownik-mag','święty rycerz','łowca-mag','mag bojowy'],GL=HYB.slice(0,3),KLASA={'wojownik-mag':'wojownik','święty rycerz':'wojownik','łowca-mag':'lowca','mag bojowy':'polmag'};
+const l=(x,m=1)=>x.toFixed(m).replace('.',',').replace('-','−'),zn=(x,m=1)=>(x>0?'+':'')+l(x,m);
+/** Wszystkie walki pasujące do postaci i wariantu, w stałej kolejności. */
+const zbior=(nz,v,f=()=>true)=>Object.keys(W).filter(k=>{const[n,w,p,i,z]=k.split('|');return n===nz&&w===v&&f({p:+p,i,z});}).sort();
+const walki=(nz,v,f)=>zbior(nz,v,f).flatMap(k=>W[k].zapis),solo=o=>o.i!=='druzyna',druz=o=>o.i==='druzyna';
+const suma=(lista,v,q,f)=>{let s=0,n=0;for(const nz of lista)for(const k of zbior(nz,v,f)){s+=(W[k].staty[q]?.[0]??0)*W[k].zapis.length;n+=W[k].zapis.length;}return{s,n};};
+const sr=a=>a.reduce((s,x)=>s+x,0)/a.length;
+function para(lista,v,b,ktory,f){const d=[];for(const nz of lista){const x=walki(nz,v,f),y=walki(nz,b,f);if(x.length!==y.length)throw Error('Nierówne serie: '+nz+' '+v);x.forEach((w,i)=>d.push(w[ktory]-y[i][ktory]));}const m=sr(d);return{m,b:1.96*Math.sqrt(d.reduce((s,x)=>s+(x-m)**2,0)/(d.length-1)/d.length),n:d.length};}
+const pp=r=>`${zn(100*r.m)} ± ${l(100*r.b)}`,rd=r=>`${zn(r.m,2)} ± ${l(r.b,2)}`,wyg=(nz,v,f)=>100*sr(walki(nz,v,f).map(x=>x[0]));
+const tab=(g,w)=>['| '+g.join(' | ')+' |','|'+g.map((_,i)=>i?'---:':'---').join('|')+'|',...w.map(x=>'| '+x.join(' | ')+' |')].join('\n');
+const uz=(li,v)=>{const f=solo,m=suma(li,v,'mm',f),a=suma(li,v,'ataki',f),t=suma(li,v,'mmTraf',f),p=suma(li,v,'mmWszedl',f);const pr=(x,y)=>y?l(100*x/y)+'%':'brak';return[l(m.s/m.n,2),pr(m.s,a.s),pr(t.s,m.s),pr(p.s,m.s)];};
+const o=['# P67: tabele z symulacji Magicznych Manewrów','','Plik tworzy `node narzedzia/raport-magiczne.mjs`. Opis wariantów, wnioski i rekomendacja są w [MAGICZNE-MANEWRY.md](MAGICZNE-MANEWRY.md).',''];
+const wszystkie=Object.values(W).reduce((s,x)=>s+x.zapis.length,0),bledy=Object.values(W).filter(x=>x.blad||Object.keys(x.bledy??{}).length).length;
+o.push(`Razem ${wszystkie} walk w ${Object.keys(W).length} próbach, prób z błędem: ${bledy}. Na wariant: ${WAR.map(v=>v+' '+HYB.reduce((s,h)=>s+walki(h,v).length+walki(h,v+'+').length,0)).join(', ')}. Przedziały to 95% z różnic parowanych.`,'');
+o.push('## 1. Porównanie wariantów (wojownik-mag, święty rycerz, łowca-mag; walki solo)','',tab(['Miara','A','A0 (A bez wymiany)','B','C'],[
+  ['Użycia na walkę, bot wybiera sam',...WAR.map(v=>uz(GL,v)[0])],['Udział w atakach, bot wybiera sam',...WAR.map(v=>uz(GL,v)[1])],['Użycia na walkę, bot używa zawsze, gdy może',...WAR.map(v=>uz(GL,v+'+')[0])],
+  ['Trafia część bojowa (używa zawsze)',...WAR.map(v=>uz(GL,v+'+')[2])],['**Wchodzi w całości** (używa zawsze)',...WAR.map(v=>'**'+uz(GL,v+'+')[3]+'**')],
+  ['Długość walki, rundy: wybiera sam',...WAR.map(v=>rd(para(GL,v,'bez',1,solo)))],['Długość walki, rundy: używa zawsze',...WAR.map(v=>rd(para(GL,v+'+','bez+',1,solo)))],
+  ['Wygrane, pkt proc.: wybiera sam',...WAR.map(v=>pp(para(GL,v,'bez',0,solo)))],['Wygrane, pkt proc.: używa zawsze',...WAR.map(v=>pp(para(GL,v+'+','bez+',0,solo)))]]),'');
+o.push('Punktem odniesienia jest zawsze ta sama postać z tymi samymi talentami, która Magicznych Manewrów nie używa. Przy „używa zawsze” obie nie rzucają też zwykłych czarów, więc różnica pochodzi z samych Magicznych Manewrów.','');
+o.push('## 2. Każda postać osobno: zmiana wygranych, gdy używa zawsze (pkt proc., solo)','',tab(['Postać','Bez Magicznych Manewrów','A','A0','B','C'],HYB.map(h=>[h,l(wyg(h,'bez+',solo))+'%',...WAR.map(v=>pp(para([h],v+'+','bez+',0,solo)))])),'');
+o.push('## 3. Ile razy wchodzi w całości na jedno użycie','',tab(['Postać','A','A0','B','C'],HYB.map(h=>[h,...WAR.map(v=>uz([h],v+'+')[3])])),'');
+o.push('## 3a. Cena talentu: te same 100 EXP wydane na inne talenty','',tab(['Postać','Z talentem, nieużywanym','100 EXP na inne talenty','Różnica (pkt proc.)'],HYB.map(h=>[h,l(wyg(h,'bez',solo))+'%',l(wyg(h,'inne',solo))+'%',pp(para([h],'inne','bez',0,solo))])),'');
+o.push('## 4. Postacie magiczne wobec niemagicznych: wygrane solo','',tab(['Postać','Bez','A','B','C','Klasa wzorcowa'],HYB.map(h=>[h,...['bez','A','B','C'].map(v=>l(wyg(h,v,solo))+'%'),`${KLASA[h]} ${l(wyg(KLASA[h],'klasa',solo))}%`])),'',tab(['Gdy używa zawsze','Bez','A','B','C','Klasa wzorcowa'],HYB.map(h=>[h,...['bez+','A+','B+','C+'].map(v=>l(wyg(h,v,solo))+'%'),`${KLASA[h]} ${l(wyg(KLASA[h],'klasa',solo))}%`])),'',tab(['Klasy wzorcowe solo','Wygrane'],['wojownik','lowca','polmag','kaplan'].map(k=>[k,l(wyg(k,'klasa',solo))+'%'])),'');
+o.push('## 5. Według poziomu, gdy używa zawsze (trzy postacie, solo, pkt proc.)','',tab(['Poziom','A','A0','B','C'],[5,8,11].map(p=>[p,...WAR.map(v=>pp(para(GL,v+'+','bez+',0,x=>solo(x)&&x.p===p)))])),'');
+o.push('## 6. Te same i świeże ziarna, gdy używa zawsze (trzy postacie, solo, pkt proc.)','',tab(['Ziarna','A','A0','B','C'],[['te_same','te same (1–25)'],['swieze','świeże (5001–5025)']].map(([z,n])=>[n,...WAR.map(v=>pp(para(GL,v+'+','bez+',0,x=>solo(x)&&x.z===z)))])),'');
+const zdr=(nz,v)=>100*sr(walki(nz,v,druz).map(x=>x[2]));
+o.push('## 7. Drużyna czterech postaci przeciw pięciu elitom, poziom 8 (postać zajmuje miejsce swojej klasy)','',`Wygranych: ${Math.round(100*sr(HYB.flatMap(h=>['bez','A','B','C','A+','B+','C+'].flatMap(v=>walki(h,v,druz).map(x=>x[0])))))}% we wszystkich wariantach razem, więc porównuję to, ile zdrowia zostaje drużynie po walce.`,'',tab(['Postać w drużynie','Bez','A','B','C','A zawsze','B zawsze','C zawsze','Klasa wzorcowa'],HYB.map(h=>[h,...['bez','A','B','C','A+','B+','C+'].map(v=>l(zdr(h,v),0)+'%'),l(zdr(KLASA[h],'klasa'),0)+'%'])),'',tab(['Zmiana zdrowia drużyny (pkt proc.), cztery postacie razem','A','A0','B','C'],[['wybiera sam',...WAR.map(v=>pp(para(HYB,v,'bez',2,druz)))],['używa zawsze',...WAR.map(v=>pp(para(HYB,v+'+','bez+',2,druz)))]]),'',`Każda kratka górnej tabeli to ${walki('wojownik-mag','A',druz).length} walk.`,'');
+o.push('## 8. Najlepsze znalezione konstrukcje','',tab(['Postać, poziom','Wariant','Koszt OP','Szansa trafienia','Szansa czaru','Wymiana gwiazdek'],HYB.flatMap(h=>[5,8,11].flatMap(p=>['A','B','C'].flatMap(v=>(W[`${h}|${v}|${p}|2|te_same`].opis.mm??[]).filter(Boolean).slice(-1).map(m=>[`${h}, ${p}`,v,m.op,l(100*m.szansaTrafienia,0)+'%',v==='C'?'nie dotyczy':l(100*m.szansaCzaru,0)+'%',m.wymiana]))))),'');
+await writeFile(new URL('MAGICZNE-MANEWRY-TABELE.md',D),o.join('\n'));console.log(o.join('\n'));

@@ -48,13 +48,14 @@ function dzialania(a,cele,druzyna,wrogowie=cele){
       const k0=kosci(b.system.damage),pen=Number(b.system.penetration||0),op0=Number(b.system.delay||3)+Number(s.derived.actionDelayMod||0),cykl=pusta?reloadCost(a,b,strzaly):0;let naj=0;
       for(const m of[null,...(b===a.mainWeapon?a.items.filter(i=>i.type==='maneuver'&&i.system.prepared):[])]){
         const p=m?profilManewru(m):{},k=k0+Number(p.damageDiceDelta||0)+(p.halfWeaponDice?Math.ceil(k0/2):0),o=Math.max(1,op0+Number(p.delayDelta||0)),pp=szansa(baza+Number(p.modHit||0));
+        const mm=m?.flags?.[NS]?.badanieMM,vm=mm?.kosci?cios*(mm.wspolny?Math.min(pp,szansa(mm.prog)):pp*szansa(mm.prog))*ubytek(cel,Math.max(0,mm.kosci+(mm.stat||0)/5.5-Math.max(0,.5*(cel.system.derived.armor?.body||0)-mm.pen))+.6,'magical'):0;
         const v0=cios*pp*ubytek(cel,Math.max(0,k-Math.max(0,pan-pen-Number(p.penetrationBonus||0)))+.6,typ),inne=Number(p.extraTargets||0)?wrogowie.filter(x=>x!==cel).slice(0,Number(p.extraTargets)):[];
         // Kolejne cele Zamaszystego: osobny test, własna obrona, zwykle połowa obrażeń.
         const v=v0+inne.reduce((n,x,i)=>n+(1-paruje(x,a,dyst))*szansa(baza+cel.system.derived.defense-x.system.derived.defense+Number(p.modHit||0))*sweepShare(a,b,i)*ubytek(x,Math.max(0,k-Math.max(0,srPancerz(x)*(typ==='physical'?1:.5)-pen))+.6,typ),0);
         // Przycelowanie wydłuża atak, więc bot sprawdza każdą liczbę segmentów.
         for(let c=0;c<=(dyst&&tier119(a,'Przycelowanie')?tier119(a,'Celny Strzał')?6:4:0);c++){
-          const p2=c?aim119(a,c):{hit:0,dice:0},v2=(c?cios*szansa(baza+Number(p.modHit||0)+p2.hit)*ubytek(cel,Math.max(0,k+p2.dice-Math.max(0,pan-pen-Number(p.penetrationBonus||0)))+.6,typ):v)*strzaly;
-          if(pusta)naj=Math.max(naj,v2*wazny/(o+c+cykl));else w.push({typ:'atak',b,m,cel,inne,cele:c,op:op(o+c),wart:v2*wazny/(o+c)});
+          const p2=c?aim119(a,c):{hit:0,dice:0},v2=vm+(c?cios*szansa(baza+Number(p.modHit||0)+p2.hit)*ubytek(cel,Math.max(0,k+p2.dice-Math.max(0,pan-pen-Number(p.penetrationBonus||0)))+.6,typ):v)*strzaly;
+          if(pusta)naj=Math.max(naj,v2*wazny/(o+c+cykl));else w.push({typ:'atak',b,m,cel,inne,cele:c,op:op(o+c),wart:v2*wazny/(o+c)*(mm&&stan.taktyka.magiczne==='chetnie'?1000:1)});
         }
       }
       if(pusta)w.push({typ:'laduj',b,cel,wart:naj,op:cykl});
@@ -62,7 +63,7 @@ function dzialania(a,cele,druzyna,wrogowie=cele){
     for(const c of a.items.filter(i=>i.type==='spell'&&i.system.prepared)){
       const st=stanCzaru(c);if(!Number(st.dmg))continue;const z=calculateActorAbility(st,a);if(!z.valid)continue;const kap=st.spellClass==='Kapłan',typ=kap?'spiritual':'magical',zr=z.sourceBonus??powerSourceProfile(a.powerSource,c.system.element).test;
       const n=(kap?s.stats.wia:s.stats.um)+zr+Number(c.system.testBonus||0),v=szansa(n)*ubytek(cel,Math.max(0,Number(st.dmg)+Number(z.sourceDice||0)-Math.max(0,.5*(cel.system.derived.armor?.body||0)-Number(st.pen||0)))+.6,typ);
-      w.push({typ:'czar',c,cel,op:z.op,wart:v*wazny/z.op});
+      if(stan.taktyka.czary!=='nigdy')w.push({typ:'czar',c,cel,op:z.op,wart:v*wazny/z.op});
     }
   }
   for(const c of a.items.filter(i=>i.type==='spell'&&i.system.prepared)){
@@ -138,12 +139,21 @@ async function leczSie(a){if(a.usesHP)return;for(const i of wlasne(a)){const r=a
 async function przerzut(a,rodzaj){for(const i of wlasne(a)){const r=activeRule(i);if(r.action==='reroll'&&r.contexts?.includes(rodzaj)&&dostepny(a,i)&&await uzyj(a,i))return true;}return false;}
 
 // ───────────── przebieg ─────────────
+/** Badanie P67: po trafieniu Magicznym Manewrem rozstrzyga część magiczną prawdziwym czarem, bez drugiego kosztu. */
+async function czescMagiczna(at){
+  const m=at.maneuver?await fromUuid(at.maneuver):null,mm=m?.flags?.[NS]?.badanieMM;if(!mm||at.ownRoll)return;const a=m.parent,cel=await fromUuid(at.defender);
+  licz(a,'mm');if(!at.success||at.stopped)return;licz(a,'mmTraf');if(!mm.kosci){licz(a,'mmWszedl');return;}
+  const c=a.items.find(i=>i.name==='Część magiczna '+mm.nr),dalej=F.dajLos();if(!c||!cel||!zyje(cel))return;
+  if(mm.wspolny){let raz=true;F.ustawLos(()=>raz?(raz=false,(Math.min(100,Math.max(1,Number(at.effectiveRoll??at.rawRoll)))-.5)/100):dalej());}
+  try{const r=await c.roll({target:cel,promptModifier:false,reroll:true});if(r?.success)licz(a,'mmWszedl');}finally{F.ustawLos(dalej);}
+}
 const licz=(a,k,n=1)=>{const s=stan.staty[a.id]??={zadane:0,ataki:0,trafienia:0,krytyki:0,rany:0,czary:0,reakcje:0,sparowane:0,stany:0,talenty:0};s[k]+=n;};
 async function rozlicz(){
   for(let i=0;nowe.length&&i<60;i++){
     const m=nowe.shift(),b=przyciski(m),at=m.flags?.[NS]?.attack,jest=k=>b.find(x=>x.action===k);
     if(at){const a=await fromUuid(at.attacker);if(a){licz(a,'ataki');if(at.success){licz(a,'trafienia');if(at.critical)licz(a,'krytyki');}klika=a;}const d=at.declaredDefense,c=d&&d.kind!=='none'?await fromUuid(at.defender):null;if(c){licz(c,'reakcje');if(at.stopped)licz(c,'sparowane');}if(a&&!at.success&&!at.critical&&!at.stopped&&await przerzut(a,'attack'))continue;}
     else{const r=m.flags?.[NS]?.spellCast;if(r&&!r.success){const a=await fromUuid(r.attacker??'');if(a&&await przerzut(a,'spell'))continue;}klika=r?await fromUuid(r.attacker??''):sprawca.get(m)??null;}
+    if(at)await czescMagiczna(at);
     let k=b.find(x=>x.action.startsWith('gahla-auto-'));if(k)await F.kliknij(m,k);
     for(const x of b.filter(x=>x.action==='gahla-hail-dodge')){const c=await fromUuid(x.target);if(c&&zyje(c))await F.kliknij(m,x);}
     if(k=jest('gahla-spell-damage'))await F.kliknij(m,k);
@@ -168,11 +178,11 @@ export const migawka=a=>{const d=a.toObject();delete d._id;return d;};
 export async function odtworz(d){return Actor.create(structuredClone(d));}
 
 /** Prowadzi walkę do końca. strony: [migawki bohaterów, migawki przeciwników]. */
-export async function walka(strony,{ziarno=1,rundy=25,taktyka={},przygotuj=null}={}){
+export async function walka(strony,{ziarno=1,rundy=25,taktyka={},przygotuj=null,liczniki=[]}={}){
   F.wyczyscSwiat();F.numerujOd(1e9);nowe.length=0;F.ustawLos(F.los(ziarno*7919+13));const wybor=F.los(ziarno*104729+7);
   const s=[];for(const[i,l]of strony.entries()){s[i]=[];for(const d of l){const a=await odtworz(d);if(s.flat().some(x=>x.name===a.name))await a.update({name:a.name+' '+(s.flat().length+1)});s[i].push(a);}}
   const wszyscy=s.flat();stan={wszyscy,taktyka:{...TAKTYKA,...taktyka},staty:{},padli:[],aktywny:wszyscy[0]};
-  for(const a of wszyscy)licz(a,'zadane',0);
+  for(const a of wszyscy){licz(a,'zadane',0);for(const k of liczniki)stan.staty[a.id][k]=0;}
   await przygotuj?.(s);
   const c=await F.utworzWalke(wszyscy);await c.startCombat();for(const a of wszyscy)if(a.type==='character')await przygotowanie(a);nowe.length=0;let bezZmian=0,akcje=0;
   const strona=a=>s[0].includes(a)?0:1,stoi=i=>s[i].filter(zyje);

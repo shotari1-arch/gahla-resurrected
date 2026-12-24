@@ -5,6 +5,7 @@
 import * as F from './wezel.mjs';
 import * as W from './walka.mjs';
 import * as B from './bohaterowie.mjs';
+import{hybryda,HYBRYDY,WARIANTY}from'./magiczne-manewry.mjs';
 const K=F.postacie,P=K.zasady,E=K.starcia;
 export const ARCHETYPY=['bestia_brutal','czolg_obronca','skrytobojca_lowca','adept_mroku_mag'];
 /** Cztery pary żołnierzy, zmieniane co walkę, by wynik nie zależał od jednego typu wroga. */
@@ -28,7 +29,7 @@ const sr=l=>l.reduce((a,b)=>a+b,0)/Math.max(1,l.length);
 /** Zapis jednej walki: [wynik, rundy, zostało bohaterom, zostało wrogom, polegli, zgony, akcje, limit]. */
 async function seria(z,strony){
   const zapis=[],staty=[],bledy={},ostrz={};
-  for(let i=z.od??1;i<(z.od??1)+z.walk;i++){const w=await W.walka(await strony(i),{ziarno:i,taktyka:z.taktyka,rundy:z.rundy??25});
+  for(let i=z.od??1;i<(z.od??1)+z.walk;i++){const w=await W.walka(await strony(i),{ziarno:i,taktyka:z.taktyka,rundy:z.rundy??25,liczniki:z.liczniki});
     zapis.push([w.wynik,w.rundy,+w.zostalo[0].toFixed(4),+w.zostalo[1].toFixed(4),w.padlo[0],w.zgony,w.akcje,w.wynik===.5?1:0]);staty.push(w.staty);
     for(const b of w.bledy)bledy[b]=(bledy[b]??0)+1;for(const o of w.ostrzezenia)ostrz[o]=(ostrz[o]??0)+1;if(w.bezZmian)ostrz['bot utknął']=(ostrz['bot utknął']??0)+w.bezZmian;}
   const n=z.druzyna?.length??1,suma={};for(let k=0;k<n;k++)for(const[q,v]of Object.entries(staty[0][k]))if(q!=='nazwa')(suma[q]??=[])[k]=+sr(staty.map(s=>s[k][q])).toFixed(3);
@@ -38,6 +39,12 @@ export async function wykonaj(z){
   if(z.typ==='bohater'){ // jeden bohater przeciw parze żołnierzy
     const b=await bohater(z.kto),pary=[];for(let i=0;i<4;i++){const l=[];for(let j=0;j<(z.ile??2);j++)l.push(await wrog(ARCHETYPY[PARY[(i+(j>>1))%4][j%2]],z.kategoria??'zolnierz_standard',z.kto.poziom,1));pary.push(l);}
     const w=await seria(z,i=>[[b.m],pary[i%4]]);return{...w,opis:b.opis};
+  }
+  if(z.typ==='magiczne'){ // P67: hybryda (albo klasa wzorcowa) sama przeciw żołnierzom lub w drużynie zamiast swojej klasy
+    const o=z.kto,h=o.hybryda?await raz('mm'+JSON.stringify(o),async()=>{const a=await hybryda(o.hybryda,o.poziom,o.wariant);return{m:W.migawka(a),opis:a.opis};}):await bohater({klasa:o.klasa,poziom:o.poziom});
+    if(z.wrogowie){const d=[h.m];for(const k of z.reszta)d.push((await bohater({klasa:k,poziom:o.poziom})).m);const g=[];for(const[a,k,ile]of z.wrogowie){const w=await wrog(a,k,o.poziom,d.length);for(let i=0;i<ile;i++)g.push(w);}return{...await seria({...z,druzyna:d},()=>[d,g]),opis:h.opis};}
+    const pary=[];for(let i=0;i<4;i++){const l=[];for(let j=0;j<z.ile;j++)l.push(await wrog(ARCHETYPY[PARY[(i+(j>>1))%4][j%2]],'zolnierz_standard',o.poziom,1));pary.push(l);}
+    return{...await seria(z,i=>[[h.m],pary[i%4]]),opis:h.opis};
   }
   if(z.typ==='druzyna'){ // drużyna przeciw starciu z generatora
     const d=[];for(const k of z.druzyna)d.push((await bohater({klasa:k,poziom:z.poziom,...z.rozwoj})).m);
@@ -69,8 +76,22 @@ export const BADANIA={
     .concat(P.LIFE_PATHS.filter(p=>!p.special&&['vampir','therian'].includes(p.species)).map(p=>({id:[p.species,p.archetype,p.lifePath,p.species==='vampir'?'noc':'forma ludzka'].join('|'),typ:'bohater',kto:{klasa:p.archetype,poziom:3,baza:{...sciezka(p),faza:p.species==='vampir'?'night':'human'}},walk:n??80}))),
   przeciwnicy:n=>POZ.flatMap(poziom=>[['plotka_minion',8],['zolnierz_standard',4],['elita_lieutenant',2],['boss',1]].flatMap(([k,ile])=>ARCHETYPY.map(a=>({id:[poziom,k,a].join('|'),typ:'druzyna',druzyna:DRUZYNA,poziom,wrogowie:[[a,k,ile]],walk:n??32})))),
   trudnosc:n=>[1,5,11].flatMap(poziom=>[2,3,4,5,6,8,10,12,14].map(ile=>({id:poziom+'|'+ile,typ:'druzyna',druzyna:DRUZYNA,poziom,wrogowie:ARCHETYPY.map((a,i)=>[a,'zolnierz_standard',Math.floor(ile/4)+(i<ile%4?1:0)]).filter(w=>w[2]),walk:n??24}))),
+  // P67: te same ziarna co badanie „klasy” (od 1) i świeże (od 5001).
+  magiczne:n=>magiczne(n??25),
   talenty:(n,etap,zywe)=>zadaniaTalentow(n,etap,zywe)
 };
+export const POZIOMY_MM=[5,8,11],ILE_MM=[2,3],ZIARNA_MM={te_same:1,swieze:5001};
+const WROGOWIE_MM=[['bestia_brutal','elita_lieutenant',2],['skrytobojca_lowca','elita_lieutenant',2],['czolg_obronca','elita_lieutenant',1]];
+function magiczne(n){
+  const wyn=[],liczniki=['mm','mmTraf','mmWszedl'],klasy=['wojownik','lowca','polmag','kaplan'];
+  for(const[zn,od]of Object.entries(ZIARNA_MM))for(const poziom of POZIOMY_MM){
+    const kto=[...Object.keys(HYBRYDY).flatMap(hybryda=>['',...WARIANTY].flatMap(wariant=>[{hybryda,poziom,wariant},{hybryda,poziom,wariant,chetnie:true}]).concat({hybryda,poziom,wariant:'inne'})),...klasy.map(klasa=>({klasa,poziom}))];
+    for(const{chetnie,...k}of kto){const nz=(k.hybryda??k.klasa)+'|'+(k.hybryda?(k.wariant||'bez')+(chetnie?'+':''):'klasa')+'|'+poziom,taktyka=chetnie?{magiczne:'chetnie',czary:'nigdy'}:undefined;for(const ile of ILE_MM)wyn.push({id:nz+'|'+ile+'|'+zn,typ:'magiczne',kto:k,ile,od,walk:n,liczniki,taktyka});
+      // Drużyna: postać badana zajmuje miejsce swojej klasy, przeciw pięciu elitom.
+      const wlasna=k.hybryda?HYBRYDY[k.hybryda].klasa:k.klasa;if(poziom===8)wyn.push({id:nz+'|druzyna|'+zn,typ:'magiczne',kto:k,reszta:klasy.filter(x=>x!==wlasna),wrogowie:WROGOWIE_MM,od,walk:n,liczniki,taktyka});}
+  }
+  return wyn;
+}
 export const DRUZYNA=['wojownik','lowca','polmag','kaplan'];
 function sciezka(p){
   const rasowy={niziolek:'Niski Profil',tauros:'Mocna Skóra',dwarf:'Mocna Skóra'}[p.species]??'Mocna Skóra',b={rasa:p.species,sciezka:p.lifePath,rasowy};
