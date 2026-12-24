@@ -4,7 +4,7 @@ Etapy 1–3. Numery K, W, S i N odsyłają do `docs/audyt/AUDYT-ETAP-1.md`. Mech
 
 ## Najpierw: czego potrzebuję
 
-- **M1. Tutoriale HTML, Almanach i Kreator Zdolności HTML.** Nie ma ich w repozytorium, więc nie mogłem ich ocenić.
+- **M1. Tutoriale HTML i Kreator Zdolności HTML.** Nie ma ich w repozytorium, więc nie mogłem ich ocenić. Almanach jest na stronie Gahla Web Studio (`/almanach.html`). Sprawdziłem w nim na razie tylko limity rozwoju cech (P51) i przyrosty ZR (P53), a nie całość.
 - **M2. Wiedza z poprzednich gier i research.** Też ich tu nie ma. Czy mam z nich korzystać i skąd?
 
 ## Pytania o mechanikę
@@ -149,6 +149,7 @@ Każde pytanie ma już działające rozwiązanie. W nawiasie jest dawny numer.
 | P49 (P40) | Broń dwuręczna przegrywa z resztą: na 8. poziomie bez innych talentów topór dwuręczny daje 39% wygranych, miecz półtoraręczny 83%, a miecz z tarczą 89%. Wzmocnić? | Bez zmian. Propozycja: koszt ataku niższy o 1 segment | `delay` broni w `module/content.mjs` |
 | P50 (P41) | Na 11. poziomie walka z Bossem trwa około 20 rund, a co czwarta nie kończy się w 25. Drużyna prawie nigdy nie przegrywa. Skrócić? | Bez zmian. Propozycja: Pula Ran Bossa ×2,5 zamiast ×3 | `wounds_multiplier` w `data/bestiary_tags.json` |
 | P52 | Czytanie/Pisanie wymaga nauczyciela, a nauczyciel obniża koszt o połowę, więc ten talent zawsze kosztuje połowę. Czy tak ma być? | Tak | `teacherRequirement` w `module/automation-rules.mjs` |
+| P53 (P39) | Namiestnik Światła i Kultysta mają w Almanachu i w pierwotnym kodzie „ZR 0 (+0)”, a przyrost to zawsze jedna piąta wartości Ścieżki. Przy P39 dałem im +1, więc system odbiega teraz od Almanachu. Zostawić +1 czy wrócić do +0? | Na razie +1, bo P39 mówi o rozwoju każdej cechy. Przy powrocie nie będą mogli rozwijać ZR | `LIFE_PATHS` w `module/content.mjs` i `missingGrowthPatch` w `module/development-ledger.mjs` |
 
 ### P51: limit rozwoju jednej cechy
 
@@ -161,12 +162,12 @@ Każde pytanie ma już działające rozwiązanie. W nawiasie jest dawny numer.
 | 3 | 5–7 | 7 | 5 |
 | 4 | 8–11 | 11 | 5 |
 
+- **Almanach mówi to samo co kod** (rozdział „Rozwój”, „EXP i rozwój statystyk”, wydanie zgodne z 0.12.41-beta): „Limity wykupień jednej cechy za EXP: T1 = 1, T2 = 4, T3 = 7, T4 = 11 (wartości kumulatywne, osobno dla każdej cechy). W danym Poziomie wolno kupić wiele pakietów po 50 EXP, o ile postać ma EXP i żadna rozwijana cecha nie przekroczy limitu aktualnego Tieru. Zakupy z wcześniejszych Tierów pozostają policzone”.
 - **Gdzie to jest w kodzie:** `statUpgradeLimit` w `module/rules.mjs`, bez zmian od wersji 0.12.44. Pilnuje go zakup rozwoju (`growthOffer` i `growthUpdate` w `module/automation-rules.mjs`), także przez Web Studio, a Audyt buildu zgłasza przekroczenie. Panel sesji pokazuje graczowi limit.
 - **Skąd takie liczby:** limit zawsze równa się najwyższemu poziomowi danego Tieru.
 - **Co zmieniał limit 5:** nic na Tierach 1 i 2. Na Tierze 3 odbierał 2 rozwinięcia, na Tierze 4 aż 6, a awans na Tier 4 nie dawał już żadnego nowego. Przykład z kodu: Bojownik z przyrostem SF +7 miałby na Tierze 4 najwyżej 98 SF zamiast 140.
-- **Dowód na piątkę:** w kodzie, opisach i danych nie ma limitu 5 dla cech. Liczba 5 występuje tylko jako limit złożoności czaru na Tierze 1, a to według korekty nie jest ta reguła.
+- **Dowód na piątkę:** ani kod, ani zasady rozwoju w Almanachu nie mają limitu 5 dla cech. Limit 5 dotyczy złożoności czaru na Tierze 1, a to według korekty nie jest ta reguła.
 - **Historia:** limit 5 wprowadziłem w commicie `9a7011e` tylko na podstawie odpowiedzi P33. Był na tym branchu krótko i nie trafił do main ani do wydania.
-- **Czego nie sprawdziłem:** Almanachu. Nie ma go w repozytorium ani w paczkach wydań 0.12.43 i 0.12.44; README mówi, że to osobny plik HTML (M1). Jeśli podaje inne liczby niż 1, 4, 7 i 11, wystarczy zmienić `statUpgradeLimit`.
 
 ## Dla współtwórcy: tylko oznaczone
 
