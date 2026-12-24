@@ -65,6 +65,10 @@ test('Mistrz Broni: ten sam rodzaj dwa razy ani nieznany rodzaj nie przechodzi, 
   rodzaje=['nieznana'];assert.equal((await K.kupTalent(a,'Mistrz Broni',2).catch(e=>({ok:false,e}))).ok,false);
   assert.equal(a.items.find(i=>i.name==='Mistrz Broni').system.rank,1);
 });
+test('Mistrz Broni: każda broń jest osobnym rodzajem, także każdy łuk',async()=>{
+  const{modified}=await import(M+'effects-engine.mjs'),{a}=await arena({bron:'Krótki Łuk'});rodzaje=['shortBow'];await K.kupTalent(a,'Mistrz Broni',1);
+  for(const[weaponKind,ile]of[['shortBow',10],['longBow',0],['lightCrossbow',0],['longSword',0]])assert.equal(modified(a,0,'hit',{kind:'attack',weaponKind}),ile,weaponKind);
+});
 test('Mistrz Broni z kreatora czeka na wybór na karcie',async()=>{
   const{chooseWeaponKind,masterView}=await import(M+'mistrz-broni.mjs');const{a,w}=await arena({archetypowy:'Mistrz Broni'}),p0=(await cios(a,w,a.mainWeapon)).at.targetNumber;
   assert.equal(masterView(a).missing,1);await chooseWeaponKind(a,'longSword');assert.equal(masterView(a).missing,0);assert.equal((await cios(a,w,a.mainWeapon)).at.targetNumber,p0+10);

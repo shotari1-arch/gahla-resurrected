@@ -273,7 +273,7 @@ Przeliczyć można poleceniem `node narzedzia/dwie-bronie.mjs`.
 
 | Nr | Pytanie | Co wybrałem | Jak zmienić |
 |---|---|---|---|
-| P59 | Co to jest „rodzaj broni” w Mistrzu Broni: pojedyncza broń (Długi Miecz) czy cała grupa (miecze)? | Pojedyncza broń z katalogu, także dystansowa. Tak samo wybiera się Broń Mnicha | `MASTER_KINDS` w `module/weapon-profiles.mjs` |
+| P59 | Co to jest „rodzaj broni” w Mistrzu Broni: pojedyncza broń (Długi Miecz) czy cała grupa (miecze)? | **Zatwierdzone.** Pojedyncza broń z katalogu, np. Długi Miecz albo Sztylet. Krótki Łuk i Długi Łuk to także osobne rodzaje. Tak samo wybiera się Broń Mnicha | `MASTER_KINDS` w `module/weapon-profiles.mjs` |
 | P60 | Czy Łamacz Zbroi działa też z łukiem i kuszą, które mają cechę „2-ręczna”? | Nie, tylko broń do walki wręcz. Generator przedmiotów też ma łuki osobno od broni dwuręcznej | `"Łamacz Zbroi"` w `module/effects-engine.mjs` |
 | P61 | Kto jest „w ciężkiej zbroi”, gdy przeciwnik z generatora nie ma zbroi jako przedmiotu? | Pancerz co najmniej 4, czyli tyle, ile daje Ciężka Zbroja | `wearsHeavyArmor` w `module/armor-rules.mjs` |
 
