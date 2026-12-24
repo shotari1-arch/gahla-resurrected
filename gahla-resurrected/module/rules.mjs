@@ -82,7 +82,9 @@ export function getArchetype(archetype){ return ARCHETYPES[archetype] ?? null; }
 export function availableLifePaths(species,archetype){ return LIFE_PATHS.filter(x=>x.species===species&&x.archetype===archetype); }
 export function talentDefinition(name){ return ALL_TALENTS.find(t=>t.name===name) ?? null; }
 export function talentCost(definition,targetLevel=1,teacher=false){ if(!definition) return 0; const base=definition.costBase??50; return Math.floor(base*Number(targetLevel||1)*(teacher?0.5:1)); }
-export function statUpgradeLimit(tier){ return {1:1,2:4,3:7,4:11}[Number(tier)||1] ?? 11; }
+/** Ile razy można rozwinąć jedną cechę: Tier odsłania kolejne rozwinięcia, a całość kończy się na pięciu. */
+export const STAT_UPGRADE_CAP=5;
+export function statUpgradeLimit(tier){ return Math.min(STAT_UPGRADE_CAP,{1:1,2:4}[Number(tier)||1] ?? STAT_UPGRADE_CAP); }
 export function startRollFormula(stat){ return stat==="zyw"?"1d3":stat==="sz"?null:"1d10"; }
 export function getDamageResistance(actor,damageType="physical"){ const d=actor?.system?.derived; if(damageType==="physical")return Number(d?.physicalResistance||0); if(damageType==="spiritual")return Number(d?.spiritualResistance||0); if(damageType==="magical")return Number(d?.magicalResistance||0); return 0; }
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Badania balansu na prawdziwym kodzie systemu.
- *   node symulacje.mjs [klasy|sila|sciezki|talenty|przeciwnicy|trudnosc|wszystko] [--walk=N] [--procesy=4]
+ *   node symulacje.mjs [klasy|rozwoj|sila|sciezki|talenty|przeciwnicy|trudnosc|wszystko] [--walk=N] [--procesy=4]
  * Wyniki surowe trafiają do docs/symulacje/wyniki/, tabele składa z nich raport.mjs.
  */
 import{fork}from'node:child_process';import{fileURLToPath}from'node:url';import{mkdir,writeFile}from'node:fs/promises';import os from'node:os';

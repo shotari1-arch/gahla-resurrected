@@ -6,6 +6,7 @@
 // regułami (buildCreation), tworzy postać z graczem jako właścicielem i przypisuje ją graczowi.
 import { buildCreation, finalizeCreation, applyCraftChoice, assignCharacterIfNone, canCreateActorsLocally, CRAFT_TALENT } from "./creator.mjs";
 import { authority } from "./automation-runtime.mjs";
+import { STAT_KEYS, STAT_METHODS, allowedStatMethods, assignRolls, gmStatMethod, registerStartStatSettings, statDraftError, statMethodOf } from "./starting-stats.mjs";
 
 const NS = "gahla-resurrected";
 const SOCKET = `system.${NS}`;
@@ -14,12 +15,13 @@ const RESULT = "gahla.createCharacterResult";
 const TIMEOUT_MS = 30000;
 const pending = new Map();
 const handled = new Set();
-const ROLL_LIMITS = {zyw:[1,3], sf:[1,10], zr:[1,10], per:[1,10], er:[1,10], um:[1,10], og:[1,10], wia:[1,10]};
+const LIMITS = {random:[1,10], assign:[1,10], pointbuy:[0,10], manual:[0,99]};
 
 const setting = (key, fallback) => { try { return game.settings.get(NS, key); } catch (_e) { return fallback; } };
 export const playerCreatorEnabled = () => setting("playerCharacterCreator", true) !== false;
 
 export function registerPlayerCreationSettings() {
+  registerStartStatSettings();
   game.settings.register(NS, "playerCharacterCreator", {
     name: "Gahla — Kreator postaci dla graczy",
     hint: "Każdy gracz może otworzyć Kreator postaci (przycisk w zakładce Aktorzy). Gracz bez uprawnienia „Tworzenie nowych aktorów” wysyła gotową postać do aktywnego MG, który tworzy ją automatycznie i oddaje graczowi.",
@@ -71,14 +73,24 @@ function sanitizeDraft(draft) {
     else if (typeof value === "boolean") clean[key] = value;
   }
   clean.name = String(clean.name ?? "").trim().slice(0, 80);
-  clean.manualRolls = draft.manualRolls === true;
+  const method = clean.statMode = statMethodOf(draft);
+  clean.manualRolls = false;
+  if (!allowedStatMethods({isGM: false}).includes(method)) throw new Error(`MG wybrał inny sposób ustalania cech: ${STAT_METHODS[gmStatMethod()]}.`);
   clean.rolls = {};
-  for (const [key, [min, max]] of Object.entries(ROLL_LIMITS)) {
+  for (const key of ["zyw", ...STAT_KEYS]) {
+    const [min, max] = key === "zyw" && ["random", "assign"].includes(method) ? [1, 3] : LIMITS[method];
     const value = Number(draft.rolls?.[key]);
     if (!Number.isInteger(value)) throw new Error("Brak kompletnych rzutów startowych.");
-    if (clean.manualRolls ? (value < 0 || value > 99) : (value < min || value > max)) throw new Error(`Rzut ${key.toUpperCase()} poza zakresem kości.`);
+    if (value < min || value > max) throw new Error(`Rzut ${key.toUpperCase()} poza zakresem kości.`);
     clean.rolls[key] = value;
   }
+  if (method === "assign") {
+    clean.pool = Array.isArray(draft.pool) ? draft.pool.slice(0, 50).map(Number) : [];
+    clean.assign = Object.fromEntries(STAT_KEYS.map(k => [k, Number(draft.assign?.[k] ?? NaN)]));
+  }
+  const problem = statDraftError(clean, {rolls: assignRolls()});
+  if (problem) throw new Error(problem);
+  clean.rerolls = Math.max(0, Math.trunc(Number(draft.rerolls) || 0));
   return clean;
 }
 
@@ -116,7 +128,7 @@ export async function createCharacterForPlayer({userId, draft, craftChoice = nul
   const rolls = Object.entries(clean.rolls).map(([k, v]) => `${k.toUpperCase()} ${v}`).join(", ");
   await ChatMessage.create({
     whisper: Array.from(game.users ?? []).filter(u => u.isGM).map(u => u.id),
-    content: `<p><b>Kreator postaci:</b> ${esc(user.name)} utworzył(a) postać „${esc(actor.name)}”.</p><p><small>Rzuty${clean.manualRolls ? " (wpisane ręcznie)" : ""}: ${esc(rolls)}</small></p>`
+    content: `<p><b>Kreator postaci:</b> ${esc(user.name)} utworzył(a) postać „${esc(actor.name)}”.</p><p><small>${esc(STAT_METHODS[clean.statMode])}: ${esc(rolls)}${clean.pool ? `. Pula: ${clean.pool.join(", ")}` : ""}${clean.rerolls ? `. Ponowne rzuty: ${clean.rerolls}` : ""}</small></p>`
   });
   return actor;
 }

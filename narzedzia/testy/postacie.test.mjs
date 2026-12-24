@@ -22,3 +22,7 @@ test('generator buduje każdego przeciwnika, a pula życia zgadza się z opisem 
     if(kat==='boss'){assert.equal(s.npc.singleHitWoundCap,3,e);assert.ok(x.trackerIsBoss,e);}if(!x.usesHP)assert.ok(s.combat.wounds.max>0,e);}
   assert.deepEqual(F.bledy,[]);
 });
+test('atrapa: cofnięty licznik identyfikatorów nie nadpisuje istniejących przedmiotów',async()=>{
+  F.wyczyscSwiat();F.numerujOd(5e8);const a=await K.postac(opcje(grywalne[0])),przed=a.items.size;F.numerujOd(5e8);
+  await a.createEmbeddedDocuments('Item',Array.from({length:5},(_,i)=>({name:'Lina '+i,type:'equipment',system:{}})));assert.equal(a.items.size,przed+5);
+});

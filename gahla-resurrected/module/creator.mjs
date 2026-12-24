@@ -2,6 +2,7 @@ import { resolvedByGM, GM_RESOLVED_NOTE } from "./talent-presentation.mjs";
 import {RACE_IDENTITY,POWER_SOURCE_PACKAGES} from './creation-catalog147.mjs';
 import { RACES, ARCHETYPES, LIFE_PATHS, WEAPONS, ARMORS, SHIELDS, RACIAL_TALENTS, GENERAL_TALENTS, ARCHETYPE_TALENTS, DEITY_TALENTS, DEITIES, ELEMENTS } from "./content.mjs";
 import { talentAllowedForRace, talentAllowedForArchetype, archetypeTalentAvailableAtCreation } from "./talent-eligibility.mjs";
+import { STAT_KEYS, STAT_METHODS, POINT_BUY_ZYW, POINT_BUY_POOL, POINT_BUY_MAX, allowedStatMethods, assignedRolls, freshStats, gmStatMethod, moveAssign, statDraftError, statMethodOf } from "./starting-stats.mjs";
 import { captureApplicationScroll, restoreApplicationScroll } from "./ui-state.mjs";
 
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
@@ -10,10 +11,7 @@ const creatorVersion=()=>String(globalThis.game?.system?.version??"unknown");
 
 export const STARTING_ARMORS=ARMORS.filter(a=>!a.name.startsWith("Szaty ") && a.name!=="Ciężka Zbroja");
 
-export const POINT_BUY_ZYW=2;
-export const POINT_BUY_POOL=40;
-export const POINT_BUY_MAX=10;
-export const POINT_BUY_STATS=["sf","zr","per","er","um","og","wia"];
+export { POINT_BUY_ZYW, POINT_BUY_POOL, POINT_BUY_MAX, STAT_KEYS as POINT_BUY_STATS };
 
 const DEFAULT_STATE={
   name:"",species:"human",archetype:"wojownik",sex:"M",lifePath:"",deity:"",deityTalent:"",experience:"",
@@ -31,28 +29,16 @@ function phaseForSpecies(species){
   return "normal";
 }
 
-async function rollStartingStats(){
-  const result={};
-  for(const [key,formula] of Object.entries({zyw:"1d3",sf:"1d10",zr:"1d10",per:"1d10",er:"1d10",um:"1d10",og:"1d10",wia:"1d10"})) {
-    result[key]=(await new Roll(formula).evaluate()).total;
-  }
-  return result;
-}
-
 /**
  * Validates a creator draft and builds the Actor data + starting items. Pure with respect to the
  * draft: used by the local wizard and, for players without the Foundry "create actor" permission,
  * again by the GM client so the character is always checked against the same rules.
  */
 /** Broń dwuręczna zajmuje obie ręce, więc wyklucza drugi przedmiot startowy. */
-export function twoHandedStart(draft){
-  const all=[...WEAPONS,...SHIELDS],picked=[WEAPONS.find(w=>w.name===draft.weapon1)||WEAPONS[0],all.find(w=>w.name===draft.weapon2)||all[0]];
-  return picked.find(w=>Number(w?.system?.hands)>=2)||null;
-}
-function startingWeapons(draft){
-  const all=[...WEAPONS,...SHIELDS],twoHanded=twoHandedStart(draft);
-  if(twoHanded)return {first:twoHanded,second:null};
-  return {first:WEAPONS.find(w=>w.name===draft.weapon1)||WEAPONS[0],second:all.find(w=>w.name===draft.weapon2)||all[0]};
+export function startingWeapons(draft){
+  const all=[...WEAPONS,...SHIELDS],first=WEAPONS.find(w=>w.name===draft.weapon1)||WEAPONS[0],second=all.find(w=>w.name===draft.weapon2)||all[0];
+  const twoHanded=[first,second].find(w=>Number(w?.system?.hands)>=2);
+  return twoHanded?[twoHanded]:[first,second];
 }
 export function buildCreation(draft,{folderId=null}={}){
   const species=draft.species||"human", sex=draft.sex||"M", archetype=draft.archetype||"wojownik";
@@ -121,10 +107,8 @@ export function buildCreation(draft,{folderId=null}={}){
 
   if(arch.combat){
     if(draft.armor && !STARTING_ARMORS.some(a=>a.name===draft.armor))return {error:"Ta zbroja nie jest dostępna na start. Wybierz ubranie, lekką lub średnią zbroję."};
-    const {first,second}=startingWeapons(draft);
     const armor=STARTING_ARMORS.find(a=>a.name===draft.armor) || STARTING_ARMORS[0];
-    if(first) startItems.push({...first,system:{...first.system,equipped:true}});
-    if(second) startItems.push({...second,system:{...second.system,equipped:true}});
+    for(const item of startingWeapons(draft)) startItems.push({...item,system:{...item.system,equipped:true}});
     if(armor) startItems.push({...armor,system:{...armor.system,equipped:true}});
   } else {
     const robeName=archetype==="polmag"?"Szaty Półmaga":"Szaty Kapłana";
@@ -139,16 +123,8 @@ export function buildCreation(draft,{folderId=null}={}){
     }});
   }
 
-  if(draft.statMode==="pointbuy"){
-    if(Number(draft.rolls?.zyw)!==POINT_BUY_ZYW) return {error:`W wariancie rozdziału punktów premia ŻYW wynosi dokładnie +${POINT_BUY_ZYW}.`};
-    let spent=0;
-    for(const k of POINT_BUY_STATS){
-      const v=Number(draft.rolls?.[k]??0);
-      if(!Number.isInteger(v)||v<0||v>POINT_BUY_MAX) return {error:`W rozdziale punktów każda cecha może otrzymać od 0 do ${POINT_BUY_MAX} pkt.`};
-      spent+=v;
-    }
-    if(spent!==POINT_BUY_POOL) return {error:`Rozdziel dokładnie ${POINT_BUY_POOL} punktów na 7 cech (obecnie: ${spent} / ${POINT_BUY_POOL}).`};
-  }
+  const statError=statDraftError(draft);
+  if(statError) return {error:statError};
   const stat={};
   for(const k of ["zyw","sf","zr","per","er","um","og","wia"]) stat[k]=Number(raceStats[k]||0)+(k==="zyw"?Number(path.zyw||0):0)+Number(path.values?.[k]||0)+Number(draft.rolls[k]||0);
   stat.sz=Number(raceStats.sz||0)+Number(arch.speed||0); stat.bgl=Number(arch.bgl||0);
@@ -225,6 +201,7 @@ export class GahlaCharacterCreator extends HandlebarsApplicationMixin(Applicatio
     super(appOptions);
     this.folderId=folderId||folder||null;
     this.draft=structuredClone(DEFAULT_STATE);
+    this.draft.statMode=allowedStatMethods()[0];
     if(seedName) this.draft.name=String(seedName);
   }
 
@@ -233,32 +210,30 @@ export class GahlaCharacterCreator extends HandlebarsApplicationMixin(Applicatio
     if(!root) return;
     const value=name=>root.querySelector(`[name="${name}"]`)?.value ?? "";
     const generals=[...root.querySelectorAll('[name="generalTalent"]')].map(e=>e.value||"");
-    const statMode=value("statMode")||this.draft.statMode||"random";
-    const manualRolls=statMode==="random"&&Boolean(root.querySelector('[name="manualRolls"]')?.checked);
-    const rolls={...this.draft.rolls};
-    if(statMode==="pointbuy"){
-      const switched=this.draft.statMode!=="pointbuy";
-      rolls.zyw=POINT_BUY_ZYW;
-      if(switched){
-        for(const key of POINT_BUY_STATS) rolls[key]=0;
-      }else{
-        for(const key of POINT_BUY_STATS){
-          const el=root.querySelector(`[name="roll_${key}"]`);
-          if(el) rolls[key]=Math.max(0,Math.min(POINT_BUY_MAX,Math.trunc(Number(el.value||0))));
-        }
+    const previous=statMethodOf(this.draft),statMode=value("statMode")||previous,number=key=>{const el=root.querySelector(`[name="roll_${key}"]`);return el?Number(el.value||0):null;};
+    let stats={rolls:{...this.draft.rolls},pool:this.draft.pool,assign:this.draft.assign};
+    // Wyniki każdego sposobu czekają osobno, więc zmiana sposobu niczego nie kasuje.
+    this._stats??={};
+    if(statMode!==previous){
+      this._stats[previous]=stats;
+      stats=this._stats[statMode]??{rolls:statMode==="manual"?stats.rolls:{}};
+    }else if(statMode==="pointbuy"||statMode==="manual"){
+      const max=statMode==="pointbuy"?POINT_BUY_MAX:99;
+      for(const key of ["zyw",...STAT_KEYS]){const v=number(key);if(v!==null)stats.rolls[key]=Math.max(0,Math.min(max,Math.trunc(v)));}
+      if(statMode==="pointbuy")stats.rolls.zyw=POINT_BUY_ZYW;
+    }else if(statMode==="assign"&&stats.pool){
+      for(const key of STAT_KEYS){
+        const el=root.querySelector(`[name="assign_${key}"]`);
+        if(el&&el.value!==String(this.draft.assign?.[key]??""))stats.assign=moveAssign(stats.assign,key,el.value);
       }
-    }else if(manualRolls){
-      for(const key of ["zyw","sf","zr","per","er","um","og","wia"]){
-        const el=root.querySelector(`[name="roll_${key}"]`);
-        if(el) rolls[key]=Math.max(0,Math.min(99,Number(el.value||0)));
-      }
+      stats.rolls=assignedRolls(stats.rolls,stats.pool,stats.assign);
     }
     this.draft={...this.draft,
       name:value("name"),species:value("species")||this.draft.species,sex:value("sex")||this.draft.sex,
       archetype:value("archetype")||this.draft.archetype,lifePath:value("lifePath"),deity:value("deity"),deityTalent:value("deityTalent"),
       selfTrigger:value("selfTrigger"),experience:value("experience"),powerSourcePackage:value("powerSourcePackage")||this.draft.powerSourcePackage,powerElement:value("powerElement")||this.draft.powerElement,
       racialTalent:value("racialTalent"),therianFormTalent:value("therianFormTalent"),archetypeTalent:value("archetypeTalent"),generalTalent1:generals[0]||"",generalTalent2:generals[1]||"",
-      weapon1:value("weapon1"),weapon2:value("weapon2"),armor:value("armor"),statMode,manualRolls,rolls
+      weapon1:value("weapon1"),weapon2:value("weapon2"),armor:value("armor"),statMode,manualRolls:false,rolls:stats.rolls,pool:stats.pool,assign:stats.assign
     };
   }
 
@@ -272,13 +247,13 @@ export class GahlaCharacterCreator extends HandlebarsApplicationMixin(Applicatio
   async _onRender(context, options){
     await super._onRender(context, options);
     const rerender=async()=>{this.#captureForm(); captureApplicationScroll(this); await this.render({force:true});};
-    this.element.querySelectorAll("[name=species],[name=archetype],[name=sex],[name=deity],[name=lifePath],[name=statMode],[name=manualRolls],[name=racialTalent],[name=archetypeTalent],[name=therianFormTalent],[name=weapon1],[name=weapon2],[name^=roll_]").forEach(el=>el.addEventListener("change",rerender,{once:true}));
+    this.element.querySelectorAll("[name=species],[name=archetype],[name=sex],[name=deity],[name=lifePath],[name=statMode],[name=racialTalent],[name=archetypeTalent],[name=therianFormTalent],[name^=roll_],[name^=assign_]").forEach(el=>el.addEventListener("change",rerender,{once:true}));
     restoreApplicationScroll(this);
   }
 
   async _prepareContext(){
     captureApplicationScroll(this);
-    if(Object.keys(this.draft.rolls||{}).length<8) this.draft.rolls=await rollStartingStats();
+    if(Object.keys(this.draft.rolls||{}).length<8) Object.assign(this.draft,await freshStats(statMethodOf(this.draft),this.draft.rolls));
     const species=this.draft.species||"human";
     const sex=this.draft.sex||"M";
     const race=RACES[species];
@@ -307,19 +282,20 @@ export class GahlaCharacterCreator extends HandlebarsApplicationMixin(Applicatio
     const raceBaseStats=["zyw","sf","zr","sz","per","er","um","og","wia"].map(key=>({key,label:labels[key],value:Number(raceStats?.[key]||0)}));
     const pathBaseStats=["zyw","sf","zr","per","er","um","og","wia"].map(key=>({key,label:labels[key],value:key==="zyw"?Number(path?.zyw||0):Number(path?.values?.[key]||0)}));
     const deityTalentOptions=DEITY_TALENTS.filter(t=>t.deity===this.draft.deity);
-    const isPointBuy=this.draft.statMode==="pointbuy";
-    const pointBuySpent=isPointBuy?POINT_BUY_STATS.reduce((sum,k)=>sum+Number(this.draft.rolls?.[k]||0),0):0;
+    const statMethod=statMethodOf(this.draft),isPointBuy=statMethod==="pointbuy",methods=allowedStatMethods(),pool=this.draft.pool??[],assign=this.draft.assign??{};
+    const pointBuySpent=isPointBuy?STAT_KEYS.reduce((sum,k)=>sum+Number(this.draft.rolls?.[k]||0),0):0;
     const pointBuyRemaining=POINT_BUY_POOL-pointBuySpent;
     const mark=t=>t&&{...t,byGM:resolvedByGM(t.name)};
     return {gmNote:GM_RESOLVED_NOTE,
       raceOptions:Object.values(RACES).filter(r=>r.playable),archetypeOptions:allowedArchetypeKeys.map(key=>ARCHETYPES[key]).filter(Boolean),pathOptions:paths,
-      state:this.draft,isPointBuy,pointBuySpent,pointBuyRemaining,pointBuyPool:POINT_BUY_POOL,pointBuyMax:POINT_BUY_MAX,pointBuyZyw:POINT_BUY_ZYW,previewStats:preview,previewGrowth:{...(path?.growth||{})},raceBaseStats,pathBaseStats,path,race,archetype:ARCHETYPES[arch],raceIdentity:RACE_IDENTITY[species]||null,
+      state:this.draft,isPointBuy,isManual:statMethod==="manual",isAssign:statMethod==="assign",statMethods:methods.map(key=>({key,label:STAT_METHODS[key],selected:key===statMethod})),onlyMethod:methods.length===1?STAT_METHODS[methods[0]]:"",gmMethod:game.user?.isGM&&gmStatMethod()!=="choice"?STAT_METHODS[gmStatMethod()]:"",
+      pool:pool.map((value,index)=>({value,used:Object.values(assign).includes(index)})),assignRows:STAT_KEYS.map(key=>({key,label:labels[key],options:pool.map((value,index)=>({index,text:`${value}${STAT_KEYS.some(k=>k!==key&&assign[k]===index)?" (zamień z "+labels[STAT_KEYS.find(k=>k!==key&&assign[k]===index)]+")":""}`,selected:assign[key]===index}))})),pointBuySpent,pointBuyRemaining,pointBuyPool:POINT_BUY_POOL,pointBuyMax:POINT_BUY_MAX,pointBuyZyw:POINT_BUY_ZYW,previewStats:preview,previewGrowth:{...(path?.growth||{})},raceBaseStats,pathBaseStats,path,race,archetype:ARCHETYPES[arch],raceIdentity:RACE_IDENTITY[species]||null,
       racialTalents:RACIAL_TALENTS.filter(t=>!/WIP/i.test(t.description)&&talentAllowedForRace(t,species) && !(species==="therian"&&["Zmiennokształtny","Bestialska Hybryda"].includes(t.name))).map(mark),generalTalents:GENERAL_TALENTS.map(mark),archetypeTalents:archetypeTalents.map(mark),
       selectedRacialTalent:mark(RACIAL_TALENTS.find(t=>t.name===this.draft.racialTalent))||null,
       isTherian:species==="therian",therianFormTalents:RACIAL_TALENTS.filter(t=>["Zmiennokształtny","Bestialska Hybryda"].includes(t.name)),
       selectedArchetypeTalent:mark(ARCHETYPE_TALENTS.find(t=>t.name===this.draft.archetypeTalent))||null,
       racialTalentNote:species==="niziolek"?"Wybierz 1 z czterech talentów Niziołka. Każdy ma dwie rangi: pierwszą od T1, drugą od T3.":"Talenty z wymogiem „wszyscy” są rasowe, ale dostępne każdej rasie. Specjalistyczne talenty rasowe są filtrowane wg wybranej rasy.",
-      weapons:WEAPONS,twoHandedStart:twoHandedStart(this.draft)?.name||"",startingWeapons:[...WEAPONS,...SHIELDS],armors:STARTING_ARMORS,
+      weapons:WEAPONS,startingWeapons:[...WEAPONS,...SHIELDS],armors:STARTING_ARMORS,
       deities:DEITIES,deityTalentOptions:deityTalentOptions.map(mark),powerSourcePackages:Object.entries(POWER_SOURCE_PACKAGES).map(([key,label])=>({key,label})),
       elements:Object.entries(ELEMENTS).map(([key,v])=>({key,label:v.label})),hasDeity:arch==="kaplan",isCombat:Boolean(ARCHETYPES[arch]?.combat),
       sourceNote:"Statystyki na karcie są wynikiem kreatora: rasa + Ścieżka Życia + rzuty + późniejszy rozwój."
@@ -328,7 +304,11 @@ export class GahlaCharacterCreator extends HandlebarsApplicationMixin(Applicatio
 
   static async #submit(){ /* Actions handle creation; this prevents native form navigation. */ }
   static async #refreshPath(){ this.#captureForm(); captureApplicationScroll(this); await this.render({force:true}); }
-  static async #randomize(){ this.#captureForm(); this.draft.statMode="random"; this.draft.rolls=await rollStartingStats(); captureApplicationScroll(this); await this.render({force:true}); }
+  static async #randomize(){
+    this.#captureForm();
+    Object.assign(this.draft,await freshStats(statMethodOf(this.draft)));this.draft.rerolls=Number(this.draft.rerolls||0)+1;
+    captureApplicationScroll(this);await this.render({force:true});
+  }
   static async #pointbuyEven(){ this.#captureForm(); this.draft.statMode="pointbuy"; this.draft.rolls={zyw:POINT_BUY_ZYW,sf:6,zr:6,per:6,er:6,um:6,og:5,wia:5}; captureApplicationScroll(this); await this.render({force:true}); }
 
   #readCreationData(){
@@ -339,6 +319,8 @@ export class GahlaCharacterCreator extends HandlebarsApplicationMixin(Applicatio
   static async #create(){
     const built=this.#readCreationData();
     if(built.error) return ui.notifications.warn(`Gahla: ${built.error}`);
+    const method=statMethodOf(this.draft);
+    if(!allowedStatMethods().includes(method)) return ui.notifications.warn(`Gahla: MG wybrał inny sposób ustalania cech: ${STAT_METHODS[gmStatMethod()]}.`);
     let craftChoice=null;
     if(built.startItems.some(i=>i.name===CRAFT_TALENT)){
       const {promptCraft120}=await import('./craft120.mjs');craftChoice=await promptCraft120();if(!craftChoice)return;

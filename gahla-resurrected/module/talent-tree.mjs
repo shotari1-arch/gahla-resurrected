@@ -1,6 +1,8 @@
 import {DialogV2} from "./okna.mjs";
 import { resolvedByGM, GM_RESOLVED_NOTE } from "./talent-presentation.mjs";
 import { buildTalentTree } from "./talent-tree-rules.mjs";
+import { teacherRequirement } from "./automation-rules.mjs";
+import { ALL_TALENTS } from "./content.mjs";
 import { captureApplicationScroll, restoreApplicationScroll } from "./ui-state.mjs";
 
 const { HandlebarsApplicationMixin, ApplicationV2} = foundry.applications.api;
@@ -79,14 +81,15 @@ export class GahlaTalentTree extends HandlebarsApplicationMixin(ApplicationV2){
     const next=current?current+1:1;
     if(next>maxLevel) return ui.notifications.warn(`Gahla: talent ma już maksymalny ${maxLevel}. poziom.`);
     const normal=Number(target.dataset.cost||0);
+    const lesson=current?null:teacherRequirement(ALL_TALENTS.find(t=>t.name===name),this.actor),needs=lesson&&!lesson.met;
     const fd=await DialogV2.input({
       window:{resizable:true,title:current?"Ulepszenie talentu":"Nauka talentu"},
       position:{width:560,height:"auto"},
-      content:`<p><b>${foundry.utils.escapeHTML(name)}</b> — ranga ${next}</p><p>Koszt: <b>${normal} EXP</b>. Nauczyciel redukuje koszt o połowę.</p><label><input type="checkbox" name="teacher" value="1"> Korzystam z nauczyciela (−50%)</label>${resolvedByGM(name)?`<p class="gahla-note gahla-by-gm-note">${GM_RESOLVED_NOTE}</p>`:""}`,
+      content:`<p><b>${foundry.utils.escapeHTML(name)}</b> — ranga ${next}</p><p>Koszt: <b>${normal} EXP</b>. Nauczyciel redukuje koszt o połowę.</p><label><input type="checkbox" name="teacher" value="1"> Korzystam z nauczyciela (−50%)</label>${needs?`<p class="gahla-note">Ta umiejętność ma wymaganie: <b>${foundry.utils.escapeHTML(lesson.text)}</b>. Zaznacz, jak postać je spełnia.</p>${lesson.other?`<label><input type="checkbox" name="requirementMet" value="1"> Zamiast nauczyciela: ${foundry.utils.escapeHTML(lesson.other)}, za zgodą MG</label>`:""}`:""}${resolvedByGM(name)?`<p class="gahla-note gahla-by-gm-note">${GM_RESOLVED_NOTE}</p>`:""}`,
       ok:{label:current?"Ulepsz":"Kup"}
     });
     if(!fd) return;
-    const ok=await this.actor.buyTalent(name,next,{teacher:Boolean(fd.teacher)});
+    const ok=await this.actor.buyTalent(name,next,{teacher:Boolean(fd.teacher),requirementMet:Boolean(fd.requirementMet)});
     if(ok){
       captureApplicationScroll(this);
       await this.render({force:true});

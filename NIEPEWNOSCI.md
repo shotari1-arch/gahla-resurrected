@@ -89,12 +89,12 @@ Prototypy leżą w `docs/ui/prototypy/`. Zaczyna się od `index.html`. System w 
 | D13 | Karta w prototypach 6 i 7 ma osiem zakładek i zawartość z `character-sheet.hbs`. Kolejność i segmenty są tylko w osobnym oknie licznika. „Edycja NPC”, menu narzędzi, drzewko talentów oraz kreatory manewrów i magii nie mają prototypu | Dostały styl przy wdrożeniu |
 | D14 | Styl jest w jednym nowym arkuszu `styles/gahla.css`, a stare dwa arkusze zniknęły. Układ okien narzędzi został, zmienił się wygląd | `git checkout bae4be4 -- gahla-resurrected/styles gahla-resurrected/templates gahla-resurrected/system.json` |
 | D15 | Karta nie pokazuje portretu; zmiana awatara jest w menu Narzędzia (U4) | Dodać obraz w `character-sheet.hbs` |
-| D16 | Wydania 0.14.0-beta nie ma jeszcze w GitHub Releases, a adres pobierania w `system.json` już na nie wskazuje | Opublikować wydanie po akceptacji |
+| D16 | Wydania 0.15.0-beta nie ma jeszcze w GitHub Releases, a adres pobierania w `system.json` już na nie wskazuje | Opublikować wydanie po akceptacji |
 | D17 | Wygląd sprawdzony w przeglądarce na prawdziwym kodzie systemu i atrapie Foundry, nie w samym Foundry | Obejrzeć kartę, atak, czar i tracker w Foundry V14 |
 
 # Etap 3: testy i symulacje
 
-Wyniki i uzasadnienia są w `docs/symulacje/RAPORT.md`, narzędzia w `narzedzia/`. Rozstrzygnięte zasady są w systemie od wersji 0.14.0-beta.
+Wyniki i uzasadnienia są w `docs/symulacje/RAPORT.md`, narzędzia w `narzedzia/`. Decyzje P21–P31 są w systemie od wersji 0.14.0-beta, a P32–P41 od 0.15.0-beta.
 
 ## Rozstrzygnięte
 
@@ -108,26 +108,49 @@ Wyniki i uzasadnienia są w `docs/symulacje/RAPORT.md`, narzędzia w `narzedzia/
 | P26 | „Śmiertelne” od stosunku 2,5, Boss ×7 | Wdrożone |
 | P27 | Rozmach Olbrzyma, Uderzenie Tarczą i Grad Strzał działają w kodzie, reszta oznaczona przy zakupie | Wdrożone. Znak „Rozstrzyga MG” ma każdy talent, którego system nie liczy, także spoza walki |
 | P28 | Złożoność czaru ogranicza ranga Umiejętności Magicznych albo Modlitwy | Wdrożone |
-| P29 | Średnio 100 EXP za sesję plus dodatki | Symulacja liczy 100 EXP na poziom |
+| P29 | Średnio 100 EXP za sesję plus dodatki | Symulacja liczy 100 EXP za sesję, osobno od poziomów (P32) |
 | P30 | Czary dalej omijają Obronę, a efekty wymagają nieudanego testu odporności celu | Bez zmian |
 | P31 | Kreator przy broni dwuręcznej zostawia tylko ją | Wdrożone |
 
+| P32 | Mała progresja to EXP wydawany między sesjami, duża to poziomy przyznawane przez MG za kamień milowy | Wdrożone. Poziom zmienia tylko MG, także całej drużynie naraz w panelu sesji. Symulacja liczy sesje i poziomy osobno |
+| P33 | Limit cech wynosi 5 | Wdrożone: jedną cechę można rozwinąć najwyżej 5 razy (P51) |
+| P34 | Koszty rozwoju bez zmian | Bez zmian |
+| P35 | Kreator nie uprzedza o konsekwencjach | Wdrożone. Zniknęło też zdanie o broni dwuręcznej z wersji 0.14 |
+| P36 | Bazowo jeden rzut na cechę, ale sposób wybiera MG | Wdrożone jako ustawienie świata: jeden rzut, 7–20 rzutów do przydzielenia, rozdział punktów, wartości ustalone z MG albo wybór gracza |
+| P37 | Efekt czaru zazwyczaj nie wchodzi, zależy od czaru i efektu | Wdrożone. Efekt wchodzi po nieudanym teście celu, a MG może na karcie czaru ustawić wyjątek dla każdego stanu osobno |
+| P38 | EXP można zbierać na droższe talenty albo wydać od razu | System już tak działał. Doszedł test, opis na karcie i porównanie obu sposobów w symulacji |
+| P39 | Można rozwijać każdą cechę, nie tylko używaną | Wdrożone. Namiestnik Światła i Kultysta nie mogli rozwijać ZR, teraz mają przyrost +1 |
+| P40 | Nowe umiejętności za EXP, jeśli postać spełnia wymagania, na przykład archetyp albo nauczyciela | Wdrożone. Archetyp był sprawdzany, doszedł wymóg nauczyciela |
+| P41 | Zasady rozwoju tylko dla postaci graczy | Wdrożone |
+
+### Korekta numerów P32–P41
+
+Odpowiedzi P32–P41 dotyczyły innej listy pytań niż ta, która była tu zapisana pod tymi numerami. Obowiązuje treść odpowiedzi, a nie numer:
+
+- **P33** to limit cech 5, a nie limit złożoności czaru.
+- **P35** oznacza, że kreator nie uprzedza o konsekwencjach. Nie jest odpowiedzią na pytanie o miecz i łuk.
+- **P37** dotyczy efektów czarów, a nie ogłuszenia po Uderzeniu Tarczą.
+- **P36 i P38–P41** też czytam według treści.
+
+Na podstawie tych numerów **nic się nie zmieniło** w Gradzie Strzał, broni dwuręcznej ani w walkach z Bossem. Dawne pytania wracają niżej z nowymi numerami.
+
 ## Do sprawdzenia po wdrożeniu
 
-Pytania są nowe, każde ma już działające rozwiązanie.
+Każde pytanie ma już działające rozwiązanie. W nawiasie jest dawny numer.
 
 | Nr | Pytanie | Co wybrałem | Jak zmienić |
 |---|---|---|---|
-| P32 | Ile sesji trwa jeden poziom? Od tego zależy siła drużyny: na 11. poziomie Bossa Brutala pokonuje w 34% walk przy 100 EXP na poziom i w około 80% przy 200 | Jedna sesja to jeden poziom, czyli 100 EXP | `EXP_NA_POZIOM` w `narzedzia/silnik/bohaterowie.mjs` |
-| P33 | Jaki limit czaru ma postać bez Umiejętności Magicznych albo Modlitwy? | 5, tak jak na pierwszej randze. Pierwsza ranga sama nic więc nie daje, tylko otwiera drugą | `spellCostRank` w `module/talent-eligibility.mjs` |
-| P34 | Rangi 1–4 Umiejętności Magicznych i Modlitwy kosztują 100, 200, 300 i 400 EXP. Komplet to wszystkie punkty do 11. poziomu, a mag z rangą 4 wypada gorzej niż z 2 lub 3 i innymi talentami. Czy tak ma być? | Bez zmian | Koszty w `module/talent-ranks.mjs` |
-| P35 | Łuk też jest dwuręczny, więc zestaw „miecz i łuk” zostawia na starcie sam łuk. Dotyczy to też Erusanina z czterema rękami. Czy o to chodziło? | Tak, zgodnie z P31. Kreator uprzedza o tym przy wyborze | `startingWeapons` w `module/creator.mjs` |
-| P36 | Jak rozliczać atak w kilka celów? | Jeden rzut porównany z Obroną każdego celu, każdy broni się osobno. Punkty bonusu i stany z Manewru dotyczą tylko głównego celu, połowa obrażeń zaokrąglona w górę | `module/wiele-celow.mjs` i `rollAttack` w `module/documents.mjs` |
-| P37 | Uderzenie Tarczą „ogłusza”, a z bonusem „powala”. Od razu czy po teście? | Po nieudanym teście odporności celu, tak jak w P30 | `shieldBash` w `module/wiele-celow.mjs` |
-| P38 | „Test Uniku” przeciw Gradowi Strzał na obszar: co się rzuca? | Zwykły test ZR, bez kosztu Reakcji. Porażka to 3k10 bez premii broni | `handleHail` w `module/wiele-celow.mjs` |
-| P39 | Grad Strzał prawie nie zmienia wyniku walki: Utrudnienie zjada to, co daje drugi cel. Wzmocnić talent? | Bez zmian. Propozycja: zdjąć Utrudnienie od T3 | `arrowHail` w `module/wiele-celow.mjs` |
-| P40 | Broń dwuręczna przegrywa z resztą: na 8. poziomie bez innych talentów topór dwuręczny daje 39% wygranych, miecz półtoraręczny 83%, a miecz z tarczą 89%. Wzmocnić? | Bez zmian. Propozycja: koszt ataku niższy o 1 segment | `delay` broni w `module/content.mjs` |
-| P41 | Na 11. poziomie walka z Bossem trwa ponad 20 rund, a z Czołgiem zwykle nie kończy się w 25. Skrócić? | Bez zmian. Propozycja: Pula Ran Bossa ×2,5 zamiast ×3 | `wounds_multiplier` w `data/bestiary_tags.json` |
+| P42 (P32) | Ile sesji zwykle mija między poziomami? To założenie symulacji, a nie zasada gry | 2 sesje. Raport pokazuje też 1 i 3 | `SESJE_NA_POZIOM` w `narzedzia/silnik/bohaterowie.mjs` |
+| P43 (P33) | Jaki limit złożoności czaru ma postać bez Umiejętności Magicznych albo Modlitwy? | 5, tak jak na pierwszej randze | `spellCostRank` w `module/talent-eligibility.mjs` |
+| P44 (P35) | Zestaw „miecz i łuk” zostawia na starcie sam łuk, także Erusaninowi z czterema rękami. Czy o to chodziło? | Tak, zgodnie z P31 | `startingWeapons` w `module/creator.mjs` |
+| P45 (P36) | Jak rozliczać atak w kilka celów? | Jeden rzut porównany z Obroną każdego celu, każdy broni się osobno. Punkty bonusu i stany z Manewru dotyczą tylko głównego celu, połowa obrażeń zaokrąglona w górę | `module/wiele-celow.mjs` i `rollAttack` w `module/documents.mjs` |
+| P46 (P37) | Uderzenie Tarczą „ogłusza”, a z bonusem „powala”. Od razu czy po teście? | Po nieudanym teście odporności celu | `shieldBash` w `module/wiele-celow.mjs` |
+| P47 (P38) | „Test Uniku” przeciw Gradowi Strzał na obszar: co się rzuca? | Zwykły test ZR, bez kosztu Reakcji. Porażka to 3k10 bez premii broni | `handleHail` w `module/wiele-celow.mjs` |
+| P48 (P39) | Grad Strzał prawie nie zmienia wyniku walki, bo Utrudnienie zjada to, co daje drugi cel. Wzmocnić? | Bez zmian. Propozycja: zdjąć Utrudnienie od T3 | `arrowHail` w `module/wiele-celow.mjs` |
+| P49 (P40) | Broń dwuręczna przegrywa z resztą: na 8. poziomie bez innych talentów topór dwuręczny daje @2H% wygranych, miecz półtoraręczny @15%, a miecz z tarczą @TA%. Wzmocnić? | Bez zmian. Propozycja: koszt ataku niższy o 1 segment | `delay` broni w `module/content.mjs` |
+| P50 (P41) | Na 11. poziomie walka z Bossem trwa około 20 rund. Skrócić? | Bez zmian. Propozycja: Pula Ran Bossa ×2,5 zamiast ×3 | `wounds_multiplier` w `data/bestiary_tags.json` |
+| P51 | Czy „limit cech 5” to najwyżej 5 rozwinięć jednej cechy? I czy Tiery mają nadal odsłaniać je stopniowo? | Tak: 1 rozwinięcie na Tierze 1, 4 na Tierze 2, 5 od Tieru 3. Wcześniej było 1, 4, 7 i 11. Postacie, które mają więcej, nic nie tracą, a Audyt buildu je pokaże | `STAT_UPGRADE_CAP` w `module/rules.mjs` |
+| P52 | Czytanie/Pisanie wymaga nauczyciela, a nauczyciel obniża koszt o połowę, więc ten talent zawsze kosztuje połowę. Czy tak ma być? | Tak | `teacherRequirement` w `module/automation-rules.mjs` |
 
 ## Dla współtwórcy: tylko oznaczone
 
@@ -145,3 +168,7 @@ Pytania są nowe, każde ma już działające rozwiązanie.
 | D22 | Przeciwnicy z generatora zostają przy limicie czaru z Tieru, bo nie kupują talentów | `spellCostRank` w `module/talent-eligibility.mjs` |
 | D23 | Czar zapisany wcześniej ponad nowy limit nie znika, ale nie da się go rzucić bez wyższej rangi | Nie dotyczy |
 | D24 | Boty inaczej niż poprzednio wyceniają leczenie i Bariery oraz używają Zamaszystego, więc wyników magów i Wojownika nie da się porównać co do punktu ze starym raportem | Nie dotyczy |
+| D25 | Poziom może zmienić tylko MG. Wcześniej mógł też właściciel postaci | `changeLevel` w `module/progression118.mjs` i `registerDevelopmentHooks` w `module/development-ledger.mjs` |
+| D26 | Domyślnie gracz ma tylko jeden rzut na cechę. Rozdział punktów i ręczne wpisywanie, dotąd zawsze dostępne, włącza MG | Ustawienie świata „Cechy startowe graczy” |
+| D27 | Wymóg opisowy, na przykład „historia” przy Rzemieślniku, potwierdza kupujący za zgodą MG, bo system nie umie go sprawdzić | `teacherRequirement` w `module/automation-rules.mjs` |
+| D28 | Podpowiedź nagrody za sesję to 100 EXP zamiast 50 | `SESSION_XP` w `module/development-ledger.mjs` |

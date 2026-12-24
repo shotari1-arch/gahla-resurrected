@@ -30,13 +30,13 @@ export async function postac({nazwa='Postać',rasa='human',plec='M',archetyp='wo
   return a;
 }
 /** Kupuje kolejne rangi talentu prawdziwym zakupem (wymogi, koszt, Tier). */
-export async function kupTalent(a,nazwa,ranga=1,{gratis=true}={}){
+export async function kupTalent(a,nazwa,ranga=1,{gratis=true,nauczyciel=false}={}){
   const d=talent(nazwa);if(!d)throw Error('Nieznany talent: '+nazwa);
   const ma=()=>Number(a.items.find(i=>i.type==='talent'&&i.name===nazwa&&i.system.learned)?.system.rank)||(a.items.some(i=>i.type==='talent'&&i.name===nazwa&&i.system.learned)?1:0);
   for(let r=ma()+1;r<=ranga;r++){
     if(gratis)await a.update({'system.xp':5000});
-    const bledy=PR.talentErrors(a,d,r,{purchase:true});if(bledy.length)return{ok:false,ranga:r-1,bledy};
-    await A.purchaseTalent(a,nazwa,r);if(ma()<r)return{ok:false,ranga:ma(),bledy:['zakup odrzucony']};
+    const bledy=PR.talentErrors(a,d,r,{purchase:true,requirementMet:true,teacher:nauczyciel});if(bledy.length)return{ok:false,ranga:r-1,bledy};
+    await A.purchaseTalent(a,nazwa,r,nauczyciel,{requirementMet:true});if(ma()<r)return{ok:false,ranga:ma(),bledy:['zakup odrzucony']};
   }
   return{ok:true,ranga:ma()};
 }

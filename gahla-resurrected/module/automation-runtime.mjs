@@ -16,15 +16,17 @@ export async function serial(key,fn){
   try{return await next;}finally{if(queues.get(key)===next)queues.delete(key);}
 }
 export function requireOwner(actor){if(!actor||!(game.user?.isGM||actor.isOwner))throw Error("Brak uprawnień do tej postaci.");}
+/** EXP, zakupy i poziomy mają tylko postacie graczy; przeciwników opisuje Tier i poziom bojowy. */
+export function requireCharacter(actor){requireOwner(actor);if(actor.type!=="character")throw Error("Rozwój za EXP dotyczy tylko postaci graczy.");}
 export function requireGM(){if(!game.user?.isGM)throw Error("To narzędzie jest dostępne tylko dla MG.");}
 export function authority(){const gms=Array.from(game.users??[]).filter(u=>u.active&&u.isGM).sort((a,b)=>String(a.id).localeCompare(String(b.id)));return game.user?.isGM&&(!gms.length||gms[0].id===game.user.id);}
 export function automation(actor){return structuredClone(actor.flags?.[NS]?.automation??{schema:1,resources:{},temporary:[]});}
-export async function buyGrowth(actor,selected){requireOwner(actor);return serial(actor.uuid,()=>{const update=growthUpdate(actor,selected),before={},after={};for(const [key,value]of Object.entries(update))if(key!=='system.xp'){before[key]=getPath(actor,key);after[key]=value;}return actor.update({...update,...ledgerPatch(actor,'purchase','Przyrost: '+selected.map(k=>k.toUpperCase()).join(', '),-50,{undo:{before,after,items:[]}})});});}
-export async function purchaseTalent(actor,name,level,teacher=false){
-  requireOwner(actor);return serial(actor.uuid,async()=>{
+export async function buyGrowth(actor,selected){requireCharacter(actor);return serial(actor.uuid,()=>{const update=growthUpdate(actor,selected),before={},after={};for(const [key,value]of Object.entries(update))if(key!=='system.xp'){before[key]=getPath(actor,key);after[key]=value;}return actor.update({...update,...ledgerPatch(actor,'purchase','Przyrost: '+selected.map(k=>k.toUpperCase()).join(', '),-50,{undo:{before,after,items:[]}})});});}
+export async function purchaseTalent(actor,name,level,teacher=false,{requirementMet=false}={}){
+  requireCharacter(actor);return serial(actor.uuid,async()=>{
     const def=ALL_TALENTS.find(t=>t.name===name);if(!def)throw Error("Nieznany talent.");
-    const errors=talentErrors(actor,def,Number(level),{purchase:true,teacher});if(errors.length)throw Error(errors.join("; "));
-    return actor._buyTalentUnchecked(name,Number(level),{teacher});
+    const errors=talentErrors(actor,def,Number(level),{purchase:true,teacher,requirementMet});if(errors.length)throw Error(errors.join("; "));
+    return actor._buyTalentUnchecked(name,Number(level),{teacher,requirementMet});
   });
 }
 export async function activateTalent(actor,itemId,{mode="use",condition="",index=0,targetUuid="",targetUuids=[],area=null,disadvantage=false}={}){

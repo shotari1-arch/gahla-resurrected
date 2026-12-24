@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 /** Składa docs/symulacje/TABELE.md z ostatnich wyników. Wnioski pisane ręcznie są w RAPORT.md. */
 import{readFile,writeFile}from'node:fs/promises';import{fileURLToPath}from'node:url';
-import*as F from'./silnik/wezel.mjs';import{bohater,KLASY}from'./silnik/bohaterowie.mjs';import{talentyDoBadania,POZIOM_TALENTOW}from'./silnik/badania.mjs';import{POZA_WALKA,BEZ_OKAZJI,maRegule}from'./silnik/opis-talentow.mjs';
+import*as F from'./silnik/wezel.mjs';import{bohater,KLASY,EXP_STARTOWE,EXP_ZA_SESJE,SESJE_NA_POZIOM}from'./silnik/bohaterowie.mjs';import{talentyDoBadania,POZIOM_TALENTOW,SESJE}from'./silnik/badania.mjs';import{POZA_WALKA,BEZ_OKAZJI,maRegule}from'./silnik/opis-talentow.mjs';
 const{rankCost}=await import('../gahla-resurrected/module/talent-ranks.mjs');
 const kat=fileURLToPath(new URL('../docs/symulacje/',import.meta.url)),wez=async n=>JSON.parse(await readFile(kat+'wyniki/'+n+'.json','utf8').catch(()=>'{}'));
 const sr=l=>l.reduce((a,b)=>a+b,0)/Math.max(1,l.length),kol=(x,i)=>sr(x.zapis.map(r=>r[i])),wygr=x=>x.zapis.filter(r=>r[0]===1).length/x.zapis.length,pr=v=>Math.round(100*v)+'%',l1=v=>v.toFixed(1).replace('.',',');
 const tabela=(g,w)=>'| '+g.join(' | ')+' |\n|'+g.map(()=>'---').join('|')+'|\n'+w.map(r=>'| '+r.join(' | ')+' |').join('\n')+'\n',out=[],pisz=(...s)=>out.push(...s,'');
 const NAZWY={plotka_minion:'Płotka ×8',zolnierz_standard:'Żołnierz ×4',elita_lieutenant:'Elita ×2',boss:'Boss ×1',bestia_brutal:'Bestia / Brutal',czolg_obronca:'Czołg / Obrońca',skrytobojca_lowca:'Skrytobójca / Łowca',adept_mroku_mag:'Adept Mroku / Mag'},RASY=F.postacie.zasady.RACES;
 const POZ=[1,3,5,8,11],nk=k=>KLASY[k].nazwa;
-const[kl,si,sc,ta,pw,tr]=await Promise.all(['klasy','sila','sciezki','talenty','przeciwnicy','trudnosc'].map(wez));
-const walk=[kl,si,sc,ta,pw,tr].flatMap(o=>Object.values(o)).reduce((s,x)=>s+(x.zapis?.length??0),0);
+const[kl,si,sc,ta,pw,tr,ro]=await Promise.all(['klasy','sila','sciezki','talenty','przeciwnicy','trudnosc','rozwoj'].map(wez));
+const walk=[kl,si,sc,ta,pw,tr,ro].flatMap(o=>Object.values(o)).reduce((s,x)=>s+(x.zapis?.length??0),0);
 pisz('# Tabele z symulacji',`Plik składa \`narzedzia/raport.mjs\`. Policzono ${walk.toLocaleString('pl')} walk na kodzie systemu. Wnioski są w [RAPORT.md](RAPORT.md), a zasady działania botów w [opisie narzędzi](../../narzedzia/README.md).`,'Przy 100 walkach wynik procentowy może się różnić od prawdziwego o około 10 punktów, przy 32 walkach o około 17.');
 // szanse
 {const w=[];for(const p of POZ){const h=await bohater('wojownik',p),b=(await F.postacie.przeciwnicy({poziom:p}))[0],s=(await F.postacie.przeciwnicy({archetyp:'skrytobojca_lowca',poziom:p}))[0],st=a=>a.system.stats,tr=(a,o)=>Math.min(95,Math.ceil(st(a).per/10)+st(a).bgl-o.system.derived.defense),pa=(d,a)=>Math.min(95,st(d).zr+st(d).bgl-st(a).bgl+(/Parująca/.test([...d.mainWeapon.system.traits].join())?10:0));
@@ -19,6 +19,11 @@ pisz('## Szanse na kolejnych poziomach','Wojownik z Mieczem Półtoraręcznym pr
 {const k=Object.keys(KLASY).filter(k=>kl[k+'|1|zwykle']),t=f=>tabela(['Klasa',...POZ.map(p=>'Poz. '+p)],k.map(x=>[nk(x),...POZ.map(p=>f(kl[`${x}|${p}|zwykle`]))]));
 pisz('## Klasy: jeden bohater przeciw dwóm Żołnierzom','### Wygrane',t(x=>pr(wygr(x))),'### Średnia długość walki w rundach',t(x=>l1(kol(x,1))),'### Ile Żywotności zostaje bohaterowi',t(x=>pr(kol(x,2))));
 pisz('### Gdy przeciwnicy nie używają Reakcji',tabela(['Klasa','Poz. 5','Poz. 5 bez Reakcji','Poz. 11','Poz. 11 bez Reakcji','Rundy na poz. 11','Rundy bez Reakcji'],k.map(x=>[nk(x),...[5,11].flatMap(p=>[pr(wygr(kl[`${x}|${p}|zwykle`])),pr(wygr(kl[`${x}|${p}|bez reakcji wrogów`]))]),l1(kol(kl[`${x}|11|zwykle`],1)),l1(kol(kl[`${x}|11|bez reakcji wrogów`],1))])));}
+// rozwój
+if(Object.keys(ro).length){const kl2=Object.keys(KLASY).filter(k=>ro[k+'|5|1|odkłada']);
+pisz('## Rozwój: sesje między poziomami i odkładanie EXP',`Poziom przyznaje MG, a EXP wpada po sesjach. Bohater ma ${EXP_STARTOWE} EXP na start i ${EXP_ZA_SESJE} EXP za sesję. Pozostałe tabele zakładają ${SESJE_NA_POZIOM} sesje na poziom i odkładanie EXP na wybrane drogie rangi.`,'### Wygrane przeciw dwóm Żołnierzom, gdy gracz odkłada EXP',tabela(['Klasa',...[5,8,11].flatMap(p=>SESJE.map(s=>`Poz. ${p}, sesje: ${s}`))],kl2.map(k=>[nk(k),...[5,8,11].flatMap(p=>SESJE.map(s=>pr(wygr(ro[[k,p,s,'odkłada'].join('|')]))))])),
+  '### Odkładanie EXP albo wydawanie po każdej sesji',`${SESJE_NA_POZIOM} sesje na poziom. Najpierw wygrane gracza, który odkłada, potem gracza, który wydaje od razu.`,tabela(['Klasa','Poz. 5','Poz. 8','Poz. 11'],kl2.map(k=>[nk(k),...[5,8,11].map(p=>['odkłada','od razu'].map(o=>pr(wygr(ro[[k,p,SESJE_NA_POZIOM,o].join('|')]))).join(' / '))])),
+  '### Boss na 11. poziomie przeciw drużynie',tabela(['Boss',...SESJE.map(s=>'Sesje na poziom: '+s)],['bestia_brutal','czolg_obronca','skrytobojca_lowca','adept_mroku_mag'].map(a=>[NAZWY[a],...SESJE.map(s=>{const x=ro[['boss',a,s].join('|')];return`${pr(wygr(x))} (${l1(kol(x,1))} rund)`;})])));}
 // siła
 if(Object.keys(si).length){const ILE=[1,2,3,4,6],pol=(k,p)=>{let a=[0,1];for(const n of ILE){const v=wygr(si[[k,p,n].join('|')]);if(v<.5)return l1(a[0]+(n-a[0])*(a[1]-.5)/Math.max(.01,a[1]-v));a=[n,v];}return'ponad 6';};
 pisz('## Ilu Żołnierzy naraz pokonuje jeden bohater','Liczba, przy której wygrywa połowę walk. Generator uznaje jednego Żołnierza na bohatera za starcie zbalansowane.',tabela(['Klasa','Poz. 1','Poz. 5','Poz. 11'],Object.keys(KLASY).map(k=>[nk(k),...[1,5,11].map(p=>pol(k,p))])));}

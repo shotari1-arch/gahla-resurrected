@@ -24,6 +24,7 @@ import {monkAttack,promptMonkWeapon,monkTalent} from './monk118.mjs';
 import {recordInjury,injuryContext} from './injury-runtime.mjs';
 import {controlledSequence,sequenceNext,bodyRuneCost,spellCriticalFailureStart} from './canon-mechanics.mjs';
 import { ledgerPatch, itemSnapshot } from './development-ledger.mjs';
+import { effectRuleOf, effectRulesOf } from './effect-rule.mjs';
 import { allocateSpellQuality, spellConditions, spellConditionDefinition, isOffensiveSpell } from './spell-quality.mjs';
 import { holyFlameIgnoresResistance, elementKey, auraAccess, effectiveThresholds, thresholdWounds, powerSourceProfile, spellDamageType, preparationErrors } from './canonical-rules.mjs';
 import { requestDefense } from "./defense-declarations.mjs";
@@ -719,6 +720,7 @@ export class GahlaActor extends Actor {
     await resetResources(this,"rest"); return {heal,aura};
   }
   async applyLevelProgression(targetLevel){
+    if(this.type!=="character"||!game.user.isGM)return ui.notifications.warn("Gahla: poziom postaci gracza przyznaje MG.");
     const target=Math.max(1,Number(targetLevel||1)); const old=Number(this.system.appliedLevel||1); if(target<=old)return;
     const experiences=[...(this.system.experiences||[])]; const features=[...(this.system.classFeatures||[])];
     for(const lvl of [3,6,11]){
@@ -731,14 +733,14 @@ export class GahlaActor extends Actor {
     ui.notifications.info(`Gahla: poziom ${target} zastosowany. Bonusy +ŻYW/+BGŁ wynikają automatycznie z poziomu; SZ rośnie automatycznie na 3/6/11. Cechę Specjalną wpisuje gracz; system zapisuje jej treść, ale nie nadaje jej mechaniki.`);
   }
 
-  async buyTalent(name,targetLevel=1,{teacher=false}={}){
-    try{return await purchaseTalent(this,name,targetLevel,teacher);}catch(e){ui.notifications.warn(e.message);return false;}
+  async buyTalent(name,targetLevel=1,{teacher=false,requirementMet=false}={}){
+    try{return await purchaseTalent(this,name,targetLevel,teacher,{requirementMet});}catch(e){ui.notifications.warn(e.message);return false;}
   }
 
-  async _buyTalentUnchecked(name,targetLevel=1,{teacher=false}={}){
+  async _buyTalentUnchecked(name,targetLevel=1,{teacher=false,requirementMet=false}={}){
     const def=await import("./rules.mjs").then(m=>m.talentDefinition(name));
     if(!def)return ui.notifications.warn("Gahla: nie znaleziono talentu.");
-    const legality=talentErrors(this,def,Number(targetLevel),{purchase:true,teacher});
+    const legality=talentErrors(this,def,Number(targetLevel),{purchase:true,teacher,requirementMet});
     if(legality.length)return ui.notifications.warn(legality.join("; "));
     const tier=Number(this.system.derived.tier||1);
     const progression=rankData(def,targetLevel); const maxLevel=Number(def.maxRank??def.maxLevel);
@@ -881,25 +883,25 @@ export class GahlaItem extends Item {
       builderData=allocation.state;
       const sourceDice=live?.sourceDice??powerSourceProfile(actor.powerSource,this.system.element).dice;
       const castSystem={...this.system.toObject?.()??this.system,damageType:spellDamageType(this.system.school||actor.system.archetype),damage:this.system.builderState&&Number(builderData.dmg)>0?builderData.dmg+'k10':this.system.damage,penetration:Number(builderData.pen??this.system.penetration),damageBonusDice:Number(this.system.damageBonusDice||0)+sourceDice};
-      const conditionSet=spellConditions(builderData);
+      const conditionSet=spellConditions(builderData),effectRules=effectRulesOf(this,[...conditionSet.keys,...conditionSet.choices]);
       const barrierTarget=builderData.selfTarget?actor:target;
       const healing=healingFromSpell124(actor,builderData),healingTarget=barrierTarget;
       const healingButton=result.success&&healingTarget&&healing.base>0&&directHealing124(builderData)?'<button type="button" data-action="gahla-spell-heal">Lecz '+healing.base+' Ran'+(healing.bonus?' +'+healing.bonus+' Święte Dłonie':'')+'</button>':'';
       const barrierButton=result.success&&barrierTarget&&Number(builderData.barrier)>0?'<button type="button" data-action="gahla-spell-barrier">Nałóż Barierę '+Number(builderData.barrier)+'</button>':'';
-      const conditionButtons=result.success&&target?[...conditionSet.keys,...conditionSet.choices].map(key=>'<button type="button" data-action="gahla-spell-condition" data-target="'+target.uuid+'" data-condition="'+key+'">Efekt: '+spellConditionDefinition(key).label+' (osobne rozstrzygnięcie)</button>').join(''):'';
+      const conditionButtons=result.success&&target?[...conditionSet.keys,...conditionSet.choices].map(key=>'<button type="button" data-action="gahla-spell-condition" data-target="'+target.uuid+'" data-condition="'+key+'">Efekt: '+spellConditionDefinition(key).label+(effectRuleOf(this,key)==='auto'?' — bez testu':' — test odporności')+'</button>').join(''):'';
       const dynamicStatDamage=builderData?.statdmg ? Math.floor(Math.abs(Number(actor.system.stats?.[rollStat]||0))/10) : 0;
       const damageButton=result.success&&String(this.system.damage||"").trim()&&target?`<button type="button" data-action="gahla-spell-damage" data-attacker="${actor.uuid}" data-target="${target.uuid}" data-spell="${this.uuid}" data-bonus="${Boolean(result.bonus)}" data-critical="${Boolean(result.criticalSuccess)}" data-roll="${result.roll}" data-statchar="${dynamicStatDamage}">Rzuć obrażenia czaru na cel</button>`:"";
       const hasDesperateCast=actor.effectiveTalents?.some?.(i=>i.name.toLowerCase()==="desperacka inkantacja");
       const desperateButton=!result.success&&!result.criticalFailure&&hasDesperateCast&&Number(actor.system.fate?.personal||0)>0?`<button type="button" data-action="gahla-desperate-cast" data-actor="${actor.uuid}" data-spell="${this.uuid}" data-target="${target?.uuid||""}" data-statchar="${dynamicStatDamage}">Desperacka Inkantacja — 1 PL (połowa mocy)</button>`:"";
       let armed146=null;
-      if(result.success&&isTrigger146(builderData))armed146=await armTrigger146(actor,{name:this.name,itemUuid:this.uuid,condition:triggerCondition146,result:{bonus:!!result.bonus,criticalSuccess:!!result.criticalSuccess,roll:result.roll??result.final},source:actor.powerSource?{uuid:actor.powerSource.uuid,name:actor.powerSource.name,system:structuredClone(actor.powerSource.system.toObject?.()??actor.powerSource.system)}:null,statDamage:dynamicStatDamage,directHealing:directHealing124(builderData),cast:{healing,healingTarget:healingTarget?.uuid,barrierTarget:barrierTarget?.uuid,success:true,system:castSystem,state:builderData,qualityPoints,target:target?.uuid,attacker:actor.uuid}});
+      if(result.success&&isTrigger146(builderData))armed146=await armTrigger146(actor,{name:this.name,itemUuid:this.uuid,condition:triggerCondition146,result:{bonus:!!result.bonus,criticalSuccess:!!result.criticalSuccess,roll:result.roll??result.final},source:actor.powerSource?{uuid:actor.powerSource.uuid,name:actor.powerSource.name,system:structuredClone(actor.powerSource.system.toObject?.()??actor.powerSource.system)}:null,statDamage:dynamicStatDamage,directHealing:directHealing124(builderData),cast:{healing,healingTarget:healingTarget?.uuid,barrierTarget:barrierTarget?.uuid,success:true,effectRules,system:castSystem,state:builderData,qualityPoints,target:target?.uuid,attacker:actor.uuid}});
       if(combatant&&!asReaction&&!reroll){
         const offensive=Boolean(bossPauseEligible??isOffensiveSpell(castSystem,builderData));
         await game.combat.completeGahlaAction?.(actor,{bossPauseEligible:offensive});
         if(!longResolution)await game.combat.advanceGahlaTurn({allowRoundAdvance:true});
       }
       const reactionInfo=reactionSpell?`<div class="gahla-note">Aspekt Reakcja: ${asReaction?"rzucono jako reakcję za 4 segmenty":"możesz wybrać rzut jako reakcję w oknie wyboru czaru"}.</div>`:"";
-      const spellMessage=await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor}),content:`<div class="gahla-chat"><h3>${foundry.utils.escapeHTML(this.name)} — parametry rzucania</h3><div>Complexity po budżecie: <b>${live?.complexityCost??this.system.complexityCost??"—"}</b> · Ryzyka: <b>−${live?.riskReduction??this.system.riskReduction??0}</b> · Skupienie: <b>${live?.focusReduction??this.system.focusReduction??0} poziomów (+3 OP/poziom)</b> · Koszt rzucenia: <b>${cost}</b> · bazowe OP: <b>${baseDelay}</b> · minimum: <b>${minDelay}</b>${asReaction?" · <b>REAKCJA 4</b>":""}</div><div>Bonus Źródła Mocy: +${sourceBonus}; punkty bonusowe Źródła: +${(live?.sourcePoints??Number(actor.powerSource?.system?.sourceBonusPoints||0))}</div>${reactionInfo}<p>Jakość: ${qualityPoints} pkt; ${allocation.spent.join(", ")||"bez wzmocnień"}; niewydane ${allocation.remaining}. OP bez zmian.</p>${armed146?triggerControls146(actor):damageButton+conditionButtons+barrierButton+healingButton+desperateButton}</div>`,flags:{"gahla-resurrected":{spellCast:{healing,healingTarget:healingTarget?.uuid,barrierTarget:barrierTarget?.uuid,success:Boolean(result.success),system:castSystem,state:builderData,qualityPoints,target:target?.uuid,attacker:actor.uuid}}}});
+      const spellMessage=await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor}),content:`<div class="gahla-chat"><h3>${foundry.utils.escapeHTML(this.name)} — parametry rzucania</h3><div>Complexity po budżecie: <b>${live?.complexityCost??this.system.complexityCost??"—"}</b> · Ryzyka: <b>−${live?.riskReduction??this.system.riskReduction??0}</b> · Skupienie: <b>${live?.focusReduction??this.system.focusReduction??0} poziomów (+3 OP/poziom)</b> · Koszt rzucenia: <b>${cost}</b> · bazowe OP: <b>${baseDelay}</b> · minimum: <b>${minDelay}</b>${asReaction?" · <b>REAKCJA 4</b>":""}</div><div>Bonus Źródła Mocy: +${sourceBonus}; punkty bonusowe Źródła: +${(live?.sourcePoints??Number(actor.powerSource?.system?.sourceBonusPoints||0))}</div>${reactionInfo}<p>Jakość: ${qualityPoints} pkt; ${allocation.spent.join(", ")||"bez wzmocnień"}; niewydane ${allocation.remaining}. OP bez zmian.</p>${armed146?triggerControls146(actor):damageButton+conditionButtons+barrierButton+healingButton+desperateButton}</div>`,flags:{"gahla-resurrected":{spellCast:{healing,healingTarget:healingTarget?.uuid,barrierTarget:barrierTarget?.uuid,success:Boolean(result.success),effectRules,system:castSystem,state:builderData,qualityPoints,target:target?.uuid,attacker:actor.uuid}}}});
       if(result?.criticalFailure){
         const tableKey=isMiracle?"divine":"magic";
         const table=(await import("./content.mjs")).FAILURE_TABLES[tableKey]||[];

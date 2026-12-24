@@ -69,12 +69,15 @@
 
     <section class="gahla-panel gahla-creator-step-panel">
       <h2><span class="gahla-step">2</span> Rzuty i wynik bazowy</h2>
+      {{#if onlyMethod}}
+      <input type="hidden" name="statMode" value="{{#each statMethods}}{{key}}{{/each}}">
+      <p><b>Sposób ustalony przez MG:</b> {{onlyMethod}}</p>
+      {{else}}
       <label>Metoda ustalania cech startowych
-        <select name="statMode">
-          <option value="random" {{#unless isPointBuy}}selected{{/unless}}>Losowanie (1k3 ŻYW, 1k10 na cechę — domyślne)</option>
-          <option value="pointbuy" {{#if isPointBuy}}selected{{/if}}>Rozdział punktów (+{{pointBuyZyw}} ŻYW, {{pointBuyPool}} pkt, maks. {{pointBuyMax}}/cechę)</option>
-        </select>
+        <select name="statMode">{{#each statMethods}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
       </label>
+      {{#if gmMethod}}<p class="gahla-note">Gracze używają sposobu: {{gmMethod}}. Zmienisz go w ustawieniach świata.</p>{{/if}}
+      {{/if}}
       {{#if isPointBuy}}
       <div class="gahla-creator-roll-tools">
         <button type="button" data-action="pointbuyEven">Rozłóż równo (40 pkt)</button>
@@ -91,12 +94,17 @@
         <label><span>WIA</span><input type="number" name="roll_wia" min="0" max="{{pointBuyMax}}" value="{{state.rolls.wia}}"></label>
       </div>
       <p class="gahla-note">Wariant opcjonalny: stałe +{{pointBuyZyw}} ŻYW oraz {{pointBuyPool}} punktów do rozdzielenia między 7 cech (maksymalnie {{pointBuyMax}} w jedną cechę). SZ nie jest rozdzielana.</p>
-      {{else}}
+      {{else if isAssign}}
       <div class="gahla-creator-roll-tools">
-        <button type="button" data-action="randomize">Rzuć wszystkie dodatkowe kości</button>
-        <label class="gahla-check-line"><span>Tryb ręczny / korekta rzutów</span><input type="checkbox" name="manualRolls" {{#if state.manualRolls}}checked{{/if}}></label>
+        <button type="button" data-action="randomize">Rzuć nową pulę</button>
+        {{#each pool}}<span class="gahla-count-badge{{#if used}} used{{/if}}">{{value}}</span>{{/each}}
       </div>
-      {{#if state.manualRolls}}
+      <div class="gahla-roll-grid editable">
+        <div><span>ŻYW</span><b>{{state.rolls.zyw}}</b></div>
+        {{#each assignRows}}<label><span>{{label}}</span><select name="assign_{{key}}"><option value="">—</option>{{#each options}}<option value="{{index}}" {{#if selected}}selected{{/if}}>{{text}}</option>{{/each}}</select></label>{{/each}}
+      </div>
+      <p class="gahla-note">Każdy wynik trafia do jednej cechy. Wybranie zajętego wyniku zamienia cechy miejscami. Wyniki, których nie użyjesz, przepadają. ŻYW ma osobny rzut 1k3.</p>
+      {{else if isManual}}
       <div class="gahla-roll-grid editable">
         <label><span>ŻYW</span><input type="number" name="roll_zyw" min="0" max="99" value="{{state.rolls.zyw}}"></label>
         <label><span>SF</span><input type="number" name="roll_sf" min="0" max="99" value="{{state.rolls.sf}}"></label>
@@ -107,13 +115,13 @@
         <label><span>OG</span><input type="number" name="roll_og" min="0" max="99" value="{{state.rolls.og}}"></label>
         <label><span>WIA</span><input type="number" name="roll_wia" min="0" max="99" value="{{state.rolls.wia}}"></label>
       </div>
-      <p class="gahla-note">Tryb ręczny służy do wpisania własnych wyników lub korekty uzgodnionej z MG. Wartości są zapisywane jako składnik „rzut”.</p>
+      <p class="gahla-note">Wpisz wartości ustalone z MG, na przykład wyniki kości rzuconych przy stole. MG zobaczy, że wpisano je ręcznie.</p>
       {{else}}
+      <div class="gahla-creator-roll-tools"><button type="button" data-action="randomize">Rzuć wszystkie dodatkowe kości</button></div>
       <div class="gahla-roll-grid">
         {{#each state.rolls}}<div><span>{{@key}}</span><b>{{this}}</b></div>{{/each}}
       </div>
       <p class="gahla-note">1k3 dla ŻYW; 1k10 dla SF/ZR/PER/ER/UM/OG/WIA. SZ nie jest rzucana.</p>
-      {{/if}}
       {{/if}}
       <h3>Wynik po rasie + Ścieżce + rzucie</h3>
       <div class="gahla-preview">
@@ -169,7 +177,6 @@
       <label>Broń / tarcza #2
         <select name="weapon2">{{#each startingWeapons}}<option value="{{name}}" {{#if (eq ../state.weapon2 name)}}selected{{/if}}>{{name}}{{#if system.damage}} — {{system.damage}}{{/if}}{{#if system.traits.length}} · {{join system.traits ", "}}{{/if}}</option>{{/each}}</select>
       </label>
-      {{#if twoHandedStart}}<p class="gahla-note"><b>{{twoHandedStart}}</b> zajmuje obie ręce. Postać zacznie tylko z tą bronią.</p>{{/if}}
       <label>Zbroja
         <select name="armor">{{#each armors}}<option value="{{name}}" {{#if (eq ../state.armor name)}}selected{{/if}}>{{name}}</option>{{/each}}</select>
       </label>

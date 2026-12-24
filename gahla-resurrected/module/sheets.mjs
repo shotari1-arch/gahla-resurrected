@@ -29,7 +29,7 @@ import {talentPresentation,canCreateMagic} from "./talent-presentation.mjs";
 import {injuriesOf,injuryAction,movementFactor} from './injury-runtime.mjs';
 import {chooseShield,reloadWeapon,rollRunecraft,setBodyRune} from './canon-actions.mjs';
 import {shieldCovers} from './armor-rules.mjs';
-import { ledgerView, awardSessionXP, undoPurchase } from './development-ledger.mjs';
+import { ledgerView, awardSessionXP,SESSION_XP, undoPurchase } from './development-ledger.mjs';
 import { handleSpellCondition } from './spell-quality.mjs';
 import { auraAccess, effectiveThresholds, DAMAGE_TYPES, spellDamageType } from './canonical-rules.mjs';
 import { togglePreparationPlan, configureSource, equipItem } from './canonical-runtime.mjs';
@@ -45,6 +45,8 @@ import { maneuverOverlayFromSystem } from "./maneuver-rules.mjs";
 import { armorMaterialBonus } from "./armor-rules.mjs";
 import { normalizeItemSubmitData, spellStoredDelay } from "./item-data.mjs";
 import { captureApplicationScroll, restoreApplicationScroll } from "./ui-state.mjs";
+import { effectRuleOf } from "./effect-rule.mjs";
+import { spellConditions, spellConditionDefinition } from "./spell-quality.mjs";
 import { WOUND_PROFILE_OPTIONS } from "./lingering-wounds.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
@@ -97,6 +99,11 @@ export async function promptAttackBonusAllocation(maxPoints){
   }
 }
 
+function spellEffectList(item){
+  let state={};try{state=JSON.parse(item.system.builderState||"{}");}catch{}
+  const set=spellConditions(state);
+  return [...new Set([...set.keys,...set.choices])].map(key=>({key,label:spellConditionDefinition(key).label,auto:effectRuleOf(item,key)==="auto"}));
+}
 function shortText(value,max=900){
   const text=String(value||"").trim()||"Brak opisu.";
   return text.length>max?`${text.slice(0,max-1)}…`:text;
@@ -442,7 +449,7 @@ export class GahlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2){
     let groupFate=0;
     try{groupFate=Number(game.settings.get("gahla-resurrected","groupFatePool")||0);}catch(e){console.warn("[Gahla] Nie można odczytać groupFatePool.",e);}
     return {
-      ...context,hasCharacterChoices140:artView(actor).has||monkView(actor).has,runeItems140,status147:statusView147(actor),effects139:effectsView139(actor),art:artView(actor),levelProgress:levelView(actor),monk:monkView(actor),canCreateMagic:canCreateMagic(actor),hasActiveTalents:talents.some(t=>t.active),creatureOfDarkness:Boolean(actor.flags?.["gahla-resurrected"]?.creatureOfDarkness),movementFactor:movementFactor(actor),dead:Boolean(actor.flags?.["gahla-resurrected"]?.dead),injuries:injuriesOf(actor).map(i=>({...i,locationLabel:ARMOR_LOCATIONS.find(l=>l.key===i.location)?.label??i.location})),developmentLedger:ledgerView(actor),auraAccess:auraAccess(actor),isGM:game.user.isGM,document:actor,actor,system,stats,talents,talentGroups,conditions,classFeatures:system.classFeatures||[],groupFate,
+      ...context,hasCharacterChoices140:artView(actor).has||monkView(actor).has,runeItems140,status147:statusView147(actor),effects139:effectsView139(actor),art:artView(actor),levelProgress:levelView(actor),sessionXP:SESSION_XP,monk:monkView(actor),canCreateMagic:canCreateMagic(actor),hasActiveTalents:talents.some(t=>t.active),creatureOfDarkness:Boolean(actor.flags?.["gahla-resurrected"]?.creatureOfDarkness),movementFactor:movementFactor(actor),dead:Boolean(actor.flags?.["gahla-resurrected"]?.dead),injuries:injuriesOf(actor).map(i=>({...i,locationLabel:ARMOR_LOCATIONS.find(l=>l.key===i.location)?.label??i.location})),developmentLedger:ledgerView(actor),auraAccess:auraAccess(actor),isGM:game.user.isGM,document:actor,actor,system,stats,talents,talentGroups,conditions,classFeatures:system.classFeatures||[],groupFate,
              walletSummary:walletValue(system.wallet),archetypeLabel:ARCHETYPES[system.archetype]?.label||system.archetype||"Postać",speciesLabel:RACES[system.species]?.label||system.species||"—",editable:this.isEditable,creatorLabel:"Kreator postaci",creationComplete,isNPC,isMinion,usesHP,npcTypeLabel,
       secondaryArchetypeView,secondaryArchetypeOptions,deityOptions:DEITIES,
       preparationPlanNames:(actor.flags?.["gahla-resurrected"]?.preparationPlan??actor.items.filter(i=>i.system.prepared).map(i=>i.id)).map(id=>actor.items.get(id)?.name).filter(Boolean).join(", "),weapons,armors,powerSources,otherEquipment,maneuvers,spells,preparedManeuvers,preparedSpells,preparedMiracles,armorLocations,woundBands,hands136:handsView136(actor),
@@ -554,7 +561,7 @@ export class GahlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2){
   static async #reload(_e,t){try{await reloadWeapon(this.actor,this.actor.items.get(t.dataset.itemId));}catch(e){ui.notifications.warn(e.message);}}
   static async #runecraft(){try{await rollRunecraft(this.actor);}catch(e){ui.notifications.warn(e.message);}}
   static async #bodyRune(_e,t){try{await setBodyRune(this.actor,this.actor.items.get(t.dataset.itemId));}catch(e){ui.notifications.warn(e.message);}}
-  static async #awardSessionXP(){try{const root=this.element;this._xpDraft={label:"",amount:"50"};await awardSessionXP(this.actor,root.querySelector('[data-session-name]').value,root.querySelector('[data-session-xp]').value);}catch(e){ui.notifications.warn(e.message);}}
+  static async #awardSessionXP(){try{const root=this.element;this._xpDraft={label:"",amount:String(SESSION_XP)};await awardSessionXP(this.actor,root.querySelector('[data-session-name]').value,root.querySelector('[data-session-xp]').value);}catch(e){ui.notifications.warn(e.message);}}
   static async #undoPurchase(_e,t){try{if(await DialogV2.confirm({window:{resizable:true,title:'Cofnij zakup'},content:'<p>Cofnąć ostatni zakup i zwrócić jego EXP?</p>'}))await undoPurchase(this.actor,t.dataset.id);}catch(e){ui.notifications.warn(e.message);}}
   static async #levelUp(){await this.actor.applyLevelProgression(Number(this.actor.system.level||1));}
   static async #addExperience(){const arr=[...(this.actor.system.experiences||[]),""];await this.actor.update({"system.experiences":arr});}
@@ -656,7 +663,7 @@ export class GahlaItemSheet extends HandlebarsApplicationMixin(ItemSheetV2){
     const canPrepare=embedded&&["spell","maneuver"].includes(type);
     const canUse=embedded&&["weapon","spell","maneuver"].includes(type);
     return {...context,fourHands:fourHands133(this.item),magic120:this.item.flags?.["gahla-resurrected"]?.magic120,craftItem:this.item.name==="Rzemieślnik (wybrany fach)",craftView:craftProfile120(this.item),weaponProfiles:Object.entries({...WEAPON_PROFILES,...Object.fromEntries(Object.entries(RANGED120).map(([k,v])=>[k,v.name]))}).map(([id,label])=>({id,label})),isGM:game.user.isGM,monkItem:this.item.name==="Szkolenie Mnicha",monkWeaponLabel:WEAPON_PROFILES[system.monkWeaponType]??"Nie wybrano",item:this.item,system,type,typeLabel,isEditable:this.isEditable,embedded,canEquip,canPrepare,canUse,
-      spellAspects,maneuverAspects,runes,metals:METALS,locations,maneuverView,woundProfiles:WOUND_PROFILE_OPTIONS,
+      spellAspects,maneuverAspects,runes,metals:METALS,locations,maneuverView,woundProfiles:WOUND_PROFILE_OPTIONS,effectRules:type==="spell"?spellEffectList(this.item):[],
       runesText:(system.runes||[]).join(", "),traitsText:(system.traits||[]).join(", ")};
   }
   async _onRender(context,options){
@@ -812,7 +819,7 @@ async function handleGahlaChatAction(button,action){
       await ChatMessage.create({
         speaker:ChatMessage.getSpeaker({actor}),
         content:`<div class="gahla-chat"><h3>${foundry.utils.escapeHTML(spell.name)} — Desperacka Inkantacja (½ mocy)</h3><p>Wydano <b>1 Punkt Losu</b>. Efekt wchodzi z połową mocy (bez punktów jakości).</p>${nonNumericNote}${dmgBtn}${healBtn}${barrierBtn}</div>`,
-        flags:{"gahla-resurrected":{spellCast:{healing:halfHealing,healingTarget:origCast.healingTarget??target?.uuid,barrierTarget:origCast.barrierTarget??target?.uuid,success:true,desperate:true,system:origSys,state:halfState,qualityPoints:0,target:target?.uuid,attacker:actor.uuid}}}
+        flags:{"gahla-resurrected":{spellCast:{healing:halfHealing,healingTarget:origCast.healingTarget??target?.uuid,barrierTarget:origCast.barrierTarget??target?.uuid,success:true,desperate:true,effectRules:origCast.effectRules??{},system:origSys,state:halfState,qualityPoints:0,target:target?.uuid,attacker:actor.uuid}}}
       });
       return;
     }

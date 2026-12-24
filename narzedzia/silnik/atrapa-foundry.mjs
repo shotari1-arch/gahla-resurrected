@@ -149,9 +149,12 @@ class Dokument{
     for(const dane of lista){
       const zrodlo=dane instanceof Dokument?dane.toObject():kopia(dane);
       if(!(opcje.keepId&&zrodlo._id))delete zrodlo._id;
-      const doc=new K(zrodlo,{parent});
+      const zbior=parent?parent[KOLEKCJA_WL[n]]:KOLEKCJA_SW[n]?.();
+      let doc=new K(zrodlo,{parent});
+      // Licznik identyfikatorów cofa się między walkami, więc nowy dokument nie może zająć miejsca istniejącego.
+      while(!zrodlo._id&&zbior?.has(doc.id))doc=new K(zrodlo,{parent});
       if(Hooks.call('preCreate'+n,doc,zrodlo,opcje,G.game.user?.id)===false)continue;
-      (parent?parent[KOLEKCJA_WL[n]]:KOLEKCJA_SW[n]?.())?.set(doc.id,doc);
+      zbior?.set(doc.id,doc);
       poUuid.set(doc.uuid,doc);parent?._zabrudz?.();wynik.push(doc);
       for(const[pole,Kl]of[['items','Item'],['effects','ActiveEffect']])if(doc[pole] instanceof Kolekcja&&Array.isArray(zrodlo[pole])){delete doc._source[pole];await G[Kl].createDocuments(zrodlo[pole],{parent:doc,keepId:true});}
       Hooks.callAll('create'+n,doc,opcje,G.game.user?.id);odswiez(doc);

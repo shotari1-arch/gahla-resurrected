@@ -40,7 +40,7 @@ export async function wykonaj(z){
     const w=await seria(z,i=>[[b.m],pary[i%4]]);return{...w,opis:b.opis};
   }
   if(z.typ==='druzyna'){ // drużyna przeciw starciu z generatora
-    const d=[];for(const k of z.druzyna)d.push((await bohater({klasa:k,poziom:z.poziom})).m);
+    const d=[];for(const k of z.druzyna)d.push((await bohater({klasa:k,poziom:z.poziom,...z.rozwoj})).m);
     const g=[];for(const[a,k,ile]of z.wrogowie){const w=await wrog(a,k,z.poziom,z.druzyna.length);for(let i=0;i<ile;i++)g.push(w);}
     return{...await seria(z,()=>[d,g]),stosunek:await stosunek(z)};
   }
@@ -55,9 +55,13 @@ async function stosunek(z){
 
 // ───────────── listy zadań ─────────────
 const KL=Object.keys(B.KLASY),POZ=[1,3,5,8,11];
+export const SESJE=[1,2,3];
 export const BADANIA={
   klasy:n=>[...KL.flatMap(klasa=>POZ.map(poziom=>({id:`${klasa}|${poziom}|zwykle`,typ:'bohater',kto:{klasa,poziom},walk:n??100}))),
     ...KL.flatMap(klasa=>[5,11].map(poziom=>({id:`${klasa}|${poziom}|bez reakcji wrogów`,typ:'bohater',kto:{klasa,poziom},walk:n??100,taktyka:{reakcjeWrogow:'nigdy'}})))],
+  // Ile zmienia liczba sesji między poziomami i to, czy gracz odkłada EXP na drogie rangi.
+  rozwoj:n=>[...KL.filter(k=>k!=='pazury').flatMap(klasa=>[5,8,11].flatMap(poziom=>SESJE.flatMap(sesje=>[false,true].map(odRazu=>({id:[klasa,poziom,sesje,odRazu?'od razu':'odkłada'].join('|'),typ:'bohater',kto:{klasa,poziom,sesje,odRazu},walk:n??60}))))),
+    ...ARCHETYPY.flatMap(a=>SESJE.map(sesje=>({id:['boss',a,sesje].join('|'),typ:'druzyna',druzyna:DRUZYNA,poziom:11,rozwoj:{sesje},wrogowie:[[a,'boss',1]],walk:n??32})))],
   // Ilu żołnierzy naraz pokonuje jeden bohater: rozróżnia klasy także tam, gdzie z dwoma wygrywa każda.
   sila:n=>KL.flatMap(klasa=>[1,5,11].flatMap(poziom=>[1,2,3,4,6].map(ile=>({id:[klasa,poziom,ile].join('|'),typ:'bohater',kto:{klasa,poziom},ile,walk:n??32})))),
   sciezki:n=>P.LIFE_PATHS.filter(p=>!p.special&&P.RACES[p.species]).map(p=>({id:[p.species,p.archetype,p.lifePath].join('|'),typ:'bohater',kto:{klasa:p.archetype,poziom:3,baza:sciezka(p)},walk:n??80}))

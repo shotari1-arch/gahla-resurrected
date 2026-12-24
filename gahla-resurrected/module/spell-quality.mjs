@@ -68,7 +68,8 @@ export async function handleSpellCondition(button){
  const eligible=natural&&resist==='physical'&&game.combat?.started&&(cast.mode==='weapon'||parseDiceFormula(cast.system?.damage).count>0)&&resourceState(target,natural)?.remaining>0;
  const disadvantage=controlDisadvantage(target,cast,key,resist);
  let roll,result;
- if(eligible&&await DialogV2.confirm?.({window:{resizable:true,title:'Naturalna Obrona T4'},content:'<p>Użyć raz na rundę Ułatwienia do tego testu Odporności Fizycznej przeciw stanowi po otrzymanym trafieniu?</p>'})){
+ if(cast.effectRules?.[key]==='auto')result={success:false};
+ else if(eligible&&await DialogV2.confirm?.({window:{resizable:true,title:'Naturalna Obrona T4'},content:'<p>Użyć raz na rundę Ułatwienia do tego testu Odporności Fizycznej przeciw stanowi po otrzymanym trafieniu?</p>'})){
   result=await activateTalent(target,natural.id,{disadvantage});if(!result)return false;roll={final:result.roll};
  }else{roll=rollD100({disadvantage});result=key==='hasted'?{success:false}:evaluateTest(roll.final,threshold);}
  await target.setFlag(NS,'spellEffects',{...target.flags?.[NS]?.spellEffects,[id]:true});
@@ -91,6 +92,6 @@ export async function handleSpellCondition(button){
    if(key==='shocked'&&(target.system.combat.longDebt||target.system.combat.longReady))await target.trackerCancelLong();
   }
  }
- await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor:target}),content:'<p>'+def.label+': odporność '+roll.final+'/'+threshold+(disadvantage?' (Utrudnienie)':'')+' — '+(result.success?'uniknięto stanu':'efekt rozstrzygnięty')+'. Obrażenia są rozliczane osobno.</p>'});return true;
+ await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor:target}),content:'<p>'+def.label+': '+(roll?'odporność '+roll.final+'/'+threshold+(disadvantage?' (Utrudnienie)':''):'bez testu odporności')+' — '+(result.success?'uniknięto stanu':'efekt rozstrzygnięty')+'. Obrażenia są rozliczane osobno.</p>'});return true;
  });
 }

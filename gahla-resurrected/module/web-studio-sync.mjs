@@ -4,7 +4,8 @@ import { spellItemSystem, maneuverItemSystem } from "./ability-builder.mjs";
 import { saveAuraManeuver119 } from "./talent-aura119.mjs";
 import { bindManeuverWeapon } from "./ability-import-core.mjs";
 import { preparationErrors } from "./canonical-rules.mjs";
-import { growthOffer, talentErrors } from "./automation-rules.mjs";
+import { STAT_METHODS, allowedStatMethods, gmStatMethod, statMethodOf } from "./starting-stats.mjs";
+import { growthOffer, talentErrors, teacherRequirement } from "./automation-rules.mjs";
 import { buyGrowth, purchaseTalent, requireGM } from "./automation-runtime.mjs";
 import { ALL_TALENTS, WEAPONS, ARMORS, SHIELDS } from "./content.mjs";
 import { rankCost } from "./talent-ranks.mjs";
@@ -257,7 +258,8 @@ export function validateStudioSubmission(sub, actorsLookup = game.actors) {
     } else {
       const d = payload.draft;
       details.push(`Rasa: ${d.species} · Archetyp: ${d.archetype} · Ścieżka: ${d.lifePath}`);
-      details.push(`Tryb statystyk: ${d.statMode === "pointbuy" ? "Punktowy (+2 ŻYW, 40 pkt)" : "Losowy"}`);
+      details.push(`Cechy startowe: ${STAT_METHODS[statMethodOf(d)]}`);
+      if (!allowedStatMethods({ isGM: false }).includes(statMethodOf(d))) warnings.push(`Dla graczy obowiązuje inny sposób ustalania cech: ${STAT_METHODS[gmStatMethod()]}.`);
       details.push(`Przedmioty startowe: ${built.startItems.length}`);
     }
     return { ok: errors.length === 0, errors, warnings, details, built: errors.length ? null : buildCreation(payload.draft || {}) };
@@ -394,8 +396,10 @@ export function validateStudioSubmission(sub, actorsLookup = game.actors) {
       const def = ALL_TALENTS.find((t) => t.name === req.name);
       if (!def) { errors.push(`Nieznany talent: ${req.name}`); continue; }
       const teacher = Boolean(req.teacher);
-      const tErrs = talentErrors(actor, def, Number(req.rank), { purchase: true, teacher });
+      const tErrs = talentErrors(actor, def, Number(req.rank), { purchase: true, teacher, requirementMet: true });
       if (tErrs.length) errors.push(`${def.name}: ${tErrs.join("; ")}`);
+      const lesson = Number(req.rank) === 1 ? teacherRequirement(def, actor) : null;
+      if (lesson?.other && !teacher) warnings.push(`${def.name} wymaga: ${lesson.text}. Zatwierdzenie potwierdza ten warunek.`);
       const cost = rankCost(def, Number(req.rank), teacher);
       totalCost += cost;
       details.push(`Talent: ${def.name} R${req.rank}${teacher ? " (nauczyciel ×0,5)" : ""} — ${cost} EXP`);
@@ -532,7 +536,7 @@ export async function applyStudioSubmission(sub) {
     if (toCreate.length) await actor.createEmbeddedDocuments("Item", toCreate);
   } else if (sub.category === "xp") {
     if (v.growthStats.length > 0) await buyGrowth(actor, v.growthStats);
-    for (const t of v.talents) await purchaseTalent(actor, t.name, Number(t.rank), Boolean(t.teacher));
+    for (const t of v.talents) await purchaseTalent(actor, t.name, Number(t.rank), Boolean(t.teacher), { requirementMet: true });
   }
 
   await pushActorSnapshot(actor).catch(() => {});

@@ -29,7 +29,7 @@ export async function fireTrigger146(actor){
     const conditions=spellConditions(cast.state);
     const buttons=[];
     if(target&&cast.system.damage)buttons.push(`<button type="button" data-action="gahla-spell-damage" data-attacker="${esc(actor.uuid)}" data-target="${esc(target.uuid)}" data-spell="${esc(t.itemUuid)}" data-bonus="${!!t.result.bonus}" data-critical="${!!t.result.criticalSuccess}" data-roll="${Number(t.result.roll||100)}" data-statchar="${Number(t.statDamage||0)}">Rzuć obrażenia na cel</button>`);
-    if(target)for(const key of [...conditions.keys,...conditions.choices])buttons.push(`<button type="button" data-action="gahla-spell-condition" data-target="${esc(target.uuid)}" data-condition="${esc(key)}">${esc(spellConditionDefinition(key).label)} — rozstrzygnij</button>`);
+    if(target)for(const key of [...conditions.keys,...conditions.choices])buttons.push(`<button type="button" data-action="gahla-spell-condition" data-target="${esc(target.uuid)}" data-condition="${esc(key)}">${esc(spellConditionDefinition(key).label)} ${cast.effectRules?.[key]==='auto'?'— bez testu':'— test odporności'}</button>`);
     if(recipient&&cast.state.barrier>0)buttons.push('<button type="button" data-action="gahla-spell-barrier">Nałóż Barierę</button>');
     if(recipient&&t.directHealing&&cast.healing?.base>0)buttons.push('<button type="button" data-action="gahla-spell-heal">Lecz Rany</button>');
     if(!target&&!cast.state.selfTarget)throw Error('Zaznacz cel do uruchomienia Triggera.');

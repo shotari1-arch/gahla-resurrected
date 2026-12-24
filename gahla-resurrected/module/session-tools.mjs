@@ -7,8 +7,9 @@ import { FAILURE_TABLES } from "./content.mjs";
 import { resolveLingeringWound, WOUND_PROFILE_OPTIONS } from "./lingering-wounds.mjs";
 import { NS, itemsOf, resourceState, activeRule, conditionLevel } from "./effects-engine.mjs";
 import { growthOffer, auditBuild, aggregateLog, talentErrors } from "./automation-rules.mjs";
-import { requireOwner, requireGM, serial, activateTalent, buyGrowth, purchaseTalent, resetResources, automation } from "./automation-runtime.mjs";
+import { requireOwner, requireCharacter, requireGM, serial, activateTalent, buyGrowth, purchaseTalent, resetResources, automation } from "./automation-runtime.mjs";
 import { ALL_TALENTS, CONDITIONS, randomUniform } from "./rules.mjs";
+import { advanceParty, SESSION_XP } from "./development-ledger.mjs";
 const {ApplicationV2,HandlebarsApplicationMixin}=foundry.applications.api;
 const esc=s=>foundry.utils.escapeHTML(String(s??""));
 export async function deployEncounter(entries,partyIds=[],{name="Starcie Gahla",start=false}={}){
@@ -62,7 +63,8 @@ export async function executeTool(action,actorUuid="",itemId=""){
   if(action==="tracker")return game.gahla.openTracker();
   if(action==="library")return game.gahla.openSetup();
   if(!TOOL_LABELS[action])throw Error("Nieznane narzędzie.");
-  if(!["session","boss"].includes(action))requireOwner(actor);
+  if(action==="development")requireCharacter(actor);
+  else if(!["session","boss"].includes(action))requireOwner(actor);
   return new GahlaSessionPanel({mode:action,actor}).render({force:true});
 }
 export async function promptTalent(actor,itemId){
@@ -75,7 +77,7 @@ export async function promptTalent(actor,itemId){
   return activateTalent(actor,itemId,{mode:fd.mode,condition:fd.condition,index:Number(fd.index??0),targetUuid:fd.targetUuid??""});
 }
 export class GahlaSessionPanel extends HandlebarsApplicationMixin(ApplicationV2){
-  static DEFAULT_OPTIONS={classes:["gahla","gahla-tool120","gahla-session-panel"],tag:"div",position:{width:900,height:780},window:{resizable:true,title:"Gahla — centrum gry"},actions:{fateXP:GahlaSessionPanel.#fateXP,tool:GahlaSessionPanel.#tool,use:GahlaSessionPanel.#use,growth:GahlaSessionPanel.#growth,talent:GahlaSessionPanel.#talent,reset:GahlaSessionPanel.#reset,fate:GahlaSessionPanel.#fate,deploy:GahlaSessionPanel.#deploy,removeTemplate:GahlaSessionPanel.#removeTemplate,condition:GahlaSessionPanel.#condition,configure:GahlaSessionPanel.#configure,conditionDetails:GahlaSessionPanel.#conditionDetails,report:GahlaSessionPanel.#report}};
+  static DEFAULT_OPTIONS={classes:["gahla","gahla-tool120","gahla-session-panel"],tag:"div",position:{width:900,height:780},window:{resizable:true,title:"Gahla — centrum gry"},actions:{advance:GahlaSessionPanel.#advance,fateXP:GahlaSessionPanel.#fateXP,tool:GahlaSessionPanel.#tool,use:GahlaSessionPanel.#use,growth:GahlaSessionPanel.#growth,talent:GahlaSessionPanel.#talent,reset:GahlaSessionPanel.#reset,fate:GahlaSessionPanel.#fate,deploy:GahlaSessionPanel.#deploy,removeTemplate:GahlaSessionPanel.#removeTemplate,condition:GahlaSessionPanel.#condition,configure:GahlaSessionPanel.#configure,conditionDetails:GahlaSessionPanel.#conditionDetails,report:GahlaSessionPanel.#report}};
   static PARTS={main:{template:`systems/${NS}/templates/apps/session-panel.hbs`,scrollable:[""]}};
   constructor({mode="session",actor=null,...options}={}){super(options);this.mode=mode;this.actor=actor;}
   async _prepareContext(){captureApplicationScroll(this);
@@ -118,6 +120,17 @@ export class GahlaSessionPanel extends HandlebarsApplicationMixin(ApplicationV2)
       });
       if(confirmed)await this.render({force:true});
     }finally{this._uiResetBusy=false;}
+  }
+  static async #advance(){
+    await guarded(async()=>{
+      requireGM();const party=Array.from(game.actors??[]).filter(a=>a.type==="character");
+      if(!party.length)throw Error("W świecie nie ma jeszcze postaci graczy.");
+      const fd=await DialogV2.input({window:{resizable:true,title:"Rozwój drużyny"},content:`<label>Sesja albo kamień milowy <input name="label" type="text" required placeholder="np. Upadek Czarnej Wieży"></label><label>EXP dla każdej postaci <input name="xp" type="number" min="0" step="1" value="${SESSION_XP}"></label><label><input type="checkbox" name="level" value="1"> Awans na kolejny poziom za kamień milowy</label><fieldset><legend>Postacie</legend>${party.map(a=>`<label><input type="checkbox" name="actor_${a.id}" value="1" ${a.hasPlayerOwner?"checked":""}> ${esc(a.name)}, poziom ${Number(a.system.level)}</label>`).join("")}</fieldset>`,ok:{label:"Przyznaj"}});
+      if(!fd)return;
+      const done=await advanceParty(party.filter(a=>fd["actor_"+a.id]),{label:fd.label,xp:fd.xp,level:Boolean(fd.level)});
+      ui.notifications.info(`Gahla: EXP dostało ${done.xp} postaci, awans ${done.level}.${done.max.length?` Najwyższy poziom mają już: ${done.max.join(", ")}.`:""}`);
+    });
+    await this.render({force:true});
   }
   static async #fateXP(){await awardOptionalFateXP();await this.render({force:true});}
   static async #fate(e,t){await guarded(async()=>{requireGM();await serial("group-fate",()=>game.settings.set(NS,"groupFatePool",Math.max(0,Number(game.settings.get(NS,"groupFatePool"))+Number(t.dataset.delta))));});await this.render({force:true});}

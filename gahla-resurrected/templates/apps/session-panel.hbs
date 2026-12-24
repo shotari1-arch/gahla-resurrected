@@ -3,7 +3,7 @@
   <nav class="gahla-center-nav">{{#each tools}}<button type="button" data-action="tool" data-tool="{{key}}">{{label}}</button>{{/each}}</nav>
   <p class="gahla-note">Przeciągnij narzędzie lub aktywny talent na hotbar.</p>
   {{#if development}}
-    <h3>Rozwój — {{xp}} EXP</h3><p>Pakiet za {{offer.cost}} EXP: wybierz {{offer.count}} różne cechy. Limit każdej cechy: {{offer.limit}}.</p>
+    <h3>Rozwój — {{xp}} EXP</h3><p>Pakiet za {{offer.cost}} EXP: wybierz {{offer.count}} różne cechy. Limit każdej cechy: {{offer.limit}}. EXP nie przepada, więc możesz zbierać na droższy talent.</p>
     {{#if offer.versatile}}<p>Wszechstronny dostępny: zakup wykorzysta premię na obecnym poziomie.</p>{{/if}}
     {{#each offer.choices}}<label><input type="checkbox" name="growth" value="{{key}}">{{label}} +{{growth}} (kupiono {{count}})</label>{{/each}}
     <button type="button" data-action="growth">Wydaj 50 EXP</button>
@@ -18,6 +18,7 @@
     <details><summary>Zdolności rozstrzygane ręcznie</summary>{{#each manual}}<p><b>{{name}}</b> — {{description}}</p>{{/each}}</details></article>
   {{/each}}{{/if}}
   {{#if session}}
+    <h3>Rozwój drużyny</h3><p>EXP wydaje się między sesjami. Poziom przyznajesz osobno, za kamień milowy.</p><button type="button" data-action="advance">Przyznaj EXP albo poziom</button>
     <h3>Sesja</h3>{{#if fateXPOptional}}<button type="button" data-action="fateXP">Opcjonalne EXP za Punkt Losu — zatwierdź nagrodę</button>{{/if}}<p>Grupowe Punkty Losu: <b>{{groupFate}}</b> <button type="button" data-action="fate" data-delta="-1">−1</button><button type="button" data-action="fate" data-delta="1">+1</button></p>
     <button type="button" data-action="reset" data-scope="session">Nowa sesja — odnów zasoby sesyjne</button><button type="button" data-action="reset" data-scope="scene">Zakończ bieżącą scenę — wygaś jej pule</button>
     {{#if combat}}<h3>{{combat.name}} · Runda {{combat.round}}</h3><button type="button" data-action="report">Raport aktywnego starcia</button>{{else}}<p>Brak aktywnego starcia.</p>{{/if}}

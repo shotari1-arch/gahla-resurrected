@@ -126,6 +126,7 @@
       <label>Cel <input name="system.target" value="{{system.target}}"></label>
       <label>Zasięg <input name="system.range" value="{{system.range}}"></label>
       <label>Długość <input name="system.duration" value="{{system.duration}}"></label>
+      {{#each effectRules}}{{#if ../isGM}}<label>Efekt: {{label}} <select name="flags.gahla-resurrected.effectRules.{{key}}"><option value="test">Po nieudanym teście</option><option value="auto" {{#if auto}}selected{{/if}}>Od razu, bez testu</option></select></label>{{else}}<p class="gahla-note">{{label}}: {{#if auto}}od razu, bez testu{{else}}po nieudanym teście odporności celu{{/if}}.</p>{{/if}}{{/each}}
       <button type="button" data-action="recalculate">Przelicz konstrukcję</button>
     </div>
     <div class="gahla-panel"><h2>Aspekty zapisane w Itemie</h2>

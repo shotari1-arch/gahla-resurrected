@@ -270,7 +270,7 @@
 .gahla-roll-grid,.gahla-preview{display:grid;grid-template-columns:repeat(auto-fit,minmax(54px,1fr));gap:5px}
 :is(.gahla-roll-grid>div,.gahla-preview>span,.gahla-preview-stats>span,.gahla-preview-attributes>span,.gahla-balance-grid>div,.gahla-dialog-kpis>span){display:grid;justify-items:center;gap:1px;padding:6px 4px 8px;border-radius:0 16px 0 16px;background:var(--dol);color:var(--slaby);font-size:15px;text-align:center}
 .gahla .window-content :is(.gahla-roll-grid b,.gahla-preview b,.gahla-preview-stats b,.gahla-preview-attributes b,.gahla-balance-grid b){font:var(--liczba);font-size:24px;color:var(--kosc)}
-.gahla-roll-grid>div span{text-transform:uppercase}.gahla-roll-grid label{justify-items:center;text-align:center}.gahla .window-content .gahla-roll-grid input{padding:5px 2px}
+.gahla-roll-grid>div span{text-transform:uppercase}.gahla-count-badge.used{opacity:.45}.gahla .window-content .gahla-roll-grid select{padding:5px 2px;min-width:0;width:100%}.gahla-roll-grid label{justify-items:center;text-align:center}.gahla .window-content .gahla-roll-grid input{padding:5px 2px}
 .gahla-creator-finish{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 24px;align-items:center}.gahla-creator-finish>.gahla-action-row{grid-column:2;grid-row:1/3}
 /* Licznik inicjatywy: tylko okno MG */
 .gahla-tracker-overview{display:grid;grid-template-columns:2fr 1fr 1fr 1.4fr;gap:20px}.gahla-tracker-overview small{display:block}.gahla .window-content .gahla-tracker-overview b{font:800 28px/1.05 Texturina,serif}.gahla .window-content .gahla-tracker-overview .warn b{color:var(--rana)}

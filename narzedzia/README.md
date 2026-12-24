@@ -37,6 +37,7 @@ node symulacje.mjs klasy --walk=40
 | Badanie | Pytanie |
 |---|---|
 | `klasy` | Jak klasa radzi sobie z dwoma żołnierzami na poziomach 1–11 |
+| `rozwoj` | Ile zmienia liczba sesji między poziomami i odkładanie EXP |
 | `sila` | Ilu żołnierzy naraz pokonuje jeden bohater |
 | `sciezki` | Czy Ścieżki Życia tej samej klasy są równe |
 | `talenty` | Co talent zmienia w walce przy tych samych rzutach |
@@ -53,7 +54,7 @@ Wyniki surowe są w `docs/symulacje/wyniki/`, tabele w `docs/symulacje/TABELE.md
 - Zamaszystym i Gradem Strzał obejmują kolejnych wrogów, jeśli to się opłaca w przeliczeniu na segmenty razem z przeładowaniem.
 - Punkty bonusowe zamieniają na kości, nadmiar pancerza ratują jego uszkodzeniem, używają przerzutów i leczenia z talentów.
 
-Bohater dostaje 100 EXP na poziom. Tę liczbę zmienia `EXP_NA_POZIOM` w `silnik/bohaterowie.mjs`.
+Poziom i EXP są niezależne: poziom przyznaje MG, a EXP wpada po sesjach. Bohater ma 100 EXP na start, 100 EXP za sesję i 2 sesje między poziomami. Odkłada EXP na wybrane drogie rangi. Liczby zmienisz na początku `silnik/bohaterowie.mjs`, a badanie `rozwoj` porównuje 1, 2 i 3 sesje na poziom oraz wydawanie od razu.
 
 Nie ma mapy, zasięgów, Punktów Losu, Sekwencji ani tagów przeciwników. Bohater odpada, gdy ma tyle Ran, ile Żywotności.
 

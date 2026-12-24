@@ -7,7 +7,7 @@ import { ALL_TALENTS, STAT_LABELS, statUpgradeLimit } from "./rules.mjs";
 import { explicitTalentPrerequisites } from "./talent-tree-rules.mjs";
 import { talentRelevantToActor, minimumTalentTier, archetypeTalentTierForActor, magicAccessTierForSchool } from "./talent-eligibility.mjs";
 import { itemsOf, levelOf, NS } from "./effects-engine.mjs";
-import { RUNE_TYPES } from "./content.mjs";
+import { RUNE_TYPES, LIFE_PATHS } from "./content.mjs";
 export const GROWTH_STATS=["sf","zr","per","er","um","og","wia"];
 export function growthOffer(actor){
   const s=actor.system,limit=statUpgradeLimit(s.derived.tier),versatile=itemsOf(actor).some(i=>i.name==="Wszechstronny"&&i.system.learned)&&Number(s.base.versatileUsedLevel)!==Number(s.level);
@@ -23,7 +23,17 @@ export function growthUpdate(actor,selected){
   if(offer.versatile)update["system.base.versatileUsedLevel"]=Number(actor.system.level);
   return update;
 }
-export function talentErrors(actor,def,level,{purchase=false,teacher=false}={}){
+/**
+ * Wymóg nauczyciela przy nauce nowej umiejętności. „inne” to druga dopuszczalna droga zapisana w wymaganiu;
+ * nazwę Ścieżki Życia sprawdza system, a wymóg opisowy (np. historia) potwierdza kupujący.
+ */
+export function teacherRequirement(def,actor=null){
+  const parts=String(def?.requirements||"").split(/\s+lub\s+|\s*\/\s*/i).map(x=>x.trim()).filter(Boolean);
+  if(!parts.some(x=>/^nauczyciel$/i.test(x)))return null;
+  const other=parts.find(x=>!/^nauczyciel$/i.test(x))||"",path=LIFE_PATHS.some(p=>p.lifePath===other);
+  return {text:def.requirements,other:path?"":other,met:path&&actor?.system?.lifePath===other};
+}
+export function talentErrors(actor,def,level,{purchase=false,teacher=false,requirementMet=false}={}){
   const step=rankStep(def,level);
   const errors=[],known=itemsOf(actor).filter(i=>i.type==="talent"&&i.system.learned),current=known.find(i=>i.name===def.name);
   if(!Number.isInteger(level)||level<1||!step)errors.push("Poziom poza zakresem talentu");
@@ -38,10 +48,13 @@ export function talentErrors(actor,def,level,{purchase=false,teacher=false}={}){
   if(def.name==="Chwyt Tytana"&&Number(actor.system.stats.sf)<([40,40,50,60][level-1]??Infinity))errors.push(`Wymagane SF ${[40,40,50,60][level-1]}`);
   if(["Bestialska Hybryda","Zmiennokształtny"].includes(def.name)&&known.some(i=>i.name===(def.name==="Bestialska Hybryda"?"Zmiennokształtny":"Bestialska Hybryda")))errors.push("Hybryda i Zmiennokształtny wzajemnie się wykluczają.");
   if(purchase){
+    if(actor.type&&actor.type!=="character")errors.push("Rozwój za EXP dotyczy tylko postaci graczy");
+    const lesson=level===1?teacherRequirement(def,actor):null;
+    if(lesson&&!lesson.met&&!teacher&&!(lesson.other&&requirementMet))errors.push(`Wymaga: ${lesson.text}. Potwierdź to w Drzewku Talentów`);
     if(level>1&&def.rankNeedsDecision)errors.push("Kolejne rangi tego talentu nie są jeszcze dostępne.");
     if(['Wybraniec Boży','Święty Wojownik','Błogosławiony'].includes(def.name))errors.push('Cecha Specjalna Ścieżki jest przyznawana na poziomie postaci, nie kupowana za EXP.');
     if(level!==(current?currentRank(current,def)+1:1))errors.push("Kupuj kolejne poziomy, zaczynając od T1");
-    if(Number(actor.system.xp)<rankCost(def,level,teacher))errors.push("Za mało EXP");
+    if(Number(actor.system.xp)<rankCost(def,level,teacher))errors.push(`Za mało EXP: potrzeba ${rankCost(def,level,teacher)}, masz ${Number(actor.system.xp)}`);
     if(/WIP/i.test(def.description))errors.push("WIP — brak ostatecznej mechaniki");
   }
   return [...new Set(errors)];

@@ -367,13 +367,13 @@
   </section>
 
   <section class="gahla-tab-content" data-tab="development">
-<section class="gahla-panel gahla-level-progression"><h2>Poziom postaci</h2><p>Tier {{levelProgress.tier}}</p><div class="gahla-level-controls"><button title="Obniż poziom" aria-label="Obniż poziom" class="gahla-toolbar-secondary" type="button" data-action="changeLevel" data-delta="-1" {{#unless levelProgress.canLower}}disabled{{/unless}}>−</button><strong>Poziom {{levelProgress.level}} / 11</strong><button title="Podnieś poziom" aria-label="Podnieś poziom" class="gahla-toolbar-secondary" type="button" data-action="changeLevel" data-delta="1" {{#unless levelProgress.canRaise}}disabled{{/unless}}>+</button></div>{{#if levelProgress.hasNext}}<h3>Następny poziom: {{levelProgress.next}}</h3><p>+{{levelProgress.zyw}} ŻYW · +{{levelProgress.bgl}} BGŁ · +{{levelProgress.defense}} Obrony{{#if levelProgress.speed}} · +{{levelProgress.speed}} SZ{{/if}}</p>{{#if levelProgress.milestone}}<p>Nowe Doświadczenie · Nowa Cecha Specjalna Ścieżki</p>{{/if}}{{else}}<p>Osiągnięto maksymalny poziom.</p>{{/if}}<p class="gahla-note">Bonusy wynikają z poziomu. EXP, zakupy i wpisy historii pozostają zachowane.</p></section>
+<section class="gahla-panel gahla-level-progression"><h2>Poziom postaci</h2><p>Tier {{levelProgress.tier}}</p><div class="gahla-level-controls"><button title="Obniż poziom" aria-label="Obniż poziom" class="gahla-toolbar-secondary" type="button" data-action="changeLevel" data-delta="-1" {{#unless levelProgress.canLower}}disabled{{/unless}}>−</button><strong>Poziom {{levelProgress.level}} / 11</strong><button title="Podnieś poziom" aria-label="Podnieś poziom" class="gahla-toolbar-secondary" type="button" data-action="changeLevel" data-delta="1" {{#unless levelProgress.canRaise}}disabled{{/unless}}>+</button></div>{{#if levelProgress.hasNext}}<h3>Następny poziom: {{levelProgress.next}}</h3><p>+{{levelProgress.zyw}} ŻYW · +{{levelProgress.bgl}} BGŁ · +{{levelProgress.defense}} Obrony{{#if levelProgress.speed}} · +{{levelProgress.speed}} SZ{{/if}}</p>{{#if levelProgress.milestone}}<p>Nowe Doświadczenie · Nowa Cecha Specjalna Ścieżki</p>{{/if}}{{else}}<p>Osiągnięto maksymalny poziom.</p>{{/if}}<p class="gahla-note">Poziom przyznaje MG za kamień milowy. EXP, zakupy i wpisy historii pozostają zachowane.</p></section>
     <div class="gahla-development-top">
       <div class="gahla-panel">
         <div class="gahla-development-xp"><div><small>EXP do wydania</small><b>{{system.xp}}</b></div></div>
         <h2>Punkty doświadczenia</h2>
-        <p>Poziom zmienia MG lub właściciel postaci; EXP jest osobną walutą.</p>
-        <p class="gahla-note">Bonusy liczbowe są doliczane automatycznie po zmianie poziomu. EXP nie zmienia poziomu — przyciski powyżej są dostępne dla MG i właściciela.</p>
+        <p>EXP wydajesz między sesjami na cechy i talenty. Nie podnosi poziomu.</p>
+        <p class="gahla-note">EXP nie przepada. Możesz je wydać od razu albo zbierać na droższy talent.</p>
         
       </div>
       <div class="gahla-panel">
@@ -389,7 +389,7 @@
     <section class="gahla-panel gahla-xp-ledger">
       <h2>EXP za sesje i historia zakupów</h2>
       <p>Saldo początkowe: <b>{{developmentLedger.opening}}</b> · EXP za sesje: <b>{{developmentLedger.earned}}</b> · do wydania: <b>{{system.xp}}</b></p>
-      <div class="gahla-xp-award"><label>Sesja / opis<input data-session-name type="text" placeholder="np. Sesja 12 — Powrót do miasta"></label><label>EXP<input data-session-xp type="number" min="1" step="1" value="50"></label><button class="gahla-toolbar-primary" type="button" data-action="awardSessionXP">Dodaj EXP za sesję</button></div>
+      <div class="gahla-xp-award"><label>Sesja / opis<input data-session-name type="text" placeholder="np. Sesja 12 — Powrót do miasta"></label><label>EXP<input data-session-xp type="number" min="1" step="1" value="{{sessionXP}}"></label><button class="gahla-toolbar-primary" type="button" data-action="awardSessionXP">Dodaj EXP za sesję</button></div>
       <p class="gahla-note">Zakupy zapisują się automatycznie. Cofaj od najnowszego — zwrot przywraca EXP i poprzedni stan zakupu. Starsze zakupy sprzed tej wersji nie mają odtwarzalnej historii.</p>
       <div class="gahla-xp-table-scroll"><table><thead><tr><th>Data</th><th>Operacja</th><th>EXP</th><th></th></tr></thead><tbody>
         {{#each developmentLedger.rows}}<tr><td>{{dateLabel}}</td><td>{{label}}{{#if reverted}} <small>(cofnięty)</small>{{/if}}</td><td>{{amount}}</td><td>{{#if canUndo}}<button class="gahla-toolbar-secondary" type="button" data-action="undoPurchase" data-id="{{id}}">Cofnij zakup</button>{{/if}}</td></tr>{{else}}<tr><td colspan="4">Brak wpisów. Obecne EXP jest saldem początkowym.</td></tr>{{/each}}
