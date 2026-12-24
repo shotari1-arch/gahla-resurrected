@@ -2,6 +2,7 @@ import {customState125,customTotal125,activeCustom125,featureEntries125,favourit
 import {conditionCost122,conditionKeys122,directTimedConditions122,customRiskSignature122} from './spell-costs122.mjs';
 import {validateAuraPayment119} from './talent-aura119.mjs';
 import {profile119,tier119} from './talent-values119.mjs';
+import {talentTier,bloodPoints} from './talenty-walki.mjs';
 import { powerSourceProfile, elementKey } from './canonical-rules.mjs';
 import { calculateSpell, calculateManeuver, spellMinimumOp } from "./ability-builder-rules.mjs";
 import { collectModifiers, resolveModifiers, itemsOf, modified } from "./effects-engine.mjs";
@@ -34,10 +35,13 @@ export function calculateActorAbility(state,actor,{customRiskApproval=null}={}){
     if(giant.discount&&c.extraTargets){const saved=Math.min(giant.discount,2*c.extraTargets-1);c.stars-=saved;c.bullets.push('Rozmach Olbrzyma: Zamaszysty −'+saved+'*');}
     c.normalStars=c.stars;c.customStars=custom('stars');c.baseStars=c.normalStars+c.customStars;
     c.favouriteBudget=favouriteBudget;c.favouriteCovered=Math.max(0,Math.min(c.baseStars,favouriteBudget));
-    c.stars=Math.max(0,c.baseStars-c.favouriteCovered);c.balanced=c.stars===c.totalPaid;c.hasModification=c.hasModification||c.baseStars>0;
+    c.stars=Math.max(0,c.baseStars-c.favouriteCovered);
+    // Wojak: pierwszy bonus tańszy o 1. Zapisany wcześniej Manewr opłacony w całości pozostaje legalny.
+    const cheaper=c.stars>0&&talentTier(actor,'Wojak')?1:0;c.stars-=cheaper;if(cheaper)c.bullets.push('Wojak: pierwszy bonus −1*');
+    const paid=()=>c.totalPaid===c.stars||cheaper>0&&c.totalPaid===c.stars+cheaper;c.balanced=paid();c.hasModification=c.hasModification||c.baseStars>0;
     c.damageDiceDelta+=custom('dice');c.finalDmg=Math.max(0,c.finalDmg+custom('dice'));c.modHit+=custom('hit');c.penetrationBonus+=custom('pen');c.extraTargets+=custom('targets');c.delayDelta+=custom('op');c.finalOp=Math.max(c.minOp,c.baseOp+c.delayDelta);
     if(s.favourite)warnings.push("Ulubiony Manewr zajmuje normalny slot. Numeryczne limity aspektów +1; minimum OP broni nadal obowiązuje.");
-    const aura=Number(s.pay_aura||0);try{if(aura)validateAuraPayment119(actor,aura,s.reservationItemId);}catch(error){errors.push(error.message);}c.totalPaid+=aura;c.balanced=c.stars===c.totalPaid;if(aura)c.bullets.push('Skupienie Bojowe: '+aura+' Aury zablokowane do zmiany Manewru');
+    const aura=Number(s.pay_aura||0);try{if(aura)validateAuraPayment119(actor,aura,s.reservationItemId);}catch(error){errors.push(error.message);}c.totalPaid+=aura;c.balanced=paid();if(aura)c.bullets.push('Skupienie Bojowe: '+aura+' Aury zablokowane do zmiany Manewru');
     if(actor&&!weapon)errors.push("Wybierz wyposażoną broń postaci.");
     if(!c.balanced)errors.push("Koszt gwiazdek nie został dokładnie opłacony.");
     if(!c.hasModification)errors.push("To czysty atak — wybierz modyfikację.");
@@ -87,8 +91,10 @@ export function calculateActorAbility(state,actor,{customRiskApproval=null}={}){
     c.bullets.push(`${def.label}${detail} ×${n} (${cost})`);
   }
   if(s.extraAspects?.removeCondition&&!s.removeCondition)errors.push("Wybierz stan usuwany lub blokowany przez zdolność.");
-  const baseAspectCost=Math.max(0,c.baseCost+extraCost+change+custom('complexity')+custom(school==='Kapłan'?'miracleComplexity':'spellComplexity')),favouriteCovered=Math.min(baseAspectCost,favouriteBudget),riskReduction=c.riskDiscount,complexityCost=Math.max(0,baseAspectCost-favouriteCovered-Number(s.focus||0)-riskReduction);
+  const baseAspectCost=Math.max(0,c.baseCost+extraCost+change+custom('complexity')+custom(school==='Kapłan'?'miracleComplexity':'spellComplexity')),favouriteCovered=Math.min(baseAspectCost,favouriteBudget),blood=s.bloodEnergy?bloodPoints(actor):0,riskReduction=c.riskDiscount+blood,complexityCost=Math.max(0,baseAspectCost-favouriteCovered-Number(s.focus||0)-riskReduction);
   const focusReduction=Number(s.focus||0);
+  if(s.bloodEnergy&&actor&&!blood)errors.push('Energia Krwi wymaga talentu.');
+  if(blood)c.bullets.push('Energia Krwi: −'+blood+' kosztu, 1 Rana przy rzuceniu');
   // Native casters obtain access from their archetype tier; secondary archetype bridge
   // grants explicit cross-archetype access up to its computed bridge tier.
   const focusLimit=actor&&actor.type==="character"&&schoolAccessTier>0?schoolAccessTier:Number(s.tier);
@@ -114,5 +120,5 @@ export function calculateActorAbility(state,actor,{customRiskApproval=null}={}){
   if(s.customCost||s.risks?.r_custom_cost)warnings.push("Własny efekt / Ryzyko: koszt i działanie zatwierdza MG.");
 
   const sourceProfile=powerSourceProfile(source,Number(s.element)>0?s.elName:'');errors.push(...sourceProfile.errors);
-  return {...c,baseAspectCost,favouriteBudget,favouriteCovered,baseCost:c.baseCost+extraCost,complexityCost,riskReduction,constructionCost:finalCost,constructionBudget:c.maxCost,focusReduction,finalCastingCost:finalCost,requiredTier:Math.max(1,Math.ceil(complexityCost/5)),customRiskPending:school==="Półmag"&&Number(s.risks?.r_custom_cost)>0&&customRiskApproval!==customRiskSignature122(s),finalCost,minOp:minimum,op,errors,warnings,trace,sourceId:source?.id??"",sourceBonus:sourceProfile.test,sourcePoints:sourceProfile.bonus,sourceCriticalPoints:sourceProfile.critical,sourceDice:sourceProfile.dice,valid:errors.length===0};
+  return {...c,bloodEnergy:blood>0,baseAspectCost,favouriteBudget,favouriteCovered,baseCost:c.baseCost+extraCost,complexityCost,riskReduction,constructionCost:finalCost,constructionBudget:c.maxCost,focusReduction,finalCastingCost:finalCost,requiredTier:Math.max(1,Math.ceil(complexityCost/5)),customRiskPending:school==="Półmag"&&Number(s.risks?.r_custom_cost)>0&&customRiskApproval!==customRiskSignature122(s),finalCost,minOp:minimum,op,errors,warnings,trace,sourceId:source?.id??"",sourceBonus:sourceProfile.test,sourcePoints:sourceProfile.bonus,sourceCriticalPoints:sourceProfile.critical,sourceDice:sourceProfile.dice,valid:errors.length===0};
 }

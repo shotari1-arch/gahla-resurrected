@@ -56,7 +56,7 @@ export class GahlaSetupApp extends HandlebarsApplicationMixin(ApplicationV2){
   static async #custom137(){if(!game.user.isGM)return;return game.gahla.executeTool("custom137");}
   static async #magicItems(){if(!game.user.isGM)return;const {GahlaMagicItemGenerator}=await import('./magic-item-app120.mjs');new GahlaMagicItemGenerator().render({force:true});}
   static async #creator(){new GahlaCharacterCreator().render({force:true});}
-  static async #tracker(){const {GahlaInitiativeTracker}=await import("./tracker.mjs");new GahlaInitiativeTracker().render({force:true});}
+  static async #tracker(){if(!(await import("./karta-walki.mjs")).trackerForGM())return;const {GahlaInitiativeTracker}=await import("./tracker.mjs");new GahlaInitiativeTracker().render({force:true});}
   static async #builder(){const {GahlaAbilityBuilder}=await import("./ability-builder.mjs");new GahlaAbilityBuilder().render({force:true});}
   static async #encounter(){const {GahlaEncounterBuilder}=await import("./encounter-builder.mjs");new GahlaEncounterBuilder().render({force:true});}
   static async #updateFate(event,target){const value=Number(target.form?.elements.groupFate?.value||0);await game.settings.set("gahla-resurrected","groupFatePool",Math.max(0,value));}

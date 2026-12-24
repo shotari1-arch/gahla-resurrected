@@ -50,6 +50,9 @@ import { effectRuleOf } from "./effect-rule.mjs";
 import { spellConditions, spellConditionDefinition } from "./spell-quality.mjs";
 import { WOUND_PROFILE_OPTIONS } from "./lingering-wounds.mjs";
 
+import { bindCombatPanel, combatPanelAction, combatPanelHTML, refreshCombatPanels, trackerForGM } from "./karta-walki.mjs";
+import { dualProfile, dualLabel, secondWeapons } from "./dwie-bronie.mjs";
+
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2, ItemSheetV2 } = foundry.applications.sheets;
 // Full character-sheet names sourced from the canonical Almanach statistics table.
@@ -132,6 +135,16 @@ function itemChoicePreview(item,{weapon=false}={}){
 function dialogRoot(dialog){ return (typeof HTMLElement!=="undefined" && dialog?.element instanceof HTMLElement) ? dialog.element : dialog?.element?.[0] || dialog?.element; }
 
 
+/** Wybór drugiej broni: widoczny tylko wtedy, gdy postać ma legalną parę. */
+const offhandField=`<div data-offhand hidden><label>Druga broń <select name="offhandId"><option value="">— jedna broń —</option></select></label><p class="gahla-note" data-offhand-note>Jeden test trafienia, połowa kości i połowa kosztu drugiej broni.</p></div>`;
+function bindOffhand(actor,root){
+  const box=root.querySelector("[data-offhand]"),select=root.querySelector('[name="offhandId"]'),main=root.querySelector('[name="weaponId"]'),note=root.querySelector("[data-offhand-note]");if(!box||!select)return;
+  const weapon=()=>actor.items.get(String(main?.value||""));
+  const describe=()=>{const w=weapon(),second=select.value?actor.items.get(select.value):null;if(note)note.textContent=second?dualLabel(dualProfile(actor,w,second)):"Jeden test trafienia, połowa kości i połowa kosztu drugiej broni.";};
+  const fill=()=>{const keep=select.value,list=secondWeapons(actor,weapon());select.innerHTML='<option value="">— jedna broń —</option>'+list.map(w=>safeOption(w.id,w.name,w.id===keep)).join("");box.hidden=!list.length;describe();};
+  main?.addEventListener("change",fill);select.addEventListener("change",describe);fill();
+}
+
 export async function openAttackAction(actor){
   if(!actor) return ui.notifications.warn("Gahla: brak Aktora do wykonania ataku.");
   const target=actor.getTokenTargetActor?.();
@@ -143,6 +156,7 @@ export async function openAttackAction(actor){
     <div class="gahla-dialog-section">
       <label>Broń <select name="weaponId">${weapons.map((w,i)=>safeOption(w.id,`${w.name} — ${w.system.damage||"—"}, OP ${Number(w.system.delay||0)}`,i===0)).join("")}</select></label>
       <div data-preview="weapon"></div>
+      ${offhandField}
     </div>
     <div class="gahla-dialog-section">
       <label>Manewr <select name="maneuverId"><option value="">— zwykły atak —</option>${maneuvers.map(m=>safeOption(m.id,m.name)).join("")}</select></label>
@@ -161,6 +175,7 @@ export async function openAttackAction(actor){
     const root=dialogRoot(dialog);if(!root)return;
     const weaponSel=root.querySelector('[name="weaponId"]'),maneuverSel=root.querySelector('[name="maneuverId"]'),wp=root.querySelector('[data-preview="weapon"]'),mp=root.querySelector('[data-preview="maneuver"]'),shot=root.querySelector('[name="calledShot"]'),loc=root.querySelector('[data-called-location]');
     const update=()=>{const w=actor.items.get(String(weaponSel?.value||""));const m=actor.items.get(String(maneuverSel?.value||""));if(w&&wp)wp.innerHTML=itemChoicePreview(w,{weapon:true});if(mp)mp.innerHTML=m?itemChoicePreview(m):'<div class="gahla-choice-empty">Zwykły atak — bez nakładki manewru.</div>';if(loc)loc.hidden=!Boolean(shot?.checked);};
+    bindOffhand(actor,root);
     weaponSel?.addEventListener("change",update);maneuverSel?.addEventListener("change",update);shot?.addEventListener("change",update);update();
   },ok:{label:"Rzuć atak"}});
   if(!fd) return;
@@ -168,7 +183,7 @@ export async function openAttackAction(actor){
   if(!weapon) return ui.notifications.warn("Gahla: nie wybrano poprawnej broni.");
   let modifier;try{modifier=parseRollModifier129(fd.modifier);}catch(error){return ui.notifications.warn(error.message);}
   const maneuver=fd.maneuverId?actor.items.get(String(fd.maneuverId)):null;
-  const attackOptions={promoteSequenceBonus:Boolean(fd.promoteSequenceBonus),aimSegments:Number(fd.aimSegments||0),sequence:Number(fd.sequenceIndex)?{index:Number(fd.sequenceIndex),length:Number(fd.sequenceLength),ignoreCalled:Boolean(fd.sequenceIgnore),finisher:String(fd.finisher||"")}:null,modifier,promptModifier:false,calledShot:Boolean(fd.calledShot),calledShotLocation:String(fd.calledShotLocation||"body")};
+  const attackOptions={offhand:String(fd.offhandId||""),promoteSequenceBonus:Boolean(fd.promoteSequenceBonus),aimSegments:Number(fd.aimSegments||0),sequence:Number(fd.sequenceIndex)?{index:Number(fd.sequenceIndex),length:Number(fd.sequenceLength),ignoreCalled:Boolean(fd.sequenceIgnore),finisher:String(fd.finisher||"")}:null,modifier,promptModifier:false,calledShot:Boolean(fd.calledShot),calledShotLocation:String(fd.calledShotLocation||"body")};
   if(maneuver) return maneuver.roll({weapon,target,...attackOptions});
   return actor.rollAttack(target,weapon,attackOptions);
 }
@@ -211,12 +226,12 @@ export async function openManeuverDialog(actor,maneuver){
   if(!maneuver.system?.prepared) return ui.notifications.warn("Zdolność nie jest przygotowana. Włącz „Przygotowany” na karcie.");
   const target=actor.getTokenTargetActor?.(); if(!target) return ui.notifications.warn("Gahla: wskaż cel przed użyciem manewru.");
   const weapons=actor.items.filter(i=>i.type==="weapon"&&i.system.equipped); if(!weapons.length) return ui.notifications.warn("Gahla: brak wyposażonej broni.");
-  const content=`<div class="gahla-roll-dialog gahla-action-dialog"><label>Broń <select name="weaponId">${weapons.map((w,i)=>safeOption(w.id,`${w.name} — ${w.system.damage||"—"}, OP ${Number(w.system.delay||0)}`,i===0)).join("")}</select></label><div data-preview="weapon"></div><div data-preview="maneuver">${itemChoicePreview(maneuver)}</div><label>Modyfikator rzutu ${rollModifierField129}</label><label class="gahla-check-line"><span>Atak celowany −30</span><input type="checkbox" name="calledShot"></label><label data-called-location hidden>Lokacja <select name="calledShotLocation">${ARMOR_LOCATIONS.map(loc=>safeOption(loc.key,loc.label,loc.key==="body")).join("")}</select></label></div>`;
-  const fd=await DialogV2.input({window:{resizable:true,title:`${maneuver.name} → ${target.name}`},position:{width:760,height:"auto"},content,render:(_event,dialog)=>{const root=dialogRoot(dialog);if(!root)return;const weaponSel=root.querySelector('[name="weaponId"]'),wp=root.querySelector('[data-preview="weapon"]'),shot=root.querySelector('[name="calledShot"]'),loc=root.querySelector('[data-called-location]');const updateWeapon=()=>{const w=actor.items.get(String(weaponSel?.value||""));if(w&&wp)wp.innerHTML=itemChoicePreview(w,{weapon:true});};const updateShot=()=>{if(loc)loc.hidden=!Boolean(shot?.checked);};weaponSel?.addEventListener("change",updateWeapon);shot?.addEventListener("change",updateShot);updateWeapon();updateShot();},ok:{label:"Wykonaj manewr"}});
+  const content=`<div class="gahla-roll-dialog gahla-action-dialog"><label>Broń <select name="weaponId">${weapons.map((w,i)=>safeOption(w.id,`${w.name} — ${w.system.damage||"—"}, OP ${Number(w.system.delay||0)}`,i===0)).join("")}</select></label><div data-preview="weapon"></div>${offhandField}<div data-preview="maneuver">${itemChoicePreview(maneuver)}</div><label>Modyfikator rzutu ${rollModifierField129}</label><label class="gahla-check-line"><span>Atak celowany −30</span><input type="checkbox" name="calledShot"></label><label data-called-location hidden>Lokacja <select name="calledShotLocation">${ARMOR_LOCATIONS.map(loc=>safeOption(loc.key,loc.label,loc.key==="body")).join("")}</select></label></div>`;
+  const fd=await DialogV2.input({window:{resizable:true,title:`${maneuver.name} → ${target.name}`},position:{width:760,height:"auto"},content,render:(_event,dialog)=>{const root=dialogRoot(dialog);if(!root)return;const weaponSel=root.querySelector('[name="weaponId"]'),wp=root.querySelector('[data-preview="weapon"]'),shot=root.querySelector('[name="calledShot"]'),loc=root.querySelector('[data-called-location]');const updateWeapon=()=>{const w=actor.items.get(String(weaponSel?.value||""));if(w&&wp)wp.innerHTML=itemChoicePreview(w,{weapon:true});};const updateShot=()=>{if(loc)loc.hidden=!Boolean(shot?.checked);};bindOffhand(actor,root);weaponSel?.addEventListener("change",updateWeapon);shot?.addEventListener("change",updateShot);updateWeapon();updateShot();},ok:{label:"Wykonaj manewr"}});
   if(!fd) return null;
   const weapon=actor.items.get(String(fd.weaponId||"")); if(!weapon) return null;
   let modifier;try{modifier=parseRollModifier129(fd.modifier);}catch(error){return ui.notifications.warn(error.message);}
-  return maneuver.roll({weapon,modifier,promptModifier:false,target,calledShot:Boolean(fd.calledShot),calledShotLocation:String(fd.calledShotLocation||"body")});
+  return maneuver.roll({weapon,offhand:String(fd.offhandId||""),modifier,promptModifier:false,target,calledShot:Boolean(fd.calledShot),calledShotLocation:String(fd.calledShotLocation||"body")});
 }
 
 export async function executeGahlaActorAction(actorUuid,action){
@@ -381,7 +396,7 @@ export class GahlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2){
       rollExperience:GahlaActorSheet.#rollExperience,itemRoll:GahlaActorSheet.#itemRoll,spellToHotbar:GahlaActorSheet.#spellToHotbar,maneuverToHotbar:GahlaActorSheet.#maneuverToHotbar,openItem:GahlaActorSheet.#openItem,
       removeItem:GahlaActorSheet.#removeItem,toggleEquip:GahlaActorSheet.#toggleEquip,togglePrepared:GahlaActorSheet.#togglePrepared,
       toggleCondition:GahlaActorSheet.#toggleCondition,openCreator:GahlaActorSheet.#openCreator,openAbilityBuilder:GahlaActorSheet.#openAbilityBuilder,importAbility:GahlaActorSheet.#importAbility,
-      hands136:GahlaActorSheet.#hands136,openTracker:GahlaActorSheet.#openTracker,openTalentTree:GahlaActorSheet.#openTalentTree,spendXp:GahlaActorSheet.#spendXp,attack:GahlaActorSheet.#attack,castSpell:GahlaActorSheet.#castSpell,
+      hands136:GahlaActorSheet.#hands136,walka:GahlaActorSheet.#walka,openTracker:GahlaActorSheet.#openTracker,openTalentTree:GahlaActorSheet.#openTalentTree,spendXp:GahlaActorSheet.#spendXp,attack:GahlaActorSheet.#attack,castSpell:GahlaActorSheet.#castSpell,
       editAbility:GahlaActorSheet.#editAbility,useManeuver:GahlaActorSheet.#useManeuver,moveShield:GahlaActorSheet.#moveShield,npcBasicAttack:GahlaActorSheet.#npcBasicAttack,
       studioShare:GahlaActorSheet.#studioShare,studioInbox:GahlaActorSheet.#studioInbox
     }
@@ -450,7 +465,7 @@ export class GahlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2){
     let groupFate=0;
     try{groupFate=Number(game.settings.get("gahla-resurrected","groupFatePool")||0);}catch(e){console.warn("[Gahla] Nie można odczytać groupFatePool.",e);}
     return {
-      ...context,hasCharacterChoices140:artView(actor).has||monkView(actor).has||masterView(actor).has,weaponMaster:masterView(actor),runeItems140,status147:statusView147(actor),effects139:effectsView139(actor),art:artView(actor),levelProgress:levelView(actor),sessionXP:SESSION_XP,monk:monkView(actor),canCreateMagic:canCreateMagic(actor),hasActiveTalents:talents.some(t=>t.active),creatureOfDarkness:Boolean(actor.flags?.["gahla-resurrected"]?.creatureOfDarkness),movementFactor:movementFactor(actor),dead:Boolean(actor.flags?.["gahla-resurrected"]?.dead),injuries:injuriesOf(actor).map(i=>({...i,locationLabel:ARMOR_LOCATIONS.find(l=>l.key===i.location)?.label??i.location})),developmentLedger:ledgerView(actor),auraAccess:auraAccess(actor),isGM:game.user.isGM,document:actor,actor,system,stats,talents,talentGroups,conditions,classFeatures:system.classFeatures||[],groupFate,
+      ...context,walkaHTML:combatPanelHTML(actor),hasCharacterChoices140:artView(actor).has||monkView(actor).has||masterView(actor).has,weaponMaster:masterView(actor),runeItems140,status147:statusView147(actor),effects139:effectsView139(actor),art:artView(actor),levelProgress:levelView(actor),sessionXP:SESSION_XP,monk:monkView(actor),canCreateMagic:canCreateMagic(actor),hasActiveTalents:talents.some(t=>t.active),creatureOfDarkness:Boolean(actor.flags?.["gahla-resurrected"]?.creatureOfDarkness),movementFactor:movementFactor(actor),dead:Boolean(actor.flags?.["gahla-resurrected"]?.dead),injuries:injuriesOf(actor).map(i=>({...i,locationLabel:ARMOR_LOCATIONS.find(l=>l.key===i.location)?.label??i.location})),developmentLedger:ledgerView(actor),auraAccess:auraAccess(actor),isGM:game.user.isGM,document:actor,actor,system,stats,talents,talentGroups,conditions,classFeatures:system.classFeatures||[],groupFate,
              walletSummary:walletValue(system.wallet),archetypeLabel:ARCHETYPES[system.archetype]?.label||system.archetype||"Postać",speciesLabel:RACES[system.species]?.label||system.species||"—",editable:this.isEditable,creatorLabel:"Kreator postaci",creationComplete,isNPC,isMinion,usesHP,npcTypeLabel,
       secondaryArchetypeView,secondaryArchetypeOptions,deityOptions:DEITIES,
       preparationPlanNames:(actor.flags?.["gahla-resurrected"]?.preparationPlan??actor.items.filter(i=>i.system.prepared).map(i=>i.id)).map(id=>actor.items.get(id)?.name).filter(Boolean).join(", "),weapons,armors,powerSources,otherEquipment,maneuvers,spells,preparedManeuvers,preparedSpells,preparedMiracles,armorLocations,woundBands,hands136:handsView136(actor),
@@ -481,6 +496,7 @@ export class GahlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2){
     };
     walletInputs.forEach(el=>el.addEventListener('input',refreshWallet));
     if(walletOutput)refreshWallet();
+    bindCombatPanel(this);
     bindSpellDrags146(root,this.actor);
     bindManeuverDrags(root,this.actor);
     bindGmRoll01238(root,this.actor);
@@ -621,7 +637,9 @@ export class GahlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2){
     else [item]=await this.actor.createEmbeddedDocuments("Item",[data]);
     if(item) ui.notifications.info(`Gahla: ${this.actor.name} ma atak ${dice}k10 / OP ${delay}.`);
   }
+  static async #walka(_event,button){try{await combatPanelAction(this.actor,button.dataset.walka,this.element.querySelector('[data-walka-koszt]')?.value);}catch(error){ui.notifications.warn(error.message);}finally{refreshCombatPanels();}}
   static async #openTracker(){
+    if(!trackerForGM())return;
     try{const {GahlaInitiativeTracker}=await import("./tracker.mjs");await new GahlaInitiativeTracker().render({force:true});}
     catch(err){console.error("[Gahla] tracker failed",err);ui.notifications.error("Gahla: nie udało się otworzyć trackera. Szczegóły są w konsoli F12.");}
   }
@@ -768,7 +786,7 @@ async function handleGahlaChatAction(button,action){
       const shared=await import('./wiele-celow.mjs'),sharedCards=shared.sharedAttackCards(message.id);
       if(attacker.flags?.['gahla-resurrected']?.attacks?.[message.id]?.damageRolled||shared.sharedDamageRolled(attacker,message.id))return;
       if(!(await attacker.spendFate()))return;
-      await attacker.rollAttack(target,weapon,{modifier:Number(button.dataset.modifier||0),calledShot:button.dataset.calledShot==="true",calledShotLocation:button.dataset.calledShotLocation||"body",advantage:button.dataset.advantage==="true",disadvantage:button.dataset.disadvantage==="true",promptModifier:false,maneuver,free:true,actingLocation:attack.actingLocation,aimSegments:Number(attack.aiming?.segments||0),sequence:attack.sequence,sequence119Previous:attack.sequence119Previous,promoteSequenceBonus:attack.promoteSequenceBonus,declaredSpirit:attack.spirit,declaredShots:attack.shots,special:attack.special,extraTargets:attack.extraTargets,damageShare:attack.damageShare??1,sharedRoll:attack.ownRoll?{messageId:attack.sharedFrom}:null,declaredDefense:{...attack.declaredDefense,parryChat:null}});
+      await attacker.rollAttack(target,weapon,{modifier:Number(button.dataset.modifier||0),calledShot:button.dataset.calledShot==="true",calledShotLocation:button.dataset.calledShotLocation||"body",advantage:button.dataset.advantage==="true",disadvantage:button.dataset.disadvantage==="true",promptModifier:false,maneuver,free:true,actingLocation:attack.actingLocation,aimSegments:Number(attack.aiming?.segments||0),sequence:attack.sequence,sequence119Previous:attack.sequence119Previous,promoteSequenceBonus:attack.promoteSequenceBonus,declaredSpirit:attack.spirit,declaredShots:attack.shots,special:attack.special,offhand:attack.dual?.id??"",extraTargets:attack.extraTargets,damageShare:attack.damageShare??1,sharedRoll:attack.ownRoll?{messageId:attack.sharedFrom}:null,declaredDefense:{...attack.declaredDefense,parryChat:null}});
       await attacker.update({["flags.gahla-resurrected.attacks."+message.id]:{damageRolled:true,replaced:true}});
       await shared.replaceSharedCards(attacker,sharedCards);
     }

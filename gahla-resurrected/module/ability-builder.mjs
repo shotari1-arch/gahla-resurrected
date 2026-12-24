@@ -1,6 +1,7 @@
 import {customState125,favouriteTalent125} from './gm-custom125.mjs';
 import {editCustom125,confirmCustom125,confirmFavourite125,clearOtherFavourites125} from './custom-ui125.mjs';
 import {saveAuraManeuver119} from './talent-aura119.mjs';
+import { bloodPoints } from "./talenty-walki.mjs";
 import { calculateActorAbility, sweepTalent, EXTRA_ASPECTS } from "./ability-automation.mjs";
 import { CONDITIONS } from "./rules.mjs";
 import { secondaryArchetypeBridge, magicAccessTierForSchool } from "./talent-eligibility.mjs";
@@ -114,6 +115,8 @@ export class GahlaAbilityBuilder extends HandlebarsApplicationMixin(ApplicationV
     append(this.draft.mode==='spell'?'custom':'maneuver','<button type="button" data-action="custom125">Ustal z MG — wpisy i modyfikatory</button>');
     append(this.draft.mode==='spell'?'favourite':'maneuver','<label class="gahla-check-card"><span>'+ (this.draft.mode==='spell'?'Ulubione zaklęcie / cud':'Ulubiony Manewr')+'<small>Jeden istniejący, normalny slot. Zmiana czaru przy długim odpoczynku.</small></span><input id="auto_favourite125" type="checkbox" '+(this.draft.favourite?'checked':'')+' '+(!favouriteTalent125(this.actor,this.draft.mode)?'disabled':'')+'></label>');
     if(this.draft.mode!=='spell'){append('maneuver','<label>Skupienie Bojowe — zablokowana Aura<input id="auto_aura119" type="number" min="0" max="3" value="'+Number(this.draft.pay_aura||0)+'"></label>');return;}
+    const blood=bloodPoints(this.actor);
+    if(blood||this.draft.bloodEnergy)append('casting','<label class="gahla-check-card"><span>Energia Krwi<small class="gahla-field-hint">−'+blood+' kosztu; 1 Rana dla rzucającego przy każdym rzuceniu</small></span><input id="auto_blood" type="checkbox" '+(this.draft.bloodEnergy?'checked':'')+'></label>');
     const sources=Array.from(this.actor?.items??[]).filter(i=>i.type==='powerSource'&&i.system.equipped);
     append('source','<label>Źródło Mocy<select id="auto_source"><option value="">Automatyczne</option>'+sources.map(i=>'<option value="'+esc(i.id)+'" '+(this.draft.sourceId===i.id?'selected':'')+'>'+esc(i.name)+'</option>').join('')+'</select><small class="gahla-field-hint">Premie źródła i talentów w podsumowaniu.</small></label>','gahla-builder-extras');
     append('target','<label class="gahla-check-card"><span>Cel: rzucający<small class="gahla-field-hint">Koszt celu 0 · zasięg Dotyk</small></span><input id="auto_self" type="checkbox" '+(this.draft.selfTarget?'checked':'')+'></label><label>Liczba celów<small class="gahla-field-hint">1 / cel</small><input id="auto_targets" type="number" min="1" max="100" value="'+Number(this.draft.targetCount??1)+'"></label><label>Obszar: jednostki po 10 m²<small class="gahla-field-hint">3 / jednostka</small><input id="auto_area" type="number" min="1" max="100" value="'+Number(this.draft.areaUnits??1)+'"></label>');
@@ -162,6 +165,7 @@ export class GahlaAbilityBuilder extends HandlebarsApplicationMixin(ApplicationV
     this.draft.pay_aura=Number(root.querySelector("#auto_aura119")?.value||0);
     this.draft.favourite=Boolean(root.querySelector("#auto_favourite125")?.checked);this.draft.specialManeuver=false;
     this.draft.selfTarget=Boolean(root.querySelector("#auto_self")?.checked);
+    this.draft.bloodEnergy=Boolean(root.querySelector("#auto_blood")?.checked);
     this.draft.targetCount=Number(root.querySelector("#auto_targets")?.value??1);
     this.draft.areaUnits=Number(root.querySelector("#auto_area")?.value??1);
     const extraAspects=Object.fromEntries(Array.from(root.querySelectorAll("[data-extra-aspect]")).map(e=>[e.dataset.extraAspect,Number(e.value)]));

@@ -40,11 +40,12 @@ import { registerPlayerCreationSettings, registerPlayerCreation, playerCreatorEn
 import { RULES, ARCHETYPES, RACES, LIFE_PATHS, ALL_TALENTS, WEAPONS, ARMORS, SHIELDS, CONDITIONS, ELEMENTS } from "./module/rules.mjs";
 import { RUNE_TYPES, METALS, FAILURE_TABLES } from "./module/content.mjs";
 import { registerWebStudioSettings, registerWebStudioHooks, checkStudioInboxOnReady, openStudioInbox, openShareLinkDialog, openGmStudioWeb } from "./module/web-studio-sync.mjs";
+import { registerCombatPanel, trackerForGM } from "./module/karta-walki.mjs";
 import { migrateExistingItems } from "./module/item-data.mjs";
 
 const SYSTEM_ID = "gahla-resurrected";
 // Fallback only; the real version is read from system.json in init so the two can never drift.
-let VERSION = "0.16.0-beta";
+let VERSION = "0.17.0-beta";
 const ACTOR_TYPES = ["character", "minion", "standard", "elite", "boss", "bossPart"];
 const ITEM_TYPES = ["weapon", "armor", "talent", "spell", "maneuver", "rune", "powerSource", "equipment"];
 
@@ -415,6 +416,7 @@ Hooks.once("init", () => {
       return new GahlaTalentTree({actor}).render({force:true});
     },
     openTracker: async () => {
+      if(!trackerForGM())return null;
       const { GahlaInitiativeTracker } = await import("./module/tracker.mjs");
       return new GahlaInitiativeTracker().render({force:true});
     },
@@ -445,7 +447,7 @@ Hooks.once("init", () => {
   registerWebStudioHooks();
   registerAutomationHooks();
   registerCanonicalHooks();
-  register120();registerSpell122();registerBarrier123();registerHealingPass124();registerCraft120();registerCanon115(); registerTalents117();register118();register119();registerArt119();registerWeaponMaster();registerAura119();registerZones119();
+  register120();registerSpell122();registerBarrier123();registerHealingPass124();registerCombatPanel();registerCraft120();registerCanon115(); registerTalents117();register118();register119();registerArt119();registerWeaponMaster();registerAura119();registerZones119();
 
   // Character creation is wizard-first. The cancellable preCreateActor hook is synchronous,
   // so it can stop the blank character document and open our wizard on the next task.

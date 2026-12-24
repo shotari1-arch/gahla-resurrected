@@ -1,3 +1,19 @@
+# Gahla Resurrected 0.17.0-beta — dwie bronie, panel walki gracza i jedenaście talentów
+
+- **Atak dwiema brońmi:** w oknie ataku i Manewru jest pole „Druga broń”. To jeden test trafienia: dochodzi połowa kości i połowa kosztu drugiej broni. Bez Oburęcznego masz −20 do trafienia. Oburęczny i Chwyt Tytana działają na każdej randze.
+- **Panel walki na karcie:** w zakładce „Walka” gracz widzi na żywo swoje segmenty, Reakcje i to, czy jest jego kolej. Rozlicza tam inną akcję, Akcję Długą, Reakcję, Przeniesienie, Akcję Specjalną i PAS, a ostatnie rozliczenie może cofnąć.
+- **Tracker** jest teraz oknem MG. Obie strony pokazują ten sam stan.
+- **Talenty, które system liczy sam:** Mistrz Bloku, Wojak, Szybka Wymiana, Błyskawiczne Otwarcie, Magiczne Powidoki, Energia Krwi, Żelazne Natarcie, Niosący Sprawiedliwość, Zwierzęcy Szał, Strateg i Ostoja Wędrowca.
+- **Broń ciężka** nie obniża Obrony przy SF od 50. Przy SF 40–49 jest to −10, a poniżej 40 −25. Premia metalu zbroi zostaje także przy karze za małą SF.
+- **Rany na HP:** u Płotek i Żołnierzy jedna Rana to tyle HP, ile mają Żywotności. Leczenie, Bariera i „+1 Rana” działają teraz także na nich.
+- **Przerażenie** od czaru lub broni samo zapamiętuje, kto je wywołał.
+- **Strefy Kapłana** można opłacić Akcją Długą. Strefa powstaje po opłaceniu segmentów.
+- **Metale:** kowal run daje zbroi +1 Pancerza zamiast +2, a Metal Antymagiczny zadaje obrażenia fizyczne.
+- **Szkolenie Mnicha:** Pancerz zatrzymuje także dodatkową kość ciosu bez broni.
+- **Mistrz Sekwencji T4:** wybór awansu trafienia w oknie ataku działa także przy Manewrze.
+
+---
+
 # Gahla Resurrected 0.16.0-beta — runy, trzy talenty i krótszy Boss
 
 - **Runa Obrażeń i Runa Elementu** naprawdę dodają po 1k10 do obrażeń broni. Po trafieniu z Bonusem broń z Runą Elementu każe też celowi testować Odporność na stan żywiołu, na przykład Podpalenie.

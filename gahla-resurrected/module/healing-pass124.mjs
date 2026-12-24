@@ -1,4 +1,5 @@
 import {ALL_TALENTS} from './content.mjs';
+import {healPatch} from './rany-hp.mjs';
 import {rankData,currentRank} from './talent-ranks.mjs';
 import {serial,requireOwner,authority} from './automation-runtime.mjs';
 import {applyTrackerPass,nextGahlaCombatant} from './tracker-rules.mjs';
@@ -22,12 +23,12 @@ export async function handleHealing124(button){
  if(button.dataset.action!=='gahla-spell-heal')return false;
  const id=button.closest('[data-message-id]')?.dataset.messageId,cast=game.messages.get(id)?.flags?.[NS]?.spellCast;
  if(!cast?.success||!directHealing124(cast.state)||!(Number(cast.healing?.base)>0))throw Error('Brak bezpośredniego leczenia na tej karcie.');
- const target=await fromUuid(cast.healingTarget??cast.target);requireOwner(target);if(target.usesHP)throw Error('Leczenie Ran nie ma określonego przelicznika HP.');
+ const target=await fromUuid(cast.healingTarget??cast.target);requireOwner(target);
  return serial('barrier123:'+target.uuid,async()=>{
   if(target.flags?.[NS]?.healingCards124?.[id])throw Error('Leczenie z tej karty zostało już zastosowane.');
-  const before=Math.max(0,Number(target.system.combat.wounds.value)||0),amount=Math.max(0,Number(cast.healing.base)+Number(cast.healing.bonus||0)),after=Math.max(0,before-amount);
-  await target.update({'system.combat.wounds.value':after,['flags.'+NS+'.healingCards124.'+id]:true});
-  ui.notifications.info('Uleczono '+(before-after)+' Ran (baza '+cast.healing.base+', Święte Dłonie +'+Number(cast.healing.bonus||0)+').');return true;
+  const healing=healPatch(target,Number(cast.healing.base)+Number(cast.healing.bonus||0));
+  await target.update({...healing.patch,['flags.'+NS+'.healingCards124.'+id]:true});
+  ui.notifications.info('Uleczono '+healing.label+' (baza '+cast.healing.base+', Święte Dłonie +'+Number(cast.healing.bonus||0)+').');return true;
  });
 }
 export async function ensureHolyHands124(actor){
@@ -42,7 +43,7 @@ export async function ensureHolyHands124(actor){
 export async function setPass124(actor,passed=true){
  requireOwner(actor);const combat=game.combat;if(!combat?.started)throw Error('PAS wymaga rozpoczętej walki.');
  const c=Array.from(combat.combatants?.contents??combat.combatants??[]).find(c=>c.actor?.uuid===actor.uuid);if(!c)throw Error('Postać nie uczestniczy w tym starciu.');
- if(!passed&&!game.user.isGM)throw Error('Ręczne anulowanie PAS wymaga MG; właściciel może użyć Cofnij.');
+ if(!passed&&!game.user.isGM)throw Error('Ręczne anulowanie PAS wymaga MG; zaraz po PAS możesz użyć „Cofnij” na karcie.');
  if(passed){if(nextGahlaCombatant(combat.combatants)?.id!==c.id)throw Error('PAS wybiera aktywny uczestnik.');const result=applyTrackerPass(actor.system.combat);if(!result.ok)throw Error(result.error);}
  await actor.update({'system.combat.passedThisRound':Boolean(passed)},{gahlaPass124:true,skipPassAdvance:game.user.isGM});
  // Do not begin another round automatically: unused reactions / transfer remain available.

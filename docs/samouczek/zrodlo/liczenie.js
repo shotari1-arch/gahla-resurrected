@@ -28,7 +28,7 @@ function policzPostac({rasa,plec='M',sciezka,rzuty={},bron='',zbroja='Ubranie'})
   if(a.bojowy){
     if(z)obrona+=z.obrona;
     if(b?.cechy.includes('Nieporęczna'))obrona-=10;
-    if(b?.cechy.includes('Ciężka'))obrona-=25+(cechy.sf<40?25:cechy.sf<50?10:0);
+    if(b?.cechy.includes('Ciężka'))obrona-=cechy.sf<40?25:cechy.sf<50?10:0;
   }
   return {cechy,obrona:Math.max(0,obrona),trafienie:ceil10(cechy.per)+a.bgl,bron:a.bojowy?b:null,zbroja:a.bojowy?z:null};
 }

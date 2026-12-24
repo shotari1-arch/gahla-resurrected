@@ -32,6 +32,7 @@ export async function testContext144(actor,stat,context){
   let options;
   if(stat==='zr'&&!context.task&&has('Zręczne Palce'))options=[['','Zwykły test ZR'],['lock','Otwieranie zamka'],['trap','Rozbrajanie pułapki'],['pickpocket','Kradzież kieszonkowa'],['smallObject','Precyzyjna manipulacja małym przedmiotem']];
   if(stat==='mentalResistance'&&!context.againstCondition&&has('Twardy jak Korzeń'))options=[['','Zwykła Odporność Psychiczna'],['frightened','Przerażenie'],['intimidation','Zastraszanie']];
+  if(['mentalResistance','spiritualResistance'].includes(stat)&&!context.againstCondition&&has('Niosący Sprawiedliwość'))options=[...(options??[['','Zwykła Odporność']]),['darkness','Wpływ Mroku (Ułatwienie)']];
   if(!options)return context;
   const result=await DialogV2.input({window:{resizable:true,title:'Kontekst testu'},content:'<p>Wybierz rzeczywisty cel testu. Wątpliwości rozstrzyga MG.</p><label>Rodzaj testu<select name="context">'+options.map(([key,label])=>`<option value="${key}">${label}</option>`).join('')+'</select></label>',ok:{label:'Kontynuuj'}});
   if(!result)return null;

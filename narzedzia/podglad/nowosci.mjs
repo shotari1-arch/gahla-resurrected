@@ -15,13 +15,34 @@ const sceny={
     const okno=st.locator('.gahla-okno',{hasText:'+10 do trafienia tą bronią'});assert.equal(await okno.locator('select').inputValue(),'longSword','podpowiedź to broń główna');await zrzut(st,'-okno');
     await klik(okno.getByRole('button',{name:'Zatwierdź'}));await wiersz.getByText('Długi Miecz').waitFor();assert.equal(await prog(),przed+10);assert.equal(await wiersz.getByText('Wymagany wybór').count(),0);
   },
+  async dwiebronie(st,klik,zrzut){
+    const pole=st.locator('[data-offhand]'),opis=st.locator('[data-offhand-note]');await pole.waitFor();await st.selectOption('[name=offhandId]',{label:'Sztylet'});
+    assert.match(await opis.textContent(),/Sztylet: \+2k10, \+2 OP, −20 trafienia/);await opis.scrollIntoViewIfNeeded();await zrzut(st);
+    // Wybór innej broni głównej nie może zostawić jej samej jako drugiej.
+    await st.selectOption('[name=weaponId]',{label:await st.locator('[name=weaponId] option',{hasText:'Sztylet'}).textContent()});assert.equal(await st.locator('[name=offhandId]').inputValue(),'');assert.equal(await st.locator('[name=offhandId] option',{hasText:'Długi Miecz'}).count(),1);
+  },
+  async walka(st,klik,zrzut){
+    const panel=st.locator('.gahla-walka'),sz=()=>panel.locator('dd').first().textContent();await panel.waitFor();await zrzut(st);
+    assert.equal(await st.locator('[data-action=openTracker]').count(),0,'gracz nie ma przycisku licznika');assert.equal((await sz()).trim(),'14');
+    await panel.locator('[data-walka-koszt]').fill('3');await klik(panel.getByRole('button',{name:/^Inna akcja/}));await st.waitForFunction(()=>document.querySelector('.gahla-walka dd').textContent.trim()==='11');
+    await klik(panel.getByRole('button',{name:/^Cofnij/}));await st.waitForFunction(()=>document.querySelector('.gahla-walka dd').textContent.trim()==='14');
+    // Zmiana z zewnątrz (MG, licznik) od razu widoczna na karcie, a wpisany koszt zostaje.
+    await panel.locator('[data-walka-koszt]').fill('5');await st.evaluate(async()=>{await(await daj('zolnierz')).update({'system.combat.currentSegments':20});});await panel.getByText('Czekasz na swoją kolej').waitFor();assert.equal(await panel.locator('[data-walka-koszt]').inputValue(),'5');
+    await st.evaluate(async()=>{await(await daj('zolnierz')).update({'system.combat.currentSegments':0});});await panel.getByText('Twoja kolej').waitFor();await klik(panel.getByRole('button',{name:/^PAS/}));await panel.getByText('PAS do końca rundy').waitFor();
+  },
+  async licznik(st,klik,zrzut){
+    // Ten sam stan w obie strony: rozliczenie w liczniku MG widać na karcie, a rozliczenie na karcie w liczniku.
+    const lic=st.locator('.gahla-tracker'),karta=lic.locator('article',{hasText:'Jarda'});await karta.waitFor();await karta.locator('input[id^=gahla-cost]').fill('4');await karta.locator('[data-action=act]').evaluate(e=>e.click());
+    await st.waitForFunction(()=>document.querySelector('.gahla-walka dd').textContent.trim()==='10');await st.evaluate(async()=>{await(await daj('szermierz')).trackerReaction(2,'');});
+    await st.waitForFunction(()=>[...document.querySelectorAll('.gahla-tracker article')].some(a=>/Jarda/.test(a.textContent)&&a.querySelector('.gahla-tracker-sz-ring strong').textContent.trim()==='8'));await st.waitForFunction(()=>document.querySelector('.gahla-walka dd').textContent.trim()==='8');
+  },
   async refleks(st,klik,zrzut){
     const p=st.getByRole('button',{name:'Parowanie (Szybki Refleks)'});await p.scrollIntoViewIfNeeded();assert.ok(await p.isEnabled());await zrzut(st);
     const karta=st.locator('article',{has:p});await karta.locator('input[id^=gahla-cost]').fill('3');await klik(p);await p.waitFor({state:'detached'});
     assert.deepEqual(await st.evaluate(async()=>{const c=(await daj('szermierz')).system.combat;return[c.reservedSZ,c.reactionLeft,c.reactionKind];}),[5,0,'both']);
   }
 };
-const adres={kreator:'okno=kreator',wybor:'okno=karta&postac=szermierz&tab=character',refleks:'okno=refleks'};
+const adres={kreator:'okno=kreator',wybor:'okno=karta&postac=szermierz&tab=character',refleks:'okno=refleks',dwiebronie:'okno=dwiebronie',walka:'okno=walkakarta&gracz=1',licznik:'okno=walkakarta&licznik=1'};
 await Promise.all([['komputer',{viewport:{width:1366,height:900},deviceScaleFactor:2}],['telefon',{viewport:{width:390,height:844},deviceScaleFactor:2,hasTouch:true}]].flatMap(([urz,o])=>Object.entries(sceny).map(async([n,f])=>{
   const st=await(await b.newContext(o)).newPage(),bledy=[];st.on('pageerror',e=>bledy.push(e.message));st.setDefaultTimeout(8000);
   try{

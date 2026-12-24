@@ -5,6 +5,7 @@ import { serial, activateTalent } from './automation-runtime.mjs';
 import { NS, itemsOf, resourceState } from './effects-engine.mjs';
 import { CONDITIONS, ELEMENTS, evaluateTest, rollD100, parseDiceFormula } from './rules.mjs';
 import { elementKey } from './canonical-rules.mjs';
+import { resistanceAdvantage } from './talenty-walki.mjs';
 import { controlDisadvantage, holdControl } from './wiele-celow.mjs';
 export function qualityChoices(state,actor,remaining){
  state={...state,...(!state.selfTarget&&!state.aoe?{targetCount:Number(state.targetCount)||1}:{}),...(state.aoe?{areaUnits:Number(state.areaUnits)||1}:{})};
@@ -67,14 +68,17 @@ export async function handleSpellCondition(button){
  const natural=itemsOf(target).find(i=>i.name==='Naturalna Obrona'&&i.system.learned&&Number(i.system.level)>=4);
  const eligible=natural&&resist==='physical'&&game.combat?.started&&(cast.mode==='weapon'||parseDiceFormula(cast.system?.damage).count>0)&&resourceState(target,natural)?.remaining>0;
  const disadvantage=controlDisadvantage(target,cast,key,resist);
+ const advantage=resistanceAdvantage(target,{key,resist,attacker,element:cast.state?.elName});
  let roll,result;
  if(cast.effectRules?.[key]==='auto')result={success:false};
  else if(eligible&&await DialogV2.confirm?.({window:{resizable:true,title:'Naturalna Obrona T4'},content:'<p>Użyć raz na rundę Ułatwienia do tego testu Odporności Fizycznej przeciw stanowi po otrzymanym trafieniu?</p>'})){
   result=await activateTalent(target,natural.id,{disadvantage});if(!result)return false;roll={final:result.roll};
- }else{roll=rollD100({disadvantage});result=key==='hasted'?{success:false}:evaluateTest(roll.final,threshold);}
+ }else{roll=rollD100({advantage,disadvantage});result=key==='hasted'?{success:false}:evaluateTest(roll.final,threshold);}
  await target.setFlag(NS,'spellEffects',{...target.flags?.[NS]?.spellEffects,[id]:true});
  await holdControl(target,cast);
  if(!result.success){
+  // Źródłem strachu jest ten, kto nałożył Przerażenie.
+  if(key==='frightened'&&cast.attacker)await target.setFlag(NS,'conditionSources',{...target.flags?.[NS]?.conditionSources,frightened:cast.attacker});
   if(key==='shocked'&&(target.system.combat.longDebt||target.system.combat.longReady))await target.trackerCancelLong();
   if(key==='auraWeak')await target.update({'system.combat.aura.value':Math.max(0,Number(target.system.combat.aura.value)-Math.max(1,Number(cast.state.element)||1))});
   if(key==='pushed')await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor:target}),content:'<p>Pchnięcie '+(2*Math.max(1,Number(cast.state.element)||1))+' m. MG wskazuje kierunek i przemieszcza token.</p>'});
@@ -92,6 +96,6 @@ export async function handleSpellCondition(button){
    if(key==='shocked'&&(target.system.combat.longDebt||target.system.combat.longReady))await target.trackerCancelLong();
   }
  }
- await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor:target}),content:'<p>'+def.label+': '+(roll?'odporność '+roll.final+'/'+threshold+(disadvantage?' (Utrudnienie)':''):'bez testu odporności')+' — '+(result.success?'uniknięto stanu':'efekt rozstrzygnięty')+'. Obrażenia są rozliczane osobno.</p>'});return true;
+ await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor:target}),content:'<p>'+def.label+': '+(roll?'odporność '+roll.final+'/'+threshold+(advantage===disadvantage?'':advantage?' (Ułatwienie)':' (Utrudnienie)'):'bez testu odporności')+' — '+(result.success?'uniknięto stanu':'efekt rozstrzygnięty')+'. Obrażenia są rozliczane osobno.</p>'});return true;
  });
 }

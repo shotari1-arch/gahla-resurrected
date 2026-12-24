@@ -237,7 +237,7 @@ export class GahlaActorData extends foundry.abstract.TypeDataModel {
       if(unwieldy) this.derived.defense-=10;
       if(traits.includes("ciężka")) {
         const sfVal=Number(stats.sf||0);
-        this.derived.defense-=25;
+        // SF 50 i więcej: bez kary; 40–49: połowa; poniżej 40: pełna.
         if(sfVal<40) this.derived.defense-=25;
         else if(sfVal<50) this.derived.defense-=10;
       }
@@ -248,8 +248,6 @@ export class GahlaActorData extends foundry.abstract.TypeDataModel {
     for(const item of armorItems){
       let itemDefense=Number(item.system.defenseMod||0);
       const metal=String(item.system.metal||"").toLowerCase();
-      if(metal.includes("lekki")||metal.includes("elficki")) itemDefense+=10;
-      if(metal.includes("zbalans")) itemDefense+=10;
       const armorTraits=(item.system.traits||[]).map(t=>String(t).toLowerCase());
       const sfVal=Number(stats.sf||0);
       if(item.system.isShield && armorTraits.some(t=>t.includes("ciężka"))){
@@ -260,6 +258,9 @@ export class GahlaActorData extends foundry.abstract.TypeDataModel {
         if(sfVal<40) itemDefense=-50;
         else if(sfVal<50) itemDefense=-40;
       }
+      // Premia metalu zostaje także przy karze za zbyt małą SF.
+      if(metal.includes("lekki")||metal.includes("elficki")) itemDefense+=10;
+      if(metal.includes("zbalans")) itemDefense+=10;
       armorDefense+=itemDefense; stealthPenalty+=Number(item.system.stealthPenalty||0);
       if(item.system.isShield && Number(item.system.ignoreLow||0)>ignoreLow) ignoreLow=Number(item.system.ignoreLow||0);
       if(item.system.auraCompatible) auraBonus+=Number(item.system.auraBonus||0); else if(Number(item.system.armor||0)>0) canAura=false;

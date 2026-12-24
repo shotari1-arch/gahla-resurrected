@@ -1,5 +1,6 @@
 import {DialogV2} from "./okna.mjs";
 import {holyHandsBonus124} from './healing-pass124.mjs';
+import {healPatch,isWounded} from './rany-hp.mjs';
 import {expireBarrier123} from './barrier123.mjs';
 import {talentUsable119} from './talent-eligibility.mjs';
 import {fullForm119,formEffectActive119} from './form-canon119.mjs';
@@ -47,7 +48,9 @@ export async function activateTalent(actor,itemId,{mode="use",condition="",index
     const resourceKey=item.flags?.[NS]?.resourcePool118??itemId;
     const a=automation(actor),state=resourceState(actor,item);a.resources??={};a.temporary??=[];
     if(['climb119','concentration119'].includes(rule.action)){const actions=await import('./talent-actions119.mjs');return rule.action==='climb119'?actions.climb119(actor):actions.concentrationAction119(actor);}
-    if(rule.action==='sanctuary119'){const {createSanctuary119}=await import('./talent-zones119.mjs');return createSanctuary119(actor,levelOf(item));}
+    if(rule.action==='sanctuary119'){const {createZone119}=await import('./talent-zones119.mjs');return createZone119(actor,item.name,levelOf(item));}
+    if(rule.action==='rage')return (await import('./talenty-walki.mjs')).toggleRage(actor);
+    if(rule.action==='strategy')return (await import('./talenty-walki.mjs')).strategyAction(actor,DialogV2);
     if(rule.action==='resistHit'){
       if(!game.combat?.started)throw Error('Test raz na rundę wymaga rozpoczętego starcia.');
       if(state.remaining<=0)throw Error('Naturalna Obrona została już użyta w tej rundzie.');
@@ -98,23 +101,25 @@ export async function activateTalent(actor,itemId,{mode="use",condition="",index
       if(state.remaining!==null&&state.remaining<=0)throw Error("Brak dostępnych użyć.");
       if(rule.reset==="combat"&&!game.combat?.started)throw Error("Talent raz na walkę wymaga rozpoczętego starcia.");
       const update={};
-      if(rule.action==='giantSwing'){
+      if(rule.action==='quickOpening'){
+        if(Number(game.combat.round)!==1)throw Error('Błyskawiczne Otwarcie działa tylko w pierwszej rundzie.');
+        a.quickOpening={combatId:game.combat.id};content+=' — następny atak lub czar w tej rundzie kosztuje o 3 segmenty mniej, minimum 2';
+      }else if(rule.action==='giantSwing'){
         if(!actor.weapons.some(w=>w.system.equipped&&Number(w.system.hands)===2&&!w.system.isRanged&&!w.system.reload))throw Error('Wyposaż dwuręczną broń do walki wręcz.');
         a.giantSwing={combatId:game.combat.id};content+=' — następny atak bronią dwuręczną ma bazowy koszt 4 OP';
       }else if(rule.action==="firstAid"){
         const treated=Array.from(a.resources[resourceKey]?.treated??[]);
         if(treated.includes(target.uuid))throw Error("Ta postać udzieliła już temu celowi Pierwszej Pomocy w tej sesji.");
-        if(target.usesHP)throw Error("Pierwsza Pomoc leczy Rany; przelicznik HP nie jest określony.");
         if(condition&&!conditionLevel(target,condition))throw Error("Cel nie ma wybranego stanu.");
-        if(Number(target.system.combat.wounds.value)<=0&&!condition)throw Error("Cel nie ma Ran ani wybranego stanu.");
+        if(!isWounded(target)&&!condition)throw Error("Cel nie ma Ran ani wybranego stanu.");
         if(condition)await target.toggleCondition(condition,false);
         const {stabilizeInjuries}=await import("./injury-runtime.mjs");await stabilizeInjuries(target);
-        const healing={"system.combat.wounds.value":Math.max(0,Number(target.system.combat.wounds.value)-Number(actor.system.derived.tier)-holyHandsBonus124(actor,{kind:"firstAid",base:Number(actor.system.derived.tier)}))};
+        const healing=healPatch(target,Number(actor.system.derived.tier)+holyHandsBonus124(actor,{kind:"firstAid",base:Number(actor.system.derived.tier)})).patch;
         if(target===actor)Object.assign(update,healing);else await target.update(healing);
         a.resources[resourceKey]={treated:[...treated,target.uuid]};content+=` — cel: ${target.name}`;
       }else if(rule.action==="healOrCondition"){
         if(condition){if(!CONDITIONS[condition]||!conditionLevel(actor,condition))throw Error("Postać nie ma tego stanu.");await actor.toggleCondition(condition,false);}
-        else {if(actor.usesHP)throw Error("Talent leczy Rany; przelicznik HP nie jest określony.");const value=Number(actor.system.combat.wounds.value);if(value<=0)throw Error("Brak Ran do leczenia.");update["system.combat.wounds.value"]=Math.max(0,value-ruleValue(rule.amount,levelOf(item)));}
+        else {if(!isWounded(actor))throw Error("Brak Ran do leczenia.");Object.assign(update,healPatch(actor,ruleValue(rule.amount,levelOf(item))).patch);}
       }else if(rule.action==="temporary"){
         if(!game.combat?.started)throw Error("Efekt na rundę wymaga rozpoczętego starcia.");
         if(a.temporary.some(e=>e.id===itemId))throw Error("Ten efekt jest już aktywny.");

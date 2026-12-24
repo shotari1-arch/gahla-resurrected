@@ -152,6 +152,8 @@ function applicationRoot(application, element){
 }
 
 export function injectGahlaTrackerButton(application, element){
+  // Pełny licznik jest oknem MG; gracz ma panel walki na karcie.
+  if(!game.user?.isGM)return false;
   const CombatTracker=foundry.applications.sidebar?.tabs?.CombatTracker;
   if(!CombatTracker || !(application instanceof CombatTracker))return false;
   const root=applicationRoot(application,element);

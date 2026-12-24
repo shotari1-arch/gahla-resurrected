@@ -6,7 +6,6 @@ export function armorMaterialBonus(item){
   let bonus=0;
   if(metal.includes("ciężki")||metal.includes("krasnoludzki")) bonus+=1;
   if(metal.includes("ostrzejszy")) bonus+=1;
-  if(metal.includes("krasnoludzkiego kowala run")) bonus+=1;
   return bonus;
 }
 

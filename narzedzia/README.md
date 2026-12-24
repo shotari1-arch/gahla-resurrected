@@ -68,7 +68,7 @@ npm run podglad
 
 `node podglad/zamach.mjs` sprawdza atak w kilka celów na komputerze i telefonie: osobne testy, przerzut jednego z nich i układ kart. Zrzuty trafiają do `docs/ui/zamach/`.
 
-`node podglad/nowosci.mjs` sprawdza na obu rozmiarach ekranu przycisk samouczka w kreatorze, wybór broni w Mistrzu Broni i drugą reakcję z Szybkiego Refleksu. Zrzuty trafiają do `docs/ui/nowosci/`.
+`node podglad/nowosci.mjs` sprawdza najnowsze okna na komputerze i telefonie: samouczek z kreatora, wybór broni, drugą reakcję, drugą broń w oknie ataku, panel walki gracza i jego zgodność z licznikiem MG. Zrzuty trafiają do `docs/ui/nowosci/`.
 
 ## Dwie bronie
 

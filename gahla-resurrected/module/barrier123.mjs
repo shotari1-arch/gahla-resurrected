@@ -3,7 +3,7 @@ const NS='gahla-resurrected';
 export function absorbBarrier123(incoming,current){const wounds=Math.max(0,Math.floor(Number(incoming)||0)),barrier=Math.max(0,Math.floor(Number(current)||0)),absorbed=Math.min(wounds,barrier);return {absorbed,barrier:barrier-absorbed,wounds:wounds-absorbed};}
 export function barrierReplacement123(current,incoming){return Number(incoming)>=Number(current);}
 export async function grantBarrier123(actor,value,rounds,{source='',manualDuration=false}={}){
- requireOwner(actor);if(actor.usesHP)throw Error('Bariera pochłania Rany; przelicznik na HP nie został określony.');
+ requireOwner(actor);
  value=Number(value);rounds=Number(rounds);if(!Number.isInteger(value)||value<1||!manualDuration&&(!Number.isInteger(rounds)||rounds<1))throw Error('Bariera wymaga dodatniej wartości i wykupionej Długości.');
  return serial('barrier123:'+actor.uuid,async()=>{
   await expireBarrier123(actor,game.combat);

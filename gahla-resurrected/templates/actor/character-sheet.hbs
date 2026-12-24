@@ -30,7 +30,7 @@
     <div class="gahla-sheet-menus">
       <details class="gahla-tools-menu"><summary>Narzędzia</summary><div class="gahla-tool-menu-items">
         {{#if editable}}<button type="button" class="gahla-toolbar-secondary" data-action="editPortrait" title="Zmień awatar postaci">Zmień awatar</button>{{/if}}
-        <button class="gahla-toolbar-secondary" type="button" data-action="openTracker">Tracker</button>
+        {{#if isGM}}<button class="gahla-toolbar-secondary" type="button" data-action="openTracker">Tracker</button>{{/if}}
         {{#if hasActiveTalents}}<button class="gahla-toolbar-secondary" type="button" data-action="sheetTool" data-sheet-tool="active">Aktywne talenty</button>{{/if}}
       </div></details>
       {{#if isGM}}<details class="gahla-tools-menu gm"><summary>Narzędzia GM</summary><div class="gahla-tool-menu-items">{{#unless isNPC}}<button class="gahla-toolbar-secondary" type="button" data-action="studioShare">Link Web Studio</button>{{/unless}}<button class="gahla-toolbar-secondary" type="button" data-action="studioInbox">Skrzynka Web Studio</button><button class="gahla-toolbar-secondary" type="button" data-action="sheetTool" data-sheet-tool="custom137">Własne przedmioty i efekty</button>
@@ -215,6 +215,7 @@
   </section>
 
   <section class="gahla-tab-content" data-tab="combat">
+    <div data-gahla-walka>{{{walkaHTML}}}</div>
     {{#if status147.rows.length}}<section class="gahla-panel"><h3>Aktywne stany i czas trwania</h3><div class="gahla-status147">{{#each status147.rows}}<article><strong>{{name}}</strong><p>Źródło: {{source}}{{#if level}} · poziom / stosy: {{level}}{{/if}}</p><p>{{time}} · {{timing}}</p></article>{{/each}}</div>{{#if status147.manual}}<button type="button" data-action="durationRound" data-actor="{{actor.uuid}}">Odmierz 1 rundę poza walką</button>{{/if}}</section>{{/if}}
 
     <div class="gahla-combat-top">

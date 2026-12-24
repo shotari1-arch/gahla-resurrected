@@ -1,7 +1,7 @@
 import {DialogV2} from "./okna.mjs";
 import {handsTier136,handItem136} from './hands136.mjs';
 import {handsDialog136} from './hands-runtime136.mjs';
-import {accessWeapon120} from './weapon-access120.mjs';
+import {accessWeapon120,quickSwap} from './weapon-access120.mjs';
 import { NS, itemsOf } from './effects-engine.mjs';
 import { preparationErrors, powerSourceProfile, elementKey, spellDamageType } from './canonical-rules.mjs';
 const dialog=()=>DialogV2;
@@ -28,7 +28,7 @@ export async function equipItem(item){
  if(handsTier136(actor)&&handItem136(item))return handsDialog136(actor);
  if(item.type==='powerSource'&&!item.system.equipped)await actor.updateEmbeddedDocuments('Item',itemsOf(actor).filter(i=>i.type==='powerSource'&&i.id!==item.id&&i.system.equipped).map(i=>({_id:i.id,'system.equipped':false})));
  if(item.type!=='weapon')return item.update({'system.equipped':!item.system.equipped});
- const fd=await dialog().input({window:{resizable:true,title:'Broń — dobycie / zmiana'},content:'<p>Dostępność: '+(item.system.accessibility==='packed'?'plecak (6 segmentów)':'łatwy dostęp (3 segmenty)')+'. Poza walką bez kosztu.</p><select name="mode"><option value="draw">Dobądź</option><option value="switch">Zmień zestaw</option><option value="drop">Upuść — 0</option><option value="pickup">Podnieś z ziemi — 3</option></select>',ok:{label:'Wykonaj'}});if(fd)return accessWeapon120(item,fd.mode);
+ const fd=await dialog().input({window:{resizable:true,title:'Broń — dobycie / zmiana'},content:'<p>Dostępność: '+(item.system.accessibility==='packed'?'plecak (6 segmentów)':'łatwy dostęp (3 segmenty)')+'. Poza walką bez kosztu.</p><select name="mode"><option value="draw">Dobądź</option><option value="switch">Zmień zestaw</option>'+(quickSwap(actor,item)?'<option value="swap">Szybka Wymiana — reakcja za 3</option>':'')+'<option value="drop">Upuść — 0</option><option value="pickup">Podnieś z ziemi — 3</option></select>',ok:{label:'Wykonaj'}});if(fd)return accessWeapon120(item,fd.mode);
 }
 export function itemCanonicalPatch(item,actor){
  if(Number(item.flags?.[NS]?.canonicalVersion)>=11)return null;

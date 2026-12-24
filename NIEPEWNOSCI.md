@@ -1,30 +1,30 @@
 # Niepewności i pytania do weryfikacji
 
-Etapy 1–5. Numery K, W, S i N odsyłają do `docs/audyt/AUDYT-ETAP-1.md`. Najnowsze decyzje i pytania są na końcu, w etapie 5.
+Etapy 1–6. Numery K, W, S i N odsyłają do `docs/audyt/AUDYT-ETAP-1.md`. Najnowsze decyzje i pytania są na końcu, w etapie 6.
 
 ## Najpierw: czego potrzebuję
 
 - **M1. Kreator Zdolności HTML: zamknięte.** To ta sama treść co kreator w Foundry, więc wystarczy ten z systemu. Almanach jest na stronie Gahla Web Studio (`/almanach.html`). Sprawdziłem w nim tylko fragmenty potrzebne przy konkretnych punktach, a nie całość.
-- **M2. Wiedza z poprzednich gier i research.** Też ich tu nie ma. Czy mam z nich korzystać i skąd?
+- **M2. Wiedza z poprzednich gier i research: zamknięte.** Nie ma dodatkowych notatek.
 
 ## Pytania o mechanikę
 
 | Nr | Pytanie | Moja propozycja | Stan teraz |
 |---|---|---|---|
 | P1 (K1) | Czy Runa Obrażeń i Runa Elementu mają dawać +1k10? | Tak | **Zrobione w 0.16.0-beta** |
-| P2 (K2) | Które talenty bez działania automatyzować, a które usunąć lub przepisać? | Mistrza Bloku połączyć z Parowaniem tarczą. Oburęczny: propozycja w P58 | **Szybki Refleks, Mistrz Broni i Łamacz Zbroi działają od 0.16.0-beta.** Reszta bez zmian |
-| P3 (K3) | Czy czar jako Reakcja ma być dostępny wcześniej? | Zdjąć wymóg OP 4 i pobierać stałe 4 segmenty, a siłę ograniczać samą Złożonością | Bez zmian |
-| P4 (K4) | Czy rzucający ma automatycznie stać się źródłem Przerażenia? | Tak | MG ustawia ręcznie |
-| P5 (W1, W2) | Czy ciężka broń ma stałe −25 Obrony także przy SF od 50? Czy premia metalu zostaje przy karze zbroi? | Przyjąć README: przy SF od 50 brak kary. Premię metalu zachować | Kod surowszy niż README |
-| P6 (W3, S12) | Czy Fach kowala run ma dawać +1 Pancerza, a Metal Antymagiczny obrażenia fizyczne? | Tak, oba zgodnie z opisem | Kod daje +2 i obrażenia magiczne |
+| P2 (K2) | Które talenty bez działania automatyzować, a które usunąć lub przepisać? | Mistrza Bloku połączyć z Parowaniem tarczą. Oburęczny: propozycja w P58 | **Zrobione w 0.17.0-beta.** Bez reguły w walce zostają Krok Widma (opis nie podaje liczb) i Magiczne Manewry (osobny, większy etap). Liczby i odczytanie opisów: P62–P66 |
+| P3 (K3) | Czy czar jako Reakcja ma być dostępny wcześniej? | Zdjąć wymóg OP 4 i pobierać stałe 4 segmenty, a siłę ograniczać samą Złożonością | **Zamknięte, bez zmian.** Czar jako Reakcja ma być nagrodą dla lepiej wyszkolonych magów |
+| P4 (K4) | Czy rzucający ma automatycznie stać się źródłem Przerażenia? | Tak | **Zrobione w 0.17.0-beta.** Zdjęcie stanu czyści źródło |
+| P5 (W1, W2) | Czy ciężka broń ma stałe −25 Obrony także przy SF od 50? Czy premia metalu zostaje przy karze zbroi? | Przyjąć README: przy SF od 50 brak kary. Premię metalu zachować | **Zrobione w 0.17.0-beta.** SF od 50 bez kary, 40–49 −10, poniżej 40 −25. Premia metalu zostaje |
+| P6 (W3, S12) | Czy Fach kowala run ma dawać +1 Pancerza, a Metal Antymagiczny obrażenia fizyczne? | Tak, oba zgodnie z opisem | **Zrobione w 0.17.0-beta.** |
 | P7 (W4, N6) | Czy niesprawna noga ma zawsze dawać połowę ruchu? Czy broń palna zostaje w systemie? Czy pazury mają ranić jak broń sieczna? | Połowa ruchu: tak. Pazury: tak. Broń palną ukryć do czasu dodania broni | Bez zmian |
 | P8 (W5) | Czym zastąpić „test Uniku” przy atakach obszarowych? | Zwykłym testem ZR | Bez zmian |
-| P9 (W6) | Jak leczenie, Bariera i „+1 Rana” działają na HP? | 1 Rana = 5 HP u Płotki i 10 HP u Żołnierza, bo tyle HP daje im 1 ŻYW | Brak przelicznika |
+| P9 (W6) | Jak leczenie, Bariera i „+1 Rana” działają na HP? | 1 Rana = 5 HP u Płotki i 10 HP u Żołnierza, bo tyle HP daje im 1 ŻYW | **Zrobione w 0.17.0-beta.** Nie ma stałego przelicznika, wszystko zależy od Żywotności: 1 Rana = tyle HP, ile cel ma ŻYW. Całość w `module/rany-hp.mjs` |
 | P10 (S1) | Akrobatyczny Unik: +8 za segment czy cyfra dziesiątek ZR? | +8, tak samo mają przeciwnicy | Opis zmieniony na +8 |
 | P11 (S2) | Czy Szok ma przerywać tylko Akcję Długą? | Tak | Opis zmieniony, by mówił to, co robi kod |
-| P12 (S7) | Czy strefy Kapłana mają wymagać przygotowania rundę wcześniej? | Pozwolić opłacić je Akcją Długą | Bez zmian |
+| P12 (S7) | Czy strefy Kapłana mają wymagać przygotowania rundę wcześniej? | Pozwolić opłacić je Akcją Długą | **Zrobione w 0.17.0-beta.** Dotyczy Sanktuarium Eruela i Ostoi Wędrowca |
 | P13 (S8) | Jaka zniżka po Sekwencji z 3 ruchów? | Taka jak po 2 | Brak zniżki |
-| P14 (S9, S10) | Czy nadmiar Penetracji (+5 za punkt) i omijanie Pancerza przez kość Mnicha są zamierzone? | Pierwsze tak i opisać w tutorialu. Drugie zmienić, by Pancerz działał | Nieopisane |
+| P14 (S9, S10) | Czy nadmiar Penetracji (+5 za punkt) i omijanie Pancerza przez kość Mnicha są zamierzone? | Pierwsze tak i opisać w tutorialu. Drugie zmienić, by Pancerz działał | Kość Mnicha: **Zrobione w 0.17.0-beta.** Nadmiar Penetracji działa jak dotąd i czeka na opis w samouczku |
 | P15 (S11) | Jaka Odporność broni przed Światłem, Cieniem i Szokiem? | Jedna na stan, niezależnie od źródła | Różne wartości |
 | P16 (S13) | Czym mają się wyróżniać Włócznia, Maczuga i Młot Bojowy? | Włóczni dać zasięg, Maczudze zdjąć karę | Bez zmian |
 | P17 (N2) | Czy zmienić nazwę talentu Szybki, skoro daje Obronę? | Tak, np. „Czujny” | Bez zmian |
@@ -32,6 +32,8 @@ Etapy 1–5. Numery K, W, S i N odsyłają do `docs/audyt/AUDYT-ETAP-1.md`. Najn
 | P20 | Jak działają Sekwencje w częściowej formie Therianina? Opis Walki Wręcz mówi, że to nierozstrzygnięte | Dozwolone, bo forma zachowuje cechy ludzkie | Bez zmian |
 
 ## Dla współtwórcy: tylko oznaczone, nic nie zmieniałem
+
+**Nazwy zostają na razie bez zmian**, ustalimy je później. Dotyczy to także P17.
 
 - **P18.** Nazwy metali „(Rhasdar?)” i „(Adamantyt?)” mają znaki zapytania. Jakie są ostateczne?
 - **Rasa krwiopijców** występuje jako Vampir, Vampirsi, Vampirs i Wampir. Która forma jest właściwa?
@@ -65,7 +67,7 @@ Prototypy leżą w `docs/ui/prototypy/`. Zaczyna się od `index.html`. System w 
 |---|---|---|
 | U1 | Kształt hybrydy | Wybrane: Pióra, jako wersja robocza. Wdrożone w systemie 0.13.0-beta, dopieszczenie i tutorial w klimacie Kroniki krwi na końcu projektu |
 | U2 | Czy szansa trafienia ma być widoczna przed atakiem i przed Reakcją? Prototypy ją pokazują | Tak, z wyłącznikiem dla MG |
-| U3 | Czy licznik inicjatywy ma być oknem tylko dla MG? Dziś otwiera go też gracz i może rozliczać własną postać | Tak. Na karcie gracza zostaje Transfer segmentów |
+| U3 | Czy licznik inicjatywy ma być oknem tylko dla MG? Dziś otwiera go też gracz i może rozliczać własną postać | **Zrobione w 0.17.0-beta.** Licznik jest oknem MG, a gracz ma na karcie własny panel walki. Oba pokazują ten sam stan na żywo |
 | U4 | Czy gracz ma móc wstawić na kartę własny portret? Hybrydy nie mają na niego miejsca | Nie na karcie. Portret i token zostają w ustawieniach Foundry |
 | U8 | Karta pokazuje otrzymane Rany, na przykład 3/9, tak jak obecna wersja. Czy woleć pozostałą Żywotność, na przykład 6/9? | Otrzymane Rany, jak dotąd |
 | U9 | Zakładka „Magia / Cuda” nazywa się w prototypie „Magia”, a „Efekty” mają nazwę zamiast samej ikony. Tak zostawić? | Tak |
@@ -141,7 +143,7 @@ Każde pytanie ma już działające rozwiązanie i czeka na decyzję właścicie
 
 | Nr | Pytanie | Co wybrałem | Jak zmienić |
 |---|---|---|---|
-| P42 (P32) | Ile sesji zwykle mija między poziomami? To założenie symulacji, a nie zasada gry | 2 sesje. Raport pokazuje też 1 i 3 | `SESJE_NA_POZIOM` w `narzedzia/silnik/bohaterowie.mjs` |
+| P42 (P32) | Ile sesji zwykle mija między poziomami? | **Zamknięte.** Poziom to kamień milowy zależny od postępu fabuły, więc nie ma średniej. Symulacje pokazują warianty 1, 2 i 3 sesji | `SESJE_NA_POZIOM` w `narzedzia/silnik/bohaterowie.mjs` |
 | P43 (P33) | Jaki limit złożoności czaru ma postać bez Umiejętności Magicznych albo Modlitwy? | 5, tak jak na pierwszej randze. Almanach liczy limit z rangi talentu i pomija postać bez niego | `spellCostRank` w `module/talent-eligibility.mjs` |
 | P44 (P35) | Zestaw „miecz i łuk” zostawia na starcie sam łuk, także Erusaninowi z czterema rękami. Czy o to chodziło? | Tak, zgodnie z P31. Almanach mówi jednak, że Erusanin z drugą rangą Czterech Rąk (T3) obok broni dwuręcznej może używać innych przedmiotów. O starcie gry nic nie mówi | `startingWeapons` w `module/creator.mjs` |
 | P47 (P38) | „Test Uniku” przeciw Gradowi Strzał na obszar: co się rzuca? | Zwykły test ZR, bez kosztu Reakcji. Porażka to 3k10 bez premii broni. Almanach zna Unik tylko jako Reakcję za 1–4 segmenty i nie mówi, jak się go testuje | `handleHail` w `module/wiele-celow.mjs` |
@@ -233,9 +235,9 @@ Wpływ na siłę klas mieści się w błędzie próby: w badaniu `sila` (2880 wa
 
 ### P58: kara za dwie bronie i talent Oburęczny
 
-Almanach podaje, co talent poprawia, ale nie podaje kary, którą zdejmuje. Kod nie zna dziś drugiej broni. **Tego jeszcze nie wdrożyłem.**
+**Wdrożone w 0.17.0-beta z karą −20.** Almanach podaje, co talent poprawia, ale nie podaje kary, którą zdejmuje. Szczegóły wykonania: D40 i D41.
 
-**Propozycja zasady:** atak dwiema brońmi to jeden atak i jeden test trafienia.
+**Zasada:** atak dwiema brońmi to jeden atak i jeden test trafienia.
 
 - Pula to wszystkie kości pierwszej broni i połowa kości drugiej, w górę.
 - Koszt to koszt pierwszej broni i połowa kosztu drugiej, w górę. Druga broń zawsze kosztuje co najmniej 1 segment.
@@ -302,3 +304,31 @@ Najlepszy sposób to chwyt oburącz z Szybkim i Celnym, opłaconymi dodatkowymi 
 | D37 | Szybki Refleks liczy też Unik i Parowanie z Kontroli Aury. Inna reakcja, na przykład czar, zużywa jedyną reakcję i nie daje drugiej. Boss ma nadal trzy reakcje | `reflexReaction` w `module/tracker-rules.mjs` |
 | D38 | Gracz nie zmieni raz wybranej broni w Mistrzu Broni, może to zrobić MG | `module/mistrz-broni.mjs` |
 | D39 | Tabele w `docs/symulacje/` opisują nadal wersję 0.15.0-beta i boty bez „Użycia obu rąk”. Nowe pomiary są tutaj i w poprawce na początku raportu | `npm run symulacje` w `narzedzia/` |
+
+# Etap 6: dwie bronie, panel walki gracza i talenty
+
+## Do decyzji właściciela
+
+Każdy punkt ma działające rozwiązanie, więc nic nie blokuje gry.
+
+| Nr | Pytanie | Co wybrałem | Jak zmienić |
+|---|---|---|---|
+| P62 | Magiczne Powidoki: co znaczy „ta sama szkoła”? | Ten sam żywioł. Gdyby szkołą był cały Półmag, premia 2k10–5k10 działałaby przy każdym czarze. Liczy się poprzedni udany czar z tej walki | `spellElement` w `module/talenty-walki.mjs` |
+| P63 | Chwyt Tytana i Oburęczny naraz: czy premie do trafienia i zniżki się sumują? | Nie, liczy się wyższa. Przy sumowaniu dwa sztylety na T4 miałyby +40 | `dualProfile` w `module/dwie-bronie.mjs` |
+| P64 | Zwierzęcy Szał: czym jest „test opanowania”? | Testem Odporności Psychicznej. Szał rusza sam po przekroczeniu połowy maksymalnych Ran, a wyjść można udanym testem także powyżej tej granicy | `toggleRage` i `rageAfterWounds` w `module/talenty-walki.mjs` |
+| P65 | Żelazne Natarcie: kto ma Ułatwienie? | Wojownik w trakcie własnej Sekwencji, gdy sam broni się przed Powalaniem lub Pchnięciem. Drugie możliwe odczytanie: ułatwia mu powalanie innych | `resistanceAdvantage` w `module/talenty-walki.mjs` |
+| P66 | Energia Krwi: czy 2–5 punktów obniża też Złożoność przed limitem rangi? | Tak, działa jak Ryzyko. Rana wchodzi przy rzuceniu, bez Pancerza, Aury i Progów | `bloodEnergy` w `module/ability-automation.mjs` |
+| P67 | Magiczne Manewry: czy zrobić je jako osobny etap? Almanach ma pełne zasady łączenia Manewru z czarem | Na razie rozstrzyga MG | Nowy moduł |
+
+## Decyzje, które podjąłem
+
+| Nr | Decyzja | Jak zmienić |
+|---|---|---|
+| D40 | Przy dwóch broniach metal, runy, Penetracja i premie do rodzaju broni liczą się tylko z pierwszej. Druga daje same kości | `dualProfile` w `module/dwie-bronie.mjs` |
+| D41 | Bez Chwytu Tytana obie bronie muszą być Lekkie lub Szybkie. T1 dopuszcza Podstawowe, a T3 pozostałe. Tarcza zajmuje rękę, więc wyklucza drugą broń; wyjątkiem jest Erusanin z Czterema Rękami. „Użycia obu rąk” nie łączy się z drugą bronią | `dualError` tamże |
+| D42 | „Cofnij” na karcie gracza cofa tylko ostatnie rozliczenie z panelu i znika, gdy stan zmieni się w inny sposób. Pełne cofanie ma MG | `module/karta-walki.mjs` |
+| D43 | Wojak obniża koszt Manewru o 1. Manewry opłacone przed zakupem talentu zostają legalne | `module/ability-automation.mjs` |
+| D44 | Błyskawiczne Otwarcie włącza się przed atakiem lub czarem. Przy innej akcji gracz wpisuje niższy koszt w panelu walki | `openingDelay` w `module/talenty-walki.mjs` |
+| D45 | Szybka Wymiana działa na broń z łatwym dostępem, nie z plecaka. Erusanin z Czterema Rękami używa swojego panelu rąk, więc ten talent na razie mu nie działa | `quickSwap` w `module/weapon-access120.mjs` |
+| D46 | Segmenty od kilku Strategów się nie sumują: postać dostaje najwyżej +1 na rundę. Ranga 1 Stratega (Ułatwienie taktyki) zostaje u MG | `strategySegments` w `module/talenty-walki.mjs` |
+| D47 | Boty symulacji nie używają jeszcze dwóch broni ani nowych talentów, a tabele w `docs/symulacje/` opisują wersję 0.15.0-beta | `narzedzia/silnik/` |
