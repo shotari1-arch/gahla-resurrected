@@ -11,7 +11,9 @@ globalThis.__powiadom=(t,x)=>{const p=document.createElement('p');p.className=t;
 const czat=document.querySelector('#czat');
 Hooks.on('createChatMessage',m=>{czat.hidden=false;const li=document.createElement('li');li.className='chat-message message';li.dataset.messageId=m.id;li.style.listStyle='none';li.innerHTML='<header class="message-header"></header><div class="message-content">'+m.content+'</div>';li.firstChild.textContent=m.speaker.alias??'';czat.append(li);Hooks.callAll('renderChatMessageHTML',m,li,{});czat.scrollTop=1e9;});
 await F.uruchomSystem('/systems/gahla-resurrected/gahla-resurrected.mjs');
-{const l=(await import('/systems/gahla-resurrected/module/wyglad.mjs')).wczytajWyglad();await new Promise(r=>{l.onload=l.onerror=r;});}
+{const l=(await import('/systems/gahla-resurrected/module/wyglad.mjs')).wczytajWyglad(),jest=()=>l.sheet&&[...l.sheet.cssRules].every(r=>!r.href||r.styleSheet);
+  /* system mógł wczytać arkusz wcześniej, wtedy zdarzenia load już nie będzie */
+  await new Promise(r=>{l.onload=l.onerror=r;const t=setInterval(()=>{if(jest()){clearInterval(t);r();}},20);});}
 const P=await import('../silnik/postacie.mjs');
 czat.hidden=true;
 
