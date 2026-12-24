@@ -25,6 +25,8 @@ const przepisy={
   async kaplan(){const a=await P.postac({nazwa:'Ojciec Goran',archetyp:'kaplan',sciezka:'Namiestnik Światła',rasowy:'Mocna Skóra',bostwo:'Gida',poziom:3,nacisk:['wia','er','zyw'].filter(k=>k!=='zyw')});
     await P.kupTalent(a,'Modlitwa',2);await P.czar(a,'Dotyk łaski',{heal:3,range:0});await P.czar(a,'Święty grom',{dmg:6});return a;},
   async lowca(){const a=await P.postac({nazwa:'Ysa Cichostopa',plec:'K',archetyp:'lowca',sciezka:'Tropiciel',rasowy:'Mocna Skóra',poziom:2,nacisk:['per','zr'],bron:'Długi Łuk',druga:'Sztylet',zbroja:'Lekka Zbroja'});return a;},
+  async miecznik(){const a=await P.postac({nazwa:'Oda Trzygłowa',plec:'K',sciezka:'Bojownik',rasowy:'Mocna Skóra',poziom:5,nacisk:['sf','zr','per'],bron:'Dwuręczny Miecz'});
+    await P.manewr(a,'Szeroki zamach',{sweep:2,pay_op:2,pay_hit:2});await a.update({'system.fate.personal':3});return a;},
   async boss(){const[a]=await P.przeciwnicy({archetyp:'bestia_brutal',kategoria:'boss',poziom:5,druzyna:3,nazwa:'Matka Wilków'});return a;},
   async zolnierz(){const[a]=await P.przeciwnicy({kategoria:'zolnierz_standard',poziom:4,nazwa:'Zbrojny z Gór'});return a;},
   async plotka(){const[a]=await P.przeciwnicy({kategoria:'plotka_minion',poziom:4,nazwa:'Rabuś'});return a;}
@@ -50,7 +52,9 @@ const okna={
   przedmioty:async()=>{const{GahlaMagicItemGenerator}=await import('/systems/gahla-resurrected/module/magic-item-app120.mjs');return new GahlaMagicItemGenerator().render({force:true});},
   czat:async()=>{const a=await daj('wojownik'),b=await daj('boss');czat.hidden=false;F.ustawDialog(t=>t==='input'?{kind:'none'}:t==='confirm'?true:undefined);
     await a.rollTest('zr',{promptModifier:false});let w;for(let i=0;i<40&&!w?.success;i++){czat.replaceChildren();await a.rollTest('zr',{promptModifier:false});w=await a.rollAttack(b,a.mainWeapon,{promptModifier:false,maneuver:a.items.find(i=>i.type==='maneuver')});}
-    const d=await a.rollDamageAgainst(b,a.mainWeapon,w,{damageDice:w.bonusPoints,skipAuraPrompt:true});await b.applyDamage(d.damage,{wounds:d.wounds,damagePipeline:true});F.ustawDialog(null);}
+    const d=await a.rollDamageAgainst(b,a.mainWeapon,w,{damageDice:w.bonusPoints,skipAuraPrompt:true});await b.applyDamage(d.damage,{wounds:d.wounds,damagePipeline:true});F.ustawDialog(null);},
+  zamach:async()=>{const a=await daj('miecznik'),w=await P.przeciwnicy({kategoria:'zolnierz_standard',poziom:3,ile:3,nazwa:'Zbrojny'});czat.hidden=false;F.ustawDialog(t=>t==='input'?{kind:'none'}:t==='confirm'?true:undefined);
+    await a.rollAttack(w[0],a.mainWeapon,{promptModifier:false,maneuver:a.items.find(i=>i.type==='maneuver'),extraTargets:[w[1].uuid,w[2].uuid]});}
 };
 Object.assign(globalThis,{F,P,daj,okna,walka});
 if(q.has('okno')){document.querySelector('#menu').hidden=true;await okna[q.get('okno')]();}

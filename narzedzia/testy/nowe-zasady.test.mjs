@@ -35,12 +35,39 @@ test('złożoność czaru ogranicza ranga talentu, nie Tier',async()=>{
     assert.equal(czar(limit-2).valid,true,nazwa+' '+ranga);assert.equal(czar(limit-2).maxCost,limit);const za=czar(limit-1);assert.equal(za.valid,false);assert.match(za.errors.join(),new RegExp('limit rangi talentu '+nazwa));}
   const n=await K.przeciwnicy({archetyp:'adept_mroku_mag',poziom:8});assert.equal(AA.calculateActorAbility({mode:'spell',name:'x',spellClass:'Półmag',tier:3,dmg:13,range:1,risks:{},state:'0'},n[0]).maxCost,15,'przeciwnicy zostają przy Tierze');
 });
-test('Zamaszysty: jeden rzut, osobna obrona, połowa obrażeń, bez drugiej puli bonusu i bez drugiego kosztu',async()=>{
-  const{a,w}=await arena(()=>z(wojownik({bron:'Dwuręczny Miecz'})));const m=await K.manewr(a,'Zamach',{sweep:1,pay_op:2});
+/** Kolejne wartości losowe podane wprost; ostatnia powtarza się bez końca. */
+const kolejno=(...l)=>{let i=0;return()=>l[Math.min(i++,l.length-1)];};
+const zamach=async(o={})=>{const s=await arena(()=>z(wojownik({bron:'Dwuręczny Miecz'}),...(o.talenty??[])),{ile:o.ile??2});return{...s,m:await K.manewr(s.a,'Zamach',{sweep:1,pay_op:2})};};
+test('Zamaszysty: każdy cel ma osobny test trafienia i osobną lokację, koszt jest jeden',async()=>{
+  const{a,w,m}=await zamach();F.ustawLos(kolejno(.20,.98));
   const przed=a.system.combat.currentSegments,r=await a.rollAttack(w[0],a.mainWeapon,{maneuver:m,promptModifier:false,extraTargets:[w[1].uuid]});
-  assert.equal(przed-a.system.combat.currentSegments,r.delay);const l=ataki();assert.equal(l.length,2);assert.equal(l[0].roll,l[1].roll);assert.equal(l[1].sharedFrom,l[0].m.id);assert.equal(l[1].bonusPoints,0);assert.equal(l[1].damageShare,.5);
-  assert.equal(a.flags[NS].lastRoll.messageId,l[0].m.id);await kliknij(l[1].m,'gahla-auto-damage');
-  const d=[...game.messages].at(-1).flags[NS].damage;assert.equal(d.target,w[1].uuid);const kosci=8,pan=0;assert.ok(d.amount<=Math.ceil((10*(kosci-pan)+60)/2));assert.match([...game.messages].at(-1).content,/połowa obrażeń/);
+  assert.equal(przed-a.system.combat.currentSegments,r.delay);const l=ataki();assert.equal(l.length,2);
+  assert.deepEqual(l.map(x=>x.rawRoll),[21,99]);assert.deepEqual(l.map(x=>x.locationRoll),[12,99]);assert.deepEqual(l.map(x=>x.success),[true,false]);
+  assert.equal(l[1].sharedFrom,l[0].m.id);assert.match(l[1].m.content,/osobny test/);
+});
+test('Zamaszysty: dodatkowy cel dostaje połowę obrażeń, a Punkty Bonusowe ma tylko główny',async()=>{
+  const{a,w,m}=await zamach();F.ustawLos(()=>.02);await a.rollAttack(w[0],a.mainWeapon,{maneuver:m,promptModifier:false,extraTargets:[w[1].uuid]});
+  const l=ataki();assert.ok(l[0].bonusPoints>0);assert.equal(l[1].bonusPoints,0);assert.equal(l[1].damageShare,.5);
+  await kliknij(l[1].m,'gahla-auto-damage');const d=[...game.messages].at(-1);assert.equal(d.flags[NS].damage.target,w[1].uuid);assert.match(d.content,/połowa obrażeń/);
+});
+test('Zamaszysty: Utrudnienie ataku działa w teście przeciw każdemu celowi, a Powalenie tylko przeciw powalonemu',async()=>{
+  const{a,w,m}=await zamach();F.ustawLos(()=>.20);await a.rollAttack(w[0],a.mainWeapon,{maneuver:m,promptModifier:false,disadvantage:true,extraTargets:[w[1].uuid]});
+  assert.deepEqual(ataki().map(x=>x.effectiveRoll),[21,21]);F.ustawLos(()=>.11);await a.rollAttack(w[0],a.mainWeapon,{maneuver:m,promptModifier:false,disadvantage:true,extraTargets:[w[1].uuid]});
+  assert.deepEqual(ataki().slice(2).map(x=>x.effectiveRoll),[21,21]);
+  await w[1].toggleCondition('prone',true);assert.ok(w[1].hasCondition('prone'));
+  F.ustawLos(()=>.20);await a.rollAttack(w[0],a.mainWeapon,{maneuver:m,promptModifier:false,extraTargets:[w[1].uuid]});assert.deepEqual(ataki().slice(4).map(x=>x.effectiveRoll),[21,12]);
+});
+test('Zamaszysty: przerzut głównego testu nie rusza testów przeciw pozostałym celom',async()=>{
+  const{a,w,m}=await zamach({talenty:[['Doświadczony Wojak',1]]});F.ustawLos(()=>.02);await a.rollAttack(w[0],a.mainWeapon,{maneuver:m,promptModifier:false,extraTargets:[w[1].uuid]});
+  const stare=ataki();await kliknij(stare[1].m,'gahla-auto-damage');
+  await ER.activateTalent(a,talent(a,'Doświadczony Wojak').id);const l=ataki();assert.equal(l.length,3);assert.equal(l[2].defender,w[0].uuid);
+  assert.equal(a.flags[NS].attacks[stare[0].m.id].replaced,true);assert.ok(!a.flags[NS].attacks[stare[1].m.id]?.replaced);
+});
+test('Zamaszysty: Punkt Losu przerzuca test przeciw dodatkowemu celowi bez zmiany głównego',async()=>{
+  const{a,w,m}=await zamach();await a.update({'system.fate.personal':2});F.ustawLos(()=>.98);await a.rollAttack(w[0],a.mainWeapon,{maneuver:m,promptModifier:false,extraTargets:[w[1].uuid]});
+  const stare=ataki(),op=a.system.combat.currentSegments;F.ustawLos(()=>.02);await kliknij(stare[1].m,'gahla-fate-attack');
+  const l=ataki();assert.equal(l.length,3);assert.equal(l[2].defender,w[1].uuid);assert.equal(l[2].success,true);assert.equal(l[2].damageShare,.5);assert.equal(l[2].bonusPoints,0);assert.equal(l[2].sharedFrom,stare[0].m.id);
+  assert.equal(a.system.fate.personal,1);assert.equal(a.system.combat.currentSegments,op);assert.equal(a.flags[NS].attacks[stare[1].m.id].replaced,true);assert.ok(!a.flags[NS].attacks[stare[0].m.id]?.replaced);assert.equal(a.flags[NS].lastRoll.messageId,stare[0].m.id);
 });
 test('Zamaszysty nie obejmuje nikogo ponad limit Manewru ani samego atakującego',async()=>{
   const{a,w}=await arena(()=>z(wojownik({bron:'Dwuręczny Miecz'})),{ile:4});const m=await K.manewr(a,'Zamach',{sweep:1,pay_op:2});

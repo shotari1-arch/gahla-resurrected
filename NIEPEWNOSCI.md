@@ -137,20 +137,32 @@ Na podstawie tych numerów **nic się nie zmieniło** w Gradzie Strzał, broni d
 
 ## Do sprawdzenia po wdrożeniu
 
-Każde pytanie ma już działające rozwiązanie. W nawiasie jest dawny numer.
+Każde pytanie ma już działające rozwiązanie i czeka na decyzję właściciela. W nawiasie jest dawny numer. P45 i P46 zamknęły zasady, opis jest pod tabelą.
 
 | Nr | Pytanie | Co wybrałem | Jak zmienić |
 |---|---|---|---|
 | P42 (P32) | Ile sesji zwykle mija między poziomami? To założenie symulacji, a nie zasada gry | 2 sesje. Raport pokazuje też 1 i 3 | `SESJE_NA_POZIOM` w `narzedzia/silnik/bohaterowie.mjs` |
-| P43 (P33) | Jaki limit złożoności czaru ma postać bez Umiejętności Magicznych albo Modlitwy? | 5, tak jak na pierwszej randze | `spellCostRank` w `module/talent-eligibility.mjs` |
-| P44 (P35) | Zestaw „miecz i łuk” zostawia na starcie sam łuk, także Erusaninowi z czterema rękami. Czy o to chodziło? | Tak, zgodnie z P31 | `startingWeapons` w `module/creator.mjs` |
-| P45 (P36) | Jak rozliczać atak w kilka celów? | Jeden rzut porównany z Obroną każdego celu, każdy broni się osobno. Punkty bonusu i stany z Manewru dotyczą tylko głównego celu, połowa obrażeń zaokrąglona w górę | `module/wiele-celow.mjs` i `rollAttack` w `module/documents.mjs` |
-| P46 (P37) | Uderzenie Tarczą „ogłusza”, a z bonusem „powala”. Od razu czy po teście? | Po nieudanym teście odporności celu | `shieldBash` w `module/wiele-celow.mjs` |
-| P47 (P38) | „Test Uniku” przeciw Gradowi Strzał na obszar: co się rzuca? | Zwykły test ZR, bez kosztu Reakcji. Porażka to 3k10 bez premii broni | `handleHail` w `module/wiele-celow.mjs` |
+| P43 (P33) | Jaki limit złożoności czaru ma postać bez Umiejętności Magicznych albo Modlitwy? | 5, tak jak na pierwszej randze. Almanach liczy limit z rangi talentu i pomija postać bez niego | `spellCostRank` w `module/talent-eligibility.mjs` |
+| P44 (P35) | Zestaw „miecz i łuk” zostawia na starcie sam łuk, także Erusaninowi z czterema rękami. Czy o to chodziło? | Tak, zgodnie z P31. Almanach mówi jednak, że Erusanin z drugą rangą Czterech Rąk (T3) obok broni dwuręcznej może używać innych przedmiotów. O starcie gry nic nie mówi | `startingWeapons` w `module/creator.mjs` |
+| P47 (P38) | „Test Uniku” przeciw Gradowi Strzał na obszar: co się rzuca? | Zwykły test ZR, bez kosztu Reakcji. Porażka to 3k10 bez premii broni. Almanach zna Unik tylko jako Reakcję za 1–4 segmenty i nie mówi, jak się go testuje | `handleHail` w `module/wiele-celow.mjs` |
 | P48 (P39) | Grad Strzał prawie nie zmienia wyniku walki, bo Utrudnienie zjada to, co daje drugi cel. Wzmocnić? | Bez zmian. Propozycja: zdjąć Utrudnienie od T3 | `arrowHail` w `module/wiele-celow.mjs` |
 | P49 (P40) | Broń dwuręczna przegrywa z resztą: na 8. poziomie bez innych talentów topór dwuręczny daje 39% wygranych, miecz półtoraręczny 83%, a miecz z tarczą 89%. Wzmocnić? | Bez zmian. Propozycja: koszt ataku niższy o 1 segment | `delay` broni w `module/content.mjs` |
 | P50 (P41) | Na 11. poziomie walka z Bossem trwa około 20 rund, a co czwarta nie kończy się w 25. Drużyna prawie nigdy nie przegrywa. Skrócić? | Bez zmian. Propozycja: Pula Ran Bossa ×2,5 zamiast ×3 | `wounds_multiplier` w `data/bestiary_tags.json` |
 | P52 | Czytanie/Pisanie wymaga nauczyciela, a nauczyciel obniża koszt o połowę, więc ten talent zawsze kosztuje połowę. Czy tak ma być? | Tak | `teacherRequirement` w `module/automation-rules.mjs` |
+
+### P45 i P46: rozstrzygnięte przez zasady
+
+| Nr | Co mówią zasady | Co jest w systemie |
+|---|---|---|
+| P45 | Almanach, „Manewry i aspekty”: przy Zamaszystym „każdy dodatkowy cel wymaga osobnego testu Trafienia, ma osobną lokację, Pancerz, Aurę i Barierę”. Opis Gradu Strzał: „jeden test trafienia z Utrudnieniem” | Od 0.15.1-beta Zamaszysty rzuca osobno na każdy cel. Wcześniej miał jeden wspólny rzut. Grad Strzał bez zmian. Kwestie, których zasady nie rozstrzygają, to P56 i P57 |
+| P46 | Talent: „trafiony testuje Odp. Fizyczną, porażka Oszołomienie”, „Sukces z Bonusem dodatkowo Powala”. Aspekt Powalający: „po nieudanym teście Odporności Fizycznej” | Tak działało już wcześniej, więc kod się nie zmienił. Oba stany wchodzą po nieudanym teście |
+
+Wpływ na siłę klas mieści się w błędzie próby: w badaniu `sila` (2880 walk na kodzie przed zmianą i po niej) Wojownik wygrywa 63% walk zamiast 65%, a pozostałe klasy różnią się o mniej niż 1 punkt procentowy. Tabele w `docs/symulacje/` opisują nadal wersję 0.15.0-beta.
+
+| Nr | Nowe pytanie do właściciela | Jak jest teraz | Jak zmienić |
+|---|---|---|---|
+| P56 | Czy osobny test przeciw dodatkowemu celowi Zamaszystego daje własne Punkty Bonusowe, stany z Manewru (na przykład Powalenie) i rzut na Pecha przy krytycznej porażce? | Nie, wszystko to dotyczy tylko głównego celu, jak przed zmianą | `bonusPoints` i `failureHtml` w `rollAttack` oraz `shared` przy stanach w `module/documents.mjs` |
+| P57 | Jak zaokrąglać połowę obrażeń dodatkowego celu? Almanach pisze wprost, że to sprawa nierozstrzygnięta | W górę, jak przed zmianą | `share` w `rollDamageAgainst`, `module/documents.mjs` |
 
 ### P51: limit rozwoju jednej cechy
 
@@ -190,6 +202,7 @@ Każde pytanie ma już działające rozwiązanie. W nawiasie jest dawny numer.
 | D26 | Domyślnie gracz ma tylko jeden rzut na cechę. Rozdział punktów i ręczne wpisywanie, dotąd zawsze dostępne, włącza MG | Ustawienie świata „Cechy startowe graczy” |
 | D27 | Wymóg opisowy, na przykład „historia” przy Rzemieślniku, potwierdza kupujący za zgodą MG, bo system nie umie go sprawdzić | `teacherRequirement` w `module/automation-rules.mjs` |
 | D28 | Podpowiedź nagrody za sesję to 100 EXP zamiast 50 | `SESSION_XP` w `module/development-ledger.mjs` |
+| D34 | Przerzut z talentu (Doświadczony Wojak) dotyczy głównego testu Zamaszystego. Test przeciw dodatkowemu celowi przerzuca się Punktem Losu z jego karty | `lastRoll` i `fateButton` w `rollAttack` |
 
 # Etap 4: samouczek HTML
 

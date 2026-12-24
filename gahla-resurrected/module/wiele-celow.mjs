@@ -5,7 +5,7 @@ import {tier119,profile119} from './talent-values119.mjs';
 import {effectiveSegments} from './tracker-rules.mjs';
 import {checkRanged120} from './ranged120.mjs';
 import {pickHitLocation,randomUniform} from './rules.mjs';
-/** Jeden rzut ataku przeciw kilku celom: Zamaszysty, Grad Strzał. Każdy cel broni się osobno. */
+/** Jeden atak przeciw kilku celom, każdy broni się osobno. Zamaszysty ma osobny test trafienia na każdy cel, Grad Strzał jeden wspólny. */
 const esc=v=>foundry.utils.escapeHTML(String(v??''));
 const markedActors=()=>Array.from(game.user?.targets??[]).map(t=>t.actor).filter(Boolean);
 export const twoHandedMelee=weapon=>weapon?.type==='weapon'&&Number(weapon.system.hands)===2&&!weapon.system.isRanged&&!weapon.system.reload;
@@ -25,8 +25,8 @@ export function sweepShare(actor,weapon,index){
   const full=twoHandedMelee(weapon)?Number(profile119('Rozmach Olbrzyma',tier119(actor,'Rozmach Olbrzyma'))?.fullTargets??1):1;
   return index+2<=full?1:.5;
 }
-/** Karty ataku należące do tego samego rzutu: przerzut unieważnia je razem. */
-export const sharedAttackCards=messageId=>Array.from(game.messages?.contents??game.messages?.values?.()??[]).filter(m=>m.flags?.[NS]?.attack?.sharedFrom===messageId);
+/** Karty ataku należące do tego samego rzutu: przerzut unieważnia je razem. Karta z osobnym testem do nich nie należy. */
+export const sharedAttackCards=messageId=>Array.from(game.messages?.contents??game.messages?.values?.()??[]).filter(m=>{const a=m.flags?.[NS]?.attack;return a?.sharedFrom===messageId&&!a.ownRoll;});
 export const sharedDamageRolled=(actor,messageId)=>sharedAttackCards(messageId).some(m=>actor.flags?.[NS]?.attacks?.[m.id]?.damageRolled);
 export async function replaceSharedCards(actor,cards){if(cards.length)await actor.update(Object.fromEntries(cards.map(m=>[`flags.${NS}.attacks.${m.id}`,{damageRolled:true,replaced:true}])));}
 

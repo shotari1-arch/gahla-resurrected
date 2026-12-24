@@ -66,6 +66,8 @@ npm run podglad
 
 `podglad/zrzuty.mjs` robi zrzuty wszystkich okien i szuka uciętych tekstów, a `podglad/bot.mjs` klika każdy przycisk.
 
+`node podglad/zamach.mjs` sprawdza atak w kilka celów na komputerze i telefonie: osobne testy, przerzut jednego z nich i układ kart. Zrzuty trafiają do `docs/ui/zamach/`.
+
 ## Samouczek dla nowych graczy
 
 Gotowy plik to `docs/samouczek/gahla-samouczek.html`. Otwiera się go w przeglądarce, bez internetu i bez Foundry. Źródła są w `docs/samouczek/zrodlo/`, a zasady i liczby skrypt bierze z systemu.

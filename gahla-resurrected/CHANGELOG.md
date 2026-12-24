@@ -1,3 +1,12 @@
+# Gahla Resurrected 0.15.1-beta — osobne testy Zamaszystego
+
+- **Zamaszysty:** każdy dodatkowy cel ma teraz osobny test trafienia i osobną lokację, zgodnie z Almanachem. Wcześniej jeden rzut rozstrzygał o wszystkich celach naraz. Koszt ataku i połowa obrażeń dla dodatkowych celów się nie zmieniły.
+- **Utrudnienie i Ułatwienie** wynikające ze stanu albo reakcji celu działają tylko w teście przeciw temu celowi.
+- **Przerzut** powtarza jeden test. Punktem Losu można przerzucić także test przeciw dodatkowemu celowi, a pozostałe trafienia zostają bez zmian.
+- **Grad Strzał** nadal ma jeden wspólny rzut z Utrudnieniem.
+
+---
+
 # Gahla Resurrected 0.15.0-beta — rozwój postaci i kreator
 
 - **Poziom przyznaje MG** za kamień milowy. Gracz nie podniesie go sam, a EXP nie ma na niego wpływu. W panelu sesji MG przyznaje EXP, awans albo jedno i drugie wybranym postaciom naraz. Historia rozwoju zapisuje także awanse.

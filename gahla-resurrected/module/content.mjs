@@ -317,7 +317,7 @@ export const MANEUVER_ASPECTS = [
   ["Ogłuszający","4*","Po nieudanym teście Odporności Fizycznej cel otrzymuje Oszołomienie."],
   ["Szybki","1k10 / -1 OP","Odejmij 1 kość obrażeń za każde -1 OP; maks. -2 OP."],
   ["Penetrujący","2* / +1 Pen.","+1 Penetracji, maks. 2."],
-  ["Zamaszysty","2* / +1 cel","+1 dodatkowy cel, któremu zadajesz połowę obrażeń; maks. +3 cele."],
+  ["Zamaszysty","2* / +1 cel","+1 dodatkowy cel z osobnym testem trafienia, któremu zadajesz połowę obrażeń; maks. +3 cele."],
   ["Kreatywny","X*","Własny efekt ustalony we współpracy z MG."],
   ["Koszt *","1*","Zapłać dowolnie: -1k10 obrażeń, +1 OP albo -10 do trafienia."]
 ].map(([name,cost,description])=>({name,cost,description}));

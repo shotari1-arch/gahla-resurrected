@@ -6,7 +6,7 @@ const odmowy=/Starcie jest puste|nie zna Pierwszej Pomocy/;
 const {chromium}=createRequire(import.meta.url)('playwright');
 const filtr=new RegExp(process.argv[2]??'');
 const taby=['character','combat','equipment','maneuvers','talents','magic','development','effects139'];
-const lista=[...taby.map(t=>`karta&tab=${t}`),'karta&postac=mag&tab=magic','karta&postac=mag&tab=combat','karta&postac=boss&tab=combat','karta&postac=boss&tab=npcEdit','karta&postac=zolnierz&tab=combat','przedmiot','przedmiot&typ=armor','przedmiot&typ=talent','atak','czar','licznik','kreator','talenty','zdolnosc','zdolnosc&tryb=maneuver','starcia','narzedzia','sesja','wlasne','przedmioty','czat'].filter(x=>filtr.test(x));
+const lista=[...taby.map(t=>`karta&tab=${t}`),'karta&postac=mag&tab=magic','karta&postac=mag&tab=combat','karta&postac=boss&tab=combat','karta&postac=boss&tab=npcEdit','karta&postac=zolnierz&tab=combat','przedmiot','przedmiot&typ=armor','przedmiot&typ=talent','atak','czar','licznik','kreator','talenty','zdolnosc','zdolnosc&tryb=maneuver','starcia','narzedzia','sesja','wlasne','przedmioty','czat','zamach'].filter(x=>filtr.test(x));
 const s=await start(0),port=s.address().port,b=await chromium.launch(),kolejka=[...lista];let klik=0,zle=0;const akcje=new Set();
 await Promise.all(Array.from({length:8},async()=>{const k=await b.newContext({viewport:{width:1240,height:940}});await k.route(u=>u.hostname!=='localhost',r=>r.abort());
   for(let o;o=kolejka.shift();){const st=await k.newPage(),bl=[];let co='start';st.on('pageerror',e=>bl.push(`[${co}] ${e.message}`));st.on('console',m=>m.type()==='error'&&!/404|ERR_FAILED|Failed to fetch/.test(m.text())&&bl.push(`[${co}] ${m.text().slice(0,300)}`));
