@@ -339,7 +339,7 @@ Każdy punkt ma działające rozwiązanie, więc nic nie blokuje gry.
 
 | Nr | Pytanie | Co wybrałem | Jak zmienić |
 |---|---|---|---|
-| P68 | Który kierunek stylu zostaje? | **„Smoła i ciernie”, wstępnie.** Motyw działa na wszystkich oknach systemu i na czacie. Włącza się go w ustawieniach („Motyw wyglądu”), a domyślny wygląd jest bez zmian. Okna samego Foundry (ustawienia, menu, dymek, powiadomienia) sprawdzone tylko w podglądzie | `styles/motyw-ciernie.css`. Do sprawdzenia w prawdziwym Foundry V14. Po ostatecznym wyborze: ustawić jako domyślny, usunąć „Pióra” i odrzucone motywy |
+| P68 | Który kierunek stylu zostaje? | **„Smoła i ciernie”, domyślny od 0.19.0-beta.** Pięć propozycji (Łupek, Grynszpan, Witraż, Kość i rzemień, Czarne pióro) usunięte z systemu. „Pióra” zostają do wyboru do końcowej akceptacji. Okna samego Foundry (ustawienia, menu, dymek, powiadomienia) sprawdzone tylko w podglądzie | `module/motywy.mjs`, `styles/motyw-ciernie.css`. Do sprawdzenia w prawdziwym Foundry V14 |
 | P69 | Czy inspiracje kierunków pasują do świata? (współtwórca) | Łupek: krasnoludy i runy. Grynszpan: monety i metale. Witraż: sanktuaria. Kość: Karda i Olagowie. Pióro: feniks z logo. To tylko skojarzenia do wyglądu, nie nowe fakty o świecie | `docs/ui/kierunki/README.md` |
 | P70 | Magiczne Manewry (P67): czy wariant B może mieć jeden wspólny rzut? | **Tak. Zrobione w 0.18.0-beta.** Jeden rzut k100 i dwa progi: trafienie oraz UM lub WIA | `weaveTest` w `module/magiczny-manewr.mjs` |
 | P71 | Magiczne Manewry (P67): czy talent za 100 EXP ma dawać wyczuwalną siłę? | **Zniżka podniesiona do 1/2/4/6 w 0.18.0-beta.** Sama magia daje teraz +3,2 ± 3,1 punktu procentowego wygranych | `WEAVE_DISCOUNT` w `module/magiczny-manewr.mjs` |
@@ -352,7 +352,7 @@ Każdy punkt ma działające rozwiązanie, więc nic nie blokuje gry.
 | Nr | Decyzja | Jak zmienić |
 |---|---|---|
 | D48 | Motyw wybiera każdy użytkownik u siebie, a zmiana działa od razu. Samouczek HTML ma nadal swój wygląd | `module/motywy.mjs` |
-| D49 | Ścięte rogi Łupku wymagają nowej przeglądarki. W starszej rogi są zaokrąglone, reszta działa tak samo | `styles/motyw-lupek.css` |
+| D49 | Układ karty: na pasku z boku jest to, co zmienia się w grze, na pierwszej zakładce to, na co się rzuca, a w Walce jedna tabela na turę. Sakwa przeszła do Ekwipunku, a duża tabela progów z Walki na pasek z boku | `templates/actor/character-sheet.hbs` |
 | D50 | Symulacja Magicznych Manewrów: Tier części magicznej to niższa z dwóch wartości, czyli dostęp archetypu i ranga talentu. Strzała może przenieść czar o zasięgu Dotyk | `narzedzia/silnik/magiczne-manewry.mjs` |
 | D51 | Boty zaniżają siłę Wojownika na 8. poziomie. Zmuszone do Manewru, który mieści się w jednej rundzie, wygrywały o około 17 punktów procentowych więcej (postacie z dwoma dostępami). Starszych tabel nie przeliczałem | `dzialania` w `narzedzia/silnik/walka.mjs` |
 | D52 | Wpleciony czar zawsze dodaje co najmniej 1 OP. Bez tego małe czary byłyby darmowe i w symulacji wypierały zwykłe Manewry | `WEAVE_MIN_COST` w `module/magiczny-manewr.mjs` |

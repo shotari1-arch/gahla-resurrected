@@ -72,7 +72,7 @@ npm run podglad
 
 `node podglad/nowosci.mjs` sprawdza najnowsze okna na komputerze i telefonie: samouczek z kreatora, wybór broni, drugą reakcję, drugą broń w oknie ataku, panel walki gracza i jego zgodność z licznikiem MG. Zrzuty trafiają do `docs/ui/nowosci/`.
 
-`node podglad/kierunki.mjs` robi zrzuty porównawcze motywów do `docs/ui/kierunki/`. W podglądzie motyw włącza parametr `&motyw=kosc` w adresie.
+W podglądzie motyw włącza parametr `&motyw=piora` w adresie. Bez niego widać domyślny.
 
 `node podglad/pokaz.mjs <katalog>` składa stronę pokazową motywu „Smoła i ciernie”: karta, czat, ustawienia i pozostałe okna jako zwykły HTML, bez Foundry. Ustawienia, menu, dymek i powiadomienia należą do Foundry, więc są tam odtworzone z grubsza.
 

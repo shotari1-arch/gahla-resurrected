@@ -1,3 +1,13 @@
+# Gahla Resurrected 0.19.0-beta — nowa karta postaci
+
+- **Nowy wygląd „Smoła i ciernie”** jest teraz domyślny na karcie, w oknach systemu i na czacie. Poprzedni wygląd „Pióra” włączysz w ustawieniach, w polu „Motyw wyglądu”.
+- **Pasek z boku karty** pokazuje wszystko, co zmienia się w trakcie gry: Rany albo HP z przyciskami − i +, Progi obrażeń, Barierę, Aurę, Los i aktywne stany. Widać go w każdej zakładce.
+- **Postać:** Odporności, Trafienie i Sloty są od razu pod cechami, a Odporność rzucasz jednym kliknięciem. Pod nimi są Doświadczenia z rzutem z Ułatwieniem, Cechy Specjalne i nowe pole Notatki.
+- **Walka:** jedna tabela zbiera broń w ręku, przygotowane manewry i przygotowaną magię. Każdy wiersz ma liczby i przycisk użycia. „Atak” przy broni otwiera okno ataku z tą bronią.
+- **Ekwipunek:** na górze są broń i pancerz, a Sakwa jest teraz obok pancerza na ciele.
+
+---
+
 # Gahla Resurrected 0.18.0-beta — Magiczne Manewry
 
 - **Magiczne Manewry:** talent ma przycisk „Połącz Manewr z czarem”. Wybierasz Manewr oraz zaklęcie lub cud, a system tworzy z nich gotowy Magiczny Manewr. Znajdziesz go w zakładce Manewry i w oknie ataku.

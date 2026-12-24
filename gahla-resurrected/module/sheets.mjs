@@ -61,6 +61,9 @@ const { ActorSheetV2, ItemSheetV2 } = foundry.applications.sheets;
 const STAT_FULL_LABELS=Object.freeze({"zyw":"Żywotność (ŻYW)","sf":"Siła Fizyczna (SF)","zr":"Zręczność (ZR)","sz":"Szybkość (SZ)","per":"Percepcja (PER)","er":"Erudycja (ER)","um":"Umiejętności Magiczne (UM)","og":"Ogłada (OG)","wia":"Wiara (WIA)","bgl":"Biegłość (BGL)"});
 
 
+const RESISTANCES=Object.freeze({physicalResistance:"Fizyczna",mentalResistance:"Psychiczna",magicalResistance:"Magiczna",spiritualResistance:"Duchowa"});
+const signed=value=>`${Number(value)>=0?"+":""}${Number(value)||0}`;
+
 function talentCategory(value){
   const key=String(value||"").toLowerCase();
   return TALENT_CATEGORY_LABELS[key] ? key : "special";
@@ -147,7 +150,7 @@ function bindOffhand(actor,root){
   main?.addEventListener("change",fill);select.addEventListener("change",describe);fill();
 }
 
-export async function openAttackAction(actor){
+export async function openAttackAction(actor,weaponId=""){
   if(!actor) return ui.notifications.warn("Gahla: brak Aktora do wykonania ataku.");
   const target=actor.getTokenTargetActor?.();
   if(!target) return ui.notifications.warn("Gahla: wskaż cel przed atakiem.");
@@ -156,7 +159,7 @@ export async function openAttackAction(actor){
   const maneuvers=actor.items.filter(i=>i.type==="maneuver"&&i.system.prepared);
   const content=`<div class="gahla-roll-dialog gahla-action-dialog gahla-attack-dialog">
     <div class="gahla-dialog-section">
-      <label>Broń <select name="weaponId">${weapons.map((w,i)=>safeOption(w.id,`${w.name} — ${w.system.damage||"—"}, OP ${Number(w.system.delay||0)}`,i===0)).join("")}</select></label>
+      <label>Broń <select name="weaponId">${weapons.map((w,i)=>safeOption(w.id,`${w.name} — ${w.system.damage||"—"}, OP ${Number(w.system.delay||0)}`,weapons.some(x=>x.id===weaponId)?w.id===weaponId:i===0)).join("")}</select></label>
       <div data-preview="weapon"></div>
       ${offhandField}
     </div>
@@ -380,6 +383,7 @@ function itemView(i){
     maneuverDamageText:`${Number(maneuver.damageDiceDelta)>=0?"+":""}${Number(maneuver.damageDiceDelta)}k10`,
     maneuverDelayText:`${Number(maneuver.delayDelta)>=0?"+":""}${Number(maneuver.delayDelta)} OP`,
     maneuverHitText:`${Number(maneuver.hitMod)>=0?"+":""}${Number(maneuver.hitMod)} traf.`,
+    hitSigned:signed(maneuver.hitMod||0),penSigned:signed(maneuver.penetrationBonus||0),delaySigned:signed(maneuver.delayDelta||0),penetration:Number(i.system?.penetration||0),
     maneuverPenText:`+${Number(maneuver.penetrationBonus||0)} Pen.`
   };
 }
@@ -392,7 +396,7 @@ export class GahlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2){
       editPortrait:GahlaActorSheet.#editPortrait,
       durationRound:GahlaActorSheet.#durationRound,triggerFire:GahlaActorSheet.#triggerFire,triggerCancel:GahlaActorSheet.#triggerCancel,
       effect139:GahlaActorSheet.#effect139,chooseArt:GahlaActorSheet.#chooseArt,changeLevel:GahlaActorSheet.#changeLevel,chooseMonk:GahlaActorSheet.#chooseMonk,chooseWeaponKind:GahlaActorSheet.#chooseWeaponKind,sheetTool:GahlaActorSheet.#sheetTool,useActiveTalent:GahlaActorSheet.#useActiveTalent,toggleDarkness:GahlaActorSheet.#toggleDarkness,
-      rollStat:GahlaActorSheet.#rollStat,rollDerived:GahlaActorSheet.#rollDerived,spendFate:GahlaActorSheet.#spendFate,adjustFate:GahlaActorSheet.#adjustFate,
+      rollStat:GahlaActorSheet.#rollStat,rollDerived:GahlaActorSheet.#rollDerived,spendFate:GahlaActorSheet.#spendFate,adjustFate:GahlaActorSheet.#adjustFate,adjustResource:GahlaActorSheet.#adjustResource,
       injury:GahlaActorSheet.#injury,reload:GahlaActorSheet.#reload,runecraft:GahlaActorSheet.#runecraft,bodyRune:GahlaActorSheet.#bodyRune,awardSessionXP:GahlaActorSheet.#awardSessionXP,undoPurchase:GahlaActorSheet.#undoPurchase,longRest:GahlaActorSheet.#longRest,levelUp:GahlaActorSheet.#levelUp,addExperience:GahlaActorSheet.#addExperience,customFeatures125:GahlaActorSheet.#customFeatures125,addFeature:GahlaActorSheet.#addFeature,
       removeExperience:GahlaActorSheet.#removeExperience,removeFeature:GahlaActorSheet.#removeFeature,
       rollExperience:GahlaActorSheet.#rollExperience,itemRoll:GahlaActorSheet.#itemRoll,spellToHotbar:GahlaActorSheet.#spellToHotbar,maneuverToHotbar:GahlaActorSheet.#maneuverToHotbar,openItem:GahlaActorSheet.#openItem,
@@ -473,7 +477,8 @@ export class GahlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2){
              walletSummary:walletValue(system.wallet),archetypeLabel:ARCHETYPES[system.archetype]?.label||system.archetype||"Postać",speciesLabel:RACES[system.species]?.label||system.species||"—",editable:this.isEditable,creatorLabel:"Kreator postaci",creationComplete,isNPC,isMinion,usesHP,npcTypeLabel,
       secondaryArchetypeView,secondaryArchetypeOptions,deityOptions:DEITIES,
       preparationPlanNames:(actor.flags?.["gahla-resurrected"]?.preparationPlan??actor.items.filter(i=>i.system.prepared).map(i=>i.id)).map(id=>actor.items.get(id)?.name).filter(Boolean).join(", "),weapons,armors,powerSources,otherEquipment,maneuvers,spells,preparedManeuvers,preparedSpells,preparedMiracles,armorLocations,woundBands,hands136:handsView136(actor),
-      equippedWeapons:weapons.filter(i=>i.equipped),hasPreparedMagic:(preparedSpells.length+preparedMiracles.length)>0,
+      equippedWeapons:weapons.filter(i=>i.equipped).map(w=>({...w,hit:Number(system.derived?.[w.isRanged?"hitRanged":"hitMelee"]||0)})),
+      resistances:Object.entries(RESISTANCES).map(([stat,label])=>({stat,label,value:Number(system.derived?.[stat]||0)})),activeConditions:conditions.filter(c=>c.active),hasPreparedMagic:(preparedSpells.length+preparedMiracles.length)>0,
       hasMagicAction:Boolean(spells.length || hasMageAccess || hasClericAccess),
       preparedMagic:spells.filter(i=>i.prepared),
       isMage:hasMageAccess,isCleric:hasClericAccess&&!hasMageAccess,isDualCaster,talentCount:talents.length
@@ -569,8 +574,15 @@ export class GahlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2){
   static async #sheetTool(_e,t){const key=t.dataset.sheetTool;if(['audit','session','boss','library','npc','encounter'].includes(key)&&!game.user.isGM)return ui.notifications.warn('Narzędzie dostępne tylko MG.');return game.gahla.executeTool(key,this.actor.uuid);}
   static async #useActiveTalent(_e,t){return game.gahla.executeTool('talent',this.actor.uuid,t.dataset.itemId);}
   static async #toggleDarkness(){if(!game.user.isGM)return ui.notifications.warn('Oznaczenie Mroku ustala MG.');await this.actor.setFlag('gahla-resurrected','creatureOfDarkness',!this.actor.flags?.['gahla-resurrected']?.creatureOfDarkness);}
-  static async #rollDerived(_e,t){const stat=t.dataset.stat;let againstCondition="";if(stat==='physicalResistance'&&fullForm119(this.actor)&&formRank119(this.actor,'Zmiennokształtny')>=2){const fd=await DialogV2.input({window:{resizable:true,title:'Zmiennokształtny T2 — kontekst Odporności'},content:'<label>Przeciw czemu?<select name="againstCondition"><option value="">Inny efekt</option><option value="prone">Powalenie — Ułatwienie</option><option value="pushed">Pchnięcie — Ułatwienie</option></select></label>',ok:{label:'Wykonaj test'}});if(!fd)return;againstCondition=fd.againstCondition??"";}await this.actor.rollTest(stat,{label:`Odporność ${stat}`,againstCondition});}
+  static async #rollDerived(_e,t){const stat=t.dataset.stat;let againstCondition="";if(stat==='physicalResistance'&&fullForm119(this.actor)&&formRank119(this.actor,'Zmiennokształtny')>=2){const fd=await DialogV2.input({window:{resizable:true,title:'Zmiennokształtny T2 — kontekst Odporności'},content:'<label>Przeciw czemu?<select name="againstCondition"><option value="">Inny efekt</option><option value="prone">Powalenie — Ułatwienie</option><option value="pushed">Pchnięcie — Ułatwienie</option></select></label>',ok:{label:'Wykonaj test'}});if(!fd)return;againstCondition=fd.againstCondition??"";}await this.actor.rollTest(stat,{label:`Odporność ${RESISTANCES[stat]??stat}`,againstCondition});}
   static async #spendFate(){if(await this.actor.spendFate())ui.notifications.info("Wydano Punkt Losu.");else ui.notifications.warn("Brak Punktów Losu.");}
+  /** Przyciski − i + na szynie: Rany albo HP. */
+  static async #adjustResource(_e,t){
+    const key=t.dataset.resource,delta=Number(t.dataset.delta||0);if(!["wounds","hp"].includes(key)||!delta)return;
+    const {value,max}=this.actor.system.combat[key],next=Math.max(0,Number(value||0)+delta);
+    captureApplicationScroll(this);
+    await this.actor.update({[`system.combat.${key}.value`]:key==="hp"?Math.min(Number(max||0),next):next});
+  }
   static async #adjustFate(_e,t){
     const delta=Number(t.dataset.delta||0);if(!Number.isFinite(delta)||delta===0)return;
     const current=Math.max(0,Number(this.actor.system.fate?.personal||0));
@@ -653,7 +665,7 @@ export class GahlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2){
     const fd=await DialogV2.input({window:{resizable:true,title:"Rozwój statystyk — 50 EXP"},position:{width:620,height:"auto"},content,ok:{label:"Wydaj 50 EXP"}});if(!fd)return;
     try{await buyGrowth(this.actor,offer.choices.filter(c=>Boolean(fd[c.key])).map(c=>c.key));}catch(e){ui.notifications.warn(e.message);}
   }
-  static async #attack(){ return openAttackAction(this.actor); }
+  static async #attack(_e,t){ return openAttackAction(this.actor,t?.dataset?.itemId); }
 
   static async #hands136(){try{return await handsDialog136(this.actor);}catch(error){ui.notifications.warn(error.message);}}
   static async #castSpell(){ return openSpellAction(this.actor); }

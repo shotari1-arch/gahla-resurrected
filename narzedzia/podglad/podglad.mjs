@@ -11,7 +11,7 @@ globalThis.__powiadom=(t,x)=>{const p=document.createElement('p');p.className=t;
 const czat=document.querySelector('#czat');
 Hooks.on('createChatMessage',m=>{czat.hidden=false;const li=document.createElement('li');li.className='chat-message message';li.dataset.messageId=m.id;li.style.listStyle='none';li.innerHTML='<header class="message-header"></header><div class="message-content">'+m.content+'</div>';li.firstChild.textContent=m.speaker.alias??'';czat.append(li);Hooks.callAll('renderChatMessageHTML',m,li,{});czat.scrollTop=1e9;});
 await F.uruchomSystem('/systems/gahla-resurrected/gahla-resurrected.mjs');
-if(q.has('motyw')){const l=(await import('/systems/gahla-resurrected/module/motywy.mjs')).zastosujMotyw(q.get('motyw'));if(l)await new Promise(r=>{l.onload=l.onerror=r;});}
+{const l=(await import('/systems/gahla-resurrected/module/motywy.mjs')).zastosujMotyw(q.get('motyw')??'ciernie');if(l)await new Promise(r=>{l.onload=l.onerror=r;});}
 const P=await import('../silnik/postacie.mjs');
 czat.hidden=true;
 
@@ -20,7 +20,7 @@ const przepisy={
     for(const[t,r]of[['Celny Cios',3],['Mocny Cios',2],['Doświadczony Wojak',2],['Szkolenie Oręża',2]])await P.kupTalent(a,t,r);
     await P.ekwipunek(a,'Lekka Tarcza',{zaloz:false});await P.ekwipunek(a,'Krótki Łuk',{zaloz:false});
     await P.manewr(a,'Cięcie zza pleców',{strong:2,accurate:1,pay_op:2,pay_hit:1});await P.manewr(a,'Podcięcie',{knockdown:true,pay_dmg:1,pay_op:2});
-    await a.update({'system.combat.wounds.value':4,'system.wallet':{copper:37,silver:12,gold:3},'system.xp':150});await a.toggleCondition('bleeding',true);return a;},
+    await a.update({'system.combat.wounds.value':4,'system.wallet':{copper:37,silver:12,gold:3},'system.xp':150,'system.notes':'Winien dziesięć srebrnych karczmarzowi z Popielisk. Szuka brata.','system.experiences':['Straż przy północnym trakcie','Uliczne bijatyki'],'system.classFeatures':['Nie do zatrzymania: raz na sesję ignoruje powalenie.']});await a.toggleCondition('bleeding',true);return a;},
   async mag(){const a=await P.postac({nazwa:'Selka z Popielisk',plec:'K',archetyp:'polmag',sciezka:'Dimidiagus',rasowy:'Mocna Skóra',poziom:5,nacisk:['um','er','per']});
     await P.kupTalent(a,'Umiejętności Magiczne',3);await P.czar(a,'Kula Żaru',{dmg:8,element:1,elName:'fire'});await P.czar(a,'Ściana mrozu',{dmg:3,element:1,elName:'ice',state:'stunned',focus:1});await P.czar(a,'Osłona',{barrier:3,duration:3});return a;},
   async kaplan(){const a=await P.postac({nazwa:'Ojciec Goran',archetyp:'kaplan',sciezka:'Namiestnik Światła',rasowy:'Mocna Skóra',bostwo:'Gida',poziom:3,nacisk:['wia','er','zyw'].filter(k=>k!=='zyw')});

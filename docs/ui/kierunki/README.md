@@ -104,4 +104,4 @@ Kontrast głównego tekstu do tła wynosi od 13,6 do 15,9, a tekstu pomocniczego
 - Wygląd domyślny przed zmianami i po nich: 34 okna bez widocznych różnic.
 - Polskie litery we wszystkich nowych krojach.
 
-Sprawdzałem w podglądzie, nie w działającym Foundry. Zrzuty odświeża `node podglad/kierunki.mjs` w `narzedzia/`, a tekstury `python3 docs/ui/kierunki/tekstury.py`.
+Sprawdzałem w podglądzie, nie w działającym Foundry. Te motywy nie są już częścią systemu, ich kod jest w historii gita (0.18.0-beta). Tekstury odtwarza `python3 docs/ui/kierunki/tekstury.py`.

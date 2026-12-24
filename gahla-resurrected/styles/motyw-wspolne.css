@@ -45,7 +45,6 @@
   .gahla .window-content button.gahla-big-action:focus-visible{filter:none;box-shadow:inset 0 0 0 3px var(--fokus)}
   .gahla .window-content .gahla-big-action small{color:inherit}
   .gahla .window-content .gahla-condition-grid button[aria-pressed=true]{background:var(--glowny);color:var(--na-glownym);box-shadow:inset 0 0 0 1px var(--rant-krwi)}
-  .gahla .window-content .gahla-progi td{border-radius:var(--lisc)}
   .gahla-progi td:nth-of-type(2){background:var(--prog-1)!important}.gahla-progi td:nth-of-type(3){background:var(--prog-2)!important}.gahla-progi td:nth-of-type(4){background:var(--prog-3)!important}
   .gahla-body-location,.gahla-body-location:is(.rightArm,.rightLeg){background:var(--plytka);box-shadow:var(--rant-plytki);border-radius:var(--lisc)}
   .gahla-body-location.head{border-radius:var(--lisc)}

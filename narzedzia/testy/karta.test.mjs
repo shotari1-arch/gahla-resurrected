@@ -1,0 +1,36 @@
+import{test}from'node:test';import assert from'node:assert/strict';import{readFile}from'node:fs/promises';
+import*as F from'../silnik/wezel.mjs';
+const P=F.postacie,HBS=await readFile(new URL('../../gahla-resurrected/templates/actor/character-sheet.hbs',import.meta.url),'utf8');
+const wojownik=async()=>{F.wyczyscSwiat();const a=await P.postac({nazwa:'Bram',sciezka:'Bojownik',rasowy:'Mocna Skóra',poziom:5,nacisk:['sf','zr','per'],bron:'Miecz Półtoraręczny',druga:'Sztylet'});await P.ekwipunek(a,'Krótki Łuk',{zaloz:false});await P.manewr(a,'Podcięcie',{knockdown:true,pay_dmg:1,pay_op:2});return a;};
+const akcje=a=>a.sheet.constructor.DEFAULT_OPTIONS.actions,klik=(a,n,d)=>akcje(a)[n].call(a.sheet,{},{dataset:d});
+test('przyciski na szynie zmieniają Rany i HP w dozwolonych granicach',async()=>{
+  const a=await wojownik(),rany=()=>a.system.combat.wounds.value;
+  await klik(a,'adjustResource',{resource:'wounds',delta:'-1'});assert.equal(rany(),0);
+  await klik(a,'adjustResource',{resource:'wounds',delta:'1'});assert.equal(rany(),1);
+  await klik(a,'adjustResource',{resource:'aura',delta:'5'});await klik(a,'adjustResource',{resource:'wounds',delta:'0'});assert.equal(rany(),1);
+  const[z]=await P.przeciwnicy({kategoria:'zolnierz_standard',poziom:4,ile:1}),max=z.system.combat.hp.max;
+  await klik(z,'adjustResource',{resource:'hp',delta:'1'});assert.equal(z.system.combat.hp.value,max);
+  await klik(z,'adjustResource',{resource:'hp',delta:'-1'});assert.equal(z.system.combat.hp.value,max-1);
+});
+test('karta podaje broń w ręku, Odporności i aktywne stany',async()=>{
+  const a=await wojownik();await a.toggleCondition('bleeding',true);const c=await a.sheet._prepareContext({}),d=a.system.derived;
+  assert.deepEqual(c.equippedWeapons.map(w=>w.hit),c.equippedWeapons.map(w=>w.isRanged?d.hitRanged:d.hitMelee));assert.ok(c.equippedWeapons.length&&!c.equippedWeapons.some(w=>w.name==='Krótki Łuk'));
+  assert.deepEqual(c.resistances.map(r=>r.value),[d.physicalResistance,d.mentalResistance,d.magicalResistance,d.spiritualResistance]);
+  assert.deepEqual(c.activeConditions.map(s=>s.key),['bleeding']);
+  const m=c.preparedManeuvers.find(m=>m.name==='Podcięcie');assert.equal(m.delaySigned,'+2');assert.match(m.hitSigned,/^[+-]\d+$/);
+});
+test('Odporność rzuca się z karty pod polską nazwą',async()=>{
+  const a=await wojownik();F.ustawDialog(t=>t==='input'?{modifier:'0'}:undefined);const n=game.messages.size;
+  try{await klik(a,'rollDerived',{stat:'mentalResistance'});}finally{F.ustawDialog(null);}
+  assert.equal(game.messages.size,n+1);assert.match([...game.messages].at(-1).content,/Odporność Psychiczna/);
+});
+test('„Atak” przy broni otwiera okno ataku z tą bronią',async()=>{
+  const a=await wojownik(),[w]=await P.przeciwnicy({kategoria:'zolnierz_standard',poziom:4,ile:1}),sztylet=a.items.find(i=>i.name==='Sztylet');await sztylet.update({'system.equipped':true},{gahlaEquip:true});
+  game.user.targets.add({id:'cel',name:w.name,actor:w,document:{actor:w,name:w.name}});let okno='';F.ustawDialog((t,c)=>{okno=c.content;return null;});
+  try{await klik(a,'attack',{itemId:sztylet.id});assert.match(okno,new RegExp(`value="${sztylet.id}" selected`));assert.equal(okno.split('<select name="maneuverId"')[0].split(' selected').length,2);}
+  finally{F.ustawDialog(null);game.user.targets.clear();}
+});
+test('każde pole zapisu jest na karcie gracza raz, a każda akcja ma obsługę',()=>{
+  for(const n of['system.combat.wounds.value','system.combat.hp.value','system.combat.aura.value','system.combat.barrier.value','system.combat.transferSegments','system.notes','system.wallet.gold'])assert.equal(HBS.split(`name="${n}"`).length-1,1,n);
+  const znane=Object.keys(akcje([...game.actors][0]));for(const[,n]of HBS.matchAll(/data-action="([\w]+)"/g))assert.ok(znane.includes(n),n);
+});

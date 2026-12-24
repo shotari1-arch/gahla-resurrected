@@ -1,19 +1,15 @@
-/** Motywy wyglądu. Każdy to osobny arkusz dokładany za gahla.css; motyw domyślny nie dokłada niczego. */
-const NS="gahla-resurrected",DOMYSLNY="piora";
+/** Motywy wyglądu. Każdy to osobny arkusz dokładany za gahla.css; „Pióra” to sam gahla.css, bez dokładki. */
+const NS="gahla-resurrected",DOMYSLNY="ciernie",BAZOWY="piora";
 export const MOTYWY={
-  piora:"Pióra (obecny, roboczy)",
-  ciernie:"Smoła i ciernie (nowy kierunek)",
-  lupek:"Łupek (propozycja 1)",
-  grynszpan:"Grynszpan (propozycja 2)",
-  witraz:"Witraż (propozycja 3)",
-  kosc:"Kość i rzemień (propozycja 4)",
-  czarnepioro:"Czarne pióro (propozycja 5)"
+  ciernie:"Smoła i ciernie",
+  piora:"Pióra (poprzedni)"
 };
 
 export function zastosujMotyw(id){
   const dok=globalThis.document;if(!dok?.head)return null;
   dok.getElementById("gahla-motyw")?.remove();
-  if(!Object.hasOwn(MOTYWY,id)||id===DOMYSLNY)return null;
+  if(!Object.hasOwn(MOTYWY,id))id=DOMYSLNY;
+  if(id===BAZOWY)return null;
   const arkusz=dok.createElement("link");
   arkusz.id="gahla-motyw";arkusz.rel="stylesheet";arkusz.href=`systems/${NS}/styles/motyw-${id}.css`;
   dok.head.append(arkusz);
