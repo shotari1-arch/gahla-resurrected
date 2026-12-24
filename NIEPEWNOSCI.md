@@ -12,7 +12,7 @@ Etapy 1–7. Numery K, W, S i N odsyłają do `docs/audyt/AUDYT-ETAP-1.md`. Najn
 | Nr | Pytanie | Moja propozycja | Stan teraz |
 |---|---|---|---|
 | P1 (K1) | Czy Runa Obrażeń i Runa Elementu mają dawać +1k10? | Tak | **Zrobione w 0.16.0-beta** |
-| P2 (K2) | Które talenty bez działania automatyzować, a które usunąć lub przepisać? | Mistrza Bloku połączyć z Parowaniem tarczą. Oburęczny: propozycja w P58 | **Zrobione w 0.17.0-beta.** Bez reguły w walce zostają Krok Widma (opis nie podaje liczb) i Magiczne Manewry (osobny, większy etap). Liczby i odczytanie opisów: P62–P66 |
+| P2 (K2) | Które talenty bez działania automatyzować, a które usunąć lub przepisać? | Mistrza Bloku połączyć z Parowaniem tarczą. Oburęczny: propozycja w P58 | **Zrobione w 0.17.0-beta.** Bez reguły w walce zostają Krok Widma (opis nie podaje liczb) i Magiczne Manewry (osobny, większy etap). Liczby i odczytanie opisów: P62–P66, zatwierdzone |
 | P3 (K3) | Czy czar jako Reakcja ma być dostępny wcześniej? | Zdjąć wymóg OP 4 i pobierać stałe 4 segmenty, a siłę ograniczać samą Złożonością | **Zamknięte, bez zmian.** Czar jako Reakcja ma być nagrodą dla lepiej wyszkolonych magów |
 | P4 (K4) | Czy rzucający ma automatycznie stać się źródłem Przerażenia? | Tak | **Zrobione w 0.17.0-beta.** Zdjęcie stanu czyści źródło |
 | P5 (W1, W2) | Czy ciężka broń ma stałe −25 Obrony także przy SF od 50? Czy premia metalu zostaje przy karze zbroi? | Przyjąć README: przy SF od 50 brak kary. Premię metalu zachować | **Zrobione w 0.17.0-beta.** SF od 50 bez kary, 40–49 −10, poniżej 40 −25. Premia metalu zostaje |
@@ -309,15 +309,15 @@ Najlepszy sposób to chwyt oburącz z Szybkim i Celnym, opłaconymi dodatkowymi 
 
 ## Do decyzji właściciela
 
-Każdy punkt ma działające rozwiązanie, więc nic nie blokuje gry.
+Wszystkie punkty z tej tabeli są rozstrzygnięte i działają w systemie.
 
 | Nr | Pytanie | Co wybrałem | Jak zmienić |
 |---|---|---|---|
-| P62 | Magiczne Powidoki: co znaczy „ta sama szkoła”? | Ten sam żywioł. Gdyby szkołą był cały Półmag, premia 2k10–5k10 działałaby przy każdym czarze. Liczy się poprzedni udany czar z tej walki | `spellElement` w `module/talenty-walki.mjs` |
-| P63 | Chwyt Tytana i Oburęczny naraz: czy premie do trafienia i zniżki się sumują? | Nie, liczy się wyższa. Przy sumowaniu dwa sztylety na T4 miałyby +40 | `dualProfile` w `module/dwie-bronie.mjs` |
-| P64 | Zwierzęcy Szał: czym jest „test opanowania”? | Testem Odporności Psychicznej. Szał rusza sam po przekroczeniu połowy maksymalnych Ran, a wyjść można udanym testem także powyżej tej granicy | `toggleRage` i `rageAfterWounds` w `module/talenty-walki.mjs` |
-| P65 | Żelazne Natarcie: kto ma Ułatwienie? | Wojownik w trakcie własnej Sekwencji, gdy sam broni się przed Powalaniem lub Pchnięciem. Drugie możliwe odczytanie: ułatwia mu powalanie innych | `resistanceAdvantage` w `module/talenty-walki.mjs` |
-| P66 | Energia Krwi: czy 2–5 punktów obniża też Złożoność przed limitem rangi? | Tak, działa jak Ryzyko. Rana wchodzi przy rzuceniu, bez Pancerza, Aury i Progów | `bloodEnergy` w `module/ability-automation.mjs` |
+| P62 | Magiczne Powidoki: co znaczy „ta sama szkoła”? | **Zatwierdzone.** Ten sam żywioł. Gdyby szkołą był cały Półmag, premia 2k10–5k10 działałaby przy każdym czarze. Liczy się poprzedni udany czar z tej walki | `spellElement` w `module/talenty-walki.mjs` |
+| P63 | Chwyt Tytana i Oburęczny naraz: czy premie do trafienia i zniżki się sumują? | **Zatwierdzone.** Nie, liczy się wyższa. Przy sumowaniu dwa sztylety na T4 miałyby +40 | `dualProfile` w `module/dwie-bronie.mjs` |
+| P64 | Zwierzęcy Szał: czym jest „test opanowania”? | **Zatwierdzone.** Testem Odporności Psychicznej. Szał rusza sam po przekroczeniu połowy maksymalnych Ran, a wyjść można udanym testem także powyżej tej granicy | `toggleRage` i `rageAfterWounds` w `module/talenty-walki.mjs` |
+| P65 | Żelazne Natarcie: kto ma Ułatwienie? | **Zatwierdzone.** Wojownik w trakcie własnej Sekwencji, gdy sam broni się przed Powalaniem lub Pchnięciem. Talent nie ułatwia mu powalania innych | `resistanceAdvantage` w `module/talenty-walki.mjs` |
+| P66 | Energia Krwi: czy 2–5 punktów obniża też Złożoność przed limitem rangi? | **Zatwierdzone.** Tak, działa jak Ryzyko. Rana wchodzi przy rzuceniu, bez Pancerza, Aury i Progów | `bloodEnergy` w `module/ability-automation.mjs` |
 | P67 | Magiczne Manewry: który z trzech wariantów wdrożyć? | **B, zrobione w 0.18.0-beta** ze zniżką OP 1/2/4/6 i przyciskiem w talencie. Porównanie wariantów: `docs/symulacje/MAGICZNE-MANEWRY.md` | `module/magiczny-manewr.mjs` |
 
 ## Decyzje, które podjąłem
