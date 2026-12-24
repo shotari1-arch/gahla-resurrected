@@ -1,5 +1,5 @@
 # Tabele z symulacji
-Plik składa `narzedzia/raport.mjs`. Policzono 22 656 walk na kodzie systemu. Wnioski są w [RAPORT.md](RAPORT.md), a zasady działania botów w [opisie narzędzi](../../narzedzia/README.md).
+Plik składa `narzedzia/raport.mjs`. Policzono 28 440 walk na kodzie systemu. Wnioski są w [RAPORT.md](RAPORT.md), a zasady działania botów w [opisie narzędzi](../../narzedzia/README.md).
 Przy 100 walkach wynik procentowy może się różnić od prawdziwego o około 10 punktów, przy 32 walkach o około 17.
 
 ## Szanse na kolejnych poziomach
@@ -10,59 +10,88 @@ Wojownik z Mieczem Półtoraręcznym przeciw Żołnierzom z generatora. Progi k1
 | 3 | 55 | 55 | 48 | 44 | 54 | 48 | 34 | 6k10 | 5k10 | 50 |
 | 5 | 55 | 56 | 48 | 48 | 58 | 48 | 38 | 6k10 | 6k10 | 70 |
 | 8 | 55 | 57 | 48 | 54 | 64 | 48 | 44 | 6k10 | 7k10 | 100 |
-| 11 | 55 | 59 | 48 | 60 | 70 | 48 | 50 | 6k10 | 7k10 | 130 |
+| 11 | 55 | 54 | 48 | 60 | 70 | 48 | 50 | 6k10 | 7k10 | 130 |
 
 ## Klasy: jeden bohater przeciw dwóm Żołnierzom
 ### Wygrane
 | Klasa | Poz. 1 | Poz. 3 | Poz. 5 | Poz. 8 | Poz. 11 |
 |---|---|---|---|---|---|
-| Wojownik | 95% | 97% | 94% | 100% | 100% |
-| Łowca (łuk) | 92% | 93% | 98% | 99% | 98% |
+| Wojownik | 97% | 97% | 98% | 100% | 99% |
+| Łowca (łuk) | 98% | 98% | 97% | 100% | 100% |
 | Bestia | 100% | 100% | 100% | 100% | 100% |
 | Bestia (pazury) | 100% | 100% | 100% | 100% | 100% |
-| Półmag | 36% | 51% | 49% | 80% | 75% |
-| Kapłan | 22% | 31% | 42% | 88% | 88% |
+| Półmag | 48% | 56% | 68% | 90% | 77% |
+| Kapłan | 55% | 29% | 73% | 92% | 98% |
 
 ### Średnia długość walki w rundach
 | Klasa | Poz. 1 | Poz. 3 | Poz. 5 | Poz. 8 | Poz. 11 |
 |---|---|---|---|---|---|
-| Wojownik | 4,3 | 5,3 | 7,0 | 9,3 | 10,2 |
-| Łowca (łuk) | 3,9 | 4,3 | 6,2 | 8,5 | 8,9 |
-| Bestia | 3,4 | 3,9 | 5,4 | 5,7 | 6,2 |
-| Bestia (pazury) | 4,2 | 5,0 | 4,7 | 4,9 | 5,2 |
-| Półmag | 4,8 | 4,7 | 6,7 | 7,5 | 9,6 |
-| Kapłan | 4,7 | 5,3 | 7,5 | 7,8 | 8,7 |
+| Wojownik | 4,1 | 4,4 | 6,6 | 7,7 | 9,4 |
+| Łowca (łuk) | 3,6 | 4,5 | 6,8 | 6,7 | 5,8 |
+| Bestia | 3,4 | 3,9 | 4,8 | 5,4 | 6,0 |
+| Bestia (pazury) | 4,2 | 3,8 | 3,9 | 4,0 | 4,5 |
+| Półmag | 5,0 | 5,4 | 6,7 | 7,9 | 9,7 |
+| Kapłan | 5,0 | 6,1 | 6,2 | 7,4 | 8,1 |
 
 ### Ile Żywotności zostaje bohaterowi
 | Klasa | Poz. 1 | Poz. 3 | Poz. 5 | Poz. 8 | Poz. 11 |
 |---|---|---|---|---|---|
-| Wojownik | 64% | 63% | 62% | 65% | 63% |
-| Łowca (łuk) | 63% | 60% | 75% | 64% | 69% |
-| Bestia | 87% | 85% | 87% | 91% | 87% |
-| Bestia (pazury) | 83% | 84% | 91% | 92% | 91% |
-| Półmag | 27% | 33% | 19% | 38% | 31% |
-| Kapłan | 17% | 24% | 20% | 40% | 37% |
+| Wojownik | 71% | 70% | 70% | 75% | 71% |
+| Łowca (łuk) | 68% | 73% | 74% | 71% | 82% |
+| Bestia | 88% | 85% | 91% | 93% | 91% |
+| Bestia (pazury) | 83% | 89% | 94% | 94% | 93% |
+| Półmag | 33% | 24% | 27% | 45% | 31% |
+| Kapłan | 41% | 15% | 34% | 47% | 49% |
 
 ### Gdy przeciwnicy nie używają Reakcji
 | Klasa | Poz. 5 | Poz. 5 bez Reakcji | Poz. 11 | Poz. 11 bez Reakcji | Rundy na poz. 11 | Rundy bez Reakcji |
 |---|---|---|---|---|---|---|
-| Wojownik | 94% | 97% | 100% | 100% | 10,2 | 7,0 |
-| Łowca (łuk) | 98% | 98% | 98% | 100% | 8,9 | 7,8 |
-| Bestia | 100% | 100% | 100% | 100% | 6,2 | 5,9 |
-| Bestia (pazury) | 100% | 100% | 100% | 100% | 5,2 | 4,6 |
-| Półmag | 49% | 49% | 75% | 75% | 9,6 | 9,6 |
-| Kapłan | 42% | 42% | 88% | 88% | 8,7 | 8,7 |
+| Wojownik | 98% | 98% | 99% | 100% | 9,4 | 6,4 |
+| Łowca (łuk) | 97% | 100% | 100% | 99% | 5,8 | 5,2 |
+| Bestia | 100% | 100% | 100% | 100% | 6,0 | 5,5 |
+| Bestia (pazury) | 100% | 100% | 100% | 100% | 4,5 | 4,0 |
+| Półmag | 68% | 68% | 77% | 77% | 9,7 | 9,7 |
+| Kapłan | 73% | 73% | 98% | 98% | 8,1 | 8,1 |
+
+## Rozwój: sesje między poziomami i odkładanie EXP
+Poziom przyznaje MG, a EXP wpada po sesjach. Bohater ma 100 EXP na start i 100 EXP za sesję. Pozostałe tabele zakładają 2 sesje na poziom i odkładanie EXP na wybrane drogie rangi.
+### Wygrane przeciw dwóm Żołnierzom, gdy gracz odkłada EXP
+| Klasa | Poz. 5, sesje: 1 | Poz. 5, sesje: 2 | Poz. 5, sesje: 3 | Poz. 8, sesje: 1 | Poz. 8, sesje: 2 | Poz. 8, sesje: 3 | Poz. 11, sesje: 1 | Poz. 11, sesje: 2 | Poz. 11, sesje: 3 |
+|---|---|---|---|---|---|---|---|---|---|
+| Wojownik | 95% | 98% | 97% | 100% | 100% | 100% | 100% | 100% | 100% |
+| Łowca (łuk) | 98% | 97% | 98% | 100% | 100% | 98% | 100% | 100% | 100% |
+| Bestia | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 100% |
+| Półmag | 53% | 70% | 77% | 75% | 88% | 93% | 70% | 75% | 97% |
+| Kapłan | 27% | 75% | 85% | 85% | 92% | 97% | 87% | 98% | 100% |
+
+### Odkładanie EXP albo wydawanie po każdej sesji
+2 sesje na poziom. Najpierw wygrane gracza, który odkłada, potem gracza, który wydaje od razu.
+| Klasa | Poz. 5 | Poz. 8 | Poz. 11 |
+|---|---|---|---|
+| Wojownik | 98% / 98% | 100% / 100% | 100% / 100% |
+| Łowca (łuk) | 97% / 100% | 100% / 100% | 100% / 100% |
+| Bestia | 100% / 100% | 100% / 100% | 100% / 100% |
+| Półmag | 70% / 75% | 88% / 93% | 75% / 100% |
+| Kapłan | 75% / 70% | 92% / 83% | 98% / 87% |
+
+### Boss na 11. poziomie przeciw drużynie
+| Boss | Sesje na poziom: 1 | Sesje na poziom: 2 | Sesje na poziom: 3 |
+|---|---|---|---|
+| Bestia / Brutal | 50% (21,2 rund) | 78% (20,4 rund) | 97% (16,7 rund) |
+| Czołg / Obrońca | 34% (24,5 rund) | 69% (20,5 rund) | 69% (18,2 rund) |
+| Skrytobójca / Łowca | 31% (23,9 rund) | 69% (20,9 rund) | 88% (16,8 rund) |
+| Adept Mroku / Mag | 100% (15,9 rund) | 100% (11,9 rund) | 100% (9,1 rund) |
 
 ## Ilu Żołnierzy naraz pokonuje jeden bohater
 Liczba, przy której wygrywa połowę walk. Generator uznaje jednego Żołnierza na bohatera za starcie zbalansowane.
 | Klasa | Poz. 1 | Poz. 5 | Poz. 11 |
 |---|---|---|---|
-| Wojownik | 3,1 | 3,0 | 3,3 |
-| Łowca (łuk) | 2,8 | 3,8 | 3,9 |
-| Bestia | 5,9 | 5,4 | 5,3 |
-| Bestia (pazury) | 4,9 | ponad 6 | ponad 6 |
-| Półmag | 1,8 | 2,0 | 2,5 |
-| Kapłan | 1,6 | 1,8 | 2,6 |
+| Wojownik | 3,5 | 3,9 | 4,2 |
+| Łowca (łuk) | 3,3 | 3,1 | 4,8 |
+| Bestia | 5,9 | ponad 6 | ponad 6 |
+| Bestia (pazury) | 5,1 | ponad 6 | ponad 6 |
+| Półmag | 2,1 | 2,3 | 2,5 |
+| Kapłan | 2,0 | 2,5 | 2,6 |
 
 ## Ścieżki Życia na 3. poziomie
 Te same zakupy, przeciw dwóm Żołnierzom. Zysk ze Ścieżki to tylko cechy i zdolności startowe, które działają w kodzie.
@@ -70,69 +99,69 @@ Te same zakupy, przeciw dwóm Żołnierzom. Zysk ze Ścieżki to tylko cechy i z
 ### Wojownik
 | Ścieżka | Rasa | Wygrane | Zostaje Żywotności | Rundy |
 |---|---|---|---|---|
-| Wandal | Olag | 100% | 71% | 5,4 |
-| Wyklęty (noc) | Vampir | 99% | 84% | 4,8 |
-| Bojownik | Człowiek | 98% | 63% | 5,4 |
-| Błędny Rycerz | Człowiek | 98% | 62% | 5,6 |
-| Święty Rycerz | Człowiek | 98% | 62% | 5,4 |
-| Krwawy Rzemieślnik | Tauros | 96% | 69% | 5,9 |
-| Święty Topór | Tauros | 96% | 69% | 5,9 |
-| Sprawiedliwy Sędzia | Tauros | 96% | 69% | 5,9 |
-| Czarny Rycerz | Człowiek | 96% | 61% | 5,3 |
-| Wartownik | Krasnolud | 95% | 61% | 6,3 |
-| Burzyciel Spokoju | Krasnolud | 95% | 61% | 6,3 |
-| Wyklęty (dzień) | Vampir | 40% | 17% | 4,0 |
+| Wandal | Olag | 100% | 78% | 4,4 |
+| Wyklęty (noc) | Vampir | 99% | 87% | 4,5 |
+| Krwawy Rzemieślnik | Tauros | 99% | 74% | 5,0 |
+| Święty Topór | Tauros | 99% | 72% | 5,0 |
+| Sprawiedliwy Sędzia | Tauros | 99% | 72% | 5,0 |
+| Bojownik | Człowiek | 98% | 71% | 4,5 |
+| Wartownik | Krasnolud | 98% | 68% | 5,0 |
+| Burzyciel Spokoju | Krasnolud | 98% | 68% | 5,0 |
+| Błędny Rycerz | Człowiek | 96% | 68% | 4,8 |
+| Czarny Rycerz | Człowiek | 96% | 65% | 4,7 |
+| Święty Rycerz | Człowiek | 93% | 65% | 4,8 |
+| Wyklęty (dzień) | Vampir | 55% | 23% | 3,7 |
 
 ### Łowca (łuk)
 | Ścieżka | Rasa | Wygrane | Zostaje Żywotności | Rundy |
 |---|---|---|---|---|
-| Nemrod (noc) | Vampir | 100% | 88% | 3,1 |
-| Śpiewak | Krasnolud | 96% | 66% | 4,3 |
-| Bard | Człowiek | 95% | 66% | 4,2 |
-| Wędrowny Cwaniak | Niziołek | 95% | 63% | 3,6 |
-| Ramię Odnowy | Sharii | 94% | 61% | 4,4 |
-| Tropiciel | Człowiek | 91% | 59% | 4,4 |
-| Oprawca | Człowiek | 91% | 58% | 4,4 |
-| Ostrze Lasu | Erusanin | 90% | 59% | 3,8 |
-| Dłoń Mroku | Kastianin | 90% | 57% | 3,6 |
-| Ręka Boga | Człowiek | 88% | 50% | 5,1 |
-| Nemrod (dzień) | Vampir | 31% | 16% | 3,2 |
+| Nemrod (noc) | Vampir | 100% | 93% | 2,9 |
+| Bard | Człowiek | 100% | 75% | 4,3 |
+| Oprawca | Człowiek | 100% | 72% | 4,7 |
+| Śpiewak | Krasnolud | 99% | 74% | 4,3 |
+| Tropiciel | Człowiek | 98% | 73% | 4,7 |
+| Ostrze Lasu | Erusanin | 98% | 72% | 3,5 |
+| Wędrowny Cwaniak | Niziołek | 98% | 71% | 3,6 |
+| Ramię Odnowy | Sharii | 98% | 71% | 4,4 |
+| Ręka Boga | Człowiek | 98% | 70% | 4,5 |
+| Dłoń Mroku | Kastianin | 95% | 70% | 3,7 |
+| Nemrod (dzień) | Vampir | 59% | 30% | 3,9 |
 
 ### Półmag
 | Ścieżka | Rasa | Wygrane | Zostaje Żywotności | Rundy |
 |---|---|---|---|---|
-| Zaklinacz (noc) | Vampir | 100% | 73% | 4,1 |
-| Dimidiagus | Człowiek | 51% | 33% | 4,7 |
-| Szaman | Olag | 45% | 29% | 5,6 |
-| Biały Magik | Człowiek | 44% | 29% | 5,0 |
-| Czarnoksiężnik | Człowiek | 44% | 29% | 5,0 |
-| Dezerter Grozy | Kastianin | 41% | 29% | 4,9 |
-| Pierwotny Głos | Erusanin | 40% | 21% | 4,7 |
-| Lśniący Odnowiciel | Sharii | 38% | 21% | 5,2 |
-| Dziki Czarownik | Tauros | 33% | 14% | 7,5 |
-| Kuglarz Losu | Niziołek | 24% | 16% | 4,7 |
-| Mistyk Płomieni | Krasnolud | 24% | 10% | 5,3 |
-| Magnetyk | Krasnolud | 21% | 10% | 5,1 |
-| Eratyk | Krasnolud | 20% | 8% | 5,1 |
-| Pionier | Krasnolud | 11% | 5% | 5,3 |
-| Zaklinacz (dzień) | Vampir | 1% | 1% | 2,8 |
+| Zaklinacz (noc) | Vampir | 100% | 73% | 3,8 |
+| Szaman | Olag | 56% | 24% | 6,4 |
+| Dimidiagus | Człowiek | 54% | 24% | 5,4 |
+| Dziki Czarownik | Tauros | 50% | 23% | 7,0 |
+| Dezerter Grozy | Kastianin | 48% | 35% | 4,6 |
+| Biały Magik | Człowiek | 45% | 23% | 5,2 |
+| Czarnoksiężnik | Człowiek | 45% | 23% | 5,2 |
+| Pierwotny Głos | Erusanin | 40% | 25% | 4,8 |
+| Lśniący Odnowiciel | Sharii | 39% | 20% | 5,5 |
+| Mistyk Płomieni | Krasnolud | 36% | 19% | 5,8 |
+| Kuglarz Losu | Niziołek | 33% | 22% | 5,0 |
+| Eratyk | Krasnolud | 28% | 15% | 5,7 |
+| Magnetyk | Krasnolud | 26% | 14% | 5,3 |
+| Pionier | Krasnolud | 14% | 5% | 5,8 |
+| Zaklinacz (dzień) | Vampir | 4% | 3% | 3,0 |
 
 ### Kapłan
 | Ścieżka | Rasa | Wygrane | Zostaje Żywotności | Rundy |
 |---|---|---|---|---|
-| Okultysta (noc) | Vampir | 96% | 62% | 5,5 |
-| Guślarz | Tauros | 34% | 15% | 7,6 |
-| Namiestnik Światła | Człowiek | 29% | 22% | 5,1 |
-| Kultysta | Człowiek | 29% | 22% | 5,1 |
-| Ojczulek / Księżyna | Człowiek | 8% | 6% | 5,2 |
-| Znawca Run | Krasnolud | 5% | 3% | 5,3 |
-| Okultysta (dzień) | Vampir | 1% | 1% | 2,8 |
+| Okultysta (noc) | Vampir | 89% | 58% | 5,6 |
+| Guślarz | Tauros | 86% | 46% | 6,5 |
+| Ojczulek / Księżyna | Człowiek | 43% | 18% | 6,2 |
+| Namiestnik Światła | Człowiek | 29% | 15% | 6,0 |
+| Kultysta | Człowiek | 29% | 15% | 6,0 |
+| Znawca Run | Krasnolud | 29% | 13% | 6,4 |
+| Okultysta (dzień) | Vampir | 5% | 2% | 2,9 |
 
 ### Bestia
 | Ścieżka | Rasa | Wygrane | Zostaje Żywotności | Rundy |
 |---|---|---|---|---|
 | Mieszaniec (forma bestii) | Therianin | 100% | 86% | 4,0 |
-| Mieszaniec (forma ludzka) | Therianin | 60% | 27% | 3,6 |
+| Mieszaniec (forma ludzka) | Therianin | 69% | 34% | 3,8 |
 
 ## Talenty na 8. poziomie
 Ten sam bohater bez innych talentów, z talentem i bez niego, w tych samych walkach z tymi samymi rzutami. „Przewaga” to zmiana różnicy między Żywotnością, która zostaje bohaterowi, a tą, która zostaje wrogom, w punktach procentowych. „Pewny” oznacza zmianę większą niż dwa błędy pomiaru.
@@ -236,11 +265,14 @@ To nie jest dowód, że nie działają.
 | Gniew Gidy | Kapłan bota rzuca cuda zamiast bić bronią |
 
 ### Nie zmieniły walki, bo działają poza nią
-Widzenie w Ciemności, Czytanie/Pisanie, Pierwsza Pomoc, Medycyna Zaawansowana, Jeździectwo, Wiedza Wybrana, Dyplomata, Heraldyka / Etykieta, Większa Ogłada, Odporność na Klimat, Mocne Płuca, Pływak, Wspinacz, Naturalna Ochrona Trucizny, Niezmordowany, Zwinność Akrobaty, Otwieranie Zamków, Rozbrajanie Pułapek, Kartograf, Sztuka Rysunku, Poliglota, Sztuka Kulinarna, Zielarstwo, Opanowanie Instrumentu, Uzdolnienie Artystyczne, Znawca Bestii, Znawca Rynku, Nasycenie Źródła Mocy, Mistrz Ukrywania, Cichy Ruch, Runotwórstwo, Mistrz Run.
+Widzenie w Ciemności, Pierwsza Pomoc, Medycyna Zaawansowana, Jeździectwo, Wiedza Wybrana, Dyplomata, Heraldyka / Etykieta, Większa Ogłada, Odporność na Klimat, Mocne Płuca, Pływak, Wspinacz, Naturalna Ochrona Trucizny, Niezmordowany, Zwinność Akrobaty, Otwieranie Zamków, Rozbrajanie Pułapek, Sztuka Rysunku, Poliglota, Sztuka Kulinarna, Zielarstwo, Opanowanie Instrumentu, Uzdolnienie Artystyczne, Znawca Bestii, Znawca Rynku, Nasycenie Źródła Mocy, Mistrz Ukrywania, Cichy Ruch, Mistrz Run.
 
 ### Niedostępne dla badanego bohatera
 | Talent | Powód odmowy |
 |---|---|
+| Czytanie/Pisanie | Wymaga: Nauczyciel. Potwierdź to w Drzewku Talentów |
+| Kartograf | Wymaga: Nauczyciel. Potwierdź to w Drzewku Talentów |
+| Runotwórstwo | Wymaga: Znawca Run lub nauczyciel. Potwierdź to w Drzewku Talentów |
 | Wybraniec Boży | Cecha Specjalna Ścieżki jest przyznawana na poziomie postaci, nie kupowana za EXP. |
 | Święty Wojownik | Cecha Specjalna Ścieżki jest przyznawana na poziomie postaci, nie kupowana za EXP. |
 | Błogosławiony | Wymagany poziom postaci 11; Cecha Specjalna Ścieżki jest przyznawana na poziomie postaci, nie kupowana za EXP. |
@@ -251,71 +283,71 @@ Drużyna: Wojownik, Łowca, Półmag, Kapłan. W komórce: wygrane, a w nawiasie
 ### Poziom 1
 | Archetyp | Płotka ×8 | Żołnierz ×4 | Elita ×2 | Boss ×1 |
 |---|---|---|---|---|
-| Bestia / Brutal | 100% (0,2; 3,2) | 97% (0,1; 3,0) | 100% (0,0; 2,1) | 100% (0,2; 2,3) |
-| Czołg / Obrońca | 100% (0,0; 4,7) | 100% (0,0; 4,6) | 100% (0,0; 3,4) | 100% (0,1; 3,3) |
-| Skrytobójca / Łowca | 97% (0,7; 3,9) | 100% (0,0; 2,5) | 100% (0,0; 2,0) | 100% (0,1; 1,7) |
+| Bestia / Brutal | 100% (0,0; 2,9) | 100% (0,1; 2,7) | 100% (0,0; 2,0) | 100% (0,0; 2,1) |
+| Czołg / Obrońca | 100% (0,0; 4,2) | 100% (0,0; 3,9) | 100% (0,0; 3,1) | 100% (0,1; 3,2) |
+| Skrytobójca / Łowca | 97% (0,4; 3,5) | 100% (0,0; 2,5) | 100% (0,0; 2,0) | 100% (0,1; 1,8) |
 | Adept Mroku / Mag | 100% (0,0; 2,6) | 100% (0,0; 1,8) | 100% (0,0; 1,4) | 100% (0,0; 1,3) |
 
 ### Poziom 3
 | Archetyp | Płotka ×8 | Żołnierz ×4 | Elita ×2 | Boss ×1 |
 |---|---|---|---|---|
-| Bestia / Brutal | 100% (0,0; 2,6) | 100% (0,0; 2,9) | 100% (0,0; 2,2) | 100% (0,0; 2,3) |
-| Czołg / Obrońca | 100% (0,0; 4,0) | 100% (0,0; 4,1) | 100% (0,0; 3,2) | 91% (0,6; 5,7) |
-| Skrytobójca / Łowca | 100% (0,0; 2,6) | 100% (0,0; 2,6) | 100% (0,0; 2,2) | 100% (0,1; 2,3) |
-| Adept Mroku / Mag | 100% (0,0; 2,1) | 100% (0,0; 2,2) | 100% (0,0; 2,1) | 100% (0,0; 1,8) |
+| Bestia / Brutal | 100% (0,0; 2,5) | 100% (0,0; 2,8) | 100% (0,0; 2,1) | 100% (0,0; 2,4) |
+| Czołg / Obrońca | 100% (0,0; 3,8) | 100% (0,0; 3,5) | 100% (0,0; 3,3) | 100% (0,0; 3,8) |
+| Skrytobójca / Łowca | 100% (0,0; 2,5) | 100% (0,0; 2,6) | 100% (0,0; 2,2) | 100% (0,1; 2,2) |
+| Adept Mroku / Mag | 100% (0,0; 2,1) | 100% (0,0; 2,1) | 100% (0,0; 2,0) | 100% (0,0; 1,8) |
 
 ### Poziom 5
 | Archetyp | Płotka ×8 | Żołnierz ×4 | Elita ×2 | Boss ×1 |
 |---|---|---|---|---|
-| Bestia / Brutal | 100% (0,0; 3,4) | 100% (0,0; 3,2) | 100% (0,0; 2,5) | 100% (0,0; 3,3) |
-| Czołg / Obrońca | 100% (0,0; 4,2) | 100% (0,0; 4,0) | 100% (0,0; 3,7) | 81% (0,7; 11,9) |
-| Skrytobójca / Łowca | 100% (0,0; 2,9) | 100% (0,0; 3,3) | 100% (0,0; 2,6) | 100% (0,1; 3,3) |
-| Adept Mroku / Mag | 100% (0,0; 2,6) | 100% (0,0; 2,4) | 100% (0,0; 2,2) | 100% (0,0; 2,4) |
+| Bestia / Brutal | 100% (0,0; 3,1) | 100% (0,0; 3,4) | 100% (0,0; 2,4) | 100% (0,0; 3,1) |
+| Czołg / Obrońca | 100% (0,0; 4,0) | 100% (0,0; 4,6) | 100% (0,0; 3,7) | 97% (0,1; 7,5) |
+| Skrytobójca / Łowca | 100% (0,0; 3,3) | 100% (0,0; 3,3) | 100% (0,0; 2,5) | 100% (0,1; 3,4) |
+| Adept Mroku / Mag | 100% (0,0; 2,8) | 100% (0,0; 2,6) | 100% (0,0; 2,2) | 100% (0,0; 2,5) |
 
 ### Poziom 8
 | Archetyp | Płotka ×8 | Żołnierz ×4 | Elita ×2 | Boss ×1 |
 |---|---|---|---|---|
-| Bestia / Brutal | 100% (0,0; 3,6) | 100% (0,0; 3,7) | 100% (0,0; 3,8) | 59% (2,0; 12,9) |
-| Czołg / Obrońca | 100% (0,0; 4,4) | 100% (0,0; 5,1) | 100% (0,0; 5,7) | 50% (0,5; 21,8) |
-| Skrytobójca / Łowca | 100% (0,0; 3,6) | 100% (0,0; 4,0) | 100% (0,0; 4,1) | 100% (0,3; 6,4) |
-| Adept Mroku / Mag | 100% (0,0; 3,1) | 100% (0,0; 3,0) | 100% (0,0; 2,7) | 100% (0,0; 4,0) |
+| Bestia / Brutal | 100% (0,0; 3,1) | 100% (0,0; 3,5) | 100% (0,0; 3,6) | 88% (0,8; 11,3) |
+| Czołg / Obrońca | 100% (0,0; 4,1) | 100% (0,0; 4,6) | 100% (0,0; 4,7) | 75% (0,1; 19,6) |
+| Skrytobójca / Łowca | 100% (0,0; 3,1) | 100% (0,0; 3,6) | 100% (0,0; 3,3) | 97% (0,5; 8,2) |
+| Adept Mroku / Mag | 100% (0,0; 2,9) | 100% (0,0; 2,8) | 100% (0,0; 2,6) | 100% (0,0; 4,4) |
 
 ### Poziom 11
 | Archetyp | Płotka ×8 | Żołnierz ×4 | Elita ×2 | Boss ×1 |
 |---|---|---|---|---|
-| Bestia / Brutal | 100% (0,0; 3,9) | 100% (0,0; 4,3) | 100% (0,0; 4,9) | 34% (1,8; 22,9) |
-| Czołg / Obrońca | 100% (0,0; 4,8) | 100% (0,0; 5,0) | 100% (0,0; 6,5) | 28% (0,1; 25,0) |
-| Skrytobójca / Łowca | 100% (0,0; 3,8) | 100% (0,0; 4,7) | 100% (0,0; 5,1) | 22% (2,1; 23,8) |
-| Adept Mroku / Mag | 100% (0,0; 3,2) | 100% (0,0; 3,4) | 100% (0,0; 4,0) | 100% (0,0; 16,7) |
+| Bestia / Brutal | 100% (0,0; 3,5) | 100% (0,0; 3,9) | 100% (0,0; 4,8) | 78% (0,6; 20,4) |
+| Czołg / Obrońca | 100% (0,0; 4,2) | 100% (0,0; 4,8) | 100% (0,0; 5,5) | 69% (0,0; 20,5) |
+| Skrytobójca / Łowca | 100% (0,0; 3,6) | 100% (0,0; 4,3) | 100% (0,0; 4,9) | 69% (0,3; 20,9) |
+| Adept Mroku / Mag | 100% (0,0; 3,3) | 100% (0,0; 3,1) | 100% (0,0; 3,9) | 100% (0,0; 11,9) |
 
 ## Czy etykieta trudności mówi prawdę
 Mieszane grupy Żołnierzy przeciw tej samej drużynie.
 | Poziom | Żołnierzy | Stosunek | Etykieta generatora | Wygrane | Pokonani bohaterowie | Zostaje Żywotności | Rundy |
 |---|---|---|---|---|---|---|---|
-| 1 | 2 | 0,4 | Łatwe (Trening) | 100% | 0,0 | 98% | 2,3 |
-| 1 | 3 | 0,69 | Łatwe (Trening) | 100% | 0,0 | 93% | 2,9 |
-| 1 | 4 | 0,89 | Zbalansowane (Standard) | 100% | 0,0 | 93% | 3,0 |
-| 1 | 5 | 1,11 | Zbalansowane (Standard) | 100% | 0,0 | 86% | 4,0 |
-| 1 | 6 | 1,29 | Trudne (Wymaga taktyki) | 100% | 0,2 | 78% | 4,8 |
-| 1 | 8 | 1,77 | Trudne (Wymaga taktyki) | 88% | 0,8 | 57% | 5,8 |
-| 1 | 10 | 2,17 | Trudne (Wymaga taktyki) | 42% | 2,5 | 26% | 6,1 |
-| 1 | 12 | 2,66 | Śmiertelne (Wysokie ryzyko LW) | 25% | 3,3 | 9% | 6,3 |
-| 1 | 14 | 3,06 | Śmiertelne (Wysokie ryzyko LW) | 8% | 3,9 | 1% | 5,1 |
-| 5 | 2 | 0,41 | Łatwe (Trening) | 100% | 0,0 | 99% | 2,3 |
-| 5 | 3 | 0,69 | Łatwe (Trening) | 100% | 0,0 | 92% | 2,8 |
-| 5 | 4 | 0,9 | Zbalansowane (Standard) | 100% | 0,0 | 92% | 3,2 |
-| 5 | 5 | 1,13 | Zbalansowane (Standard) | 100% | 0,0 | 85% | 3,9 |
-| 5 | 6 | 1,31 | Trudne (Wymaga taktyki) | 100% | 0,0 | 81% | 5,4 |
-| 5 | 8 | 1,79 | Trudne (Wymaga taktyki) | 100% | 0,1 | 61% | 6,7 |
-| 5 | 10 | 2,21 | Trudne (Wymaga taktyki) | 88% | 0,9 | 38% | 9,1 |
-| 5 | 12 | 2,69 | Śmiertelne (Wysokie ryzyko LW) | 42% | 2,7 | 13% | 9,4 |
-| 5 | 14 | 3,1 | Śmiertelne (Wysokie ryzyko LW) | 8% | 3,8 | 1% | 8,3 |
-| 11 | 2 | 0,43 | Łatwe (Trening) | 100% | 0,0 | 98% | 2,7 |
-| 11 | 3 | 0,7 | Zbalansowane (Standard) | 100% | 0,0 | 95% | 3,5 |
-| 11 | 4 | 0,91 | Zbalansowane (Standard) | 100% | 0,0 | 91% | 4,3 |
-| 11 | 5 | 1,15 | Zbalansowane (Standard) | 100% | 0,0 | 84% | 5,5 |
-| 11 | 6 | 1,34 | Trudne (Wymaga taktyki) | 100% | 0,0 | 80% | 6,7 |
-| 11 | 8 | 1,83 | Trudne (Wymaga taktyki) | 100% | 0,0 | 65% | 8,8 |
-| 11 | 10 | 2,26 | Trudne (Wymaga taktyki) | 96% | 0,3 | 42% | 10,9 |
-| 11 | 12 | 2,74 | Śmiertelne (Wysokie ryzyko LW) | 83% | 1,3 | 21% | 14,6 |
-| 11 | 14 | 3,17 | Śmiertelne (Wysokie ryzyko LW) | 13% | 3,7 | 2% | 11,7 |
+| 1 | 2 | 0,4 | Łatwe (Trening) | 100% | 0,0 | 99% | 2,3 |
+| 1 | 3 | 0,69 | Łatwe (Trening) | 100% | 0,0 | 94% | 2,7 |
+| 1 | 4 | 0,89 | Zbalansowane (Standard) | 100% | 0,0 | 95% | 2,7 |
+| 1 | 5 | 1,11 | Zbalansowane (Standard) | 100% | 0,0 | 87% | 3,5 |
+| 1 | 6 | 1,29 | Trudne (Wymaga taktyki) | 100% | 0,1 | 82% | 4,3 |
+| 1 | 8 | 1,77 | Trudne (Wymaga taktyki) | 92% | 0,5 | 69% | 4,7 |
+| 1 | 10 | 2,17 | Trudne (Wymaga taktyki) | 75% | 1,6 | 37% | 6,5 |
+| 1 | 12 | 2,66 | Śmiertelne (Wysokie ryzyko LW) | 38% | 3,0 | 13% | 6,5 |
+| 1 | 14 | 3,06 | Śmiertelne (Wysokie ryzyko LW) | 8% | 3,8 | 0% | 5,8 |
+| 5 | 2 | 0,41 | Łatwe (Trening) | 100% | 0,0 | 98% | 2,1 |
+| 5 | 3 | 0,69 | Łatwe (Trening) | 100% | 0,0 | 95% | 2,8 |
+| 5 | 4 | 0,9 | Zbalansowane (Standard) | 100% | 0,0 | 93% | 3,3 |
+| 5 | 5 | 1,13 | Zbalansowane (Standard) | 100% | 0,0 | 87% | 4,0 |
+| 5 | 6 | 1,31 | Trudne (Wymaga taktyki) | 100% | 0,0 | 83% | 5,0 |
+| 5 | 8 | 1,79 | Trudne (Wymaga taktyki) | 100% | 0,0 | 65% | 6,4 |
+| 5 | 10 | 2,21 | Trudne (Wymaga taktyki) | 92% | 0,6 | 41% | 9,2 |
+| 5 | 12 | 2,69 | Śmiertelne (Wysokie ryzyko LW) | 63% | 2,3 | 19% | 12,5 |
+| 5 | 14 | 3,1 | Śmiertelne (Wysokie ryzyko LW) | 13% | 3,8 | 2% | 9,3 |
+| 11 | 2 | 0,43 | Łatwe (Trening) | 100% | 0,0 | 99% | 2,2 |
+| 11 | 3 | 0,7 | Zbalansowane (Standard) | 100% | 0,0 | 96% | 3,3 |
+| 11 | 4 | 0,91 | Zbalansowane (Standard) | 100% | 0,0 | 93% | 4,2 |
+| 11 | 5 | 1,15 | Zbalansowane (Standard) | 100% | 0,0 | 88% | 5,0 |
+| 11 | 6 | 1,34 | Trudne (Wymaga taktyki) | 100% | 0,0 | 84% | 6,2 |
+| 11 | 8 | 1,83 | Trudne (Wymaga taktyki) | 100% | 0,0 | 73% | 7,6 |
+| 11 | 10 | 2,26 | Trudne (Wymaga taktyki) | 100% | 0,1 | 58% | 9,8 |
+| 11 | 12 | 2,74 | Śmiertelne (Wysokie ryzyko LW) | 100% | 0,2 | 40% | 11,8 |
+| 11 | 14 | 3,17 | Śmiertelne (Wysokie ryzyko LW) | 58% | 2,3 | 10% | 16,5 |

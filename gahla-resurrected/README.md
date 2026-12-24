@@ -8,7 +8,7 @@
 - **Każdą cechę da się rozwijać:** Namiestnik Światła i Kultysta mają przyrost ZR +1 zamiast 0. Istniejące postacie dostaną go po wczytaniu świata.
 - **Efekty czarów** wchodzą zwykle dopiero po nieudanym teście celu. Na karcie czaru MG może dla każdego stanu osobno ustawić, że wchodzi od razu.
 - **Rozwój za EXP** działa tylko dla postaci graczy.
-- **Naprawione:** postać gracza z rozdziałem punktów i zerem w cesze była odrzucana, a powrót z punktów do losowania zostawiał wpisane punkty jako rzuty.
+- **Naprawione:** postać gracza z rozdziałem punktów i zerem w cesze była odrzucana, a powrót z punktów do losowania zostawiał wpisane punkty jako rzuty. Talenty Człowieka i Olaga losowały się dwa razy, przez co MG mógł odrzucić postać z Rzemieślnikiem.
 
 ---
 

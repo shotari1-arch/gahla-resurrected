@@ -96,11 +96,16 @@ export function buildCreation(draft,{folderId=null}={}){
   }
   if(archetypeTalent) startItems.push(itemFromTalent(archetypeTalent,"archetype"));
   else startItems.push(...generals.map(t=>itemFromTalent(t,"general")));
+  let drawnTalents=[];
   if(species==="human" || species==="olag"){
     const occupied=new Set(startItems.map(i=>i.name));
     const pool=GENERAL_TALENTS.filter(t=>!occupied.has(t.name));
     const extra=species==="human"?2:1;
-    for(const t of pool.sort(()=>Math.random()-0.5).slice(0,extra)) startItems.push(itemFromTalent(t,"general"));
+    // Postać buduje komputer gracza, a potem MG: drugie budowanie bierze wynik pierwszego losowania.
+    const drawn=draft.drawnTalents?pool.filter(t=>draft.drawnTalents.includes(t.name)):pool.sort(()=>Math.random()-0.5).slice(0,extra);
+    if(drawn.length!==extra)return {error:"Nieprawidłowy wynik losowania talentów ogólnych."};
+    for(const t of drawn)startItems.push(itemFromTalent(t,"general"));
+    drawnTalents=drawn.map(t=>t.name);
   }
   if(pickedRacial.name==="Szczęście Niziołka"&&!startItems.some(i=>i.name.toLocaleLowerCase('pl')==='kowal własnego losu'))startItems.push({...itemFromTalent(GENERAL_TALENTS.find(t=>t.name.toLocaleLowerCase('pl')==='kowal własnego losu'),"general"),flags:{"gahla-resurrected":{grant145:{source:"Szczęście Niziołka",exclusive:true}}}});
   if(deityTalent) startItems.push(itemFromTalent(deityTalent,"deity",{deity:draft.deity}));
@@ -135,7 +140,7 @@ export function buildCreation(draft,{folderId=null}={}){
       stats:stat,fate:{personal:0,group:0},experiences:[draft.experience||"Doświadczenie do uzupełnienia"],options:{lingeringWounds:true,deadlyCrits:false},combat:{wounds:{value:0,max:stat.zyw},hp:{value:10,max:10},aura:{value:0,max:0}}
     }
   };
-  return {actorData,startItems,stat};
+  return {actorData,startItems,stat,drawnTalents};
 }
 
 export const CRAFT_TALENT='Rzemieślnik (wybrany fach)';
@@ -338,7 +343,7 @@ export class GahlaCharacterCreator extends HandlebarsApplicationMixin(Applicatio
         // Players without the core "Create New Actors" permission: the GM client builds the actor.
         const {requestCharacterFromGM}=await import('./player-creation.mjs');
         ui.notifications.info("Gahla: wysyłam postać do MG…");
-        actor=await requestCharacterFromGM(structuredClone(this.draft),{craftChoice});
+        actor=await requestCharacterFromGM({...structuredClone(this.draft),drawnTalents:built.drawnTalents},{craftChoice});
       }
       ui.notifications.info(`Gahla: utworzono gotową postać „${actor.name}”.`);
       await this.close();

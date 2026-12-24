@@ -147,8 +147,8 @@ Każde pytanie ma już działające rozwiązanie. W nawiasie jest dawny numer.
 | P46 (P37) | Uderzenie Tarczą „ogłusza”, a z bonusem „powala”. Od razu czy po teście? | Po nieudanym teście odporności celu | `shieldBash` w `module/wiele-celow.mjs` |
 | P47 (P38) | „Test Uniku” przeciw Gradowi Strzał na obszar: co się rzuca? | Zwykły test ZR, bez kosztu Reakcji. Porażka to 3k10 bez premii broni | `handleHail` w `module/wiele-celow.mjs` |
 | P48 (P39) | Grad Strzał prawie nie zmienia wyniku walki, bo Utrudnienie zjada to, co daje drugi cel. Wzmocnić? | Bez zmian. Propozycja: zdjąć Utrudnienie od T3 | `arrowHail` w `module/wiele-celow.mjs` |
-| P49 (P40) | Broń dwuręczna przegrywa z resztą: na 8. poziomie bez innych talentów topór dwuręczny daje @2H% wygranych, miecz półtoraręczny @15%, a miecz z tarczą @TA%. Wzmocnić? | Bez zmian. Propozycja: koszt ataku niższy o 1 segment | `delay` broni w `module/content.mjs` |
-| P50 (P41) | Na 11. poziomie walka z Bossem trwa około 20 rund. Skrócić? | Bez zmian. Propozycja: Pula Ran Bossa ×2,5 zamiast ×3 | `wounds_multiplier` w `data/bestiary_tags.json` |
+| P49 (P40) | Broń dwuręczna przegrywa z resztą: na 8. poziomie bez innych talentów topór dwuręczny daje 39% wygranych, miecz półtoraręczny 83%, a miecz z tarczą 89%. Wzmocnić? | Bez zmian. Propozycja: koszt ataku niższy o 1 segment | `delay` broni w `module/content.mjs` |
+| P50 (P41) | Na 11. poziomie walka z Bossem trwa około 20 rund, a co czwarta nie kończy się w 25. Drużyna prawie nigdy nie przegrywa. Skrócić? | Bez zmian. Propozycja: Pula Ran Bossa ×2,5 zamiast ×3 | `wounds_multiplier` w `data/bestiary_tags.json` |
 | P51 | Czy „limit cech 5” to najwyżej 5 rozwinięć jednej cechy? I czy Tiery mają nadal odsłaniać je stopniowo? | Tak: 1 rozwinięcie na Tierze 1, 4 na Tierze 2, 5 od Tieru 3. Wcześniej było 1, 4, 7 i 11. Postacie, które mają więcej, nic nie tracą, a Audyt buildu je pokaże | `STAT_UPGRADE_CAP` w `module/rules.mjs` |
 | P52 | Czytanie/Pisanie wymaga nauczyciela, a nauczyciel obniża koszt o połowę, więc ten talent zawsze kosztuje połowę. Czy tak ma być? | Tak | `teacherRequirement` w `module/automation-rules.mjs` |
 

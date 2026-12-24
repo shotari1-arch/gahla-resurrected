@@ -90,6 +90,7 @@ function sanitizeDraft(draft) {
   }
   const problem = statDraftError(clean, {rolls: assignRolls()});
   if (problem) throw new Error(problem);
+  if (Array.isArray(draft.drawnTalents)) clean.drawnTalents = draft.drawnTalents.slice(0, 5).map(String);
   clean.rerolls = Math.max(0, Math.trunc(Number(draft.rerolls) || 0));
   return clean;
 }
@@ -128,7 +129,7 @@ export async function createCharacterForPlayer({userId, draft, craftChoice = nul
   const rolls = Object.entries(clean.rolls).map(([k, v]) => `${k.toUpperCase()} ${v}`).join(", ");
   await ChatMessage.create({
     whisper: Array.from(game.users ?? []).filter(u => u.isGM).map(u => u.id),
-    content: `<p><b>Kreator postaci:</b> ${esc(user.name)} utworzył(a) postać „${esc(actor.name)}”.</p><p><small>${esc(STAT_METHODS[clean.statMode])}: ${esc(rolls)}${clean.pool ? `. Pula: ${clean.pool.join(", ")}` : ""}${clean.rerolls ? `. Ponowne rzuty: ${clean.rerolls}` : ""}</small></p>`
+    content: `<p><b>Kreator postaci:</b> ${esc(user.name)} utworzył(a) postać „${esc(actor.name)}”.</p><p><small>${esc(STAT_METHODS[clean.statMode])}: ${esc(rolls)}${clean.pool ? `. Pula: ${clean.pool.join(", ")}` : ""}${clean.rerolls ? `. Ponowne rzuty: ${clean.rerolls}` : ""}${built.drawnTalents.length ? `. Wylosowane talenty: ${esc(built.drawnTalents.join(", "))}` : ""}</small></p>`
   });
   return actor;
 }

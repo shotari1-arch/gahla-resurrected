@@ -69,8 +69,10 @@ test('rzuty do przydzielenia: liczba rzutów od MG, każdy wynik najwyżej raz',
 test('postać gracza wysłana do MG: sprawdzany sposób, zakres kości i punkty równe zero',async()=>{
   F.wyczyscSwiat();const gracz=[...game.users].find(u=>!u.isGM&&u.active)??await(async()=>{const u={id:'graczTestowy0001',name:'Gracz',isGM:false,active:true,update:async()=>{}};return u;})(),stary=game.users;
   const get=game.users.get.bind(game.users);game.users.get=id=>id===gracz.id?gracz:get(id);
-  const wyslij=d=>PC.createCharacterForPlayer({userId:gracz.id,draft:d});
-  try{assert.ok(await wyslij(szkic()));await assert.rejects(()=>wyslij(szkic({rolls:{...szkic().rolls,sf:11}})),/poza zakresem/);
+  const wyslij=(d,craftChoice=null)=>PC.createCharacterForPlayer({userId:gracz.id,draft:{drawnTalents:['Uczony','Wnikliwość'],...d},craftChoice});
+  try{const a=await wyslij(szkic());for(const n of['Uczony','Wnikliwość'])assert.ok(a.items.some(i=>i.name===n),n);
+    const fach=szkic({drawnTalents:['Rzemieślnik (wybrany fach)','Uczony']});await assert.rejects(()=>wyslij(fach),/wybranego fachu/);const rzem=await wyslij(fach,'Kowal');assert.equal(rzem.items.find(i=>/^Rzemieślnik/.test(i.name)).flags[NS].craftChoice,'Kowal');
+    for(const zle of[['Uczony'],['Uczony','Uczony'],['Uczony','Mocny Cios'],[]])await assert.rejects(()=>wyslij(szkic({drawnTalents:zle})),/losowania talentów/);await assert.rejects(()=>wyslij(szkic({rolls:{...szkic().rolls,sf:11}})),/poza zakresem/);
     const punkty=szkic({statMode:'pointbuy',rolls:{zyw:2,sf:10,zr:10,per:10,er:10,um:0,og:0,wia:0}});await assert.rejects(()=>wyslij(punkty),/MG wybrał inny sposób/);
     await assert.rejects(()=>wyslij(szkic({manualRolls:true})),/MG wybrał inny sposób/);
     await ustaw('startStatMethod','pointbuy');assert.ok(await wyslij(punkty));
