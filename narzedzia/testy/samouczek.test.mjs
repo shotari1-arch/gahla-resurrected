@@ -7,7 +7,7 @@ const strona=await zloz(),liczenie=await readFile(new URL('../../docs/samouczek/
 const L=new Function('DANE',zrodloZasad+'\n'+liczenie+'\nreturn{rodzaj,rozklad,celAtaku,kosztParowania,celParowania,rany,policzPostac,uczestnik,ktoTeraz,NOWY_ROZWOJ,kupPakiet,kupRange,wolnoRozwinac,poRozwoju,rollD100,startTrackerRound,applyTrackerAction,applyTrackerReaction,applyTrackerPass,effectiveSegments,CECHY};')(DANE);
 
 test('plik samouczka jest złożony z aktualnych źródeł i zasad',async()=>{
-  assert.equal(await readFile(new URL('../../docs/samouczek/gahla-samouczek.html',import.meta.url),'utf8'),strona,'uruchom: node narzedzia/samouczek.mjs');
+  assert.equal(await readFile(new URL('../../gahla-resurrected/samouczek/gahla-samouczek.html',import.meta.url),'utf8'),strona,'uruchom: node narzedzia/samouczek.mjs');
 });
 test('samouczek jest jednym plikiem bez adresów zewnętrznych i niewypełnionych miejsc',()=>{
   assert.doesNotMatch(strona,/(?:src|href)="https?:|url\((?!data:)|@import|\/\*(?:STYL|ZASADY|DANE|LICZENIE|SKRYPT)\*\/|\{\{WERSJA/);

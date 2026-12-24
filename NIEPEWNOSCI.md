@@ -1,18 +1,18 @@
 # Niepewności i pytania do weryfikacji
 
-Etapy 1–3. Numery K, W, S i N odsyłają do `docs/audyt/AUDYT-ETAP-1.md`. Mechaniki nie zmieniałem w żadnym punkcie.
+Etapy 1–5. Numery K, W, S i N odsyłają do `docs/audyt/AUDYT-ETAP-1.md`. Najnowsze decyzje i pytania są na końcu, w etapie 5.
 
 ## Najpierw: czego potrzebuję
 
-- **M1. Kreator Zdolności HTML.** Nie ma go w repozytorium, więc nie mogłem go ocenić. Samouczek HTML już jest: `docs/samouczek/gahla-samouczek.html` (etap 4). Almanach jest na stronie Gahla Web Studio (`/almanach.html`). Sprawdziłem w nim na razie tylko limity rozwoju cech (P51) i przyrosty ZR (P53), a nie całość.
+- **M1. Kreator Zdolności HTML: zamknięte.** To ta sama treść co kreator w Foundry, więc wystarczy ten z systemu. Almanach jest na stronie Gahla Web Studio (`/almanach.html`). Sprawdziłem w nim tylko fragmenty potrzebne przy konkretnych punktach, a nie całość.
 - **M2. Wiedza z poprzednich gier i research.** Też ich tu nie ma. Czy mam z nich korzystać i skąd?
 
 ## Pytania o mechanikę
 
 | Nr | Pytanie | Moja propozycja | Stan teraz |
 |---|---|---|---|
-| P1 (K1) | Czy Runa Obrażeń i Runa Elementu mają dawać +1k10? | Tak, podłączyć w kodzie | Opis obiecuje, kod nie daje |
-| P2 (K2) | Które talenty bez działania automatyzować, a które usunąć lub przepisać? | Zacząć od Szybkiego Refleksu, Mistrza Broni i Łamacza Zbroi. Mistrza Bloku połączyć z Parowaniem tarczą. Dla Oburęcznego ustalić karę za dwie bronie | Bez zmian |
+| P1 (K1) | Czy Runa Obrażeń i Runa Elementu mają dawać +1k10? | Tak | **Zrobione w 0.16.0-beta** |
+| P2 (K2) | Które talenty bez działania automatyzować, a które usunąć lub przepisać? | Mistrza Bloku połączyć z Parowaniem tarczą. Oburęczny: propozycja w P58 | **Szybki Refleks, Mistrz Broni i Łamacz Zbroi działają od 0.16.0-beta.** Reszta bez zmian |
 | P3 (K3) | Czy czar jako Reakcja ma być dostępny wcześniej? | Zdjąć wymóg OP 4 i pobierać stałe 4 segmenty, a siłę ograniczać samą Złożonością | Bez zmian |
 | P4 (K4) | Czy rzucający ma automatycznie stać się źródłem Przerażenia? | Tak | MG ustawia ręcznie |
 | P5 (W1, W2) | Czy ciężka broń ma stałe −25 Obrony także przy SF od 50? Czy premia metalu zostaje przy karze zbroi? | Przyjąć README: przy SF od 50 brak kary. Premię metalu zachować | Kod surowszy niż README |
@@ -90,7 +90,7 @@ Prototypy leżą w `docs/ui/prototypy/`. Zaczyna się od `index.html`. System w 
 | D14 | Styl jest w jednym nowym arkuszu `styles/gahla.css`, a stare dwa arkusze zniknęły. Układ okien narzędzi został, zmienił się wygląd | `git checkout bae4be4 -- gahla-resurrected/styles gahla-resurrected/templates gahla-resurrected/system.json` |
 | D15 | Karta nie pokazuje portretu; zmiana awatara jest w menu Narzędzia (U4) | Dodać obraz w `character-sheet.hbs` |
 | D16 | Wydania 0.15.0-beta nie ma jeszcze w GitHub Releases, a adres pobierania w `system.json` już na nie wskazuje | Opublikować wydanie po akceptacji |
-| D17 | Wygląd sprawdzony w przeglądarce na prawdziwym kodzie systemu i atrapie Foundry, nie w samym Foundry | Obejrzeć kartę, atak, czar i tracker w Foundry V14 |
+| D17 | Wygląd sprawdzony w przeglądarce na prawdziwym kodzie systemu i atrapie Foundry, nie w samym Foundry | Obejrzeć kartę, atak, czar i tracker w Foundry V14. Czeka na dostęp do komputera |
 
 # Etap 3: testy i symulacje
 
@@ -146,8 +146,8 @@ Każde pytanie ma już działające rozwiązanie i czeka na decyzję właścicie
 | P44 (P35) | Zestaw „miecz i łuk” zostawia na starcie sam łuk, także Erusaninowi z czterema rękami. Czy o to chodziło? | Tak, zgodnie z P31. Almanach mówi jednak, że Erusanin z drugą rangą Czterech Rąk (T3) obok broni dwuręcznej może używać innych przedmiotów. O starcie gry nic nie mówi | `startingWeapons` w `module/creator.mjs` |
 | P47 (P38) | „Test Uniku” przeciw Gradowi Strzał na obszar: co się rzuca? | Zwykły test ZR, bez kosztu Reakcji. Porażka to 3k10 bez premii broni. Almanach zna Unik tylko jako Reakcję za 1–4 segmenty i nie mówi, jak się go testuje | `handleHail` w `module/wiele-celow.mjs` |
 | P48 (P39) | Grad Strzał prawie nie zmienia wyniku walki, bo Utrudnienie zjada to, co daje drugi cel. Wzmocnić? | Bez zmian. Propozycja: zdjąć Utrudnienie od T3 | `arrowHail` w `module/wiele-celow.mjs` |
-| P49 (P40) | Broń dwuręczna przegrywa z resztą: na 8. poziomie bez innych talentów topór dwuręczny daje 39% wygranych, miecz półtoraręczny 83%, a miecz z tarczą 89%. Wzmocnić? | Bez zmian. Propozycja: koszt ataku niższy o 1 segment | `delay` broni w `module/content.mjs` |
-| P50 (P41) | Na 11. poziomie walka z Bossem trwa około 20 rund, a co czwarta nie kończy się w 25. Drużyna prawie nigdy nie przegrywa. Skrócić? | Bez zmian. Propozycja: Pula Ran Bossa ×2,5 zamiast ×3 | `wounds_multiplier` w `data/bestiary_tags.json` |
+| P49 (P40) | Broń dwuręczna przegrywa z resztą. Czy wystarczy aspekt „Użycie obu rąk”? | Koszt broni bez zmian. Wynik 39% był zaniżony, bo boty nie znały tego aspektu; pomiar w etapie 5 | `delay` broni w `module/content.mjs` |
+| P50 (P41) | Czy skrócić walkę z Bossem na 11. poziomie? | **Tak, od 0.16.0-beta Pula Ran ×2,5 zamiast ×3.** Walka trwa średnio 16 rund zamiast 21, a w 25 rundach nie kończy się 9 z 96 walk zamiast 26. Drużyna nie przegrała żadnej | `wounds_multiplier` w `data/bestiary_tags.json` |
 | P52 | Czytanie/Pisanie wymaga nauczyciela, a nauczyciel obniża koszt o połowę, więc ten talent zawsze kosztuje połowę. Czy tak ma być? | Tak | `teacherRequirement` w `module/automation-rules.mjs` |
 
 ### P45 i P46: rozstrzygnięte przez zasady
@@ -161,7 +161,7 @@ Wpływ na siłę klas mieści się w błędzie próby: w badaniu `sila` (2880 wa
 
 | Nr | Nowe pytanie do właściciela | Jak jest teraz | Jak zmienić |
 |---|---|---|---|
-| P56 | Czy osobny test przeciw dodatkowemu celowi Zamaszystego daje własne Punkty Bonusowe, stany z Manewru (na przykład Powalenie) i rzut na Pecha przy krytycznej porażce? | Nie, wszystko to dotyczy tylko głównego celu, jak przed zmianą | `bonusPoints` i `failureHtml` w `rollAttack` oraz `shared` przy stanach w `module/documents.mjs` |
+| P56 | Czy osobny test przeciw dodatkowemu celowi Zamaszystego daje własne Punkty Bonusowe, stany z Manewru i rzut na Pecha? | **Rozstrzygnięte:** nie, wszystko to dotyczy tylko głównego celu. Tak było i zostaje | `bonusPoints` i `failureHtml` w `rollAttack` oraz `shared` przy stanach w `module/documents.mjs` |
 | P57 | Jak zaokrąglać połowę obrażeń dodatkowego celu? Almanach pisze wprost, że to sprawa nierozstrzygnięta | W górę, jak przed zmianą | `share` w `rollDamageAgainst`, `module/documents.mjs` |
 
 ### P51: limit rozwoju jednej cechy
@@ -194,7 +194,7 @@ Wpływ na siłę klas mieści się w błędzie próby: w badaniu `sila` (2880 wa
 | D18 | Silnik uruchamia prawdziwy kod systemu na atrapie Foundry, zamiast liczyć zasady drugi raz | Nie dotyczy |
 | D19 | Wyniki surowe leżą w repozytorium (około 1 MB), żeby po zmianie zasady było z czym porównać | Usunąć `docs/symulacje/wyniki/` |
 | D20 | Bohater odpada, gdy ma tyle Ran, ile ŻYW, a walka bez zwycięzcy kończy się po 25 rundach | Limit `rundy` w `narzedzia/silnik/walka.mjs` |
-| D21 | Boty nie używają Punktów Losu, Sekwencji, dwóch broni ani tagów przeciwników | Rozbudować `narzedzia/silnik/walka.mjs` |
+| D21 | Boty używają Manewrów, od 0.16.0-beta także z „Użyciem obu rąk”. Nie używają Punktów Losu, Sekwencji, dwóch broni ani tagów przeciwników | Rozbudować `narzedzia/silnik/walka.mjs` |
 | D22 | Przeciwnicy z generatora zostają przy limicie czaru z Tieru, bo nie kupują talentów | `spellCostRank` w `module/talent-eligibility.mjs` |
 | D23 | Czar zapisany wcześniej ponad nowy limit nie znika, ale nie da się go rzucić bez wyższej rangi | Nie dotyczy |
 | D24 | Boty inaczej niż poprzednio wyceniają leczenie i Bariery oraz używają Zamaszystego, więc wyników magów i Wojownika nie da się porównać co do punktu ze starym raportem | Nie dotyczy |
@@ -210,7 +210,7 @@ Wpływ na siłę klas mieści się w błędzie próby: w badaniu `sila` (2880 wa
 
 | Nr | Pytanie | Moja propozycja | Jak jest teraz |
 |---|---|---|---|
-| P54 | Gdzie gracz ma znaleźć samouczek? | Dodać go do systemu i otwierać przyciskiem przy tworzeniu postaci | Osobny plik w `docs/samouczek/`, poza paczką dla Foundry |
+| P54 | Gdzie gracz ma znaleźć samouczek? | Przycisk w kreatorze postaci | **Zrobione w 0.16.0-beta** |
 | P55 | Czy startowa postać może mieć Obronę 0? Kobieta Czarny Rycerz z SF poniżej 50, Młotem Dwuręcznym i Średnią Zbroją ma kary większe niż cała Obrona | Zostawić, ale opisać w Almanachu, że Obrona nie spada poniżej 0 | System zatrzymuje Obronę na 0, a kreator o tym nie mówi, zgodnie z P35 |
 
 ## Dla współtwórcy: tylko oznaczone
@@ -221,8 +221,84 @@ Wpływ na siłę klas mieści się w błędzie próby: w badaniu `sila` (2880 wa
 
 | Nr | Decyzja | Jak cofnąć lub zmienić |
 |---|---|---|
-| D29 | Samouczek to jeden plik działający bez internetu. Zasady i liczby są wstawiane z kodu systemu, a test pilnuje, żeby plik był aktualny | Po zmianie zasad: `node narzedzia/samouczek.mjs` |
+| D29 | Samouczek to jeden plik działający bez internetu, od 0.16.0-beta w paczce systemu (`gahla-resurrected/samouczek/`). Zasady i liczby są wstawiane z kodu systemu, a test pilnuje, żeby plik był aktualny | Po zmianie zasad: `node narzedzia/samouczek.mjs` |
 | D30 | Doszedł krótki rozdział o ciosie i Ranach, bo bez niego nie widać, po co są segmenty i Żywotność | Usunąć sekcję `r-cios` i jej pytania |
 | D31 | Vampirs, Therianin i specjalne Ścieżki są tylko wspomniane, a po bóstwo i Źródło Mocy samouczek odsyła do kreatora w Foundry | Dane w `narzedzia/samouczek.mjs`, kroki w `samouczek.js` |
 | D32 | Przeciwnik w ćwiczeniu to Bestia / Brutal z kategorii elity na 1. Poziomie. Używa Ran jak bohater, więc nowy gracz uczy się jednego sposobu liczenia | `kategoria` w `narzedzia/samouczek.mjs` |
 | D33 | W ćwiczeniu walki Punkty Bonusowe idą zawsze w dodatkowe kości. Inne wydatki opisuje rozdział o ciosie | `punktyBonusowe` w `samouczek.js` |
+
+# Etap 5: runy, talenty, Boss i dwie bronie
+
+## Do decyzji właściciela
+
+### P58: kara za dwie bronie i talent Oburęczny
+
+Almanach podaje, co talent poprawia, ale nie podaje kary, którą zdejmuje. Kod nie zna dziś drugiej broni. **Tego jeszcze nie wdrożyłem.**
+
+**Propozycja zasady:** atak dwiema brońmi to jeden atak i jeden test trafienia.
+
+- Pula to wszystkie kości pierwszej broni i połowa kości drugiej, w górę.
+- Koszt to koszt pierwszej broni i połowa kosztu drugiej, w górę. Druga broń zawsze kosztuje co najmniej 1 segment.
+- **Bez talentu: −20 do trafienia.**
+- T1: bez kary. T2: druga broń tańsza o 1 segment. T3: tańsza o 2 i +10 do trafienia. T4: +20 zamiast +10. To już jest w Almanachu.
+- Bez Chwytu Tytana, tak jak dotąd, tylko bronie lekkie i szybkie.
+
+**Skąd te liczby.** W systemie każda broń daje około 3,1 obrażeń na segment w cel bez pancerza. Połowa kości za połowę kosztu trafia w tę samą wartość. Spodziewane obrażenia na segment przy Progu 55 (Wojownik bez talentów przeciw Żołnierzowi):
+
+| Atak | Kości / koszt | Pancerz 0 | Pancerz 2 | Pancerz 4 |
+|---|---|---|---|---|
+| Sztylet | 3k10 / 4 | 3,18 | 1,66 | 0,52 |
+| Długi Miecz | 5k10 / 6 | 3,13 | 2,12 | 1,11 |
+| Dwuręczny Miecz | 8k10 / 9 | 3,09 | 2,42 | 1,75 |
+| 2 × Sztylet, kara 10 | 5k10 / 6 | 2,58 | 1,75 | 0,93 |
+| **2 × Sztylet, kara 20** | 5k10 / 6 | 2,03 | 1,38 | 0,74 |
+| 2 × Sztylet, kara 30 | 5k10 / 6 | 1,48 | 1,02 | 0,56 |
+| 2 × Sztylet, T1 | 5k10 / 6 | 3,13 | 2,12 | 1,11 |
+| 2 × Sztylet, T2 | 5k10 / 5 | 3,75 | 2,54 | 1,33 |
+| 2 × Sztylet, T3 | 5k10 / 5 | 4,41 | 2,98 | 1,55 |
+| 2 × Sztylet, T4 | 5k10 / 5 | 5,07 | 3,42 | 1,77 |
+| 2 × Długi Miecz, T1 | 8k10 / 9 | 3,09 | 2,42 | 1,75 |
+| 2 × Długi Miecz, T4 | 8k10 / 7 | 5,39 | 4,21 | 3,03 |
+
+- **Dlaczego 20:** przy karze 10 dwa sztylety już bez talentu biją jeden, gdy cel ma Pancerz 2. Przy 30 nikt nie spróbuje.
+- **T1 zrównuje** dwie bronie z jedną większą: dwa sztylety z Długim Mieczem, dwa Długie Miecze z Dwuręcznym.
+- **Uwaga na T3 i T4:** dają o 40–75% więcej obrażeń niż T1. Gdyby druga broń mogła być darmowa, sztylety na T4 miałyby 6,3 zamiast 5,1, dlatego proponuję minimum 1 segmentu.
+- Sam procent wygranych tu nie pomaga: przeciw dwóm Żołnierzom nawet Wojownik z jednym sztyletem wygrywa 97% walk na 8. poziomie, bo ma tanie Parowanie.
+
+Przeliczyć można poleceniem `node narzedzia/dwie-bronie.mjs`.
+
+### Pozostałe pytania
+
+| Nr | Pytanie | Co wybrałem | Jak zmienić |
+|---|---|---|---|
+| P59 | Co to jest „rodzaj broni” w Mistrzu Broni: pojedyncza broń (Długi Miecz) czy cała grupa (miecze)? | Pojedyncza broń z katalogu, także dystansowa. Tak samo wybiera się Broń Mnicha | `MASTER_KINDS` w `module/weapon-profiles.mjs` |
+| P60 | Czy Łamacz Zbroi działa też z łukiem i kuszą, które mają cechę „2-ręczna”? | Nie, tylko broń do walki wręcz. Generator przedmiotów też ma łuki osobno od broni dwuręcznej | `"Łamacz Zbroi"` w `module/effects-engine.mjs` |
+| P61 | Kto jest „w ciężkiej zbroi”, gdy przeciwnik z generatora nie ma zbroi jako przedmiotu? | Pancerz co najmniej 4, czyli tyle, ile daje Ciężka Zbroja | `wearsHeavyArmor` w `module/armor-rules.mjs` |
+
+## P49: czy „Użycie obu rąk” wystarcza broni dwuręcznej
+
+**W ataku tak, dlatego kosztu broni nie zmieniałem.** Boty używały wcześniej Manewrów, ale tego jednego aspektu nie: był w nich wyłączony. Wynik 39% był więc zaniżony.
+
+Najlepszy sposób to chwyt oburącz z Szybkim i Celnym, opłaconymi dodatkowymi kośćmi. Wojownik bez innych talentów przeciw dwóm Żołnierzom, 160 walk na pole, błąd do około 8 punktów:
+
+| Broń | Poz. 3: zwykły atak | Poz. 3: najlepszy Manewr | Poz. 8: zwykły atak | Poz. 8: najlepszy Manewr |
+|---|---|---|---|---|
+| Dwuręczny Topór Bojowy | 68% | 90% | 33% | 63% |
+| Dwuręczny Miecz | 70% | 82% | 50% | 71% |
+| Młot Dwuręczny | 67% | 72% | 33% | 51% |
+| Halabarda | 76% | 91% | 54% | 83% |
+| Miecz Półtoraręczny | 78% | 84% | 81% | 93% |
+| Długi Miecz z tarczą | 89% | 93% | 92% | 92% |
+
+- **Obrażenia na segment** rosną z tym Manewrem o około 35% dla Dwuręcznego Miecza i 50% dla topora. W ataku broń dwuręczna jest wtedy najlepsza.
+- **Dlaczego dalej przegrywa solo na 8. poziomie:** topór kosztuje 10 segmentów z 11, więc nie zostaje nic na Parowanie. To broń dla kogoś, kogo osłania drużyna, a ten pomiar dotyczy bohatera samotnego.
+
+## Decyzje, które podjąłem
+
+| Nr | Decyzja | Jak zmienić |
+|---|---|---|
+| D35 | „Efekt na bonusie” Runy Elementu to test Odporności celu na stan żywiołu po trafieniu z Bonusem lub krytycznym, przyciskiem na karcie obrażeń. Dodatkowe cele Zamaszystego go nie testują, zgodnie z P56 | `runeCondition` w `module/documents.mjs` |
+| D36 | Pula Ran Bossa zaokrągla się w górę | `woundMax` w `module/encounter-builder.mjs` |
+| D37 | Szybki Refleks liczy też Unik i Parowanie z Kontroli Aury. Inna reakcja, na przykład czar, zużywa jedyną reakcję i nie daje drugiej. Boss ma nadal trzy reakcje | `reflexReaction` w `module/tracker-rules.mjs` |
+| D38 | Gracz nie zmieni raz wybranej broni w Mistrzu Broni, może to zrobić MG | `module/mistrz-broni.mjs` |
+| D39 | Tabele w `docs/symulacje/` opisują nadal wersję 0.15.0-beta i boty bez „Użycia obu rąk”. Nowe pomiary są tutaj i w poprawce na początku raportu | `npm run symulacje` w `narzedzia/` |

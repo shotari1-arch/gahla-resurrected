@@ -18,21 +18,29 @@ export function nextGahlaCombatant(combatants){
  return first;
 }
 export function trackerReactionMax(s={},fallback=1){return s.trackerBoss?3:Math.max(0,Number(s.reactionMax??fallback)||0);}
+/**
+ * Szybki Refleks: po Uniku zostaje w rundzie jedno Parowanie, a po Parowaniu jeden Unik.
+ * Zwraca rodzaj dodatkowej reakcji albo pusty tekst. Boss ma własne trzy reakcje.
+ */
+export function reflexReaction(s={}){
+ if(!s.quickReflex||s.trackerBoss||Number(s.reactionLeft)>0||trackerReactionMax(s)>1||s.longDebt>0||s.longReady||s.done)return '';
+ return {dodge:'parry',parry:'dodge'}[s.reactionKind]??'';
+}
 export function normalizeTrackerState(s={},d={}){
  const current=Math.max(0,Number(s.currentSegments??d.currentSegments??0)),max=trackerReactionMax(s,d.reactionMax??1);
  return {...s,passedThisRound:!!s.passedThisRound,currentSegments:current,reservedSZ:Math.min(current,Math.max(0,Number(s.reservedSZ)||0)),reactionMax:max,reactionLeft:Math.min(max,Math.max(0,Number(s.reactionLeft??max))),reactionUsed:!!s.reactionUsed,reactionPenalty:0,normalDebt:0,longDebt:Math.max(0,Number(s.longDebt)||0),longReady:!!s.longReady,transferSegments:Math.max(0,Number(s.transferSegments)||0),trackerBoss:!!s.trackerBoss,justActed:!!s.justActed,done:!!s.done};
 }
 export function startTrackerRound(state={},baseSZ=0){
  const s=normalizeTrackerState(state),base=Math.max(0,Number(baseSZ)||0),pay=Math.min(base,s.longDebt),ongoing=s.longDebt>0;
- return {...s,passedThisRound:false,currentSegments:base-pay,reservedSZ:0,longDebt:s.longDebt-pay,longReady:ongoing&&s.longDebt===pay,reactionLeft:ongoing?0:s.reactionMax,reactionUsed:ongoing,justActed:false,done:false};
+ return {...s,passedThisRound:false,currentSegments:base-pay,reservedSZ:0,longDebt:s.longDebt-pay,longReady:ongoing&&s.longDebt===pay,reactionLeft:ongoing?0:s.reactionMax,reactionUsed:ongoing,reactionKind:'',justActed:false,done:false};
 }
-export function applyTrackerReaction(state={},cost=0){
- const s=normalizeTrackerState(state),n=Number(cost),fail=error=>({ok:false,error,state:s});
+export function applyTrackerReaction(state={},cost=0,kind=''){
+ const s=normalizeTrackerState(state),n=Number(cost),extra=Boolean(kind)&&reflexReaction(s)===kind,fail=error=>({ok:false,error,state:s});
  if(!Number.isInteger(n)||n<1)return fail('Niepoprawny koszt reakcji.');
  if(s.longDebt>0||s.longReady||s.done)return fail('W trakcie akcji długiej lub po zakończeniu rundy nie można reagować.');
- if(s.reactionLeft<=0)return fail('Brak reakcji w tej rundzie.');
+ if(s.reactionLeft<=0&&!extra)return fail('Brak reakcji w tej rundzie.');
  if(n>effectiveSegments(s))return fail('Brak dostępnych segmentów.');
- return {ok:true,cost:n,state:{...s,reservedSZ:s.reservedSZ+n,reactionLeft:s.reactionLeft-1,reactionUsed:true}};
+ return {ok:true,cost:n,state:{...s,reservedSZ:s.reservedSZ+n,reactionLeft:Math.max(0,s.reactionLeft-1),reactionUsed:true,reactionKind:extra?'both':kind||'other'}};
 }
 export function applyTrackerAction(state={},cost=0,mode='n'){
  const s=normalizeTrackerState(state),n=Number(cost),available=effectiveSegments(s),fail=error=>({ok:false,error,state:s});

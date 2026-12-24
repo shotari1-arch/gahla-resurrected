@@ -5,7 +5,7 @@
  */
 import{createRequire}from'node:module';import{mkdirSync}from'node:fs';import{fileURLToPath}from'node:url';
 const{chromium}=createRequire(import.meta.url)('playwright');
-const plik=new URL('../../docs/samouczek/gahla-samouczek.html',import.meta.url).href,cel=fileURLToPath(new URL('../../docs/samouczek/zrzuty/',import.meta.url));mkdirSync(cel,{recursive:true});
+const plik=new URL('../../gahla-resurrected/samouczek/gahla-samouczek.html',import.meta.url).href,cel=fileURLToPath(new URL('../../docs/samouczek/zrzuty/',import.meta.url));mkdirSync(cel,{recursive:true});
 const ROZDZIALY=['poczatek','test','ulatwienie','segmenty','cios','postac','rozwoj','sciaga'];
 const bledy=[];let klikniecia=0;const zle=(gdzie,t)=>bledy.push(`${gdzie}: ${t}`);
 const b=await chromium.launch();

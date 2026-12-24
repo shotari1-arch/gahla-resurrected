@@ -58,7 +58,7 @@ export class GahlaActorData extends foundry.abstract.TypeDataModel {
         wounds:new f.SchemaField({value:n(0),max:n(1)}),
         hp:new f.SchemaField({value:n(10),max:n(10)}),
         aura:new f.SchemaField({value:n(0),max:n(0)}),
-        passedThisRound:b(false),currentSegments:n(0), reactionUsed:b(false), reactionPenalty:n(0), reactionMax:n(1,{min:0,max:3}), reactionLeft:n(1,{min:0,max:3}), reservedSZ:n(0), normalDebt:n(0), longDebt:n(0), longReady:b(false), justActed:b(false), done:b(false), trackerBoss:b(false), speedOverride:n(0), deadly:b(false), lingeringScore:n(0), transferSegments:n(0),
+        passedThisRound:b(false),currentSegments:n(0), reactionUsed:b(false), reactionKind:s(""), reactionPenalty:n(0), reactionMax:n(1,{min:0,max:3}), reactionLeft:n(1,{min:0,max:3}), reservedSZ:n(0), normalDebt:n(0), longDebt:n(0), longReady:b(false), justActed:b(false), done:b(false), trackerBoss:b(false), speedOverride:n(0), deadly:b(false), lingeringScore:n(0), transferSegments:n(0),
         bonusPoints:n(0)
       }),
       fate:new f.SchemaField({personal:n(2),group:n(0)}),

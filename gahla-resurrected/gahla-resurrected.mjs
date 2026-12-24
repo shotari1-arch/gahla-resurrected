@@ -21,6 +21,7 @@ import {registerZones119} from './module/talent-zones119.mjs';
 import {registerAura119} from './module/talent-aura119.mjs';
 import {migrate119,register119} from './module/migration119.mjs';
 import {registerArt119} from './module/talent-choices119.mjs';
+import {registerWeaponMaster} from './module/mistrz-broni.mjs';
 import {migrate118,register118} from './module/migration118.mjs';
 import {migrateTalents117,registerTalents117} from './module/talent-migration117.mjs';
 import {migrateCanon115,registerCanon115} from './module/canon-migration.mjs';
@@ -43,7 +44,7 @@ import { migrateExistingItems } from "./module/item-data.mjs";
 
 const SYSTEM_ID = "gahla-resurrected";
 // Fallback only; the real version is read from system.json in init so the two can never drift.
-let VERSION = "0.15.1-beta";
+let VERSION = "0.16.0-beta";
 const ACTOR_TYPES = ["character", "minion", "standard", "elite", "boss", "bossPart"];
 const ITEM_TYPES = ["weapon", "armor", "talent", "spell", "maneuver", "rune", "powerSource", "equipment"];
 
@@ -444,7 +445,7 @@ Hooks.once("init", () => {
   registerWebStudioHooks();
   registerAutomationHooks();
   registerCanonicalHooks();
-  register120();registerSpell122();registerBarrier123();registerHealingPass124();registerCraft120();registerCanon115(); registerTalents117();register118();register119();registerArt119();registerAura119();registerZones119();
+  register120();registerSpell122();registerBarrier123();registerHealingPass124();registerCraft120();registerCanon115(); registerTalents117();register118();register119();registerArt119();registerWeaponMaster();registerAura119();registerZones119();
 
   // Character creation is wizard-first. The cancellable preCreateActor hook is synchronous,
   // so it can stop the blank character document and open our wizard on the next task.

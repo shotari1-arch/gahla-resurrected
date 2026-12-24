@@ -64,9 +64,9 @@
 :is(.gahla,.gahla-okno) .window-content input:is([type=checkbox],[type=radio]):focus-visible{outline:2px solid #ffd58a;outline-offset:2px}
 
 /* przyciski: zwykły liść, główny krwią, cichy bez tła */
-:is(.gahla,.gahla-okno,.gahla-chat) .window-content button,.gahla-chat button,.gahla-directory-creator,.gahla-combat-tracker-toolbar button{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:auto;max-width:100%;height:auto;min-height:36px;margin:0;padding:5px 15px;border:0;border-radius:var(--lisc);background:var(--dol);box-shadow:inset 0 0 0 1px var(--rysa);color:var(--kosc);font:400 17px/1.15 var(--proza);text-align:center;text-shadow:none;white-space:normal;cursor:pointer;outline:0;transition:none}
-:is(.gahla,.gahla-okno) .window-content button:hover:not(:disabled),.gahla-chat button:hover:not(:disabled),.gahla-directory-creator:hover,.gahla-combat-tracker-toolbar button:hover{background:var(--dol);box-shadow:inset 0 0 0 2px var(--zloto);color:#fff6e4}
-:is(.gahla,.gahla-okno) .window-content button:focus-visible,.gahla-chat button:focus-visible,.gahla-directory-creator:focus-visible,.gahla-combat-tracker-toolbar button:focus-visible{box-shadow:inset 0 0 0 3px #ffd58a;outline:0}
+:is(.gahla,.gahla-okno,.gahla-chat) .window-content :is(button,a.gahla-tutorial-link),.gahla-chat button,.gahla-directory-creator,.gahla-combat-tracker-toolbar button{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:auto;max-width:100%;height:auto;min-height:36px;margin:0;padding:5px 15px;border:0;border-radius:var(--lisc);background:var(--dol);box-shadow:inset 0 0 0 1px var(--rysa);color:var(--kosc);font:400 17px/1.15 var(--proza);text-align:center;text-shadow:none;white-space:normal;cursor:pointer;outline:0;transition:none}
+:is(.gahla,.gahla-okno) .window-content :is(button:hover:not(:disabled),a.gahla-tutorial-link:hover),.gahla-chat button:hover:not(:disabled),.gahla-directory-creator:hover,.gahla-combat-tracker-toolbar button:hover{background:var(--dol);box-shadow:inset 0 0 0 2px var(--zloto);color:#fff6e4}
+:is(.gahla,.gahla-okno) .window-content :is(button,a.gahla-tutorial-link):focus-visible,.gahla-chat button:focus-visible,.gahla-directory-creator:focus-visible,.gahla-combat-tracker-toolbar button:focus-visible{box-shadow:inset 0 0 0 3px #ffd58a;outline:0}
 :is(.gahla,.gahla-okno) .window-content button:active:not(:disabled),.gahla-chat button:active:not(:disabled){transform:translateY(1px)}
 :is(.gahla,.gahla-okno) .window-content button:disabled,.gahla-chat button:disabled{opacity:.42;cursor:not-allowed}
 :is(.gahla,.gahla-okno) .window-content button :is(i,img){margin:0}
@@ -261,6 +261,7 @@
 .gahla-tool120 :is(.gahla-grid,.gahla-creator-grid){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px 20px}
 /* tworzenie postaci */
 .gahla-creator-form>.gahla-creator-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.gahla .window-content a.gahla-tutorial-link{text-decoration:none;margin-bottom:8px}
 .gahla-creator-progress{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--slaby);padding-bottom:6px}
 .gahla-creator-step-panel{display:grid;gap:10px;align-content:start}.gahla-creator-step-panel>:is(h2,h3){margin:0!important}.gahla-creator-step-panel>h3{padding-top:8px}
 .gahla-step{display:none}

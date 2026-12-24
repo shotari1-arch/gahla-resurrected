@@ -70,7 +70,7 @@
         "tag_points": 10,
         "max_tag_tier": 4,
         "mc_multiplier": 7,
-        "description": "Finałowe starcie (Solo). 3 Reakcje na rundę, Pula Ran x3, Szybkość x liczba graczy oraz ochrona przed alpha strike: maks. 3 Rany z pojedynczego trafienia. Tier steruje tagami, poziom drużyny statystykami.",
+        "description": "Finałowe starcie (Solo). 3 Reakcje na rundę, Pula Ran ×2,5, Szybkość x liczba graczy oraz ochrona przed alpha strike: maks. 3 Rany z pojedynczego trafienia. Tier steruje tagami, poziom drużyny statystykami.",
         "reactions": 3,
         "stat_mods": {
           "skill": 20,
@@ -78,7 +78,7 @@
           "damage_dice": 2,
           "vitality": 0,
           "wounds": 0,
-          "wounds_multiplier": 3,
+          "wounds_multiplier": 2.5,
           "hp_instead_of_wounds": false,
           "speed_multiplied_by_players": true,
           "attributes": 15,

@@ -1,16 +1,16 @@
 import {DialogV2} from "./okna.mjs";
 import {resolveSalvo146} from './multishot146.mjs';
-import {reactions119,dodgeCost119} from './talent-defense119.mjs';
+import {reactions119,dodgeCost119,reflex119} from './talent-defense119.mjs';
 import { NS, itemsOf, conditionLevel, modified } from "./effects-engine.mjs";
 import { requireOwner, serial } from "./automation-runtime.mjs";
 export function availableReactions(actor,{ranged=false,success=true,resolved=false}={}){
   if(!success||resolved||conditionLevel(actor,"asleep")||actor.system.combat.done||actor.system.combat.longReady)return [];
-  const c=actor.system.combat,available=Math.max(0,Number(c.currentSegments)-Number(c.reservedSZ??0)),out=[];
-  if(Number(c.reactionLeft)>0&&Number(c.longDebt??0)===0){
+  const c=actor.system.combat,available=Math.max(0,Number(c.currentSegments)-Number(c.reservedSZ??0)),out=[],reflex=reflex119(actor),wolna=Number(c.reactionLeft)>0;
+  if((wolna||reflex)&&Number(c.longDebt??0)===0){
     const dodgeMax=[1,2,3,4].filter(n=>dodgeCost119(actor,n)<=available).at(-1);
-    if(dodgeMax)out.push({id:"dodge",label:"Unik",max:dodgeMax});
+    if(dodgeMax&&(wolna||reflex==='dodge'))out.push({id:"dodge",label:"Unik",max:dodgeMax});
     const weapon=actor.mainWeapon??itemsOf(actor).find(i=>i.type==="weapon"&&i.system.equipped);
-    if(!ranged&&weapon&&available>=modified(actor,Math.max(1,Math.ceil(Number(weapon.system.delay||3)/2)),"reactionCost",{},1))out.push({id:"parry",label:"Parowanie"});
+    if(!ranged&&weapon&&(wolna||reflex==='parry')&&available>=modified(actor,Math.max(1,Math.ceil(Number(weapon.system.delay||3)/2)),"reactionCost",{},1))out.push({id:"parry",label:"Parowanie"});
   }
   return [...out,...reactions119(actor,{ranged})];
 }

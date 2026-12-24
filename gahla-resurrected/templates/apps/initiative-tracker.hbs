@@ -75,7 +75,7 @@
             <div class="gahla-tracker-buttons">
               <label class="gahla-cost-field"><span>Koszt OP</span><input type="number" id="gahla-cost-{{actorId}}" min="1" step="1" value="{{costPlaceholder}}" placeholder="np. 3"></label>
               <button type="button" data-action="special125" data-actor="{{uuid}}">Akcja Specjalna</button><button type="button" data-action="act" data-actor="{{uuid}}" class="gahla-primary"><i class="fas fa-bolt"></i> Akcja</button>
-              <button type="button" class="gahla-tracker-reaction" data-action="react" data-actor="{{uuid}}" {{#if (eq reactionLeft 0)}}disabled{{/if}}><i class="fas fa-shield-halved"></i> Reakcja ({{reactionLeft}})</button>
+              <button type="button" class="gahla-tracker-reaction" data-action="react" data-actor="{{uuid}}" {{#if (eq reactionLeft 0)}}{{#unless reflexLabel}}disabled{{/unless}}{{/if}}><i class="fas fa-shield-halved"></i> {{#if reflexLabel}}{{reflexLabel}} (Szybki Refleks){{else}}Reakcja ({{reactionLeft}}){{/if}}</button>
             </div>
           </div>
         </article>

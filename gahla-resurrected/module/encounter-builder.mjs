@@ -55,7 +55,7 @@ export function computeEncounterMonsterStats(data,archetype,rule,tier,partyCount
   const baseSpeed=Math.max(1,Number(base.speed||1)+speedBonus);
   const actualSpeed=mods.speed_multiplied_by_players?baseSpeed*Math.max(1,Number(partyCount||1)):baseSpeed;
   const vitality=Math.max(1,Number(base.vitality||1)+L*Number(levelStep.vitality||1)+Number(mods.vitality||0));
-  const woundMax=hpMode?0:Math.max(1,(Number(base.wounds||1)+L*Number(levelStep.wounds||1)+Number(mods.wounds||0))*Number(mods.wounds_multiplier||1));
+  const woundMax=hpMode?0:Math.max(1,Math.ceil((Number(base.wounds||1)+L*Number(levelStep.wounds||1)+Number(mods.wounds||0))*Number(mods.wounds_multiplier||1)));
   const hpPerVitality=Math.max(1,Number(mods.hp_per_vitality || (rule?.key==="plotka_minion"?5:rule?.key==="zolnierz_standard"?10:0)));
   const hp=hpMode?Math.max(1,Math.round(vitality*hpPerVitality)):null;
   const thresholdBonus=baseThresholdBonus(archetype);

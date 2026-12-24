@@ -1,3 +1,14 @@
+# Gahla Resurrected 0.16.0-beta — runy, trzy talenty i krótszy Boss
+
+- **Runa Obrażeń i Runa Elementu** naprawdę dodają po 1k10 do obrażeń broni. Po trafieniu z Bonusem broń z Runą Elementu każe też celowi testować Odporność na stan żywiołu, na przykład Podpalenie.
+- **Mistrz Broni:** wybierasz rodzaj broni przy zakupie każdej rangi i masz +10 do trafienia każdym wybranym. Postacie, które mają już ten talent, wybierają na karcie, w części „Wybory / konfiguracja postaci”. Zmienić wybór może tylko MG.
+- **Szybki Refleks:** w jednej rundzie możesz raz użyć Uniku i raz Parowania. Okno obrony i Tracker pokazują, która reakcja jeszcze została.
+- **Łamacz Zbroi:** broń dwuręczna do walki wręcz ma Penetrację 1, a od T3 2. Na T4 atakujesz z Ułatwieniem cele w ciężkiej zbroi.
+- **Boss** z Generatora Starć ma Pulę Ran ×2,5 zamiast ×3, zaokrągloną w górę. Bossowie utworzeni wcześniej zachowują swoje liczby.
+- **Samouczek dla nowego gracza** jest teraz w systemie i otwiera się przyciskiem w kreatorze postaci.
+
+---
+
 # Gahla Resurrected 0.15.1-beta — osobne testy Zamaszystego
 
 - **Zamaszysty:** każdy dodatkowy cel ma teraz osobny test trafienia i osobną lokację, zgodnie z Almanachem. Wcześniej jeden rzut rozstrzygał o wszystkich celach naraz. Koszt ataku i połowa obrażeń dla dodatkowych celów się nie zmieniły.

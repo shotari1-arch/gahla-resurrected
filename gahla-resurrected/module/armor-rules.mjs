@@ -68,3 +68,9 @@ export function armorContributors(items,location,actor=null){
 export function shieldLocationLimit(actor){return Math.min(4,1+talentRank(actor,'Mistrz Tarczy'));}
 export function shieldLocations(item,actor=null){const s=item.system??item;return [...new Set(s.shieldLocations?.length?s.shieldLocations:[s.shieldLocation||'leftArm'])].filter(k=>ARMOR_LOCATION_KEYS.includes(k)).slice(0,shieldLocationLimit(actor??item.parent));}
 export const shieldCovers=(item,location,actor=null)=>shieldLocations(item,actor).includes(location);
+
+/** Ciężka zbroja: noszony pancerz (nie tarcza) o wartości co najmniej 4; przeciwnik bez przedmiotu liczy się po swoim Pancerzu. */
+export function wearsHeavyArmor(actor){
+  const worn=Array.from(actor?.activeArmor??[]).filter(i=>!i.system.isShield);
+  return worn.length?worn.some(i=>Number(i.system.armor||0)>=4):Number(actor?.system?.npc?.armor||0)>=4;
+}

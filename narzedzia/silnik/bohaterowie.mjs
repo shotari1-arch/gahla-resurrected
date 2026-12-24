@@ -52,15 +52,15 @@ const wzorzec=(poziom)=>({obrona:60+10*(poziom-1),zyw:7+Math.floor((poziom-1)/2)
 export async function dobierzManewry(a,ile=a.system.derived.maneuverSlots){
   const b=a.mainWeapon;if(!b||ile<1)return[];const {obrona,zyw}=wzorzec(a.system.level),baza=Math.ceil(a.system.stats.per/10)+a.system.stats.bgl-obrona,k=parseInt(b.system.damage)||1,op=Number(b.system.delay)+Number(a.system.derived.actionDelayMod||0);
   const l=[],proby=[],zniz=sweepTalent(a,b).discount;
-  for(let sweep=0;sweep<=1;sweep++)for(let strong=0;strong<=2;strong++)for(let accurate=0;accurate<=2;accurate++)for(let pen=0;pen<=1;pen++)for(const dod of[{},{knockdown:true},{stun:true},{bloody:true}])for(let fast=0;fast<=2;fast++){
+  for(const twoHanded of Number(b.system.hands||1)>=1.5?[false,true]:[false])for(let sweep=0;sweep<=1;sweep++)for(let strong=0;strong<=2;strong++)for(let accurate=0;accurate<=2;accurate++)for(let pen=0;pen<=1;pen++)for(const dod of[{},{knockdown:true},{stun:true},{bloody:true}])for(let fast=0;fast<=2;fast++){
     const cena=strong+accurate+2*pen+(dod.knockdown?3:0)+(dod.stun||dod.bloody?4:0)+(sweep?Math.max(1,2-zniz):0);
-    for(let op1=0;op1<=cena;op1++)for(let d=0;d+op1<=cena;d++)proby.push({strong,accurate,pen,fast,sweep,...dod,pay_op:op1,pay_dmg:d,pay_hit:cena-op1-d});
+    for(let op1=0;op1<=cena;op1++)for(let d=0;d+op1<=cena;d++)proby.push({twoHanded,strong,accurate,pen,fast,sweep,...dod,pay_op:op1,pay_dmg:d,pay_hit:cena-op1-d});
   }
   for(const s of proby){const c=stanManewru(a,s);if(!c.valid)continue;
-    const kk=k+Number(c.damageDiceDelta||0),o=op+Number(c.delayDelta||0),h=Math.min(95,Math.max(5,baza+Number(c.modHit||0)))/100;if(kk<1||o<1)continue;
+    const kk=k+Number(c.damageDiceDelta||0)+(s.twoHanded?Math.ceil(k/2):0),o=op+Number(c.delayDelta||0),h=Math.min(95,Math.max(5,baza+Number(c.modHit||0)))/100;if(kk<1||o<1)continue;
     const rany=5.5*kk/(3*zyw)+.35,stany=(s.stun?.45:0)+(s.knockdown?.3:0)+(s.bloody?.35:0);l.push({s,w:h*(rany*(1+(s.sweep?sweepShare(a,b,0):0))+stany)/o});}
   l.sort((x,y)=>y.w-x.w);const wyb=[],znane=new Set();
-  for(const{s}of l){const klucz=[s.strong>0,s.accurate>0,s.pen>0,s.knockdown,s.stun,s.bloody,s.fast>0,s.sweep>0].join();if(znane.has(klucz))continue;znane.add(klucz);
+  for(const{s}of l){const klucz=[s.strong>0,s.accurate>0,s.pen>0,s.knockdown,s.stun,s.bloody,s.fast>0,s.sweep>0,s.twoHanded].join();if(znane.has(klucz))continue;znane.add(klucz);
     const n='Manewr '+(wyb.length+1);try{await K.manewr(a,n,s);wyb.push(s);}catch{continue;}if(wyb.length>=ile)break;}
   return wyb;
 }

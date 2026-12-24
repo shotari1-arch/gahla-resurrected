@@ -68,9 +68,15 @@ npm run podglad
 
 `node podglad/zamach.mjs` sprawdza atak w kilka celów na komputerze i telefonie: osobne testy, przerzut jednego z nich i układ kart. Zrzuty trafiają do `docs/ui/zamach/`.
 
+`node podglad/nowosci.mjs` sprawdza na obu rozmiarach ekranu przycisk samouczka w kreatorze, wybór broni w Mistrzu Broni i drugą reakcję z Szybkiego Refleksu. Zrzuty trafiają do `docs/ui/nowosci/`.
+
+## Dwie bronie
+
+`node dwie-bronie.mjs` liczy obrażenia na segment dla pojedynczej broni, chwytu oburącz i proponowanego ataku dwiema brońmi. Opis propozycji jest w `NIEPEWNOSCI.md`, punkt P58.
+
 ## Samouczek dla nowych graczy
 
-Gotowy plik to `docs/samouczek/gahla-samouczek.html`. Otwiera się go w przeglądarce, bez internetu i bez Foundry. Źródła są w `docs/samouczek/zrodlo/`, a zasady i liczby skrypt bierze z systemu.
+Gotowy plik to `gahla-resurrected/samouczek/gahla-samouczek.html`. Jest częścią systemu: otwiera go przycisk w kreatorze postaci. Działa też sam, w przeglądarce, bez internetu i bez Foundry. Źródła są w `docs/samouczek/zrodlo/`, a zasady i liczby skrypt bierze z systemu.
 
 ```bash
 npm run samouczek

@@ -7,7 +7,7 @@
  */
 import * as F from './wezel.mjs';
 const M='../../gahla-resurrected/module/';
-const [{nextGahlaCombatant,effectiveSegments,applyTrackerPass},{effectiveThresholds,thresholdWounds,powerSourceProfile,auraAccess},{reloadWeapon},{calculateActorAbility},{activateTalent},{activeRule,resourceState},{reloadCost},{aim119,tier119,profile119},{talentRank},{sweepShare}]=await Promise.all(['tracker-rules','canonical-rules','canon-actions','ability-automation','automation-runtime','effects-engine','canon-mechanics','talent-values119','canon-names','wiele-celow'].map(n=>import(M+n+'.mjs')));
+const [{nextGahlaCombatant,effectiveSegments,applyTrackerPass},{effectiveThresholds,thresholdWounds,powerSourceProfile,auraAccess},{reloadWeapon},{calculateActorAbility},{activateTalent},{activeRule,resourceState},{reloadCost},{aim119,tier119,profile119},{talentRank},{sweepShare},{reflex119}]=await Promise.all(['tracker-rules','canonical-rules','canon-actions','ability-automation','automation-runtime','effects-engine','canon-mechanics','talent-values119','canon-names','wiele-celow','talent-defense119'].map(n=>import(M+n+'.mjs')));
 const P=F.postacie.zasady,NS='gahla-resurrected';
 
 // ───────────── karty czatu ─────────────
@@ -29,7 +29,7 @@ function ubytek(cel,kosci,typ){
 }
 /** Szansa, że cel sparuje cios: bot liczy ją tak, jak gracz patrzący na kartę. */
 function paruje(cel,a,dyst){
-  const c=cel.system.combat,b=cel.mainWeapon;if(dyst||!b||c.done||c.longReady||c.longDebt||!(c.reactionLeft>0)||stan.taktyka.reakcje==='nigdy'||cel.type!=='character'&&stan.taktyka.reakcjeWrogow==='nigdy')return 0;
+  const c=cel.system.combat,b=cel.mainWeapon;if(dyst||!b||c.done||c.longReady||c.longDebt||!(c.reactionLeft>0||reflex119(cel)==='parry')||stan.taktyka.reakcje==='nigdy'||cel.type!=='character'&&stan.taktyka.reakcjeWrogow==='nigdy')return 0;
   if(effectiveSegments(c)<Math.max(1,Math.ceil(Number(b.system.delay||3)/2)))return 0;
   return szansa(cel.system.stats.zr+cel.system.stats.bgl-a.system.stats.bgl+((b.system.traits??[]).some(x=>/parująca/i.test(x))?10:0));
 }
@@ -47,9 +47,9 @@ function dzialania(a,cele,druzyna,wrogowie=cele){
       const cios=1-paruje(cel,a,dyst),baza=Math.ceil(s.stats.per/10)+s.stats.bgl-cel.system.derived.defense,typ=b.system.magical?'magical':b.system.damageType||'physical',pan=srPancerz(cel)*(typ==='physical'?1:.5);
       const k0=kosci(b.system.damage),pen=Number(b.system.penetration||0),op0=Number(b.system.delay||3)+Number(s.derived.actionDelayMod||0),cykl=pusta?reloadCost(a,b,strzaly):0;let naj=0;
       for(const m of[null,...(b===a.mainWeapon?a.items.filter(i=>i.type==='maneuver'&&i.system.prepared):[])]){
-        const p=m?profilManewru(m):{},k=k0+Number(p.damageDiceDelta||0),o=Math.max(1,op0+Number(p.delayDelta||0)),pp=szansa(baza+Number(p.modHit||0));
+        const p=m?profilManewru(m):{},k=k0+Number(p.damageDiceDelta||0)+(p.halfWeaponDice?Math.ceil(k0/2):0),o=Math.max(1,op0+Number(p.delayDelta||0)),pp=szansa(baza+Number(p.modHit||0));
         const v0=cios*pp*ubytek(cel,Math.max(0,k-Math.max(0,pan-pen-Number(p.penetrationBonus||0)))+.6,typ),inne=Number(p.extraTargets||0)?wrogowie.filter(x=>x!==cel).slice(0,Number(p.extraTargets)):[];
-        // Kolejne cele Zamaszystego: ten sam rzut, własna obrona, zwykle połowa obrażeń.
+        // Kolejne cele Zamaszystego: osobny test, własna obrona, zwykle połowa obrażeń.
         const v=v0+inne.reduce((n,x,i)=>n+(1-paruje(x,a,dyst))*szansa(baza+cel.system.derived.defense-x.system.derived.defense+Number(p.modHit||0))*sweepShare(a,b,i)*ubytek(x,Math.max(0,k-Math.max(0,srPancerz(x)*(typ==='physical'?1:.5)-pen))+.6,typ),0);
         // Przycelowanie wydłuża atak, więc bot sprawdza każdą liczbę segmentów.
         for(let c=0;c<=(dyst&&tier119(a,'Przycelowanie')?tier119(a,'Celny Strzał')?6:4:0);c++){

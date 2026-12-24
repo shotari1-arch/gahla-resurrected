@@ -27,6 +27,7 @@ const przepisy={
   async lowca(){const a=await P.postac({nazwa:'Ysa Cichostopa',plec:'K',archetyp:'lowca',sciezka:'Tropiciel',rasowy:'Mocna Skóra',poziom:2,nacisk:['per','zr'],bron:'Długi Łuk',druga:'Sztylet',zbroja:'Lekka Zbroja'});return a;},
   async miecznik(){const a=await P.postac({nazwa:'Oda Trzygłowa',plec:'K',sciezka:'Bojownik',rasowy:'Mocna Skóra',poziom:5,nacisk:['sf','zr','per'],bron:'Dwuręczny Miecz'});
     await P.manewr(a,'Szeroki zamach',{sweep:2,pay_op:2,pay_hit:2});await a.update({'system.fate.personal':3});return a;},
+  async szermierz(){const a=await P.postac({nazwa:'Jarda z Rozdroża',plec:'K',sciezka:'Bojownik',rasowy:'Mocna Skóra',archetypowy:'Mistrz Broni',poziom:5,nacisk:['sf','zr','per'],bron:'Długi Miecz',druga:'Sztylet'});await P.kupTalent(a,'Szybki Refleks',1);return a;},
   async boss(){const[a]=await P.przeciwnicy({archetyp:'bestia_brutal',kategoria:'boss',poziom:5,druzyna:3,nazwa:'Matka Wilków'});return a;},
   async zolnierz(){const[a]=await P.przeciwnicy({kategoria:'zolnierz_standard',poziom:4,nazwa:'Zbrojny z Gór'});return a;},
   async plotka(){const[a]=await P.przeciwnicy({kategoria:'plotka_minion',poziom:4,nazwa:'Rabuś'});return a;}
@@ -53,6 +54,7 @@ const okna={
   czat:async()=>{const a=await daj('wojownik'),b=await daj('boss');czat.hidden=false;F.ustawDialog(t=>t==='input'?{kind:'none'}:t==='confirm'?true:undefined);
     await a.rollTest('zr',{promptModifier:false});let w;for(let i=0;i<40&&!w?.success;i++){czat.replaceChildren();await a.rollTest('zr',{promptModifier:false});w=await a.rollAttack(b,a.mainWeapon,{promptModifier:false,maneuver:a.items.find(i=>i.type==='maneuver')});}
     const d=await a.rollDamageAgainst(b,a.mainWeapon,w,{damageDice:w.bonusPoints,skipAuraPrompt:true});await b.applyDamage(d.damage,{wounds:d.wounds,damagePipeline:true});F.ustawDialog(null);},
+  refleks:async()=>{const a=await daj('szermierz'),b=await daj('zolnierz'),c=await F.utworzWalke([a,b]);await c.startCombat();const{payDefense119}=await import('/systems/gahla-resurrected/module/talent-defense119.mjs');await payDefense119(a,'dodge',{segments:2});await F.spokoj();await game.gahla.openTracker();},
   zamach:async()=>{const a=await daj('miecznik'),w=await P.przeciwnicy({kategoria:'zolnierz_standard',poziom:3,ile:3,nazwa:'Zbrojny'});czat.hidden=false;F.ustawDialog(t=>t==='input'?{kind:'none'}:t==='confirm'?true:undefined);
     await a.rollAttack(w[0],a.mainWeapon,{promptModifier:false,maneuver:a.items.find(i=>i.type==='maneuver'),extraTargets:[w[1].uuid,w[2].uuid]});}
 };

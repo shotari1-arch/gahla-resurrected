@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Składa docs/samouczek/gahla-samouczek.html: jeden plik, który działa bez internetu.
+ * Składa gahla-resurrected/samouczek/gahla-samouczek.html: jeden plik, który działa bez internetu.
  * Liczby (rasy, Ścieżki, broń, talenty, przykładowa postać) i zasady (k100, segmenty, Rany) pochodzą z kodu systemu,
  * więc po zmianie zasad wystarczy uruchomić ten skrypt jeszcze raz.
  */
@@ -45,4 +45,4 @@ export async function zloz(){
   const bezpieczny=t=>t.replaceAll('</script','<\\/script');
   return html.replace('/*STYL*/',()=>styl).replace('/*ZASADY*/',()=>bezpieczny(zrodloZasad)).replace('/*DANE*/',()=>bezpieczny('const DANE='+JSON.stringify(DANE)+';')).replace('/*LICZENIE*/',()=>bezpieczny(liczenie)).replace('/*SKRYPT*/',()=>bezpieczny(js)).replaceAll('{{WERSJA}}',wersja);
 }
-if(process.argv[1]===fileURLToPath(import.meta.url)){const cel=plik('../docs/samouczek/gahla-samouczek.html'),t=await zloz();await writeFile(cel,t);console.log(`Zapisano docs/samouczek/gahla-samouczek.html (${Math.round(t.length/1024)} KB)`);}
+if(process.argv[1]===fileURLToPath(import.meta.url)){const cel=plik('../gahla-resurrected/samouczek/gahla-samouczek.html'),t=await zloz();await writeFile(cel,t);console.log(`Zapisano gahla-resurrected/samouczek/gahla-samouczek.html (${Math.round(t.length/1024)} KB)`);}

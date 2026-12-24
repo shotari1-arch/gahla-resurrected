@@ -489,7 +489,7 @@ footer{font-size:16px;color:var(--slaby);border-top:1px solid #6b5a4566;padding-
 </section>
 
   <div class="dalej" id="dalej"></div>
-  <footer>Gahla Resurrected 0.15.1-beta. Liczby i zasady pochodzą wprost z systemu dla Foundry.</footer>
+  <footer>Gahla Resurrected 0.16.0-beta. Liczby i zasady pochodzą wprost z systemu dla Foundry.</footer>
   </main>
 </div>
 <script>
@@ -551,15 +551,15 @@ function normalizeTrackerState(s={},d={}){
 }
 function startTrackerRound(state={},baseSZ=0){
  const s=normalizeTrackerState(state),base=Math.max(0,Number(baseSZ)||0),pay=Math.min(base,s.longDebt),ongoing=s.longDebt>0;
- return {...s,passedThisRound:false,currentSegments:base-pay,reservedSZ:0,longDebt:s.longDebt-pay,longReady:ongoing&&s.longDebt===pay,reactionLeft:ongoing?0:s.reactionMax,reactionUsed:ongoing,justActed:false,done:false};
+ return {...s,passedThisRound:false,currentSegments:base-pay,reservedSZ:0,longDebt:s.longDebt-pay,longReady:ongoing&&s.longDebt===pay,reactionLeft:ongoing?0:s.reactionMax,reactionUsed:ongoing,reactionKind:'',justActed:false,done:false};
 }
-function applyTrackerReaction(state={},cost=0){
- const s=normalizeTrackerState(state),n=Number(cost),fail=error=>({ok:false,error,state:s});
+function applyTrackerReaction(state={},cost=0,kind=''){
+ const s=normalizeTrackerState(state),n=Number(cost),extra=Boolean(kind)&&reflexReaction(s)===kind,fail=error=>({ok:false,error,state:s});
  if(!Number.isInteger(n)||n<1)return fail('Niepoprawny koszt reakcji.');
  if(s.longDebt>0||s.longReady||s.done)return fail('W trakcie akcji długiej lub po zakończeniu rundy nie można reagować.');
- if(s.reactionLeft<=0)return fail('Brak reakcji w tej rundzie.');
+ if(s.reactionLeft<=0&&!extra)return fail('Brak reakcji w tej rundzie.');
  if(n>effectiveSegments(s))return fail('Brak dostępnych segmentów.');
- return {ok:true,cost:n,state:{...s,reservedSZ:s.reservedSZ+n,reactionLeft:s.reactionLeft-1,reactionUsed:true}};
+ return {ok:true,cost:n,state:{...s,reservedSZ:s.reservedSZ+n,reactionLeft:Math.max(0,s.reactionLeft-1),reactionUsed:true,reactionKind:extra?'both':kind||'other'}};
 }
 function applyTrackerAction(state={},cost=0,mode='n'){
  const s=normalizeTrackerState(state),n=Number(cost),available=effectiveSegments(s),fail=error=>({ok:false,error,state:s});

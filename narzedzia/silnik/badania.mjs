@@ -81,7 +81,7 @@ const WYMAGA={'Medycyna Zaawansowana':'Pierwsza Pomoc:2','Kartograf':'Czytanie/P
 /** Czarujący porównywani są z rangą, od której opłaca się rzucać: bez niej każdy czar jest jednakowo słaby. */
 const CZARY={polmag:['Umiejętności Magiczne',2],kaplan:['Modlitwa',3]};
 /** Klasa i wyposażenie, na których dany talent ma szansę zadziałać. */
-const DLA={'Mistrz Tarczy':['wojownik','tarcza'],'Mistrz Bloku':['wojownik','tarcza'],'Uderzenie Tarczą':['wojownik','tarcza'],'Rozmach Olbrzyma':['wojownik','dwureczna'],'Nieustępliwe Uderzenie':['wojownik','dwureczna'],'Łamacz Zbroi':['wojownik','dwureczna'],'Chwyt Tytana':['wojownik','dwureczna'],'Oburęczny':['wojownik','dwie'],'Garda Weterana':['wojownik',''],
+const DLA={'Mistrz Tarczy':['wojownik','tarcza'],'Mistrz Bloku':['wojownik','tarcza'],'Uderzenie Tarczą':['wojownik','tarcza'],'Rozmach Olbrzyma':['wojownik','dwureczna'],'Nieustępliwe Uderzenie':['wojownik','dwureczna'],'Łamacz Zbroi':['wojownik','dwureczna'],'Mistrz Broni':['wojownik',''],'Chwyt Tytana':['wojownik','dwureczna'],'Oburęczny':['wojownik','dwie'],'Garda Weterana':['wojownik',''],
   'Duchowa Pięść':['kaplan','mnich'],'Szkolenie Mnicha':['kaplan','mnich'],'Wybraniec Boży':['wojownik','rycerz'],'Święty Wojownik':['wojownik','rycerz'],'Błogosławiony':['wojownik','rycerz'],'Mistrz Run':['kaplan','runy'],
   'Szybkie Przeładowanie':['lowca',''],'Pazury i Kły':['bestia','piesci'],'Potencjał Magiczny':['polmag',''],'Potencjał Duchowy':['kaplan',''],'Uczony':['polmag',''],'Większa Ogłada':['polmag','']};
 export const POZIOM_TALENTOW=8;
@@ -94,7 +94,7 @@ export function talentyDoBadania(){
     return{nazwa:t.name,kategoria:t.category,klasa,zestaw:(zestaw??'')+(w2?'+'+w2:''),max:Number(t.maxRank??t.maxLevel??1),t};});
 }
 /** Talenty startowe, które niczego nie zmieniają w walce: baza ma być czysta. */
-const NEUTRALNE={wojownik:'Mistrz Broni',lowca:'Cichy Ruch',bestia:'Zwierzęcy Szał',polmag:'Magiczne Powidoki',kaplan:'Modlitwa'};
+const NEUTRALNE={wojownik:'Walka Wręcz',lowca:'Cichy Ruch',bestia:'Zwierzęcy Szał',polmag:'Magiczne Powidoki',kaplan:'Modlitwa'};
 const wymogi=z=>(z.split('+')[1]??'').split(',').filter(Boolean).map(x=>{const[n,r]=x.split(':');return[n,+r];});
 function zadaniaTalentow(n,etap='przesiew',zywe=null){
   const l=talentyDoBadania(),wyn=[],od=etap==='przesiew'?1:17,walk=etap==='przesiew'?16:n??64,kom=(klasa,z)=>({klasa,poziom:POZIOM_TALENTOW,zestaw:z.split('+')[0],talenty:wymogi(z),exp:0,rozwoj:[],baza:{rasowy:'Widzenie w Ciemności',archetypowy:NEUTRALNE[klasa]}});

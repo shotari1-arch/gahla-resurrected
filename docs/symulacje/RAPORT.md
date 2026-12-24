@@ -2,6 +2,11 @@
 
 Trzeci przebieg, na zasadach wersji 0.15.0-beta. Boty rozegrały 28 440 walk na prawdziwym kodzie systemu, bez Foundry. Żadna walka nie skończyła się błędem; jednego talentu, Rzemieślnika z wybranym fachem, badanie nie objęło. Pełne liczby są w [TABELE.md](TABELE.md), sposób uruchomienia w [opisie narzędzi](../../narzedzia/README.md), a otwarte pytania w [NIEPEWNOSCI.md](../../NIEPEWNOSCI.md) pod numerami P42–P52.
 
+> **Poprawka do wersji 0.16.0-beta.** Tabele niżej opisują nadal 0.15.0-beta. Zmieniły się dwie rzeczy:
+>
+> - **Broń dwuręczna** miała zaniżone wyniki, bo boty nie używały aspektu „Użycie obu rąk” (pozostałych Manewrów używały). Z najlepszym Manewrem topór dwuręczny wygrywa na 8. poziomie 63% walk, a na 3. poziomie 90%. Szczegóły są w [NIEPEWNOSCI.md](../../NIEPEWNOSCI.md) przy P49.
+> - **Boss ma Pulę Ran ×2,5 zamiast ×3.** Na 11. poziomie walka z Brutalem, Czołgiem i Skrytobójcą trwa średnio 16 rund zamiast 21, a bez końca zostaje 9 z 96 walk zamiast 26. Drużyna nie przegrała żadnej.
+
 ## Najważniejsze
 
 1. **Tempo EXP decyduje o sile magów, a prawie nie zmienia reszty.** Im więcej sesji między poziomami, tym lepiej radzą sobie Półmag i Kapłan.
@@ -92,11 +97,11 @@ Grad Strzał obejmuje więcej celów, ale Utrudnienie prawie tyle samo zabiera (
 
 ### Broń dwuręczna
 
-Wojownik na 8. poziomie bez innych talentów: topór dwuręczny 39%, miecz półtoraręczny 83%, miecz z tarczą 89%. Nawet Rozmach Olbrzyma 4 za 1000 EXP podnosi topór tylko do 71% (P49).
+Wojownik na 8. poziomie bez innych talentów: topór dwuręczny 39%, miecz półtoraręczny 83%, miecz z tarczą 89%. To wyniki bez „Użycia obu rąk”, patrz poprawka na górze. Nawet Rozmach Olbrzyma 4 za 1000 EXP podnosi topór tylko do 71% (P49).
 
 ### Talenty, które rozstrzyga MG
 
-16 talentów bojowych nadal nie ma reguły w kodzie: Oburęczny, Strateg, Łamacz Zbroi, Magiczne Powidoki, Energia Krwi, Żelazne Natarcie, Mistrz Broni, Wojak, Szybki Refleks, Szybka Wymiana, Mistrz Bloku, Błyskawiczne Otwarcie, Zwierzęcy Szał, Magiczne Manewry, Krok Widma, Niosący Sprawiedliwość.
+13 talentów bojowych nadal nie ma reguły w kodzie: Oburęczny, Strateg, Magiczne Powidoki, Energia Krwi, Żelazne Natarcie, Wojak, Szybka Wymiana, Mistrz Bloku, Błyskawiczne Otwarcie, Zwierzęcy Szał, Magiczne Manewry, Krok Widma, Niosący Sprawiedliwość.
 
 Gracz widzi teraz przy nich „Rozstrzyga MG” w drzewku, w oknie zakupu i w kreatorze. Test pilnuje, żeby oznaczenie zgadzało się z kodem. Lista talentów, których ta symulacja nie uruchamia, jest w [TABELE.md](TABELE.md).
 

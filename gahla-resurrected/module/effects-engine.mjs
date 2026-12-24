@@ -3,6 +3,7 @@ import {customEffectRules125} from './gm-custom125.mjs';
 import {talentUsable119} from './talent-eligibility.mjs';
 import {fullForm119,formEffectActive119} from './form-canon119.mjs';
 import {zoneModifiers119} from './talent-zones119.mjs';
+import {masterRules} from './weapon-profiles.mjs';
 /** Data-only modifiers. No eval, expressions, arbitrary paths, or persisted derived values. */
 export const NS="gahla-resurrected";
 export const itemsOf=a=>Array.from(a?.items?.contents??a?.items??[]);
@@ -41,6 +42,7 @@ export const TALENT_RULES={
   "Szał Bitewny":[add("aspectCost",-1,{school:"Kapłan",aspect:"battleDamage"}),add("aspectCost",-1,{school:"Kapłan",aspect:"battleHit"})],
   "Celny Cios":[add("hit",[5,10,15,20],{kind:"attack",ranged:false})],
   "Mocna Skóra":[{...add("threshold",1,{damageType:"physical"}),scale:"tier"}],
+  "Łamacz Zbroi":[add("penetration",[0,1,2,2],{kind:"attack",twoHanded:true,ranged:false})],
   "Naturalna Obrona":[add("threshold",[2,4,6,8],{damageType:"physical"}),add("physicalResistance",[0,5,5,10])],
   "Mocne Kości":[add("threshold",[1,1,2,2])],
   "Serce Burzy":[add("physicalResistance",10)],
@@ -122,7 +124,7 @@ function collectModifiersUncached(actor){
   for(const item of itemsOf(actor)){
     if(item.type==="talent"?(!item.system?.learned||!talentUsable119(actor,item)):(!item.system?.equipped||item.type==="armor"&&fullForm119(actor)))continue;
     if(item.system?.deity&&item.system.deity!==actor?.system?.deity)continue;
-    const rules=[...fourHandsRules133(item,actor),...(item.type==="talent"?TALENT_RULES[item.name]??[]:[]),...(item.flags?.[NS]?.modifiers??[]).filter(r=>!(item.name==="Cztery Ręce"&&item.type==="talent"&&r.target==="defense"))];
+    const rules=[...fourHandsRules133(item,actor),...(item.type==="talent"?masterRules(item):[]),...(item.type==="talent"?TALENT_RULES[item.name]??[]:[]),...(item.flags?.[NS]?.modifiers??[]).filter(r=>!(item.name==="Cztery Ręce"&&item.type==="talent"&&r.target==="defense"))];
     rules.forEach((rule,index)=>out.push({...rule,when:{...rule.when,...(rule.when?.weaponId==="$self"?{weaponId:item.id}:{})},value:ruleValue(rule.value,levelOf(item))*(rule.scale==="tier"?Math.max(1,Math.min(4,Number(actor?.system?.derived?.tier)||1)):1),source:item.name,id:`${item.id}:${index}`}));
   }
   for(const effect of (actor?.flags?.[NS]?.automation?.temporary??[]).filter(e=>formEffectActive119(actor,e))) for(const rule of effect.effects??[])out.push({...rule,source:effect.name,id:`temporary:${effect.id}:${rule.target}`});
