@@ -13,7 +13,7 @@ const{STARTING_ARMORS}=await modul('creator');
 /** Zasady przepisane do strony słowo w słowo z systemu. Kolejność nie ma znaczenia: to deklaracje funkcji. */
 export const ZASADY=[R.ceil10,R.tierFromLevel,R.reverseD100,R.d100Result,R.rollD100,R.evaluateTest,R.applyIgnoreLow,R.statUpgradeLimit,R.pickHitLocation,Kr.thresholdWounds,Pr.levelBenefits,
   Tr.effectiveSegments,Tr.isBossCombatant,Tr.bossPauseKey,Tr.bossPauseActive,Tr.nextGahlaCombatant,Tr.trackerReactionMax,Tr.normalizeTrackerState,Tr.startTrackerRound,Tr.applyTrackerReaction,Tr.applyTrackerAction,Tr.applyTrackerPass];
-export const zrodloZasad=`const TIERS=${JSON.stringify(R.TIERS)};\nconst randomUniform=()=>Math.random();\n`+ZASADY.map(f=>f.toString()).join('\n');
+export const zrodloZasad=`const TIERS=${JSON.stringify(R.TIERS)};\nconst randomUniform=()=>Math.random();\n`+ZASADY.map(f=>f.toString()).join('\n').replaceAll('\r\n','\n');
 
 const NAZWY={zyw:'Żywotność',sf:'Siła Fizyczna',zr:'Zręczność',per:'Percepcja',er:'Erudycja',um:'Umiejętności Magiczne',og:'Ogłada',wia:'Wiara',sz:'Szybkość',bgl:'Biegłość'};
 const zwykle=C.LIFE_PATHS.filter(p=>!p.special&&C.RACES[p.species]?.stats);
