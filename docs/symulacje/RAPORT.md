@@ -8,7 +8,7 @@ Trzeci przebieg, na zasadach wersji 0.15.0-beta. Boty rozegrały 28 440 walk na 
 2. **Opłaca się i zbierać EXP, i wydawać od razu.** Żaden sposób nie jest zawsze lepszy, więc gracz nie wpada w pułapkę. Wyjątkiem jest Kapłan przy jednej sesji na poziom.
 3. **Boss na 11. poziomie jest za długi, a nie za trudny.** Drużyna przegrała 1 z 96 walk z Brutalem, Czołgiem i Skrytobójcą, ale 26 nie skończyło się w 25 rund (P50).
 4. **Etykiety trudności pasują do wyników**, tylko „Śmiertelne” na 11. poziomie jest łagodniejsze, niż brzmi.
-5. **Limit 5 rozwinięć cechy nie osłabił badanych postaci.** Wyniki różnią się od próby z dawnym limitem najwyżej o błąd pomiaru.
+5. **Boty wydają EXP tylko na talenty, nigdy na cechy.** Symulacja nie mówi więc nic o pakietach rozwoju cech ani o ich limitach.
 6. **Bez zmian:** Bestia jest najsilniejsza, a Grad Strzał i broń dwuręczna słabe. Tych liczb nie ruszałem.
 
 ## Jak rośnie postać w symulacji
@@ -144,6 +144,7 @@ Tych dwóch badań nie powtarzałem. Liczyły 100 EXP na poziom, więc pokazują
 
 - **Błąd pomiaru:** około 10 punktów przy 100 walkach, 13 przy 60, 17 przy 32 i 20 przy 24. Różnice kilku punktów pomijaj.
 - **Nie porównuj co do punktu z poprzednim raportem.** Postacie mają teraz mniej więcej dwa razy więcej EXP.
+- **Nikt nie rozwija cech.** Prawdziwy gracz kupi za część EXP pakiety cech (50 EXP za 3 cechy), więc jego postać będzie inna niż badana, zwłaszcza na wyższych poziomach.
 - **Boty grają rozsądnie, nie genialnie.** Drużyna skupia ogień, a wrogowie wybierają cele losowo, więc prawdziwy MG może być groźniejszy.
 - **Nie ma mapy.** Łowca nie musi uciekać, a mag nie boi się podejścia wroga. Ich wyniki są raczej zawyżone.
 - **Nie ma Punktów Losu, Sekwencji ani tagów przeciwników.** Tagi generatora to opisy dla MG, więc Elita i Boss są w grze silniejsi niż tutaj.

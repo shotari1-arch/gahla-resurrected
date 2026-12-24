@@ -4,7 +4,6 @@
 - **EXP nie przepada:** można je wydać od razu albo zbierać na droższy talent. Podpowiadana nagroda za sesję to 100 EXP.
 - **Cechy startowe:** MG wybiera w ustawieniach świata, jak gracze je ustalają: jeden rzut na cechę (domyślnie), od 7 do 20 rzutów do rozłożenia na cechy, rozdział 40 punktów, wartości ustalone z MG albo wybór gracza.
 - **Nauczyciel:** Czytanie/Pisanie, Rzemieślnik i Runotwórstwo wymagają przy nauce nauczyciela albo drugiej drogi zapisanej w talencie.
-- **Limit cech:** jedną cechę można rozwinąć najwyżej 5 razy. Tier 1 pozwala na 1 rozwinięcie, Tier 2 na 4, a Tier 3 i 4 na 5 (wcześniej 7 i 11). Postać z większą liczbą rozwinięć zachowuje je, a Audyt buildu je pokaże.
 - **Każdą cechę da się rozwijać:** Namiestnik Światła i Kultysta mają przyrost ZR +1 zamiast 0. Istniejące postacie dostaną go po wczytaniu świata.
 - **Efekty czarów** wchodzą zwykle dopiero po nieudanym teście celu. Na karcie czaru MG może dla każdego stanu osobno ustawić, że wchodzi od razu.
 - **Rozwój za EXP** działa tylko dla postaci graczy.

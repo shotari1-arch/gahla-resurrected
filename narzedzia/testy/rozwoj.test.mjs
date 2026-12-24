@@ -78,8 +78,8 @@ test('postać gracza wysłana do MG: sprawdzany sposób, zakres kości i punkty 
     await ustaw('startStatMethod','pointbuy');assert.ok(await wyslij(punkty));
   }finally{await ustaw('startStatMethod','random');game.users.get=get;}
 });
-test('limit rozwinięć jednej cechy: Tier 1 daje 1, Tier 2 daje 4, a dalej najwyżej 5',async()=>{
-  F.wyczyscSwiat();for(const[poziom,limit]of[[1,1],[2,4],[5,5],[8,5],[11,5]]){const a=await wojownik({poziom});assert.equal(PR.growthOffer(a).limit,limit);
+test('limit rozwinięć jednej cechy zależy od Tieru: 1, 4, 7 i 11',async()=>{
+  F.wyczyscSwiat();for(const[poziom,limit]of[[1,1],[2,4],[4,4],[5,7],[7,7],[8,11],[11,11]]){const a=await wojownik({poziom});assert.equal(PR.growthOffer(a).limit,limit);
     await a.update({'system.xp':100,'system.base.statUpgradeCounts.sf':limit-1});assert.ok(PR.growthOffer(a).choices.some(c=>c.key==='sf'));await a.update({'system.base.statUpgradeCounts.sf':limit});assert.ok(!PR.growthOffer(a).choices.some(c=>c.key==='sf'));assert.ok(!PR.auditBuild(a).some(x=>/limit rozwinięć/.test(x.message)));
     await a.update({'system.base.statUpgradeCounts.sf':limit+1});assert.ok(PR.auditBuild(a).some(x=>/limit rozwinięć/.test(x.message)));}
 });
