@@ -121,6 +121,8 @@ Wyniki i uzasadnienia są w `docs/symulacje/RAPORT.md`, narzędzia w `narzedzia/
 | P39 | Można rozwijać każdą cechę, nie tylko używaną | Wdrożone. Namiestnik Światła i Kultysta nie mogli rozwijać ZR, teraz mają przyrost +1 |
 | P40 | Nowe umiejętności za EXP, jeśli postać spełnia wymagania, na przykład archetyp albo nauczyciela | Wdrożone. Archetyp był sprawdzany, doszedł wymóg nauczyciela |
 | P41 | Zasady rozwoju tylko dla postaci graczy | Wdrożone |
+| P51 | Limit rozwoju jednej cechy zależy od Tieru | Bez osobnego limitu 5, szczegóły niżej |
+| P53 | Namiestnik Światła i Kultysta zachowują przyrost ZR +1 | Już tak jest w systemie. Almanach podaje jeszcze „ZR 0 (+0)” i wymaga poprawki poza tym repozytorium |
 
 ### Korekta numerów P32–P41
 
@@ -149,7 +151,6 @@ Każde pytanie ma już działające rozwiązanie. W nawiasie jest dawny numer.
 | P49 (P40) | Broń dwuręczna przegrywa z resztą: na 8. poziomie bez innych talentów topór dwuręczny daje 39% wygranych, miecz półtoraręczny 83%, a miecz z tarczą 89%. Wzmocnić? | Bez zmian. Propozycja: koszt ataku niższy o 1 segment | `delay` broni w `module/content.mjs` |
 | P50 (P41) | Na 11. poziomie walka z Bossem trwa około 20 rund, a co czwarta nie kończy się w 25. Drużyna prawie nigdy nie przegrywa. Skrócić? | Bez zmian. Propozycja: Pula Ran Bossa ×2,5 zamiast ×3 | `wounds_multiplier` w `data/bestiary_tags.json` |
 | P52 | Czytanie/Pisanie wymaga nauczyciela, a nauczyciel obniża koszt o połowę, więc ten talent zawsze kosztuje połowę. Czy tak ma być? | Tak | `teacherRequirement` w `module/automation-rules.mjs` |
-| P53 (P39) | Namiestnik Światła i Kultysta mają w Almanachu i w pierwotnym kodzie „ZR 0 (+0)”, a przyrost to zawsze jedna piąta wartości Ścieżki. Przy P39 dałem im +1, więc system odbiega teraz od Almanachu. Zostawić +1 czy wrócić do +0? | Na razie +1, bo P39 mówi o rozwoju każdej cechy. Przy powrocie nie będą mogli rozwijać ZR | `LIFE_PATHS` w `module/content.mjs` i `missingGrowthPatch` w `module/development-ledger.mjs` |
 
 ### P51: limit rozwoju jednej cechy
 
