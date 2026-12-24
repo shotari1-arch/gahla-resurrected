@@ -10,4 +10,10 @@ Otwórz `index.html` w przeglądarce. Działają zakładki Postać, Walka, Ekwip
 | Czarny druk | WFRP 2 | Czarno-biały gotyk w ramie z czaszkami, profil główny i drugorzędny, Rany jako czaszki |
 | Karta bohatera | D&D | Tabliczki cech w lewej kolumnie (na dole próg Sukcesu z Bonusem), tarcza Obrony, ozdobne ramki |
 
-Pliki: `karty.js` (dane i układ), po jednym pliku CSS na kartę, `ozdoby.py` (papier i ornamenty liczone od zera, wymaga numpy i Pillow). Licencje: `LICENCJE.txt`.
+## Warsztat
+
+`warsztat.html` pokazuje sześć gotowych kart: Smoła i ciernie, Kute okucia, Nocna straż, Krwawy kontrakt, Grobowa i Cierniowy zwój. Przycisk „Złóż własną” pozwala osobno zmienić papier, ramę, nagłówki, pismo, znak Ran i układ. Sześcioliterowy kod opisuje cały zestaw: wpisany po `#` w adresie otwiera tę samą kartę.
+
+## Pliki
+
+`dane.js` ma postać i wspólne kawałki karty, `karty.js` trzy pierwsze karty, a `warsztat.js` i `warsztat.css` warsztat. Papier i ornamenty liczą od zera `ozdoby.py` i `ozdoby-warsztat.py` (wymagają numpy i Pillow, wspólne narzędzia są w `pedzle.py`). Licencje: `LICENCJE.txt`.

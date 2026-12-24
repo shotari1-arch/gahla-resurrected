@@ -36,3 +36,5 @@
 @font-face{font-family:"Libre Caslon Text";font-weight:700;font-display:swap;src:url(kroje/libre-caslon-text-latin-700-normal.woff2) format("woff2")}
 @font-face{font-family:"Libre Caslon Text";font-weight:400;font-display:swap;src:url(kroje/libre-caslon-text-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20C0,U+2113}
 @font-face{font-family:"Libre Caslon Text";font-weight:700;font-display:swap;src:url(kroje/libre-caslon-text-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20C0,U+2113}
+@font-face{font-family:"Fondamento";font-weight:400;font-display:swap;src:url(kroje/fondamento-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Fondamento";font-weight:400;font-display:swap;src:url(kroje/fondamento-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20C0,U+2113}

@@ -1,6 +1,6 @@
 Kroje pisma, wszystkie na licencji SIL Open Font License 1.1 (https://openfontlicense.org), z pakietów @fontsource:
-Alegreya Sans, Baskervville, Baskervville SC, EB Garamond, Grenze, Grenze Gotisch, Libre Caslon Text.
+Alegreya Sans, Baskervville, Baskervville SC, EB Garamond, Fondamento, Grenze, Grenze Gotisch, Libre Caslon Text.
 
 Ikony pancerza, czaszki i kropli: game-icons.net, licencja CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/).
 
-Feniks: logo systemu. Papier, ramki i ornamenty: wygenerowane skryptem ozdoby.py.
+Feniks: logo systemu. Papier, ramki i ornamenty: wygenerowane skryptami ozdoby.py i ozdoby-warsztat.py.
