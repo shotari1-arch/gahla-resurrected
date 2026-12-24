@@ -28,6 +28,6 @@
   .chat-message button{color:#191813;background:#fff8}
   .message-header{font-size:12px;opacity:.75}
   .settings-config .window-content{flex-direction:row;overflow:hidden}.settings-config .sidebar{flex:0 1 240px}.settings-config nav.tabs{display:grid;gap:4px}
-  .opcje-prawa{flex:1;display:flex;flex-direction:column;min-width:0}.opcje-prawa footer{flex-wrap:wrap}.opcje-prawa footer button{flex:1 1 140px;width:auto;min-width:0}.opcje-prawa section{flex:1;overflow:auto}
+  .opcje-prawa{flex:1;display:flex;flex-direction:column;min-width:0}.opcje-prawa footer{flex-wrap:wrap}.opcje-prawa footer button{flex:1 1 210px;width:auto;min-width:0}.opcje-prawa section{flex:1;overflow:auto}
   .form-group{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 18px;align-items:center}.form-group .hint{grid-column:1/-1;margin:0}.form-group .form-fields{display:flex;justify-content:flex-end}
 }
