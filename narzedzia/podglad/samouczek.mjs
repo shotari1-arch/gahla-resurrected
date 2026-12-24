@@ -39,17 +39,25 @@ async function przebieg(nazwa,opcje){
   for(let i=0;i<20;i++){await klik('#ul-rzut');if(/dublet/.test(await tekst('#ul-wynik')))zle(nazwa,'dublet mimo przerzutu');}
   await klik('#ile-ut [data-o="-1"]');await klik('#ile-ul [data-o="1"]');await wynik(74,/47/);await zrzut('ulatwienie','#stol-ulatwienie');
   // walka: kilka pełnych starć, także z celowym wyborem Przeniesienia i Akcji Długiej
+  const ciosy=new Set(),decyzja=async a=>{
+    const obiecane=a==='atak'?(await tekst('[data-a="atak"]')).match(/trafisz w (\d+)%/)?.[1]:null;await klik(`#w-decyzja [data-a="${a}"]`);if(!obiecane)return;
+    const wpis=(await p.locator('#w-kronika li').allInnerTexts()).find(t=>/Bram Kruk (trafia|chybia)/.test(t));ciosy.add(obiecane);
+    if(wpis?.match(/cel (\d+)/)?.[1]!==obiecane)zle(nazwa,`przycisk obiecał ${obiecane}%, a wpis mówi: ${wpis}`);};
   await idz('segmenty');const plan=['przenies','dluga','unik2','parowanie','pas'];let konce=0,widziane=new Set(),zdjecie=false;
   for(let i=0;i<220;i++){
     if(!await ile('#w-decyzja .akcja')){konce++;await klik('#w-nowa');continue;}
     const mozliwe=await p.locator('#w-decyzja .akcja:not(:disabled)').evaluateAll(l=>l.map(e=>e.dataset.a)),brakuje=plan.find(a=>mozliwe.includes(a)&&!widziane.has(a));
     if(!zdjecie&&mozliwe.includes('unik1')&&konce>0){await zrzut('segmenty','#stol-walka');zdjecie=true;}
-    const a=brakuje??mozliwe[(i*7)%mozliwe.length];widziane.add(a);await klik(`#w-decyzja [data-a="${a}"]`);
+    const a=brakuje??mozliwe[(i*7)%mozliwe.length];widziane.add(a);
+    await decyzja(a);
   }
+  // Przeniesienie pozwala uderzyć drugi raz, gdy Zbojowi zostały segmenty na Unik.
+  for(let proba=0;proba<12&&ciosy.size<2;proba++){await klik('#w-nowa');for(const a of['atak','nic','przenies','atak','nic','atak']){if(!await ile(`#w-decyzja [data-a="${a}"]:not(:disabled)`))break;await decyzja(a);}}
+  if(ciosy.size<2)zle(nazwa,'nie sprawdzono ciosu przeciw Unikowi');
   if(!konce)zle(nazwa,'żadna walka się nie skończyła');for(const a of plan)if(!widziane.has(a))zle(nazwa,'nie pojawiło się: '+a);await uklad('segmenty');
   // cios
   await idz('cios');for(let i=0;i<15;i++)await klik('#c-rzut');for(let i=0;i<30&&await ile('#c-przebieg li')<5;i++)await klik('#c-rzut');await zrzut('cios','#stol-cios');
-  for(const[z,o]of[[4,60],[16,0],[9,17]]){await p.locator('#r-zyw').fill(String(z));await p.locator('#r-obr').fill(String(o));}if(!/1 Rana/.test(await tekst('#r-wynik')))zle(nazwa,'zły próg');await zrzut('rany','#stol-rany');
+  for(const[z,o]of[[4,60],[16,0],[9,17]]){await p.locator('#r-zyw').fill(String(z));await p.locator('#r-obr').fill(String(o));const nachodza=await p.locator('.tor em span').evaluateAll(l=>{const r=l.map(e=>e.getBoundingClientRect());return r.some((x,i)=>i&&x.left<r[i-1].right);});if(nachodza)zle(nazwa,`podpisy progów nachodzą na siebie przy ŻYW ${z}`);}if(!/1 Rana/.test(await tekst('#r-wynik')))zle(nazwa,'zły próg');await zrzut('rany','#stol-rany');
   // tworzenie: każda rasa, na zmianę oba warianty talentów
   await idz('postac');const rasy=await p.locator('[data-rasa]').evaluateAll(l=>l.map(e=>e.dataset.rasa));
   for(const[i,r]of[...rasy.filter(x=>x!=='human'),'human'].entries()){

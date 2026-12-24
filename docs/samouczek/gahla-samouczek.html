@@ -94,6 +94,8 @@ button.pioro:disabled{filter:grayscale(1) brightness(.72)}
 .trojka{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 22px}
 .trojka div{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 12px;padding:8px 12px;border-radius:0 22px 0 22px;background:#0b080799;box-shadow:var(--rant);text-align:center;line-height:1.15}
 .trojka b{font:var(--liczba);font-size:36px}
+/* krój Texturina siedzi nisko w wierszu */
+:is(.trojka,.licznik,.szanse) b{position:relative;top:-.09em}
 
 /* listy z objaśnieniami */
 dl>div>dt{font:700 20px/1.25 Texturina,serif;color:var(--kosc)}dl>div>dd{margin:0}
@@ -828,11 +830,13 @@ const punktyBonusowe=r=>r==='ks'?4:r==='b'?2:0;
     }
     rysuj();
   }
+  /** Zbój wydaje na Unik to, co zostało mu po własnym ciosie. */
+  function unikZboja(){const s=w.stan.z,u=Math.min(4,effectiveSegments(s));return effectiveSegments(s)<Z.op&&applyTrackerReaction(s,u).ok?u:0;}
   function atakBrama(tryb){
     const x=zaplac('b',B.op,tryb);if(!x.ok)return;
     if(tryb==='l'){notuj(`Bram zaczyna Akcję Długą: płaci ${x.cost}, zostaje dług ${x.state.longDebt}. Do końca bez reakcji.`);return idz();}
-    let unik=0;const s=w.stan.z,wolne=effectiveSegments(s);
-    if(wolne>0&&wolne<Z.op&&s.reactionLeft>0){unik=Math.min(4,wolne);const u=applyTrackerReaction(s,unik);if(u.ok){w.stan.z=u.state;notuj(`Zbój robi Unik za ${segm(unik)}: +${5*unik} Obrony.`);}else unik=0;}
+    const unik=unikZboja();
+    if(unik){w.stan.z=applyTrackerReaction(w.stan.z,unik).state;notuj(`Zbój robi Unik za ${segm(unik)}: +${5*unik} Obrony.`);}
     cios('b',{unik,opis:x.cost<B.op?`Przeniesienie obniża koszt do ${x.cost}. `:''});idz();
   }
   function reakcja(rodz,ile=0){
@@ -864,7 +868,7 @@ const punktyBonusowe=r=>r==='ks'?4:r==='b'?2:0;
       h=`<p><b>Zbój uderza.</b> ${moze?'Zdecyduj, zanim padnie rzut.':b.longDebt||b.longReady?'Trwa Akcja Długa, więc nie możesz reagować.':b.reactionLeft?'Nie masz już segmentów na reakcję.':'Reakcja w tej rundzie już wykorzystana.'}</p><div class="akcje">${akcja('nic','Bez reakcji',`Zbój trafia w ${szansa(0)}`)}${moze?Array.from({length:max},(_,i)=>akcja('unik'+(i+1),`Unik za ${i+1}`,`Zbój trafia w ${szansa(i+1)}`)).join('')+akcja('parowanie',`Parowanie za ${kp}`,`zatrzymasz cios w ${proc(rozklad(celParowania(B,Z)).sukces)}`,kp>wolne):''}</div>`;
     }else{
       const koszt=b.transferSegments?Math.max(2,B.op-b.transferSegments):B.op,stac=koszt<=wolne;
-      h=`<p><b>Twój ruch.</b> ${wolne>Z.cechy.sz||effectiveSegments(w.stan.z)<wolne?'Masz najwięcej segmentów.':'Remis, ale Bram ma wyższą Zręczność.'} ${stac?'':`Cios kosztuje ${koszt}, a masz ${wolne}.`}</p><div class="akcje">${akcja('atak',`Cios mieczem za ${koszt}`,stac?`trafisz w ${proc(rozklad(celAtaku(B,Z.obrona)).sukces)}, zostanie ${wolne-koszt}`:'za mało segmentów',!stac)}${stac?'':akcja('dluga','Akcja Długa',`płacisz ${wolne}, dług ${koszt-wolne}, bez reakcji`)}${akcja('przenies','Przeniesienie',`${wolne} na następną rundę, bez reakcji w tej`)}${akcja('pas','PAS',`${wolne} zostaje na reakcję`)}</div>`;
+      h=`<p><b>Twój ruch.</b> ${wolne>Z.cechy.sz||effectiveSegments(w.stan.z)<wolne?'Masz najwięcej segmentów.':'Remis, ale Bram ma wyższą Zręczność.'} ${stac?'':`Cios kosztuje ${koszt}, a masz ${wolne}.`}</p><div class="akcje">${akcja('atak',`Cios mieczem za ${koszt}`,stac?`trafisz w ${proc(rozklad(celAtaku(B,Z.obrona+5*unikZboja())).sukces)}${unikZboja()?', bo Zbój zrobi Unik':''}, zostanie ${wolne-koszt}`:'za mało segmentów',!stac)}${stac?'':akcja('dluga','Akcja Długa',`płacisz ${wolne}, dług ${koszt-wolne}, bez reakcji`)}${akcja('przenies','Przeniesienie',`${wolne} na następną rundę, bez reakcji w tej`)}${akcja('pas','PAS',`${wolne} zostaje na reakcję`)}</div>`;
     }
     $('#w-decyzja').innerHTML=h;
     $('#w-kronika').innerHTML=w.log.slice(0,14).map(x=>`<li class="${x.klasa}">${x.t}</li>`).join('');
@@ -902,9 +906,9 @@ const punktyBonusowe=r=>r==='ks'?4:r==='b'?2:0;
   };
   const st={zyw:9,obr:17};
   const rysuj=()=>{
-    const g=[Math.ceil(st.zyw/2),2*st.zyw,3*st.zyw],n=thresholdWounds(st.obr,{baseI:g[1],baseII:g[2],life:st.zyw}),max=60;
+    const g=[Math.ceil(st.zyw/2),2*st.zyw,3*st.zyw],n=thresholdWounds(st.obr,{baseI:g[1],baseII:g[2],life:st.zyw}),max=4*st.zyw;
     $('#r-zyw-liczba').textContent=st.zyw;$('#r-obr-liczba').textContent=st.obr;
-    $('#r-progi').innerHTML=`<div class="tor"><i style="width:${100*st.obr/max}%"></i>${g.map((x,i)=>`<em class="${st.obr>=x?'przebity':''}" style="left:${100*x/max}%"><b>${x}</b><span>${ranT(i+1)}</span></em>`).join('')}</div>`;
+    $('#r-progi').innerHTML=`<div class="tor"><i style="width:${Math.min(100,100*st.obr/max)}%"></i>${g.map((x,i)=>`<em class="${st.obr>=x?'przebity':''}" style="left:${100*x/max}%"><b>${x}</b><span>${ranT(i+1)}</span></em>`).join('')}</div>`;
     $('#r-wynik').innerHTML=`<b>${n?ranT(n):'Bez Rany'}.</b> ${st.obr} obrażeń przy Żywotności ${st.zyw}. Progi: połowa ŻYW to ${g[0]}, dwukrotność ${g[1]}, trzykrotność ${g[2]}.`;
   };
   $('#r-zyw').oninput=e=>{st.zyw=Number(e.target.value);rysuj();};$('#r-obr').oninput=e=>{st.obr=Number(e.target.value);rysuj();};rysuj();

@@ -86,6 +86,8 @@ button.pioro:disabled{filter:grayscale(1) brightness(.72)}
 .trojka{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 22px}
 .trojka div{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 12px;padding:8px 12px;border-radius:0 22px 0 22px;background:#0b080799;box-shadow:var(--rant);text-align:center;line-height:1.15}
 .trojka b{font:var(--liczba);font-size:36px}
+/* krój Texturina siedzi nisko w wierszu */
+:is(.trojka,.licznik,.szanse) b{position:relative;top:-.09em}
 
 /* listy z objaśnieniami */
 dl>div>dt{font:700 20px/1.25 Texturina,serif;color:var(--kosc)}dl>div>dd{margin:0}
