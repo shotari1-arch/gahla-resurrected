@@ -68,6 +68,13 @@ const okna={
   splotatak:async()=>{const a=await daj('runiarz'),m=await splec(a);cel(await daj('zolnierz'));const{openManeuverDialog}=await import('/systems/gahla-resurrected/module/sheets.mjs');void openManeuverDialog(a,m);},
   splotczat:async()=>{const a=await daj('runiarz'),m=await splec(a),b=await daj('zolnierz');czat.hidden=false;F.ustawDialog(t=>t==='input'?{kind:'none'}:t==='confirm'?true:undefined);const n=Number(q.get('rzut')??12);F.ustawLos(()=>(n-1)/100+.001);
     await a.rollAttack(b,a.mainWeapon,{promptModifier:false,maneuver:m,modifier:20});if(!q.has('sam'))czat.querySelector('[data-action="gahla-weave-cast"]')?.click();F.ustawDialog(null);},
+  /* Okna samego Foundry odtworzone z grubsza: podgląd nie ma jego kodu, a motyw musi się w nich zmieścić. */
+  opcje:()=>{const g=document.createElement('form');g.id='settings-config';g.className='application categories settings-config';g.style.cssText='width:900px;height:760px;left:calc(50vw - 450px);top:40px';
+    const pola=[...game.settings.settings].filter(([,d])=>d.config).map(([k,d])=>{const w=game.settings.get(...k.split(/\.(.*)/).slice(0,2)),i=k.replace(/\W/g,'-');
+      const pole=d.choices?`<select id="${i}">${Object.entries(d.choices).map(([v,n])=>`<option value="${v}"${v===(k.endsWith('.motyw')?q.get('motyw')??w:w)?' selected':''}>${n}</option>`).join('')}</select>`:d.type===Boolean?`<input type="checkbox" id="${i}"${w?' checked':''}>`:`<input type="number" id="${i}" value="${w}">`;
+      return `<div class="form-group"><label for="${i}">${d.name.replace('Gahla — ','')}</label><div class="form-fields">${pole}</div><p class="hint">${d.hint}</p></div>`;}).join('');
+    g.innerHTML=`<header class="window-header"><h1 class="window-title">Ustawienia gry</h1><button type="button" class="header-control icon fas fa-xmark" aria-label="Zamknij okno"></button></header><section class="window-content"><aside class="sidebar"><nav class="tabs">${['Rdzeń Foundry','Gahla Resurrected','Moduły'].map((n,i)=>`<button type="button" class="${i===1?'active':''}">${n}</button>`).join('')}</nav></aside><div class="opcje-prawa"><section class="tab active">${pola}</section><footer class="form-footer"><button type="submit">Zapisz zmiany</button><button type="reset">Przywróć domyślne</button></footer></div></section>`;
+    __pulpit.append(g);},
   zamach:async()=>{const a=await daj('miecznik'),w=await P.przeciwnicy({kategoria:'zolnierz_standard',poziom:3,ile:3,nazwa:'Zbrojny'});czat.hidden=false;F.ustawDialog(t=>t==='input'?{kind:'none'}:t==='confirm'?true:undefined);
     await a.rollAttack(w[0],a.mainWeapon,{promptModifier:false,maneuver:a.items.find(i=>i.type==='maneuver'),extraTargets:[w[1].uuid,w[2].uuid]});}
 };

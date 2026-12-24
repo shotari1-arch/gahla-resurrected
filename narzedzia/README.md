@@ -74,6 +74,8 @@ npm run podglad
 
 `node podglad/kierunki.mjs` robi zrzuty porównawcze motywów do `docs/ui/kierunki/`. W podglądzie motyw włącza parametr `&motyw=kosc` w adresie.
 
+`node podglad/pokaz.mjs <katalog>` składa stronę pokazową motywu „Smoła i ciernie”: karta, czat, ustawienia i pozostałe okna jako zwykły HTML, bez Foundry. Ustawienia, menu, dymek i powiadomienia należą do Foundry, więc są tam odtworzone z grubsza.
+
 ## Dwie bronie
 
 `node dwie-bronie.mjs` liczy obrażenia na segment dla pojedynczej broni, chwytu oburącz i proponowanego ataku dwiema brońmi. Opis propozycji jest w `NIEPEWNOSCI.md`, punkt P58.

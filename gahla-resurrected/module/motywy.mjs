@@ -2,6 +2,7 @@
 const NS="gahla-resurrected",DOMYSLNY="piora";
 export const MOTYWY={
   piora:"Pióra (obecny, roboczy)",
+  ciernie:"Smoła i ciernie (nowy kierunek)",
   lupek:"Łupek (propozycja 1)",
   grynszpan:"Grynszpan (propozycja 2)",
   witraz:"Witraż (propozycja 3)",

@@ -14,6 +14,8 @@ Otwórz `index.html` w przeglądarce. Działają zakładki Postać, Walka, Ekwip
 
 `warsztat.html` pokazuje sześć gotowych kart: Smoła i ciernie, Kute okucia, Nocna straż, Krwawy kontrakt, Grobowa i Cierniowy zwój. Przycisk „Złóż własną” pozwala osobno zmienić papier, ramę, nagłówki, pismo, znak Ran i układ. Sześcioliterowy kod opisuje cały zestaw: wpisany po `#` w adresie otwiera tę samą kartę.
 
+„Smoła i ciernie” jest już motywem systemu (`gahla-resurrected/styles/motyw-ciernie.css`), a jego materiały liczy `ozdoby-motyw.py`.
+
 ## Pliki
 
 `dane.js` ma postać i wspólne kawałki karty, `karty.js` trzy pierwsze karty, a `warsztat.js` i `warsztat.css` warsztat. Papier i ornamenty liczą od zera `ozdoby.py` i `ozdoby-warsztat.py` (wymagają numpy i Pillow, wspólne narzędzia są w `pedzle.py`). Licencje: `LICENCJE.txt`.
