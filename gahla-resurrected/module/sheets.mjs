@@ -52,6 +52,8 @@ import { WOUND_PROFILE_OPTIONS } from "./lingering-wounds.mjs";
 
 import { bindCombatPanel, combatPanelAction, combatPanelHTML, refreshCombatPanels, trackerForGM } from "./karta-walki.mjs";
 import { dualProfile, dualLabel, secondWeapons } from "./dwie-bronie.mjs";
+import { weaveProfile, weaveHtml, weaveView, handleWeave } from "./magiczny-manewr.mjs";
+import { spellSlotUsers, schoolOfSpell } from "./splot.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2, ItemSheetV2 } = foundry.applications.sheets;
@@ -123,7 +125,7 @@ function itemChoicePreview(item,{weapon=false}={}){
   }
   if(item.type==="maneuver"){
     const mv=maneuverDisplay(item.system||{}); const sign=v=>`${Number(v)>=0?"+":""}${Number(v)}`;
-    return `<div class="gahla-choice-card"><div class="gahla-choice-head"><b>${esc(item.name)}</b><span>${sign(mv.damageDiceDelta)}k10 · ${sign(mv.delayDelta)} OP · ${sign(mv.hitMod)} traf.</span></div><div class="gahla-choice-meta"><span>Penetracja +${Number(mv.penetrationBonus||0)}</span>${mv.halfWeaponDice?"<span>+½ kości broni</span>":""}${mv.extraTargets?`<span>+${Number(mv.extraTargets)} cel</span>`:""}</div><p>${description}</p></div>`;
+    return `<div class="gahla-choice-card"><div class="gahla-choice-head"><b>${esc(item.name)}</b><span>${sign(mv.damageDiceDelta)}k10 · ${sign(mv.delayDelta)} OP · ${sign(mv.hitMod)} traf.</span></div><div class="gahla-choice-meta"><span>Penetracja +${Number(mv.penetrationBonus||0)}</span>${mv.halfWeaponDice?"<span>+½ kości broni</span>":""}${mv.extraTargets?`<span>+${Number(mv.extraTargets)} cel</span>`:""}</div><p>${description}</p>${weaveHtml(weaveProfile(item.parent,item))}</div>`;
   }
   if(item.type==="weapon"||weapon){
     const traits=(item.system?.traits||[]).slice(0,6).map(x=>`<span>${esc(String(x))}</span>`).join("");
@@ -456,10 +458,12 @@ export class GahlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2){
     const hasMageAccess=system.archetype==="polmag"||secBridge.archetype==="polmag";
     const hasClericAccess=system.archetype==="kaplan"||secBridge.archetype==="kaplan";
     const isDualCaster=hasMageAccess&&hasClericAccess;
-    const schoolOf=entry=>{const raw=actorItems.find(x=>x.id===entry.id)?.system;return raw?.school||(raw?.rollStat==="wia"?"Kapłan":"Półmag");};
     const preparedManeuvers=maneuvers.filter(i=>i.prepared);
-    const preparedSpells=hasMageAccess?spells.filter(i=>i.prepared&&(!isDualCaster||schoolOf(i)!=="Kapłan")):[];
-    const preparedMiracles=hasClericAccess?spells.filter(i=>i.prepared&&(!isDualCaster||schoolOf(i)==="Kapłan")):[];
+    // Czar wpleciony w Magiczny Manewr też zajmuje slot.
+    const slotUsers=spellSlotUsers(actorItems);
+    const preparedSpells=hasMageAccess?slotUsers.filter(i=>!isDualCaster||schoolOfSpell(i)!=="Kapłan"):[];
+    const preparedMiracles=hasClericAccess?slotUsers.filter(i=>!isDualCaster||schoolOfSpell(i)==="Kapłan"):[];
+    for(const row of maneuvers)row.weave=weaveView(actor,actorItems.find(i=>i.id===row.id));
     const armorLocations=ARMOR_LOCATIONS.map(loc=>({key:loc.key,label:loc.label,value:Number(system.derived?.armor?.[loc.key]||0)}));
     const woundBands=Object.keys(DAMAGE_TYPES).map(type=>{const t=effectiveThresholds(actor,type);return {...t,key:type,range:'I: '+t.one+' · II: '+t.two,threshold:t.one+' / '+t.two};});
     let groupFate=0;
@@ -784,7 +788,7 @@ async function handleGahlaChatAction(button,action){
       const attacker=await fromUuid(button.dataset.actor),target=await fromUuid(button.dataset.target),weapon=await fromUuid(button.dataset.weapon),maneuver=button.dataset.maneuver?await fromUuid(button.dataset.maneuver):null;
       if(!attacker||!target||!weapon||!attacker.isOwner||!attack?.declaredDefense)return;
       const shared=await import('./wiele-celow.mjs'),sharedCards=shared.sharedAttackCards(message.id);
-      if(attacker.flags?.['gahla-resurrected']?.attacks?.[message.id]?.damageRolled||shared.sharedDamageRolled(attacker,message.id))return;
+      if(attacker.flags?.['gahla-resurrected']?.attacks?.[message.id]?.damageRolled||attacker.flags?.['gahla-resurrected']?.attacks?.[message.id]?.weaveDone||shared.sharedDamageRolled(attacker,message.id))return;
       if(!(await attacker.spendFate()))return;
       await attacker.rollAttack(target,weapon,{modifier:Number(button.dataset.modifier||0),calledShot:button.dataset.calledShot==="true",calledShotLocation:button.dataset.calledShotLocation||"body",advantage:button.dataset.advantage==="true",disadvantage:button.dataset.disadvantage==="true",promptModifier:false,maneuver,free:true,actingLocation:attack.actingLocation,aimSegments:Number(attack.aiming?.segments||0),sequence:attack.sequence,sequence119Previous:attack.sequence119Previous,promoteSequenceBonus:attack.promoteSequenceBonus,declaredSpirit:attack.spirit,declaredShots:attack.shots,special:attack.special,offhand:attack.dual?.id??"",extraTargets:attack.extraTargets,damageShare:attack.damageShare??1,sharedRoll:attack.ownRoll?{messageId:attack.sharedFrom}:null,declaredDefense:{...attack.declaredDefense,parryChat:null}});
       await attacker.update({["flags.gahla-resurrected.attacks."+message.id]:{damageRolled:true,replaced:true}});
@@ -796,6 +800,7 @@ async function handleGahlaChatAction(button,action){
       await attacker.rollDamageAgainst(target,weapon,{...damageMessage?.flags?.['gahla-resurrected']?.damage?.attackContext,bonus:button.dataset.bonus==="true",criticalSuccess:button.dataset.critical==="true",location:button.dataset.location,roll:Number(button.dataset.roll||100),maneuver},{singleAttackFlat146:damageMessage?.flags?.['gahla-resurrected']?.damage?.singleAttackFlat146,maneuver,damageDice:Number(button.dataset.damageDice||0),penetration:Number(button.dataset.penetration||0),applyProne:button.dataset.prone==="true",skipAuraPrompt:true,auraSpent:Number(button.dataset.auraSpent||0),auraDiceReduced:Number(button.dataset.auraDiceReduced||0),auraDicePerPoint:Number(button.dataset.auraDicePerPoint||1)});
     }
     if(action==='gahla-hail-dodge'){await (await import('./wiele-celow.mjs')).handleHail(button);return;}
+    if(action==='gahla-weave-cast'){try{await handleWeave(button);}catch(error){ui.notifications.warn(error.message);}return;}
     if(await handleHealing124(button))return;
     if(action==='gahla-duration-round'){await manualDurationRound146(await fromUuid(button.dataset.actor));return;}
     if(await handleTrigger146(button))return;

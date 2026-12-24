@@ -34,6 +34,8 @@ export async function activateTalent(actor,itemId,{mode="use",condition="",index
   requireOwner(actor);
   // Akcje Specjalne to pełne ataki: mogą zakończyć rundę i odnowić zasoby, więc nie blokują kolejki postaci.
   const special=itemsOf(actor).find(i=>i.id===itemId),specialRule=activeRule(special)?.action;
+  // Okno wyboru może być otwarte długo, więc też nie blokuje kolejki postaci.
+  if(specialRule==='weave')return (await import('./magiczny-manewr.mjs')).weaveDialog(actor,DialogV2);
   if(['shieldBash','arrowHail'].includes(specialRule)){
     if(!talentUsable119(actor,special))throw Error("Ten talent Wojownika działa wyłącznie w formie Hybrydy.");
     return serial('special-action:'+actor.uuid,async()=>{const m=await import('./wiele-celow.mjs');return specialRule==='shieldBash'?m.shieldBash(actor,special,{targetUuid}):m.arrowHail(actor,special,{targetUuids,area});});
@@ -70,7 +72,7 @@ export async function activateTalent(actor,itemId,{mode="use",condition="",index
       if(rule.stats&&!rule.stats.includes(last.stat))throw Error("Ten talent pozwala przerzucić tylko test Odporności.");
       if(state.remaining<=0)throw Error("Brak dostępnych przerzutów.");
       if(rule.attackMode){const weapon=await fromUuid(last.weapon);const ranged=Boolean(weapon?.system?.isRanged||weapon?.system?.reload);if(!weapon||(rule.attackMode==="ranged")!==ranged)throw Error("Niewłaściwy rodzaj ataku dla tego przerzutu.");}
-      if(last.messageId&&actor.flags?.[NS]?.attacks?.[last.messageId]?.damageRolled)throw Error("Obrażenia zostały już rozliczone.");
+      if(last.messageId&&(actor.flags?.[NS]?.attacks?.[last.messageId]?.damageRolled||actor.flags?.[NS]?.attacks?.[last.messageId]?.weaveDone))throw Error("Obrażenia zostały już rozliczone.");
       const shared=last.kind==='attack'&&last.messageId?await import('./wiele-celow.mjs'):null,sharedCards=shared?.sharedAttackCards(last.messageId)??[];
       if(shared?.sharedDamageRolled(actor,last.messageId))throw Error("Obrażenia jednego z celów zostały już rozliczone.");
       a.resources[resourceKey]={remaining:state.remaining-1,max:state.max,combatId:game.combat?.id};await actor.setFlag(NS,"automation",a);

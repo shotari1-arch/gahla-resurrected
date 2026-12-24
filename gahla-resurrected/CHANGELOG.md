@@ -1,3 +1,13 @@
+# Gahla Resurrected 0.18.0-beta — Magiczne Manewry
+
+- **Magiczne Manewry:** talent ma przycisk „Połącz Manewr z czarem”. Wybierasz Manewr oraz zaklęcie lub cud, a system tworzy z nich gotowy Magiczny Manewr. Znajdziesz go w zakładce Manewry i w oknie ataku.
+- **Jeden rzut k100, dwa progi:** wynik porównujesz z progiem trafienia oraz z progiem UM (Kapłan: WIA). Gdy oba testy są udane, cel otrzymuje cios i czar. Gdy udany jest tylko test trafienia, działa sam cios. Gdy atak chybi, czar przepada.
+- **Koszt:** do OP Manewru dochodzi końcowy koszt czaru pomniejszony o 1/2/4/6 na T1/T2/T3/T4, lecz nie mniej niż 1.
+- **Jaki czar:** zasięg Dotyk lub Rzucający, Natychmiastowy, bez Ryzyk, o Złożoności najwyżej 3/5/8/10. Okno podaje, dlaczego dany czar nie pasuje.
+- **Sloty:** Magiczny Manewr zajmuje jeden slot Manewru i jeden slot Zaklęcia lub Cudu.
+
+---
+
 # Gahla Resurrected 0.17.0-beta — dwie bronie, panel walki gracza i jedenaście talentów
 
 - **Atak dwiema brońmi:** w oknie ataku i Manewru jest pole „Druga broń”. To jeden test trafienia: dochodzi połowa kości i połowa kosztu drugiej broni. Bez Oburęcznego masz −20 do trafienia. Oburęczny i Chwyt Tytana działają na każdej randze.

@@ -101,7 +101,7 @@ Wojownik na 8. poziomie bez innych talentów: topór dwuręczny 39%, miecz pół
 
 ### Talenty, które rozstrzyga MG
 
-W badanej wersji reguły w kodzie nie miało 13 talentów bojowych. Od 0.17.0-beta zostały dwa: Magiczne Manewry i Krok Widma. Pozostałe działają, ale nie zostały jeszcze zmierzone.
+W badanej wersji reguły w kodzie nie miało 13 talentów bojowych. Od 0.17.0-beta zostały dwa: Magiczne Manewry i Krok Widma, a od 0.18.0-beta tylko Krok Widma. Pozostałe działają, ale nie zostały jeszcze zmierzone.
 
 Gracz widzi teraz przy nich „Rozstrzyga MG” w drzewku, w oknie zakupu i w kreatorze. Test pilnuje, żeby oznaczenie zgadzało się z kodem. Lista talentów, których ta symulacja nie uruchamia, jest w [TABELE.md](TABELE.md).
 

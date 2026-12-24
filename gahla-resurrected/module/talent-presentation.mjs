@@ -10,7 +10,7 @@ export function talentPresentation(actor,item){
  const rule=activeRule(item),state=resourceState(actor,item),description=String(item.system?.description??'');
  const automated=Boolean(rule)||!resolvedByGM(item.name);
  return {rank:currentRank(item),effectTier:effectTier(item),active:Boolean(rule),automationLabel:/WIP/i.test(description)?'WIP — bez automatyzacji':automated?'Automatyzacja całości lub części — szczegóły w audycie':'Rozstrzyga MG',
-  useLabel:rule?.gmOnly?'Włącz T4 (MG)':rule?.action==='resistHit'?'Test stanu po trafieniu':'Użyj',canActivate:Boolean(rule&&(!rule.gmOnly||globalThis.game?.user?.isGM)),
+  useLabel:rule?.gmOnly?'Włącz T4 (MG)':rule?.action==='resistHit'?'Test stanu po trafieniu':rule?.label??'Użyj',canActivate:Boolean(rule&&(!rule.gmOnly||globalThis.game?.user?.isGM)),
   resetLabel:rule?rule.gmOnly?'Włącza MG · 2 rundy':(resets[rule.reset]??'Według opisu talentu'):'Według opisu',
   usesLabel:state?.max!=null?state.remaining+' / '+state.max:rule?'Bez licznika użyć':'—',shortEffect:description.length>210?description.slice(0,207)+'…':description};
 }

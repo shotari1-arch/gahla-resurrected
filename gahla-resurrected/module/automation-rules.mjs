@@ -8,6 +8,7 @@ import { explicitTalentPrerequisites } from "./talent-tree-rules.mjs";
 import { talentRelevantToActor, minimumTalentTier, archetypeTalentTierForActor, magicAccessTierForSchool } from "./talent-eligibility.mjs";
 import { itemsOf, levelOf, NS } from "./effects-engine.mjs";
 import { RUNE_TYPES, LIFE_PATHS } from "./content.mjs";
+import { spellSlotUsers, schoolOfSpell } from "./splot.mjs";
 export const GROWTH_STATS=["sf","zr","per","er","um","og","wia"];
 export function growthOffer(actor){
   const s=actor.system,limit=statUpgradeLimit(s.derived.tier),versatile=itemsOf(actor).some(i=>i.name==="Wszechstronny"&&i.system.learned)&&Number(s.base.versatileUsedLevel)!==Number(s.level);
@@ -80,7 +81,7 @@ export function auditBuild(actor){
   }
   for(const key of GROWTH_STATS)if(Number(s.base?.statUpgradeCounts?.[key]??0)>statUpgradeLimit(s.derived.tier))add("error",`${STAT_LABELS[key]}: przekroczony limit rozwinięć`);
   for(const [type,school,limit] of [["maneuver",null,s.derived.maneuverSlots],["spell","Kapłan",s.derived.spellSlotsCleric],["spell","Półmag",s.derived.spellSlotsMage]]){
-    const n=items.filter(i=>i.type===type&&i.system.prepared&&(!school||(i.system.school|| (i.system.rollStat==="wia"?"Kapłan":"Półmag"))===school)).length;
+    const n=type==="spell"?spellSlotUsers(items).filter(i=>schoolOfSpell(i)===school).length:items.filter(i=>i.type===type&&i.system.prepared).length;
     if(n>Number(limit))add("error",`Przygotowane ${school??"manewry"}: ${n}/${limit}`);
   }
   for(const item of items){

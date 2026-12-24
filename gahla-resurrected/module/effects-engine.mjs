@@ -76,6 +76,7 @@ export const ACTIVE_RULES={
  "Błyskawiczne Otwarcie":{id:"quickOpening",max:1,reset:"combat",action:"quickOpening",note:"Pierwsza runda: następny atak lub czar tańszy o 3 segmenty, minimum 2."},
  "Zwierzęcy Szał":{id:"rage",action:"rage",note:"Włącza Szał. W trakcie Szału: test Odporności Psychicznej, żeby z niego wyjść."},
  "Strateg":{id:"strategy",minLevel:3,action:"strategy",note:"5 segmentów: wybrany sojusznik ma +1 segment w następnej rundzie."},
+ "Magiczne Manewry":{id:"weave",action:"weave",label:"Połącz Manewr z czarem",note:"Z gotowego Manewru i czaru tworzy Magiczny Manewr."},
  "Ostoja Wędrowca":{id:"refuge119",minLevel:2,action:"sanctuary119"},
   "Gniew Gidy":{id:"gida119",max:[1,1,1,2],reset:"combat",action:"temporary",durationRounds:[2,4,4,4],element:"fire",effects:[]},
   "Żołnierz Burzy":{id:"storm119",max:[1,1,1,2],reset:"combat",action:"temporary",durationRounds:[2,4,4,4],element:"lightning",effects:[]},

@@ -121,7 +121,7 @@ test('oznaczenie „rozstrzyga MG” zgadza się z kodem: ma je każdy talent be
   const{maRegule}=await import('../silnik/opis-talentow.mjs'),{resolvedByGM}=await import(M+'talent-presentation.mjs'),{buildTalentTree}=await import(M+'talent-tree-rules.mjs');
   // Wszechstronny liczy się przy zakupie rozwoju cech, poza plikami z regułami walki.
   for(const t of K.zasady.ALL_TALENTS)if(t.name!=='Wszechstronny')assert.equal(resolvedByGM(t.name),!await maRegule(t.name),t.name);
-  const wezly=buildTalentTree(await wojownik()()).groups.flatMap(g=>g.nodes);assert.equal(wezly.find(n=>n.name==='Magiczne Manewry').byGM,true);assert.equal(wezly.find(n=>n.name==='Rozmach Olbrzyma').byGM,false);
+  const wezly=buildTalentTree(await wojownik()()).groups.flatMap(g=>g.nodes);assert.equal(wezly.find(n=>n.name==='Krok Widma').byGM,true);assert.equal(wezly.find(n=>n.name==='Rozmach Olbrzyma').byGM,false);
 });
 test('Generator Starć: Boss liczy się ×7, a „Śmiertelne” zaczyna się od stosunku 2,5',async()=>{
   const info=(await K.bestie()).system_info,{difficultyFor}=K.starcia,id=s=>difficultyFor(info.system_info?info:{system_info:info},s).id;

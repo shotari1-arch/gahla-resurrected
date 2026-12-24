@@ -4,6 +4,16 @@ const {chromium}=createRequire(import.meta.url)('playwright');
 const kat=process.argv[2]??new URL('../../docs/ui/nowosci/',import.meta.url).pathname;fs.mkdirSync(kat,{recursive:true});
 const s=await start(0),port=s.address().port,b=await chromium.launch();let zle=0;
 const sceny={
+  async splot(st,klik,zrzut){
+    const okno=st.locator('.gahla-okno',{hasText:'Czar lub cud'}),podglad=okno.locator('[data-weave-preview]'),polacz=okno.getByRole('button',{name:'Połącz'});await okno.waitFor();
+    await okno.locator('[name=spellId]').selectOption({label:'Kula żaru (nie pasuje)'});await podglad.getByText('Zasięg czaru to Dotyk').waitFor();assert.ok(await polacz.isDisabled());
+    await okno.locator('[name=spellId]').selectOption({label:'Płonące ostrze (+3 OP)'});await podglad.getByText('cel otrzymuje cios i czar').waitFor();await zrzut(st);await polacz.scrollIntoViewIfNeeded();await klik(polacz);
+    await st.waitForFunction(async()=>(await daj('runiarz')).items.some(i=>i.name==='Mocne cięcie + Płonące ostrze'&&i.system.prepared));
+  },
+  async splotczat(st,klik,zrzut){
+    const karta=st.locator('.gahla-attack-card'),b=karta.getByRole('button',{name:'Rozlicz czar'});assert.match(await karta.textContent(),/Próg UM/);await b.scrollIntoViewIfNeeded();await zrzut(st);await klik(b);
+    await klik(st.locator('.gahla-okno',{hasText:'Jakość czaru'}).getByRole('button',{name:'Wybierz'}));await st.locator('.gahla-chat',{hasText:'opłacone w ataku'}).waitFor();
+  },
   async kreator(st,klik,zrzut){
     const link=st.getByRole('link',{name:'Samouczek dla nowego gracza'});await zrzut(st);
     const [nowa]=await Promise.all([st.context().waitForEvent('page'),klik(link)]);await nowa.waitForLoadState();assert.match(nowa.url(),/\/systems\/gahla-resurrected\/samouczek\/gahla-samouczek\.html$/);
@@ -42,7 +52,7 @@ const sceny={
     assert.deepEqual(await st.evaluate(async()=>{const c=(await daj('szermierz')).system.combat;return[c.reservedSZ,c.reactionLeft,c.reactionKind];}),[5,0,'both']);
   }
 };
-const adres={kreator:'okno=kreator',wybor:'okno=karta&postac=szermierz&tab=character',refleks:'okno=refleks',dwiebronie:'okno=dwiebronie',walka:'okno=walkakarta&gracz=1',licznik:'okno=walkakarta&licznik=1'};
+const adres={splot:'okno=splot',splotczat:'okno=splotczat&sam',kreator:'okno=kreator',wybor:'okno=karta&postac=szermierz&tab=character',refleks:'okno=refleks',dwiebronie:'okno=dwiebronie',walka:'okno=walkakarta&gracz=1',licznik:'okno=walkakarta&licznik=1'};
 await Promise.all([['komputer',{viewport:{width:1366,height:900},deviceScaleFactor:2}],['telefon',{viewport:{width:390,height:844},deviceScaleFactor:2,hasTouch:true}]].flatMap(([urz,o])=>Object.entries(sceny).map(async([n,f])=>{
   const st=await(await b.newContext(o)).newPage(),bledy=[];st.on('pageerror',e=>bledy.push(e.message));st.setDefaultTimeout(8000);
   try{

@@ -39,6 +39,7 @@ import { explicitTalentPrerequisites } from "./talent-tree-rules.mjs";
 import { maneuverAttackProfile, weaponMinimumDelay } from "./maneuver-rules.mjs";
 import { spellStoredDelay } from "./item-data.mjs";
 import { dualProfile, dualLabel } from "./dwie-bronie.mjs";
+import { weaveProfile, weaveTest, weaveStep, weaveLabel } from "./magiczny-manewr.mjs";
 import { openingDelay, consumeOpening, quickOpening, spellElement, echoDice, rememberSpell, payBlood, raging, rageAfterWounds, strategySegments, talentTier } from "./talenty-walki.mjs";
 import { woundHP, absorbBarrierHP } from "./rany-hp.mjs";
 import { armorContributors, computeIgnoreLowAtLocation, shieldCovers, wearsHeavyArmor } from "./armor-rules.mjs";
@@ -381,6 +382,9 @@ export class GahlaActor extends Actor {
       dual=dualProfile(this,weapon,this.items.get(offhand));
       if(!dual.ok)return ui.notifications.warn("Gahla: "+dual.error);
     }
+    // Czar w splocie dotyczy głównego celu; dodatkowe cele Zamaszystego dostają sam cios.
+    const weave=sharedRoll?null:weaveProfile(this,maneuver);
+    if(weave&&!weave.ok)return ui.notifications.warn("Magiczny Manewr: "+weave.errors.join(" "));
     const maneuverHit=Number(overlay?.hitMod||0)+aiming.hit+Number(dual?.hit||0);
     const targetDefense=Number(targetActor.system.derived.defense||0)+modified(targetActor,0,"rangedDefense",{kind:"attack",ranged});
     const monkBonus=monkAttack(this,weapon);
@@ -413,7 +417,7 @@ export class GahlaActor extends Actor {
     const rawDelay=(giantSwing?4:Number(weapon.system.delay||3))+metalMods.delay+Number(this.system.derived.actionDelayMod||0)+heavyStrengthPenalty+Number(overlay?.delayDelta||0);
     const talentDelay=modified(this,0,"attackDelay",{natural,ranged,weaponId:weapon.id})-sequenceDiscount119(this,maneuver);
     const minimumDelay=giantSwing?Math.min(4,weaponMinimumDelay(weapon)):weaponMinimumDelay(weapon);
-    const fullDelay=special?Math.max(1,modified(this,Number(special.cost),"delay",{kind:"special"})):Math.max(modified(this,minimumDelay,"minimumDelay"),rawDelay+talentDelay)+aiming.segments+Number(dual?.cost||0);
+    const fullDelay=special?Math.max(1,modified(this,Number(special.cost),"delay",{kind:"special"})):Math.max(modified(this,minimumDelay,"minimumDelay"),rawDelay+talentDelay)+aiming.segments+Number(dual?.cost||0)+Number(weave?.cost||0);
     const delay=free?0:longResolution?fullDelay:openingDelay(this,fullDelay);
     const payingCombatant=!free&&!longResolution&&game.combat?.started?game.combat.combatants.find(c=>c.actor?.id===this.id):null;
     if(payingCombatant){
@@ -450,6 +454,7 @@ export class GahlaActor extends Actor {
     const r=sharedRoll?.roll??await rollWithDeclarations(this,{advantage:effectiveAdvantage,disadvantage:effectiveDisadvantage});
     let result=evaluateTest(r.final,targetNumber);
     if(targetActor.hasCondition?.("asleep") && !result.criticalFailure){ result={...result,success:true,bonus:false,criticalSuccess:true,criticalFailure:false}; }
+    const weaveCast=weave?{...weaveTest(this,weave,r.final),uuid:this.items.get(weave.id)?.uuid,name:weave.name,cost:weave.cost,threshold:weave.threshold,stat:weave.stat}:null;
     const locationRoll=calledShot?null:r.locationRoll;
     const location=result.success?(calledShot?String(calledShotLocation||"body"):pickHitLocation(r.locationRoll,true)):null;
     const training=this.effectiveTalents.find(i=>i.name.toLowerCase()==="szkolenie oręża");
@@ -469,7 +474,7 @@ export class GahlaActor extends Actor {
       const fr=Math.floor(randomUniform()*100)+1; const row=table.find(([min,max])=>fr>=min&&fr<=max);
       if(row) failureHtml=`<div class="gahla-note"><b>Pech przy ${maneuver?"manewrze":isRanged?"ataku dystansowym":"ataku"}</b>: k100 ${fr} — ${row[2]}<br>${foundry.utils.escapeHTML(row[3])}</div>`;
     }
-    const maneuverHtml=(maneuver?`<div class="gahla-note"><b>Manewr: ${foundry.utils.escapeHTML(maneuver.name)}</b> · ${overlay.damageDiceDelta>=0?"+":""}${overlay.damageDiceDelta}k10 · ${overlay.delayDelta>=0?"+":""}${overlay.delayDelta} OP · ${overlay.hitMod>=0?"+":""}${overlay.hitMod} traf. · +${overlay.penetrationBonus} Pen.${overlay.halfWeaponDice?` · +${overlay.halfBonus}k10 (½ kości broni)`:""}</div>`:"")+(dual?`<div class="gahla-note"><b>Dwie bronie</b> · ${escapeHtml(dualLabel(dual))}</div>`:"");
+    const maneuverHtml=(maneuver?`<div class="gahla-note"><b>Manewr: ${foundry.utils.escapeHTML(maneuver.name)}</b> · ${overlay.damageDiceDelta>=0?"+":""}${overlay.damageDiceDelta}k10 · ${overlay.delayDelta>=0?"+":""}${overlay.delayDelta} OP · ${overlay.hitMod>=0?"+":""}${overlay.hitMod} traf. · +${overlay.penetrationBonus} Pen.${overlay.halfWeaponDice?` · +${overlay.halfBonus}k10 (½ kości broni)`:""}</div>`:"")+(dual?`<div class="gahla-note"><b>Dwie bronie</b> · ${escapeHtml(dualLabel(dual))}</div>`:"")+(weave?`<div class="gahla-note"><b>Magiczny Manewr</b> · ${escapeHtml(weaveLabel(weave))}</div>`:"");
     const damageAttrs=`data-attacker="${this.uuid}" data-target="${targetActor.uuid}" data-weapon="${weapon.uuid}" data-maneuver="${maneuverUuid}" data-roll="${r.final}" data-location="${location||"body"}" data-bonus="${Boolean(result.bonus)}" data-critical="${Boolean(result.criticalSuccess)}"`;
     const attackSource=`${special?`${escapeHtml(special.name)} · `:""}${escapeHtml(weapon.name)}${dual?` i ${escapeHtml(dual.name)}`:""}${maneuver?` + ${escapeHtml(maneuver.name)}`:""}`;
     const status=defense.stopped?"SPAROWANO":resultLabel(result);
@@ -477,10 +482,10 @@ export class GahlaActor extends Actor {
     const damageStep=result.success&&!defense.stopped&&shots===1?`<section class="gahla-chat-step"><span class="gahla-step-no">2</span><div><b>Obrażenia</b><small>${bonusPoints?`Najpierw rozdziel ${bonusPoints} pkt bonusu.`:"Aura obrońcy zostanie zadeklarowana defensywnie przed rzutem kości."}</small><div class="gahla-chat-actions">${bonusPoints?`<button type="button" class="gahla-chat-primary" data-action="gahla-auto-bonus" ${damageAttrs} data-points="${bonusPoints}">Rozdziel ${bonusPoints} pkt bonusu</button>`:`<button type="button" class="gahla-chat-primary" data-action="gahla-auto-damage" ${damageAttrs}>Przejdź do obrażeń</button>`}</div></div></section>`:"";
     const rollExplanation=(effectiveAdvantage||effectiveDisadvantage||r.effectiveRoll!==r.rawRoll)?'<p class="gahla-chat-explain">Rzut fizyczny: <b>'+r.rawRoll+'</b> · odwrócony: '+r.mirrorRoll+' · wynik testu: <b>'+r.effectiveRoll+'</b> · '+(calledShot?'atak celowany — '+escapeHtml(locationLabel(calledShotLocation)):'rzut lokacji: '+locationRoll+(location?' — '+escapeHtml(locationLabel(location)):''))+'.</p>':'';
     const fateStep=fateButton?`<div class="gahla-chat-actions gahla-chat-fate">${fateButton}</div>`:"";
-    const html=`<div class="gahla-chat gahla-chat-card gahla-attack-card"><header class="gahla-chat-header"><div><small>ATAK</small><h3>${escapeHtml(this.name)} → ${escapeHtml(targetActor.name)}</h3><p>${attackSource}${sharedRoll?` · ${ownRoll?"dodatkowy cel, osobny test":"kolejny cel tego samego rzutu"}${damageShare<1?", połowa obrażeń":""}`:""}</p></div><span class="gahla-chat-status ${resultClass(result)}">${status}</span></header><div class="gahla-chat-kpis"><span><small>Rzut</small><b>${String(r.final).padStart(2,"0")}</b></span><span><small>Próg trafienia</small><b>${targetNumber}</b></span><span><small>OP</small><b>${delay}</b></span>${location?`<span><small>Lokacja</small><b>${escapeHtml(locationLabel(location))}</b></span>`:""}</div>${rollExplanation}${monkBonus.bgl?`<p class="gahla-note">BGŁ bazowa: ${Number(this.system.stats.bgl)} · Szkolenie Mnicha: +${monkBonus.bgl} · BGŁ ataku: ${Number(this.system.stats.bgl)+monkBonus.bgl}</p>`:""}${maneuverHtml}${failureHtml}${bonusPoints?`<div class="gahla-chat-callout"><b>${bonusPoints} pkt bonusu</b><span>1 pkt = +1k10 · 2 pkt = +1 Pen. · 3 pkt = Powalenie</span></div>`:""}${defenseStep}${shots>1?`<p>Wielostrzał: ${shots} pociski, wspólny test i pula bonusu; osobne obrażenia. Premie stałe tylko raz.</p>${result.success&&!defense.stopped?'<button type="button" class="gahla-chat-primary" data-action="gahla-auto-salvo">Rozlicz salwę</button>':''}`:""}${damageStep}${result.success&&result.bonus&&!defense.stopped&&infusion?.name==="Gniew Gidy"&&infusion.tier>=3?'<button type="button" data-action="gahla-gida119">Gniew Gidy: test Odporności na Podpalenie (obrońca / MG)</button>':""}${result.success&&result.bonus&&!defense.stopped&&formBleeding119?'<button type="button" data-action="gahla-form-bleeding119">Zmiennokształtny T3: test Odporności Fizycznej na Krwawienie (obrońca / MG)</button>':""}${fateStep}</div>`;
+    const html=`<div class="gahla-chat gahla-chat-card gahla-attack-card"><header class="gahla-chat-header"><div><small>ATAK</small><h3>${escapeHtml(this.name)} → ${escapeHtml(targetActor.name)}</h3><p>${attackSource}${sharedRoll?` · ${ownRoll?"dodatkowy cel, osobny test":"kolejny cel tego samego rzutu"}${damageShare<1?", połowa obrażeń":""}`:""}</p></div><span class="gahla-chat-status ${resultClass(result)}">${status}</span></header><div class="gahla-chat-kpis"><span><small>Rzut</small><b>${String(r.final).padStart(2,"0")}</b></span><span><small>Próg trafienia</small><b>${targetNumber}</b></span>${weave?`<span><small>Próg ${weave.stat}</small><b>${weave.threshold}</b></span>`:""}<span><small>OP</small><b>${delay}</b></span>${location?`<span><small>Lokacja</small><b>${escapeHtml(locationLabel(location))}</b></span>`:""}</div>${rollExplanation}${monkBonus.bgl?`<p class="gahla-note">BGŁ bazowa: ${Number(this.system.stats.bgl)} · Szkolenie Mnicha: +${monkBonus.bgl} · BGŁ ataku: ${Number(this.system.stats.bgl)+monkBonus.bgl}</p>`:""}${maneuverHtml}${failureHtml}${bonusPoints?`<div class="gahla-chat-callout"><b>${bonusPoints} pkt bonusu</b><span>1 pkt = +1k10 · 2 pkt = +1 Pen. · 3 pkt = Powalenie</span></div>`:""}${defenseStep}${shots>1?`<p>Wielostrzał: ${shots} pociski, wspólny test i pula bonusu; osobne obrażenia. Premie stałe tylko raz.</p>${result.success&&!defense.stopped?'<button type="button" class="gahla-chat-primary" data-action="gahla-auto-salvo">Rozlicz salwę</button>':''}`:""}${damageStep}${weaveCast?weaveStep(weaveCast,{hit:result.success&&!defense.stopped}):""}${result.success&&result.bonus&&!defense.stopped&&infusion?.name==="Gniew Gidy"&&infusion.tier>=3?'<button type="button" data-action="gahla-gida119">Gniew Gidy: test Odporności na Podpalenie (obrońca / MG)</button>':""}${result.success&&result.bonus&&!defense.stopped&&formBleeding119?'<button type="button" data-action="gahla-form-bleeding119">Zmiennokształtny T3: test Odporności Fizycznej na Krwawienie (obrońca / MG)</button>':""}${fateStep}</div>`;
     // Przerzut powtarza tylko cele wspólnego rzutu; osobne testy zostają bez zmian.
     const sameRoll=special?alsoTargeted:[];
-    const attackMessage=await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor:this}),content:html,flags:{"gahla-resurrected":{attack:{attacker:this.uuid,defender:targetActor.uuid,weapon:weapon.uuid,maneuver:maneuverUuid,rawRoll:r.rawRoll,mirrorRoll:r.mirrorRoll,effectiveRoll:r.effectiveRoll,locationRoll,range120,ranged:isRanged,actingLocation:injuryCtx.location,aiming,sequence,sequenceEffect,spirit,infusion,dual,formBleeding119,sequence119Previous:previousSequence,promoteSequenceBonus,shots,special,damageShare,sharedFrom:sharedRoll?.messageId??null,ownRoll,extraTargets:sameRoll.map(x=>({uuid:x.actor.uuid,declaredDefense:{...x.defense,parryChat:null}})),reacted:true,stopped:Boolean(defense.stopped),declaredDefense:defense,success:result.success,roll:r.final,targetNumber,location,bonusPoints,bonus:result.bonus,critical:result.criticalSuccess},combatEvent:{type:"attack",actor:this.uuid,name:this.name,target:targetActor.uuid,success:result.success}}}});
+    const attackMessage=await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor:this}),content:html,flags:{"gahla-resurrected":{attack:{attacker:this.uuid,defender:targetActor.uuid,weapon:weapon.uuid,maneuver:maneuverUuid,rawRoll:r.rawRoll,mirrorRoll:r.mirrorRoll,effectiveRoll:r.effectiveRoll,locationRoll,range120,ranged:isRanged,actingLocation:injuryCtx.location,aiming,sequence,sequenceEffect,spirit,infusion,dual,weave:weaveCast,formBleeding119,sequence119Previous:previousSequence,promoteSequenceBonus,shots,special,damageShare,sharedFrom:sharedRoll?.messageId??null,ownRoll,extraTargets:sameRoll.map(x=>({uuid:x.actor.uuid,declaredDefense:{...x.defense,parryChat:null}})),reacted:true,stopped:Boolean(defense.stopped),declaredDefense:defense,success:result.success,roll:r.final,targetNumber,location,bonusPoints,bonus:result.bonus,critical:result.criticalSuccess},combatEvent:{type:"attack",actor:this.uuid,name:this.name,target:targetActor.uuid,success:result.success}}}});
     if(defense.parryChat)await ChatMessage.create(defense.parryChat);
     if(!sharedRoll)await this.setFlag?.("gahla-resurrected","lastRoll",{kind:"attack",combatId:game.combat?.id,round:Number(game.combat?.round),messageId:attackMessage?.id,target:targetActor.uuid,weapon:weapon.uuid,maneuver:maneuverUuid,options:{special,extraTargets:sameRoll.map(x=>({uuid:x.actor.uuid,declaredDefense:{...x.defense,parryChat:null}})),declaredSpirit:spirit,sequence119Previous:previousSequence,promoteSequenceBonus,modifier,calledShot,calledShotLocation,advantage,disadvantage,declaredDefense:{...defense,parryChat:null},aimSegments,sequence,declaredShots:shots,actingLocation:injuryCtx.location,offhand:dual?.id??""}});
     for(const [i,x] of alsoTargeted.entries())await this.rollAttack(x.actor,weapon,{modifier,advantage,disadvantage,maneuver,aimSegments,free:true,promptModifier:false,declaredDefense:x.defense,declaredShots:1,declaredSpirit:spirit,actingLocation:injuryCtx.location,special,offhand:dual?.id??"",sharedRoll:{roll:special?r:null,messageId:attackMessage?.id},damageShare:special?1:sweepShare(this,weapon,i)});
@@ -488,7 +493,7 @@ export class GahlaActor extends Actor {
       const combatant=game.combat?.combatants.find(c=>c.actor?.id===this.id);
       if(combatant) { await game.combat.completeGahlaAction?.(this,{bossPauseEligible:true}); if(!longResolution)await game.combat.advanceGahlaTurn({allowRoundAdvance:true}); if(legacyReactionPenalty>0) await this.update({"system.combat.reactionPenalty":0},{gahlaTrackerSync:true}); }
     }
-    return {...result,...r,locationRoll,location,bonusPoints,weapon,maneuver,targetActor,delay,overlay,aiming,sequenceEffect,spirit,infusion,shots};
+    return {...result,...r,weave:weaveCast,locationRoll,location,bonusPoints,weapon,maneuver,targetActor,delay,overlay,aiming,sequenceEffect,spirit,infusion,shots};
   }
 
   async rollParry(attacker,{deferChat=false,concentration=false}={}){
@@ -835,10 +840,10 @@ export class GahlaActor extends Actor {
 export class GahlaItem extends Item {
   get dice(){return parseDiceFormula(this.system.damage||"0").count;}
   get displayDamage(){return this.system.damage||"—";}
-  async roll({weapon=null,modifier=0,promptModifier=true,target=null,calledShot=false,calledShotLocation="body",asReaction=false,reroll=false,longResolution=false,longAction=false,aimSegments=0,sequence=null,offhand="",promoteSequenceBonus=false,bossPauseEligible=null,triggerCondition146=""}={}){
+  async roll({weapon=null,modifier=0,promptModifier=true,target=null,calledShot=false,calledShotLocation="body",asReaction=false,reroll=false,longResolution=false,longAction=false,aimSegments=0,sequence=null,offhand="",promoteSequenceBonus=false,bossPauseEligible=null,triggerCondition146="",woven=null}={}){
     if(this.type==="talent"&&activeRule(this))return game.gahla.executeTool("talent",this.parent?.uuid,this.id);
     if(this.type==="weapon") return this.parent?.rollAttack?.(target||this.parent.getTokenTargetActor?.(),this,{modifier,promptModifier});
-    if(["spell","maneuver"].includes(this.type)&&this.parent&&!this.system.prepared&&!longResolution)return ui.notifications.warn("Zdolność nie jest przygotowana. Włącz „Przygotowany” na karcie.");
+    if(["spell","maneuver"].includes(this.type)&&this.parent&&!this.system.prepared&&!longResolution&&!woven)return ui.notifications.warn("Zdolność nie jest przygotowana. Włącz „Przygotowany” na karcie.");
     if(['spell','maneuver'].includes(this.type)&&this.flags?.['gahla-resurrected']?.favouriteReview125)return ui.notifications.warn(this.flags['gahla-resurrected'].favouriteReview125);
     if(['spell','maneuver'].includes(this.type)&&abilityState125(this).favourite&&favouriteItems125(this.parent,this.type).length!==1)return ui.notifications.warn('Wybierz dokładnie jedną ulubioną zdolność w Kreatorze.');
     if(this.type==="maneuver") {
@@ -852,9 +857,10 @@ export class GahlaItem extends Item {
     }
     if(this.type==="spell"){
       const actor=this.parent; if(!actor) return;
-      if(!asReaction&&!reroll&&!longResolution&&passedInCombat124(actor))return ui.notifications.warn("PAS: własne czary są zakończone do następnej rundy.");
-      if(await consumeStun(actor))return null;
-      await confirmActorCustom125(actor);
+      if(!asReaction&&!reroll&&!longResolution&&!woven&&passedInCombat124(actor))return ui.notifications.warn("PAS: własne czary są zakończone do następnej rundy.");
+      // Czar ze splotu jest częścią opłaconego już ataku: bez drugiego kosztu, rzutu i Szoku.
+      if(!woven&&await consumeStun(actor))return null;
+      if(!woven)await confirmActorCustom125(actor);
       let live=null;
       if(this.system.builderState){try{const state=JSON.parse(this.system.builderState);state.gmCustom=await confirmCustom125(state.gmCustom??[]);if(state.mode==="spell")live=calculateActorAbility(state,actor,{customRiskApproval:this.flags?.["gahla-resurrected"]?.customRiskApproval122});}catch(e){return ui.notifications.warn("Uszkodzony zapis kreatora: "+e.message);}}
       if(this.flags?.["gahla-resurrected"]?.schoolNeedsReview||this.flags?.["gahla-resurrected"]?.illegalElement)return ui.notifications.warn("Zdolność wymaga sprawdzenia szkoły / elementu w kreatorze.");
@@ -883,7 +889,7 @@ export class GahlaItem extends Item {
       const cost=live?.finalCost??Number(this.system.spellCost||this.system.aspectCost||0); const magicTalent=actor.knownTalents.find(i=>i.name.toLowerCase()==="biegłość magiczna"); const magicReduction=magicTalent?Math.max(0,Math.min(3,Number(magicTalent.system.level||1)-1)):0; const minDelay=live?.minOp??Math.max(4,Number(this.system.minDelay||minDelayDefault(cost))); const storedDelay=spellStoredDelay(this.system); const fullDelay=live?.op??Math.max(modified(actor,minDelay,"minimumDelay"),storedDelay-magicReduction+Number(actor.system.derived.actionDelayMod||0)),baseDelay=asReaction||longResolution||reroll?fullDelay:openingDelay(actor,fullDelay);
       const combatant=game.combat?.combatants.find(c=>c.actor?.id===actor.id);
       if(asReaction&&!reroll){const rr=await actor.trackerReaction(4);if(!rr?.ok)return null;}
-      if(combatant&&!asReaction&&!reroll&&!longResolution){
+      if(combatant&&!asReaction&&!reroll&&!longResolution&&!woven){
         const payingActor=combatant.actor??actor;
         const combatState=payingActor.system.combat;
         if(combatState.longDebt||combatState.longReady||combatState.done)return ui.notifications.warn('Postać nie może teraz rozpocząć akcji.');
@@ -908,7 +914,7 @@ export class GahlaItem extends Item {
         await consumeOpening(payingActor);
       }
       if(!reroll&&live?.bloodEnergy)await payBlood(actor);
-      const result=await actor.rollTest(rollStat,{label:`${this.name} – rzucanie`,modifier:sourceBonus+ownBonus+Number(modifier||0),advantage:magicalRuneAdvantage,promptModifier,casting:true});
+      const result=woven?{...woven}:await actor.rollTest(rollStat,{label:`${this.name} – rzucanie`,modifier:sourceBonus+ownBonus+Number(modifier||0),advantage:magicalRuneAdvantage,promptModifier,casting:true});
       if(!result)return null;
 
       target=target||actor.getTokenTargetActor?.();
@@ -935,20 +941,20 @@ export class GahlaItem extends Item {
       const desperateButton=!result.success&&!result.criticalFailure&&hasDesperateCast&&Number(actor.system.fate?.personal||0)>0?`<button type="button" data-action="gahla-desperate-cast" data-actor="${actor.uuid}" data-spell="${this.uuid}" data-target="${target?.uuid||""}" data-statchar="${dynamicStatDamage}">Desperacka Inkantacja — 1 PL (połowa mocy)</button>`:"";
       let armed146=null;
       if(result.success&&isTrigger146(builderData))armed146=await armTrigger146(actor,{name:this.name,itemUuid:this.uuid,condition:triggerCondition146,result:{bonus:!!result.bonus,criticalSuccess:!!result.criticalSuccess,roll:result.roll??result.final},source:actor.powerSource?{uuid:actor.powerSource.uuid,name:actor.powerSource.name,system:structuredClone(actor.powerSource.system.toObject?.()??actor.powerSource.system)}:null,statDamage:dynamicStatDamage,directHealing:directHealing124(builderData),cast:{healing,healingTarget:healingTarget?.uuid,barrierTarget:barrierTarget?.uuid,success:true,effectRules,system:castSystem,state:builderData,qualityPoints,target:target?.uuid,attacker:actor.uuid}});
-      if(combatant&&!asReaction&&!reroll){
+      if(combatant&&!asReaction&&!reroll&&!woven){
         const offensive=Boolean(bossPauseEligible??isOffensiveSpell(castSystem,builderData));
         await game.combat.completeGahlaAction?.(actor,{bossPauseEligible:offensive});
         if(!longResolution)await game.combat.advanceGahlaTurn({allowRoundAdvance:true});
       }
       const reactionInfo=reactionSpell?`<div class="gahla-note">Aspekt Reakcja: ${asReaction?"rzucono jako reakcję za 4 segmenty":"możesz wybrać rzut jako reakcję w oknie wyboru czaru"}.</div>`:"";
-      const spellMessage=await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor}),content:`<div class="gahla-chat"><h3>${foundry.utils.escapeHTML(this.name)} — parametry rzucania</h3><div>Complexity po budżecie: <b>${live?.complexityCost??this.system.complexityCost??"—"}</b> · Ryzyka: <b>−${live?.riskReduction??this.system.riskReduction??0}</b> · Skupienie: <b>${live?.focusReduction??this.system.focusReduction??0} poziomów (+3 OP/poziom)</b> · Koszt rzucenia: <b>${cost}</b> · bazowe OP: <b>${baseDelay}</b> · minimum: <b>${minDelay}</b>${asReaction?" · <b>REAKCJA 4</b>":""}</div><div>Bonus Źródła Mocy: +${sourceBonus}; punkty bonusowe Źródła: +${(live?.sourcePoints??Number(actor.powerSource?.system?.sourceBonusPoints||0))}</div>${reactionInfo}<p>Jakość: ${qualityPoints} pkt; ${allocation.spent.join(", ")||"bez wzmocnień"}; niewydane ${allocation.remaining}. OP bez zmian.</p>${echo&&damageButton?`<p>Magiczne Powidoki: +${echo}k10 obrażeń.</p>`:""}${armed146?triggerControls146(actor):damageButton+conditionButtons+barrierButton+healingButton+desperateButton}</div>`,flags:{"gahla-resurrected":{spellCast:{healing,healingTarget:healingTarget?.uuid,barrierTarget:barrierTarget?.uuid,success:Boolean(result.success),effectRules,system:castSystem,state:builderData,qualityPoints,target:target?.uuid,attacker:actor.uuid}}}});
+      const spellMessage=await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor}),content:`<div class="gahla-chat"><h3>${foundry.utils.escapeHTML(this.name)} — parametry rzucania</h3><div>Complexity po budżecie: <b>${live?.complexityCost??this.system.complexityCost??"—"}</b> · Ryzyka: <b>−${live?.riskReduction??this.system.riskReduction??0}</b> · Skupienie: <b>${live?.focusReduction??this.system.focusReduction??0} poziomów (+3 OP/poziom)</b> · Koszt rzucenia: <b>${cost}</b> · ${woven?`w Magicznym Manewrze: <b>+${woven.cost} OP</b>, opłacone w ataku`:`bazowe OP: <b>${baseDelay}</b> · minimum: <b>${minDelay}</b>`}${asReaction?" · <b>REAKCJA 4</b>":""}</div><div>Bonus Źródła Mocy: +${sourceBonus}; punkty bonusowe Źródła: +${(live?.sourcePoints??Number(actor.powerSource?.system?.sourceBonusPoints||0))}</div>${reactionInfo}<p>Jakość: ${qualityPoints} pkt; ${allocation.spent.join(", ")||"bez wzmocnień"}; niewydane ${allocation.remaining}. OP bez zmian.</p>${echo&&damageButton?`<p>Magiczne Powidoki: +${echo}k10 obrażeń.</p>`:""}${armed146?triggerControls146(actor):damageButton+conditionButtons+barrierButton+healingButton+desperateButton}</div>`,flags:{"gahla-resurrected":{spellCast:{healing,healingTarget:healingTarget?.uuid,barrierTarget:barrierTarget?.uuid,success:Boolean(result.success),effectRules,system:castSystem,state:builderData,qualityPoints,target:target?.uuid,attacker:actor.uuid}}}});
       if(result?.criticalFailure){
         const tableKey=isMiracle?"divine":"magic";
         const table=(await import("./content.mjs")).FAILURE_TABLES[tableKey]||[];
         const roll=Math.floor(randomUniform()*100)+1; const row=table.find(([min,max])=>roll>=min&&roll<=max);
         if(row) await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor}),content:`<div class="gahla-chat"><h3>PECH — ${row[2]}</h3><div>k100: <b>${roll}</b></div><p>${row[3]}</p></div>`});
       }
-      await actor.setFlag?.("gahla-resurrected","lastRoll",{kind:"spell",castId126,item:this.uuid,messageId:spellMessage?.id,combatId:game.combat?.id,round:Number(game.combat?.round),options:{modifier,asReaction,triggerCondition146}});
+      if(!woven)await actor.setFlag?.("gahla-resurrected","lastRoll",{kind:"spell",castId126,item:this.uuid,messageId:spellMessage?.id,combatId:game.combat?.id,round:Number(game.combat?.round),options:{modifier,asReaction,triggerCondition146}});
       return result;
     }
     await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor:this.parent}),content:`<div class="gahla-chat"><h3>${foundry.utils.escapeHTML(this.name)}</h3><p>${foundry.utils.escapeHTML(this.system.description||"")}</p></div>`});

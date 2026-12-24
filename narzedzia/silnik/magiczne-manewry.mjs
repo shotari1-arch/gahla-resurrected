@@ -1,8 +1,9 @@
 /**
- * Magiczne Manewry (P67): trzy propozycje do porównania, wyłącznie w symulacji. Gra ich nie zawiera.
+ * Magiczne Manewry (P67): propozycje do porównania w symulacji. W grze działa wariant D (moduł magiczny-manewr.mjs).
  *   A   dwie części z budową od zera: limit połowy Złożoności, wymiana gwiazdek na punkty, osobny test trafienia i UM/WIA
  *   A0  to samo bez wymiany; pokazuje, ile w wariancie A robi sama wymiana
  *   B   splot dwóch gotowych zdolności: przygotowany Manewr + przygotowany czar, jeden wspólny rzut k100
+ *   D   wariant B ze zniżką OP 1/2/4/6 i co najmniej +1 OP za czar; D0 to samo bez tego minimum
  *   C   zaklęty cios: dopłata OP za kości według stałej tabeli, bez czaru i bez drugiego testu
  * Część bojową rozlicza prawdziwy atak systemu, a magiczną prawdziwy czar rzucony bez dodatkowego kosztu.
  */
@@ -17,11 +18,13 @@ async function miara(poziom){
     wzory.set(poziom,{obrona:dane.reduce((s,x)=>s+x.obrona,0)/dane.length,rany:(k,typ,pen=0)=>{const kl=[k,typ,pen].join();if(!pam.has(kl)){let s=0;for(const x of dane){const n=Math.max(0,k-Math.max(0,x.pancerz*(typ==='physical'?1:.5)-pen));if(!n)continue;for(const z of[-1.2,0,1.2]){const d=Math.max(0,5.5*n+z*2.87*Math.sqrt(n));s+=(x.hp?Math.min(d,x.hp)/x.hp:Math.min(x.max,thresholdWounds(d,x.pr[typ]))/x.max)/3;}}pam.set(kl,s/dane.length);}return pam.get(kl);}});}
   return wzory.get(poziom);
 }
-export const WARIANTY=['A','A0','B','C'];
+export const WARIANTY=['A','A0','B','C','D','D0'];
 /** Kontrola: ten sam sposób szukania i to samo wymuszanie, ale sam Manewr, bez części magicznej. */
 export const KONTROLA='M';
 /** Limit Złożoności części magicznej i zniżka OP według Tieru dostępu (Almanach). */
 export const LIMIT=[0,3,5,8,10],ZNIZKA=[0,0,1,2,3];
+/** Dopłata OP za część magiczną. D: zniżka 1/2/4/6 i najmniej +1 OP, D0: ta sama zniżka bez minimum. */
+const dopl=(w,koszt,t)=>w==='D'?Math.max(1,koszt-[0,1,2,4,6][t]):w==='D0'?Math.max(0,koszt-[0,1,2,4,6][t]):Math.max(0,koszt-ZNIZKA[t]);
 /** Wariant C: ile kości można dopłacić, po 1 OP za kość. */
 export const DOPLATA=[0,2,3,4,5];
 /** Postacie z dwoma dostępami. Różnią się od klas wzorcowych tylko cechą magiczną i drugim archetypem. */
@@ -55,13 +58,13 @@ export async function dodajMagiczny(a,h,w,nr=1,maxOP=99){
   for(const m of boj)for(const z of lista){
     let v,o;const st=(m.s.stun?.04:0)+(m.s.knockdown?.025:0);
     if(mag){o=m.o+z.doplata;v=sz(m.n)*(rany(m.kk+z.doplata,typ,penB)+st);}
-    else{const koszt=z.koszt-m.x;if(koszt<0||koszt>limit)continue;o=m.o+Math.max(0,koszt+z.skup-ZNIZKA[t]);const q=w==='B'?Math.min(sz(m.n),sz(prog+10*z.s.focus)):sz(m.n)*sz(prog+10*z.s.focus);v=sz(m.n)*(rany(m.kk,typ,penB)+st)+q*(rany(z.kosci+(z.s.statdmg?stat/5.5:0),'magical',z.s.pen||0)+(z.s.element?.01:0));}
+    else{const koszt=z.koszt-m.x;if(koszt<0||koszt>limit)continue;o=m.o+dopl(w,koszt+z.skup,t);const q=['B','D','D0'].includes(w)?Math.min(sz(m.n),sz(prog+10*z.s.focus)):sz(m.n)*sz(prog+10*z.s.focus);v=sz(m.n)*(rany(m.kk,typ,penB)+st)+q*(rany(z.kosci+(z.s.statdmg?stat/5.5:0),'magical',z.s.pen||0)+(z.s.element?.01:0));}
     if(o<=maxOP&&(!naj||v/o>naj.v+1e-9))naj={v:v/o,m,z,o};}
-  znane.set(klucz,naj);if(!naj)return null;const{m,z}=naj,doplata=mag?z.doplata:Math.max(0,z.koszt-m.x+z.skup-ZNIZKA[t]),c={...m.c,delayDelta:Number(m.c.delayDelta||0)+doplata,damageDiceDelta:Number(m.c.damageDiceDelta||0)+(mag?z.doplata:0)};let czar=null;
+  znane.set(klucz,naj);if(!naj)return null;const{m,z}=naj,doplata=mag?z.doplata:dopl(w,z.koszt-m.x+z.skup,t),c={...m.c,delayDelta:Number(m.c.delayDelta||0)+doplata,damageDiceDelta:Number(m.c.damageDiceDelta||0)+(mag?z.doplata:0)};let czar=null;
   if(!mag){ // kości ponad zwykły limit rangi (możliwe tylko dzięki wymianie) idą jako premia do puli czaru
     let s={...z.s},ponad=0,cc=calculateActorAbility(pusty(h,t,s),a);while(!cc.valid&&s.dmg>1){s={...s,dmg:s.dmg-1};ponad++;cc=calculateActorAbility(pusty(h,t,s),a);}if(!cc.valid)throw Error('Część magiczna: '+cc.errors.join('; '));
     [czar]=await a.createEmbeddedDocuments('Item',[{name:'Część magiczna '+nr,type:'spell',system:{...spellItemSystem(pusty(h,t,s),cc),prepared:true,damageBonusDice:ponad}}],{gahlaPreparation:true});}
-  await a.createEmbeddedDocuments('Item',[{name:'Magiczny Manewr '+nr,type:'maneuver',flags:{[NS]:{badanieMM:{wariant:w,nr,kosci:mag?0:z.kosci,pen:Number(z.s?.pen||0),stat:z.s?.statdmg?stat:0,prog:mag?0:prog+10*z.s.focus,wspolny:w==='B'}}},system:{...maneuverItemSystem(manewrStan(b,m.s),c),prepared:true}}],{gahlaPreparation:true});
+  await a.createEmbeddedDocuments('Item',[{name:'Magiczny Manewr '+nr,type:'maneuver',flags:{[NS]:{badanieMM:{wariant:w,nr,kosci:mag?0:z.kosci,pen:Number(z.s?.pen||0),stat:z.s?.statdmg?stat:0,prog:mag?0:prog+10*z.s.focus,wspolny:['B','D','D0'].includes(w)}}},system:{...maneuverItemSystem(manewrStan(b,m.s),c),prepared:true}}],{gahlaPreparation:true});
   return{wariant:w,tier:t,manewr:m.s,czar:z.s??null,doplata,op:naj.o,szansaTrafienia:sz(m.n),szansaCzaru:mag?1:sz(prog+10*(z.s.focus||0)),wymiana:m.x,wynik:+naj.v.toFixed(4)};
 }
 /** Zwykły czar bojowy hybrydy, taki sam w każdym wariancie i w punkcie odniesienia. */

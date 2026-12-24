@@ -166,5 +166,5 @@ test('Licznik inicjatywy otwiera tylko MG, a karta gracza nie ma jego przycisku'
 });
 test('Talenty z tej listy nie mają już dopisku „Rozstrzyga MG”',()=>{
   for(const n of['Oburęczny','Mistrz Bloku','Wojak','Szybka Wymiana','Błyskawiczne Otwarcie','Magiczne Powidoki','Energia Krwi','Żelazne Natarcie','Niosący Sprawiedliwość','Zwierzęcy Szał','Strateg','Ostoja Wędrowca'])assert.equal(TP.resolvedByGM(n),false,n);
-  for(const n of['Krok Widma','Magiczne Manewry'])assert.equal(TP.resolvedByGM(n),true,n);
+  assert.equal(TP.resolvedByGM('Krok Widma'),true);assert.equal(TP.resolvedByGM('Magiczne Manewry'),false);
 });

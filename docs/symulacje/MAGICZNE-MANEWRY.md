@@ -1,6 +1,21 @@
 # P67: Magiczne Manewry — trzy propozycje i symulacje
 
-To propozycja do decyzji. W kodzie gry nic się nie zmieniło, a nowe są tylko skrypty badawcze i ten raport.
+**W grze od 0.18.0-beta: wariant B z większą zniżką OP, 1 / 2 / 4 / 6 zamiast 0 / 1 / 2 / 3.** Czar zawsze dodaje co najmniej 1 OP. Reszta raportu opisuje porównanie sprzed tej decyzji.
+
+## Wersja wprowadzona do gry
+
+| Miara | B ze starą zniżką | **B w grze** | Ta sama zniżka bez minimum 1 OP |
+|---|---:|---:|---:|
+| Wchodzi w całości, na jedno użycie | 29,1% | **28,9%** | 29,9% |
+| Jak często bot sam go wybiera | 8,5% ataków | **9,6% ataków** | 40,3% ataków |
+| Zmiana wygranych, gdy bot wybiera sam | +0,8 ± 1,1 | **+1,8 ± 1,5** | +2,7 ± 2,3 |
+| Co daje sama magia (wygrane, pkt proc.) | +2,4 ± 3,0 | **+3,2 ± 3,1** | +5,6 ± 2,9 |
+| Co daje sama magia (długość walki, rundy) | +0,03 ± 0,32 | **−0,25 ± 0,33** | −0,74 ± 0,30 |
+
+- **Talent zaczyna się opłacać.** Oba wyniki wygranych wychodzą tuż poza błąd pomiaru. To nadal mała premia.
+- **Za +1 OP mieści się teraz czar 2k10**, a nie 1k10. Mag bojowy wplata 5–6k10 zamiast 3–5k10.
+- **Minimum 1 OP jest potrzebne.** Bez niego mały czar jest darmowy i bot wybiera go w 40% ataków zamiast zwykłych Manewrów.
+- Nowe serie to 2800 walk na tych samych ziarnach i przeciwnikach: `node symulacje.mjs magiczne "--filtr=\|D0?\+?\|"`.
 
 ## Wynik
 

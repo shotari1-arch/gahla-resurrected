@@ -1,6 +1,7 @@
 import {favouriteItems125} from './gm-custom125.mjs';
 import {secondaryArchetypeBridge} from './talent-eligibility.mjs';
 import { itemsOf, modified, NS, collectModifiers, resolveModifiers } from './effects-engine.mjs';
+import {wovenSpell} from './splot.mjs';
 
 export const DAMAGE_TYPES={physical:'Fizyczne',magical:'Magiczne',spiritual:'Duchowe'};
 export function spellDamageType(school){return ['kaplan','Kapłan'].includes(school)?'spiritual':'magical';}
@@ -71,7 +72,8 @@ export function preparationErrors(actor,ids){
       if(hasCleric&&hasMage) max=Number(actor.system.derived.spellSlotsCleric||0)+Number(actor.system.derived.spellSlotsMage||0);
       else max=Number(actor.system.derived[hasCleric?'spellSlotsCleric':'spellSlotsMage']||0);
     }else max=Number(actor.system.derived.maneuverSlots||0);
-    if(items.filter(i=>i.type===type).length>max)errors.push('Brak slotów: '+type);
+    const woven=type==='spell'?items.filter(i=>wovenSpell(i,itemsOf(actor))).length:0;
+    if(items.filter(i=>i.type===type).length+woven>max)errors.push('Brak slotów: '+type);
   }
   for(const type of ['spell','maneuver'])if(favouriteItems125(actor,type).length>1)errors.push('Wybierz jedną ulubioną zdolność: '+type);
   const special=items.filter(i=>{try{return i.type==='maneuver'&&JSON.parse(i.system.builderState||'{}').specialManeuver;}catch{return false;}});

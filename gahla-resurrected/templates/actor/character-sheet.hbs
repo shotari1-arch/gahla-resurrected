@@ -311,10 +311,11 @@
         {{#each maneuvers}}
           <article class="gahla-ability-row gahla-maneuver-row {{#if prepared}}prepared{{/if}}">
             <div>
-              <div class="gahla-maneuver-title"><b>{{name}}</b>{{#if prepared}}<span class="gahla-ready-badge">Przygotowany</span>{{/if}}</div>
-              <div class="gahla-maneuver-mods"><span>{{maneuverDamageText}}</span><span>{{maneuverDelayText}}</span><span>{{maneuverHitText}}</span><span>{{maneuverPenText}}</span>{{#if maneuverHalfWeaponDice}}<span>+½ kości broni</span>{{/if}}{{#if maneuverExtraTargets}}<span>+{{maneuverExtraTargets}} cel</span>{{/if}}</div>
+              <div class="gahla-maneuver-title"><b>{{name}}</b>{{#if prepared}}<span class="gahla-ready-badge">Przygotowany</span>{{/if}}{{#if weave}}<span class="gahla-category-badge">Magiczny</span>{{/if}}</div>
+              <div class="gahla-maneuver-mods"><span>{{maneuverDamageText}}</span><span>{{maneuverDelayText}}</span><span>{{maneuverHitText}}</span><span>{{maneuverPenText}}</span>{{#if maneuverHalfWeaponDice}}<span>+½ kości broni</span>{{/if}}{{#if maneuverExtraTargets}}<span>+{{maneuverExtraTargets}} cel</span>{{/if}}{{#if weave.cost}}<span>{{weave.name}} +{{weave.cost}} OP</span><span>próg {{weave.stat}} {{weave.threshold}}</span>{{/if}}</div>
+              {{#if weave.error}}<small class="gahla-requirement">{{weave.error}}</small>{{/if}}
               {{#if maneuverReferenceWeapon}}<small>Broń referencyjna kreatora: {{maneuverReferenceWeapon}} — tylko podgląd, nie blokada użycia.</small>{{/if}}
-            <details class="gahla-inline-description"><summary>Opis</summary><p>{{description}}</p></details>
+            <details class="gahla-inline-description"><summary>Opis</summary><p>{{description}}</p>{{#if weave}}{{{weave.html}}}{{/if}}</details>
             </div>
             <div class="gahla-row-actions"><button aria-pressed="{{#if prepared}}true{{else}}false{{/if}}" class="gahla-toolbar-secondary" type="button" data-action="togglePrepared" data-item-id="{{id}}">{{#if prepared}}Odznacz przygotowanie{{else}}Przygotuj{{/if}}</button><button type="button" class="gahla-primary" data-action="useManeuver" data-item-id="{{id}}">Wykonaj</button><button class="gahla-toolbar-secondary gahla-icon-action" aria-label="Dodaj do paska makr" title="Dodaj do paska makr (albo przeciągnij wiersz)" type="button" data-action="maneuverToHotbar" data-item-id="{{id}}"><i class="fas fa-bolt"></i></button><button class="gahla-toolbar-secondary gahla-icon-action" aria-label="Edytuj" title="Edytuj" type="button" data-action="editAbility" data-item-id="{{id}}"><i class="fas fa-pen"></i></button><button class="gahla-toolbar-secondary gahla-danger-action gahla-icon-action" aria-label="Usuń" type="button" data-action="removeItem" data-item-id="{{id}}" title="Usuń"><i class="fas fa-trash"></i></button></div>
           </article>

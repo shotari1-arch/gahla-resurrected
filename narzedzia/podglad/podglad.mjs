@@ -29,6 +29,9 @@ const przepisy={
   async miecznik(){const a=await P.postac({nazwa:'Oda Trzygłowa',plec:'K',sciezka:'Bojownik',rasowy:'Mocna Skóra',poziom:5,nacisk:['sf','zr','per'],bron:'Dwuręczny Miecz'});
     await P.manewr(a,'Szeroki zamach',{sweep:2,pay_op:2,pay_hit:2});await a.update({'system.fate.personal':3});return a;},
   async szermierz(){const a=await P.postac({nazwa:'Jarda z Rozdroża',plec:'K',sciezka:'Bojownik',rasowy:'Mocna Skóra',archetypowy:'Mistrz Broni',poziom:5,nacisk:['sf','zr','per'],bron:'Długi Miecz',druga:'Sztylet'});await P.kupTalent(a,'Szybki Refleks',1);return a;},
+  async runiarz(){const a=await P.postac({nazwa:'Torvin Iskra',sciezka:'Bojownik',rasowy:'Mocna Skóra',poziom:8,nacisk:['sf','um','per'],bron:'Długi Miecz'});await a.update({'system.secondaryArchetype':{archetype:'polmag',mode:'half',tier:2,note:'Uczeń runiarza'}});
+    await P.kupTalent(a,'Umiejętności Magiczne',3);await P.kupTalent(a,'Magiczne Manewry',1);await P.manewr(a,'Mocne cięcie',{strong:1,pay_op:1});await P.manewr(a,'Podcięcie',{knockdown:true,pay_dmg:1,pay_op:2});
+    const c=s=>({spellClass:'Półmag',tier:2,range:0,...s});await P.czar(a,'Iskra',c({dmg:3}));await P.czar(a,'Płonące ostrze',c({dmg:2,element:1,elName:'fire'}));await P.czar(a,'Kula żaru',c({dmg:5,range:2}));return a;},
   async boss(){const[a]=await P.przeciwnicy({archetyp:'bestia_brutal',kategoria:'boss',poziom:5,druzyna:3,nazwa:'Matka Wilków'});return a;},
   async zolnierz(){const[a]=await P.przeciwnicy({kategoria:'zolnierz_standard',poziom:4,nazwa:'Zbrojny z Gór'});return a;},
   async plotka(){const[a]=await P.przeciwnicy({kategoria:'plotka_minion',poziom:4,nazwa:'Rabuś'});return a;}
@@ -60,9 +63,15 @@ const okna={
     // Podgląd to jeden klient: bez MG nikt nie potwierdzi efektów tury.
     game.user=mg;if(q.has('licznik'))await game.gahla.openTracker();},
   refleks:async()=>{const a=await daj('szermierz'),b=await daj('zolnierz'),c=await F.utworzWalke([a,b]);await c.startCombat();const{payDefense119}=await import('/systems/gahla-resurrected/module/talent-defense119.mjs');await payDefense119(a,'dodge',{segments:2});await F.spokoj();await game.gahla.openTracker();},
+  splot:async()=>{const a=await daj('runiarz');void game.gahla.executeTool('talent',a.uuid,a.items.find(i=>i.name==='Magiczne Manewry').id);},
+  splotkarta:async()=>{const a=await daj('runiarz');await splec(a);await a.sheet.render({force:true});a.sheet.element.querySelector(`[data-gahla-tab="${q.get('tab')??'maneuvers'}"]`)?.click();},
+  splotatak:async()=>{const a=await daj('runiarz'),m=await splec(a);cel(await daj('zolnierz'));const{openManeuverDialog}=await import('/systems/gahla-resurrected/module/sheets.mjs');void openManeuverDialog(a,m);},
+  splotczat:async()=>{const a=await daj('runiarz'),m=await splec(a),b=await daj('zolnierz');czat.hidden=false;F.ustawDialog(t=>t==='input'?{kind:'none'}:t==='confirm'?true:undefined);const n=Number(q.get('rzut')??12);F.ustawLos(()=>(n-1)/100+.001);
+    await a.rollAttack(b,a.mainWeapon,{promptModifier:false,maneuver:m,modifier:20});if(!q.has('sam'))czat.querySelector('[data-action="gahla-weave-cast"]')?.click();F.ustawDialog(null);},
   zamach:async()=>{const a=await daj('miecznik'),w=await P.przeciwnicy({kategoria:'zolnierz_standard',poziom:3,ile:3,nazwa:'Zbrojny'});czat.hidden=false;F.ustawDialog(t=>t==='input'?{kind:'none'}:t==='confirm'?true:undefined);
     await a.rollAttack(w[0],a.mainWeapon,{promptModifier:false,maneuver:a.items.find(i=>i.type==='maneuver'),extraTargets:[w[1].uuid,w[2].uuid]});}
 };
+async function splec(a){const{createWeave}=await import('/systems/gahla-resurrected/module/magiczny-manewr.mjs'),w=n=>a.items.find(i=>i.name===n);return createWeave(a,w('Mocne cięcie'),w('Płonące ostrze'),{release:true});}
 Object.assign(globalThis,{F,P,daj,okna,walka});
 if(q.has('okno')){document.querySelector('#menu').hidden=true;await okna[q.get('okno')]();}
 else for(const n of Object.keys(okna)){const b=document.createElement('button');b.textContent=n;b.onclick=()=>okna[n]();document.querySelector('#menu').append(b);}

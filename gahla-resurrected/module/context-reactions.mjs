@@ -46,7 +46,8 @@ export function filterContextButtons(message,element){
   void (async()=>{
     const defender=await fromUuid(attack.defender),attacker=await fromUuid(attack.attacker);
     attack={...attack,...defender?.flags?.[NS]?.reactions?.[message.id],...attacker?.flags?.[NS]?.attacks?.[message.id]};
-    for(const button of root.querySelectorAll('[data-action^="gahla-auto-"]')){
+    for(const button of root.querySelectorAll('[data-action^="gahla-auto-"],[data-action="gahla-weave-cast"]')){
+      if(button.dataset.action==="gahla-weave-cast"){button.disabled=!(attacker?.isOwner||game.user.isGM)||Boolean(attack.weaveDone||attack.replaced)||!attack.success||Boolean(attack.stopped);continue;}
       const kind=button.dataset.action.replace("gahla-auto-","");
       button.disabled=["parry","dodge"].includes(kind)?true:!(attacker?.isOwner||game.user.isGM)||Boolean(attack.stopped||attack.damageRolled);
     }
