@@ -1,0 +1,76 @@
+/* Gahla Resurrected — wspólny szkielet motywów. Zdejmuje kształty motywu domyślnego i zostawia układ,
+   na którym każdy motyw kładzie własny krój, materiał i kształt. Reguły siedzą w :root, więc wygrywają z gahla.css. */
+:root{
+  .gahla,.gahla-okno,.gahla-chat,.gahla-directory-creator,.gahla-combat-tracker-toolbar,.gahla-ct-health{
+    --zagrozenie:#5a171066;--rant-zagrozenia:#8a3a2b;--znak:none;--rana-tak:var(--krew);--rana-nie:#463a2f;--sygnet:var(--zloto);
+    --glowny:var(--farba) 50%/cover #7a1a12;--na-glownym:#fff4df;--cien-glownego:0 1px 2px #300;--prog-1:#4c130e80;--prog-2:#7a1a12a6;--prog-3:#a01d14bf;
+    --plytka:var(--zelazo);--rant-plytki:var(--rant);--ksztalt:0;--dobrze:#f3c873;--zle:#ef7a5c;--listwa:var(--stal);
+    font-synthesis:none;
+  }
+  .gahla-karta,.gahla-szyna{position:relative}
+  /* stan postaci */
+  .gahla-szyna{position:sticky;padding:18px 24px 18px 22px}
+  .gahla-szyna::after{content:none}
+  .gahla-feniks{width:64px;height:64px;margin:0 0 10px;filter:none}
+  .gahla-feniks i{background:var(--sygnet)}
+  .gahla-piora-ran{height:22px;background:linear-gradient(90deg,var(--rana-tak) var(--udzial),var(--rana-nie) var(--udzial));mask:var(--znak) 0/calc(100%/max(var(--pula),1)) 100%}
+  .gahla-trzy{background:var(--kreska) top/100% 1px no-repeat}
+  /* nagłówek i zakładki */
+  .gahla-gora::after{content:none}
+  .gahla-main-tabs{align-items:stretch;gap:4px}
+  .gahla .window-content .gahla-main-tabs button,.gahla .window-content .gahla-main-tabs button.active{z-index:auto;height:44px;margin:0;padding:0 12px;border-radius:0;box-shadow:none;text-shadow:none;color:var(--jasny);background:none}
+  /* cechy */
+  .gahla-stat-grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;padding:10px 0 0}
+  .gahla-stat{grid-column:auto;padding:14px 6px 12px;transform:none;clip-path:none;background:var(--plytka);box-shadow:var(--rant-plytki);border-radius:var(--ksztalt)}
+  .gahla-stat::before{content:none}
+  .gahla-stat b{text-shadow:none}
+  .gahla-stat:is(.zyw,.sz,.bgl){grid-column:auto;order:1;margin:0;padding:8px 12px;border-radius:var(--lisc);background:var(--plytka);box-shadow:var(--rant-plytki)}
+  .gahla-stat:has(.gahla-stat-test:is(:hover,:focus-visible)),.gahla-stat:is(.zyw,.sz,.bgl):has(.gahla-stat-test:is(:hover,:focus-visible)){background:var(--plytka);filter:brightness(1.28)}
+  .gahla .window-content .gahla-stat button.gahla-stat-test{clip-path:none;border-radius:inherit}
+  .gahla .window-content .gahla-stat button.gahla-stat-test:focus-visible{box-shadow:inset 0 0 0 3px var(--fokus)}
+  /* pola i przyciski */
+  :is(.gahla,.gahla-okno) .window-content :is(option,optgroup){background:var(--noc)}
+  :is(.gahla,.gahla-okno) .window-content :is(input,select,textarea):is(:disabled,[readonly]){background-color:color-mix(in srgb,var(--pole) 45%,transparent)}
+  :is(.gahla,.gahla-okno) .window-content ::placeholder{color:var(--slaby)}
+  :is(.gahla,.gahla-okno) .window-content input[type=checkbox]{border-radius:var(--lisc-maly);box-shadow:inset 0 0 0 1px var(--slaby)}
+  :is(.gahla,.gahla-okno) .window-content input[type=checkbox]:checked{box-shadow:inset 0 0 0 1px var(--zloto),inset 0 0 0 4px var(--pole)}
+  :is(.gahla,.gahla-okno) .window-content button:is(.gahla-primary,.gahla-toolbar-primary,.gahla-action--primary),.gahla-okno .form-footer button.gahla-action[type=submit],.gahla-chat button.gahla-chat-primary{background:var(--glowny);color:var(--na-glownym);text-shadow:var(--cien-glownego)}
+  :is(.gahla,.gahla-okno) .window-content button:is(.gahla-primary,.gahla-toolbar-primary,.gahla-action--primary):hover:not(:disabled),.gahla-okno .form-footer button.gahla-action[type=submit]:hover,.gahla-chat button.gahla-chat-primary:hover{background:var(--glowny);color:var(--na-glownym);box-shadow:inset 0 0 0 2px var(--fokus)}
+  :is(.gahla,.gahla-okno) .window-content button:is(.gahla-danger,.gahla-danger-action,.gahla-action--danger){box-shadow:inset 0 0 0 1px var(--rant-zagrozenia)}
+  .gahla-warning-panel{background:var(--zagrozenie);box-shadow:inset 0 0 0 1px var(--rant-zagrozenia)}
+  /* walka */
+  .gahla-walka.gahla-walka-kolej{box-shadow:inset 0 0 0 2px var(--zloto)}
+  .gahla-walka-kolej>header strong{color:var(--zloto)}
+  .gahla .window-content button.gahla-big-action{min-height:66px;padding:8px 24px;border-radius:var(--lisc);clip-path:none;box-shadow:inset 0 0 0 1px var(--rant-krwi)}
+  .gahla .window-content button.gahla-big-action:focus-visible{filter:none;box-shadow:inset 0 0 0 3px var(--fokus)}
+  .gahla .window-content .gahla-big-action small{color:inherit}
+  .gahla .window-content .gahla-condition-grid button[aria-pressed=true]{background:var(--glowny);color:var(--na-glownym);box-shadow:inset 0 0 0 1px var(--rant-krwi)}
+  .gahla .window-content .gahla-progi td{border-radius:var(--lisc)}
+  .gahla-progi td:nth-of-type(2){background:var(--prog-1)!important}.gahla-progi td:nth-of-type(3){background:var(--prog-2)!important}.gahla-progi td:nth-of-type(4){background:var(--prog-3)!important}
+  .gahla-body-location,.gahla-body-location:is(.rightArm,.rightLeg){background:var(--plytka);box-shadow:var(--rant-plytki);border-radius:var(--lisc)}
+  .gahla-body-location.head{border-radius:var(--lisc)}
+  /* okna narzędzi, dialogi, czat */
+  .gahla-item-header{background:var(--listwa) 24px 100%/calc(100% - 48px) 2px no-repeat,var(--tlo)}
+  .gahla-tool-header::after,.gahla-tree-header::after{left:0;right:0;height:3px;background:var(--listwa);clip-path:none}
+  :is(.gahla-roll-grid>div,.gahla-preview>span,.gahla-preview-stats>span,.gahla-preview-attributes>span,.gahla-balance-grid>div,.gahla-dialog-kpis>span){border-radius:var(--lisc-maly)}
+  .gahla-tracker-card{border-radius:var(--lisc-duzy)}
+  .gahla-tracker-card.active{background:color-mix(in srgb,var(--zloto) 16%,var(--panel));box-shadow:inset 0 0 0 2px var(--zloto)}
+  .gahla .window-content .active .gahla-tracker-name b{color:var(--zloto)}
+  .gahla-tree-node:is(.learned,.available)::before{border-radius:0}
+  .gahla-tree-node.available:not(.learned)::before{background:var(--rana)}
+  .gahla .window-content .gahla-tag-card.selected :is(small,em){color:inherit}
+  .gahla-chat-header{background:var(--listwa) bottom/100% 2px no-repeat}
+  .gahla-chat-status.success{color:var(--dobrze)}.gahla-chat-status:is(.failure,.critical-failure,.danger),.gahla-damage-total>span:last-child b{color:var(--zle)}
+  .gahla-die{border-radius:var(--lisc-maly)}
+  @container okno (max-width:820px){
+    .gahla-szyna{position:relative;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);padding:12px 18px}
+    .gahla-feniks{width:64px;height:64px;margin:0}
+    .gahla .window-content .gahla-main-tabs button,.gahla .window-content .gahla-main-tabs button.active{height:40px;padding:0 4px}
+    .gahla-stat b{font-size:40px}
+  }
+  @container okno (max-width:560px){
+    .gahla-stat-grid{grid-template-columns:repeat(12,minmax(0,1fr));gap:8px}
+    .gahla-stat{grid-column:span 3}.gahla-stat:is(.um,.og,.wia){grid-column:span 4}.gahla-stat:is(.zyw,.sz,.bgl){grid-column:span 12}
+    .gahla .window-content .gahla-main-tabs button,.gahla .window-content .gahla-main-tabs button.active{border-radius:0}
+  }
+}

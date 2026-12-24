@@ -1,6 +1,6 @@
 # Niepewności i pytania do weryfikacji
 
-Etapy 1–6. Numery K, W, S i N odsyłają do `docs/audyt/AUDYT-ETAP-1.md`. Najnowsze decyzje i pytania są na końcu, w etapie 6.
+Etapy 1–7. Numery K, W, S i N odsyłają do `docs/audyt/AUDYT-ETAP-1.md`. Najnowsze decyzje i pytania są na końcu, w etapie 7.
 
 ## Najpierw: czego potrzebuję
 
@@ -332,3 +332,19 @@ Każdy punkt ma działające rozwiązanie, więc nic nie blokuje gry.
 | D45 | Szybka Wymiana działa na broń z łatwym dostępem, nie z plecaka. Erusanin z Czterema Rękami używa swojego panelu rąk, więc ten talent na razie mu nie działa | `quickSwap` w `module/weapon-access120.mjs` |
 | D46 | Segmenty od kilku Strategów się nie sumują: postać dostaje najwyżej +1 na rundę. Ranga 1 Stratega (Ułatwienie taktyki) zostaje u MG | `strategySegments` w `module/talenty-walki.mjs` |
 | D47 | Boty symulacji nie używają jeszcze dwóch broni ani nowych talentów, a tabele w `docs/symulacje/` opisują wersję 0.15.0-beta | `narzedzia/silnik/` |
+
+# Etap 7: kierunki stylu i Magiczne Manewry
+
+## Do decyzji właściciela
+
+| Nr | Pytanie | Co wybrałem | Jak zmienić |
+|---|---|---|---|
+| P68 | Który kierunek stylu zostaje? | Domyślny wygląd bez zmian, pięć propozycji do włączenia. Polecam „Kość i rzemień”. Zrzuty i opis: `docs/ui/kierunki/README.md` | Ustawienie „Gahla — Motyw wyglądu”. Po wyborze pozostałe motywy i „Pióra” trzeba usunąć z paczki |
+| P69 | Czy inspiracje kierunków pasują do świata? (współtwórca) | Łupek: krasnoludy i runy. Grynszpan: monety i metale. Witraż: sanktuaria. Kość: Karda i Olagowie. Pióro: feniks z logo. To tylko skojarzenia do wyglądu, nie nowe fakty o świecie | `docs/ui/kierunki/README.md` |
+
+## Decyzje, które podjąłem
+
+| Nr | Decyzja | Jak zmienić |
+|---|---|---|
+| D48 | Motyw wybiera każdy użytkownik u siebie, a zmiana działa od razu. Samouczek HTML ma nadal swój wygląd | `module/motywy.mjs` |
+| D49 | Ścięte rogi Łupku wymagają nowej przeglądarki. W starszej rogi są zaokrąglone, reszta działa tak samo | `styles/motyw-lupek.css` |

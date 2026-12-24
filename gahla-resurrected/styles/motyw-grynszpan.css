@@ -1,0 +1,50 @@
+/* Gahla Resurrected — motyw „Grynszpan”: kuta miedź pod grynszpanem: krążki, nity, zaokrąglone blachy. */
+@import "motyw-wspolne.css";
+@font-face{font-family:"Amarante";font-weight:400;font-display:swap;src:url(../assets/kroje/amarante-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Amarante";font-weight:400;font-display:swap;src:url(../assets/kroje/amarante-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20C0,U+2113}
+
+:root{
+  .gahla,.gahla-okno,.gahla-chat,.gahla-directory-creator,.gahla-combat-tracker-toolbar,.gahla-ct-health{
+    --kosc:#f6e6d2;--jasny:#d9d3bd;--slaby:#a9b8a8;--zloto:#eda36c;--zar:#ffb37c;--rana:#ff9d82;--krew:#a63a22;--rysa:#4d7467;--noc:#0b1514;--dol:#08121180;
+    --tytul:Amarante,serif;--liczba:400 1em/1 var(--tytul);--proza:"Alegreya Sans",sans-serif;
+    --lisc:18px;--lisc-duzy:26px;--lisc-okna:30px;--lisc-maly:12px;--ksztalt:0;
+    --obrys:#b8703f;--fokus:#ffe0a8;--na-zlocie:#2a1206;--pole:#081110;--panel:#08121199;--linia:#7fb3a033;--linia-panelu:#7fb3a04d;--kreska:linear-gradient(90deg,#c97a45,#c97a4500);--rant-zaru:#ffb37c;--rant-krwi:#e08a55;--jasnosc:#fff4e4;
+    --patyna:url(../assets/motywy/grynszpan.webp);--miedz:url(../assets/motywy/miedz.webp);
+    --rama:0 0 0 3px #7a4022,0 0 0 4px #e39a63,0 0 0 6px #2a1409,0 20px 50px #000c;--tlo:linear-gradient(#0a1514b3,#0a1514b3),var(--patyna) #12211f;--tlo-okna:radial-gradient(90% 60% at 40% 20%,#0a151480,#081110e6),var(--patyna) #12211f;--tlo-naglowka:linear-gradient(#0a1514d9,#0a1514bf),var(--patyna) #12211f;
+    --plytka:linear-gradient(#0c1a18b3,#0c1a18b3),var(--patyna);--rant-plytki:inset 0 0 0 1px #b8703f;
+    --glowny:linear-gradient(#ffb0701f,#3a150a8c),var(--miedz) 50%/220px;--na-glownym:#fff3e2;--cien-glownego:0 1px 3px #2a0d02,0 0 6px #2a0d02;--znak:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' preserveAspectRatio='none'%3E%3Cpath d='M5 1.2A3.8 3.8 0 1 1 5 8.8 3.8 3.8 0 0 1 5 1.2z'/%3E%3C/svg%3E");--rana-tak:#f08a4b;--rana-nie:#33574e;--sygnet:linear-gradient(#ffd3a3,#b86633);
+    --prog-1:#7a40224d;--prog-2:#9a4c2580;--prog-3:#b9552bb3;--listwa:linear-gradient(#f0b07c,#8a4a26);
+  }
+  :is(.gahla,.gahla-okno) .window-content :is(h1,h2,h3,h4),.gahla-chat :is(h3,h4){font-weight:400;letter-spacing:.01em}
+  :is(.gahla,.gahla-okno) .window-content h2{font-size:28px}
+  .gahla .window-content input.gahla-name{font-size:52px;letter-spacing:.01em;color:#ffd9b3}
+  /* stan postaci na blasze po prawej */
+  .gahla-character-sheet{grid-template-columns:minmax(0,1fr) 272px}
+  .gahla-szyna{order:2;margin:16px 16px 16px 4px;top:16px;max-height:calc(100cqh - 32px);padding:16px 22px 22px;border-radius:120px 120px 30px 30px;background:radial-gradient(circle at 18px calc(100% - 18px),#ffcf9f 0 3px,#3a1a0b 4px 5px,#0000 6px),radial-gradient(circle at calc(100% - 18px) calc(100% - 18px),#ffcf9f 0 3px,#3a1a0b 4px 5px,#0000 6px),linear-gradient(#0c1a1899,#0c1a18e6 34%),var(--miedz) 50% 0/260px;box-shadow:inset 0 0 0 2px #d98b55,inset 0 0 0 5px #2a1409,0 8px 22px #0009}
+  .gahla-feniks{width:92px;height:92px;margin:10px auto 8px;filter:drop-shadow(0 2px 2px #000c)}
+  .gahla-zywot{grid-template-columns:auto auto;justify-content:center}.gahla-zywot b{font-size:74px}
+  .gahla-piora-ran{height:17px}
+  .gahla-trzy{text-align:center}
+  .gahla-gora{padding:14px 12px 10px 20px}
+  .gahla .window-content .gahla-main-tabs{gap:0;padding:4px;border-radius:26px;background:#07100fb3;box-shadow:inset 0 0 0 1px #b8703f}
+  .gahla .window-content .gahla-main-tabs button{height:38px;border-radius:20px;font:400 18px/1 var(--tytul);padding:0 8px}
+  .gahla .window-content .gahla-main-tabs button.active{height:38px;border-radius:20px;color:#fff3e2;background:var(--glowny);text-shadow:var(--cien-glownego);box-shadow:inset 0 1px 0 #ffd3a3,inset 0 -1px 0 #3a1a0b}
+  /* cechy: krążki jak monety, nazwa pod spodem */
+  .gahla-stat-grid{gap:16px 10px;padding-top:12px}
+  .gahla-stat{padding:18px 0 0;background:none!important;box-shadow:none;grid-template-rows:auto auto auto}
+  .gahla-stat::before{content:"";inset:0 auto auto 50%;width:min(100%,112px);aspect-ratio:1;translate:-50% 0;clip-path:none;border-radius:50%;background:radial-gradient(closest-side,#0b1716e6 0 74%,#1c0d06 75% 77%,#0000 78%),var(--miedz) 50%/190px;box-shadow:inset 0 2px 2px #ffd3a3b3,inset 0 -3px 4px #2a1006,0 4px 9px #000b}
+  .gahla-stat abbr{font-weight:400;font-size:18px}.gahla-stat b{font-size:46px;margin:3px 0 34px}.gahla-stat span{align-items:start;font-size:15px}
+  .gahla-stat:is(.zyw,.sz,.bgl){background:var(--plytka)!important;box-shadow:var(--rant-plytki);grid-template-rows:auto;border-radius:28px}.gahla-stat:is(.zyw,.sz,.bgl)::before{content:none}.gahla-stat:is(.zyw,.sz,.bgl) b{margin:0}
+  .gahla-stat-grid{grid-template-columns:repeat(21,minmax(0,1fr))}.gahla-stat{grid-column:span 3}.gahla-stat:is(.zyw,.sz,.bgl){grid-column:span 7}
+  .gahla .window-content button.gahla-big-action{border-radius:34px}.gahla .window-content .gahla-big-action b{font-weight:400}
+  .gahla-body-location,.gahla-body-location:is(.rightArm,.rightLeg){border-radius:22px}.gahla-body-location.head{border-radius:50% 50% 40% 40%}
+  :is(.gahla,.gahla-okno) .window-content input[type=checkbox]{border-radius:5px}
+  :is(.gahla-preview,.gahla-preview-attributes,.gahla-preview-stats)>span{position:relative;isolation:isolate;align-content:center;aspect-ratio:1;padding:0;border-radius:50%;background:radial-gradient(closest-side,#0b1716e6 0 80%,#1c0d06 82% 84%,#0000 85%),var(--miedz) 50%/120px;box-shadow:inset 0 1px 1px #ffd3a3b3,0 2px 5px #000a;color:var(--zloto);line-height:1}
+  .gahla .window-content :is(.gahla-preview,.gahla-preview-attributes,.gahla-preview-stats)>span b{font-size:21px}
+  @container okno (max-width:820px){
+    .gahla-character-sheet{grid-template-columns:minmax(0,1fr)}.gahla-szyna{order:0;margin:10px;top:0;max-height:none;border-radius:30px;padding:16px 20px}.gahla-feniks{width:72px;height:72px;margin:0}
+    .gahla .window-content .gahla-main-tabs button,.gahla .window-content .gahla-main-tabs button.active{height:38px;font-size:16px}
+    .gahla-stat::before{width:min(100%,92px)}.gahla-stat{padding-top:14px}.gahla-stat b{font-size:38px;margin-bottom:28px}.gahla-stat abbr{font-size:16px}
+  }
+  @container okno (max-width:560px){.gahla-stat-grid{grid-template-columns:repeat(12,minmax(0,1fr))}.gahla-stat:is(.um,.og,.wia){grid-column:span 4}.gahla-stat:is(.zyw,.sz,.bgl){grid-column:span 12}.gahla .window-content .gahla-main-tabs button,.gahla .window-content .gahla-main-tabs button.active{border-radius:20px}.gahla-stat::before{width:84px}.gahla-stat b{font-size:34px}}
+}

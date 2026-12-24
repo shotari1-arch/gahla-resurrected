@@ -70,6 +70,8 @@ npm run podglad
 
 `node podglad/nowosci.mjs` sprawdza najnowsze okna na komputerze i telefonie: samouczek z kreatora, wybór broni, drugą reakcję, drugą broń w oknie ataku, panel walki gracza i jego zgodność z licznikiem MG. Zrzuty trafiają do `docs/ui/nowosci/`.
 
+`node podglad/kierunki.mjs` robi zrzuty porównawcze motywów do `docs/ui/kierunki/`. W podglądzie motyw włącza parametr `&motyw=kosc` w adresie.
+
 ## Dwie bronie
 
 `node dwie-bronie.mjs` liczy obrażenia na segment dla pojedynczej broni, chwytu oburącz i proponowanego ataku dwiema brońmi. Opis propozycji jest w `NIEPEWNOSCI.md`, punkt P58.

@@ -11,6 +11,7 @@ globalThis.__powiadom=(t,x)=>{const p=document.createElement('p');p.className=t;
 const czat=document.querySelector('#czat');
 Hooks.on('createChatMessage',m=>{czat.hidden=false;const li=document.createElement('li');li.className='chat-message message';li.dataset.messageId=m.id;li.style.listStyle='none';li.innerHTML='<header class="message-header"></header><div class="message-content">'+m.content+'</div>';li.firstChild.textContent=m.speaker.alias??'';czat.append(li);Hooks.callAll('renderChatMessageHTML',m,li,{});czat.scrollTop=1e9;});
 await F.uruchomSystem('/systems/gahla-resurrected/gahla-resurrected.mjs');
+if(q.has('motyw')){const l=(await import('/systems/gahla-resurrected/module/motywy.mjs')).zastosujMotyw(q.get('motyw'));if(l)await new Promise(r=>{l.onload=l.onerror=r;});}
 const P=await import('../silnik/postacie.mjs');
 czat.hidden=true;
 
