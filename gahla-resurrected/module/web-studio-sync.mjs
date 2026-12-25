@@ -578,7 +578,7 @@ export async function checkSystemUpdate({ notify = true } = {}) {
   const latest = String(remote?.version || "").trim();
   const hasUpdate = Boolean(latest && latest !== current && foundry.utils.isNewerVersion(latest, current));
   if (notify) {
-    if (hasUpdate) ui.notifications.info(`Gahla: dostępna nowsza wersja ${latest} (obecna: ${current}). Zaktualizuj w Setup → Game Systems → Update.`);
+    if (hasUpdate) ui.notifications.info(`Gahla: dostępna nowsza wersja ${latest} (obecna: ${current}). Zaktualizujesz system na ekranie startowym Foundry, w zakładce systemów gry.`);
     else ui.notifications.info(`Gahla: masz najnowszą wersję systemu (${current}).`);
   }
   return { current, latest, hasUpdate };

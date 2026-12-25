@@ -51,7 +51,7 @@ export async function combatPanelAction(actor,action,rawCost){
   }
   if(action==='pass')return remember(actor,()=>setPass124(actor,true));
   if(action==='c')return remember(actor,()=>actor.trackerAction(1,'c'));
-  if(action==='cancel')return await DialogV2.confirm({window:{resizable:true,title:'Przerwać Akcję Długą?'},content:'<p>Wydane segmenty przepadają, a akcja zostaje przerwana.</p>',rejectClose:false})?actor.trackerCancelLong():null;
+  if(action==='cancel')return await DialogV2.confirm({window:{resizable:true,title:'Przerwanie Akcji Długiej'},yes:{label:'Przerwij akcję'},no:{label:'Kontynuuj akcję'},content:'<p>Przerwać Akcję Długą? Wydane segmenty przepadną.</p>',rejectClose:false})?actor.trackerCancelLong():null;
   if(action==='special'){const answer=await specialActionDialog125(actor);if(!answer)return null;if(game.user.isGM)await actor.update({['flags.'+NS+'.specialAction125']:answer.entry});return answer.run?executeSpecial125(actor,answer.entry):null;}
   const cost=Number(rawCost);if(!Number.isInteger(cost)||cost<1)throw Error('Wpisz koszt w polu „Koszt OP”: liczba całkowita od 1.');
   if(action==='r')return remember(actor,()=>actor.trackerReaction(cost,reflex119(actor)));

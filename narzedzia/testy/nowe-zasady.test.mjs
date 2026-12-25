@@ -58,7 +58,7 @@ test('Zamaszysty: każdy cel ma osobny test trafienia i osobną lokację, koszt 
   const przed=a.system.combat.currentSegments,r=await a.rollAttack(w[0],a.mainWeapon,{maneuver:m,promptModifier:false,extraTargets:[w[1].uuid]});
   assert.equal(przed-a.system.combat.currentSegments,r.delay);const l=ataki();assert.equal(l.length,2);
   assert.deepEqual(l.map(x=>x.rawRoll),[21,99]);assert.deepEqual(l.map(x=>x.locationRoll),[12,99]);assert.deepEqual(l.map(x=>x.success),[true,false]);
-  assert.equal(l[1].sharedFrom,l[0].m.id);assert.match(l[1].m.content,/osobny test/);
+  assert.equal(l[1].sharedFrom,l[0].m.id);assert.match(l[1].m.content,/osobnym testem/);
 });
 test('Zamaszysty: dodatkowy cel dostaje połowę obrażeń, a Punkty Bonusowe ma tylko główny',async()=>{
   const{a,w,m}=await zamach();F.ustawLos(kolejno(.98,.02));await a.rollAttack(w[0],a.mainWeapon,{maneuver:m,promptModifier:false,extraTargets:[w[1].uuid]});

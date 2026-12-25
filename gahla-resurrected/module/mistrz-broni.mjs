@@ -11,7 +11,7 @@ export function masterView(actor){
 /** Pyta o kolejny rodzaj broni; podpowiada broń główną. Zwraca klucz rodzaju albo null po rezygnacji. */
 export async function promptWeaponKind(actor,taken=[]){
   const free=Object.entries(MASTER_KINDS).filter(([k])=>!taken.includes(k)),main=actor.mainWeapon?.system?.profileId;
-  const result=await DialogV2.input({window:{resizable:true,title:'Mistrz Broni — rodzaj broni'},content:'<label>+10 do trafienia tą bronią<select name="weaponKind">'+free.map(([k,label])=>'<option value="'+k+'"'+(k===main?' selected':'')+'>'+foundry.utils.escapeHTML(label)+'</option>').join('')+'</select></label>'+(taken.length?'<p>Już wybrane: '+taken.map(k=>foundry.utils.escapeHTML(MASTER_KINDS[k])).join(', ')+'.</p>':'')+'<p>Każda ranga talentu daje jeden rodzaj broni. Późniejszej zmiany dokonuje MG.</p>',ok:{label:'Zatwierdź'}});
+  const result=await DialogV2.input({window:{resizable:true,title:'Mistrz Broni'},content:'<label>+10 do trafienia tą bronią<select name="weaponKind">'+free.map(([k,label])=>'<option value="'+k+'"'+(k===main?' selected':'')+'>'+foundry.utils.escapeHTML(label)+'</option>').join('')+'</select></label>'+(taken.length?'<p>Już wybrane: '+taken.map(k=>foundry.utils.escapeHTML(MASTER_KINDS[k])).join(', ')+'.</p>':'')+'<p>Później zmieni to tylko MG.</p>',ok:{label:'Wybierz rodzaj broni'}});
   if(!result)return null;
   if(!free.some(([k])=>k===result.weaponKind))throw Error('Wybierz rodzaj broni, którego postać jeszcze nie ma.');
   return result.weaponKind;
@@ -42,7 +42,7 @@ export async function chooseWeaponKind(actor,kind,replace=null){
 export async function weaponKindDialog(actor){
   const view=masterView(actor);let replace=null;
   if(!view.missing){
-    const fd=await DialogV2.input({window:{resizable:true,title:'Mistrz Broni — zmiana'},content:'<label>Zmień rodzaj broni<select name="replace">'+view.kinds.map(k=>'<option value="'+k+'">'+foundry.utils.escapeHTML(MASTER_KINDS[k])+'</option>').join('')+'</select></label>',ok:{label:'Dalej'}});
+    const fd=await DialogV2.input({window:{resizable:true,title:'Mistrz Broni: zmiana'},content:'<label>Który rodzaj zmienić?<select name="replace">'+view.kinds.map(k=>'<option value="'+k+'">'+foundry.utils.escapeHTML(MASTER_KINDS[k])+'</option>').join('')+'</select></label>',ok:{label:'Zmień ten rodzaj'}});
     if(!fd)return false;replace=fd.replace;
   }
   const kind=await promptWeaponKind(actor,view.kinds);if(!kind)return false;

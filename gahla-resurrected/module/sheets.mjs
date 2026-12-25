@@ -15,7 +15,8 @@ import {spellSourcePreview129} from './spell-preview129.mjs';
 import {editFeatures125} from './custom-ui125.mjs';
 import {handleHealing124} from './healing-pass124.mjs';
 import {handleBarrier123} from './barrier123.mjs';
-import {approveRisk122,spellPatch122} from './spell-runtime122.mjs';
+import {approveRisk122,readSpellState122,spellPatch122} from './spell-runtime122.mjs';
+import {DAMAGE_NAMES,RESIST_NAMES,aspectDetails} from './magic-items120.mjs';
 import {processSource120} from './source120.mjs';
 import {chooseCraft120,craftProfile120} from './craft120.mjs';
 import {RANGED120} from './ranged120.mjs';
@@ -32,7 +33,7 @@ import {chooseShield,reloadWeapon,rollRunecraft,setBodyRune} from './canon-actio
 import {shieldCovers} from './armor-rules.mjs';
 import { ledgerView, awardSessionXP,SESSION_XP, undoPurchase } from './development-ledger.mjs';
 import { handleSpellCondition } from './spell-quality.mjs';
-import { auraAccess, effectiveThresholds, DAMAGE_TYPES, spellDamageType } from './canonical-rules.mjs';
+import { auraAccess, effectiveThresholds, DAMAGE_TYPES, elementKey, spellDamageType } from './canonical-rules.mjs';
 import { togglePreparationPlan, configureSource, equipItem } from './canonical-runtime.mjs';
 import { handleContextAction, filterContextButtons, handleDamageCard } from "./context-reactions.mjs";
 import { buyGrowth } from "./automation-runtime.mjs";
@@ -66,6 +67,16 @@ const aspectLabel=label=>String(label).replace(/^Stan: (.+?)(?= \(|$)/,(_,keys)=
 const STAT_USES=Object.freeze({zyw:"Tyle Ran wprowadza postać w stan śmiertelny.",sf:"Dźwiganie, wspinaczka, wyważanie drzwi.",zr:"Skradanie, równowaga, refleks.",sz:"Pośpiech i liczba segmentów na rundę.",per:"Wzrok, słuch, tropienie, celność.",er:"Wiedza, nauka, część magii.",um:"Czary i ich rozpoznawanie.",og:"Przekonywanie, kłamstwo, targowanie się.",wia:"Cuda i więź z bóstwem.",bgl:"Zwiększa Trafienie i parowanie."});
 const RESISTANCES=Object.freeze({physicalResistance:"Fizyczna",mentalResistance:"Psychiczna",magicalResistance:"Magiczna",spiritualResistance:"Duchowa"});
 const signed=value=>`${Number(value)>=0?"+":""}${Number(value)||0}`;
+const minus=value=>`${Number(value)>0?"+":"−"}${Math.abs(Number(value))}`;
+/** Tylko te liczby ataku, które manewr naprawdę zmienia. */
+const maneuverChanges=mv=>[["Obrażenia",mv.damageDiceDelta,"k10"],["Opóźnienie",mv.delayDelta," OP"],["Trafienie",mv.hitMod,""],["Penetracja",mv.penetrationBonus,""]].filter(([,v])=>Number(v)).map(([label,v,unit])=>({label,text:minus(v)+unit}));
+const weaponOption=w=>`${w.name}, ${w.system.damage||"bez obrażeń"}, ${Number(w.system.delay||0)} OP`;
+/** Lista wyboru z polskimi nazwami. Zapisana wartość spoza listy zostaje jako osobna pozycja. */
+function choiceList(options,current,{empty="Brak",key=v=>v}={}){
+  const now=String(current??""),match=now&&key(now),list=[...(empty===null?[]:[{value:"",label:empty,selected:!now}]),...Object.entries(options).map(([value,label])=>({value:match===value?now:value,label:label.charAt(0).toUpperCase()+label.slice(1),selected:match===value}))];
+  if(now&&!list.some(o=>o.selected))list.push({value:now,label:now,selected:true});
+  return list;
+}
 
 function talentCategory(value){
   const key=String(value||"").toLowerCase();
@@ -98,8 +109,8 @@ export async function promptAttackBonusAllocation(maxPoints){
     const fd=await DialogV2.input({
       window:{resizable:true,title:`Rozdziel ${max} pkt bonusu`},
       position:{width:620,height:"auto"},
-      content:`<div class="gahla-roll-dialog gahla-bonus-dialog"><div class="gahla-dialog-kpis"><span><small>Dostępne</small><b>${max} pkt</b></span><span><small>Obrażenia</small><b>1 pkt = +1k10</b></span><span><small>Penetracja</small><b>2 pkt = +1</b></span></div><div class="gahla-bonus-fields"><label><span>Dodatkowe kości</span><input type="number" name="damageDice" value="${max}" min="0" max="${max}"><small>1 punkt za każde +1k10</small></label><label><span>Dodatkowa Penetracja</span><input type="number" name="penetration" value="0" min="0" max="${Math.floor(max/2)}"><small>2 punkty za każdy +1 Pen.</small></label><label class="gahla-check-line"><span>Powalenie</span><input type="checkbox" name="prone"><small>koszt 3 pkt</small></label></div><p class="gahla-note">System sprawdzi sumę przed rzutem. Niewydane punkty przepadają dla tego trafienia.</p></div>`,
-      ok:{label:"Zatwierdź i przejdź do obrażeń"}
+      content:`<div class="gahla-roll-dialog gahla-bonus-dialog"><div class="gahla-dialog-kpis"><span><small>Punkty do wydania</small><b>${max}</b></span></div><div class="gahla-bonus-fields"><label><span>Dodatkowe kości</span><input type="number" name="damageDice" value="${max}" min="0" max="${max}"><small>1 punkt za +1k10</small></label><label><span>Dodatkowa Penetracja</span><input type="number" name="penetration" value="0" min="0" max="${Math.floor(max/2)}"><small>2 punkty za +1</small></label><label class="gahla-check-line"><span>Powalenie</span><input type="checkbox" name="prone"><small>3 punkty</small></label></div><p class="gahla-note">Niewydane punkty przepadają.</p></div>`,
+      ok:{label:"Rzuć obrażenia"}
     });
     if(!fd)return null;
     const damageDice=Math.max(0,Math.floor(Number(fd.damageDice||0)));
@@ -127,15 +138,15 @@ function itemChoicePreview(item,{weapon=false}={}){
   const description=esc(shortText(item.system?.description));
   if(item.type==="spell"){
     const aspects=(item.system?.aspects||[]).slice(0,8).map(x=>`<span>${esc(aspectLabel(x))}</span>`).join("");
-    return `<div class="gahla-choice-card"><div class="gahla-choice-head"><b>${esc(item.name)}</b><span>Koszt ${Number(item.system?.spellCost||0)} · OP ${spellStoredDelay(item.system||{})}</span></div><div class="gahla-choice-meta"><span>Zasięg: ${esc(item.system?.range||"—")}</span><span>Cel: ${esc(item.system?.target||"—")}</span>${item.system?.duration?`<span>Czas: ${esc(item.system.duration)}</span>`:""}</div><p>${description}</p>${aspects?`<div class="gahla-choice-tags">${aspects}</div>`:""}</div>`;
+    return `<div class="gahla-choice-card"><div class="gahla-choice-head"><b>${esc(item.name)}</b><span>koszt ${Number(item.system?.spellCost||0)}, ${spellStoredDelay(item.system||{})} OP</span></div><div class="gahla-choice-meta"><span>Zasięg: ${esc(item.system?.range||"—")}</span><span>Cel: ${esc(item.system?.target||"—")}</span>${item.system?.duration?`<span>Czas: ${esc(item.system.duration)}</span>`:""}</div><p>${description}</p>${aspects?`<div class="gahla-choice-tags">${aspects}</div>`:""}</div>`;
   }
   if(item.type==="maneuver"){
-    const mv=maneuverDisplay(item.system||{}); const sign=v=>`${Number(v)>=0?"+":""}${Number(v)}`;
-    return `<div class="gahla-choice-card"><div class="gahla-choice-head"><b>${esc(item.name)}</b><span>${sign(mv.damageDiceDelta)}k10 · ${sign(mv.delayDelta)} OP · ${sign(mv.hitMod)} traf.</span></div><div class="gahla-choice-meta"><span>Penetracja +${Number(mv.penetrationBonus||0)}</span>${mv.halfWeaponDice?"<span>+½ kości broni</span>":""}${mv.extraTargets?`<span>+${Number(mv.extraTargets)} cel</span>`:""}</div><p>${description}</p>${weaveHtml(weaveProfile(item.parent,item))}</div>`;
+    const mv=maneuverDisplay(item.system||{}),changes=[...maneuverChanges(mv).map(c=>`${c.label} ${c.text}`),mv.halfWeaponDice?"Połowa kości broni więcej":"",mv.extraTargets?`Dodatkowe cele: ${Number(mv.extraTargets)}`:""].filter(Boolean);
+    return `<div class="gahla-choice-card"><div class="gahla-choice-head"><b>${esc(item.name)}</b></div>${changes.length?`<div class="gahla-choice-meta">${changes.map(c=>`<span>${c}</span>`).join("")}</div>`:""}<p>${description}</p>${weaveHtml(weaveProfile(item.parent,item))}</div>`;
   }
   if(item.type==="weapon"||weapon){
-    const traits=(item.system?.traits||[]).slice(0,6).map(x=>`<span>${esc(String(x))}</span>`).join("");
-    return `<div class="gahla-choice-card compact"><div class="gahla-choice-head"><b>${esc(item.name)}</b><span>${esc(item.system?.damage||"—")} · OP ${Number(item.system?.delay||0)}</span></div><div class="gahla-choice-meta"><span>Pen. ${Number(item.system?.penetration||0)}</span><span>${Number(item.system?.hands||1)} ręka/ręce</span></div>${traits?`<div class="gahla-choice-tags">${traits}</div>`:""}</div>`;
+    const traits=(item.system?.traits||[]).slice(0,6).map(x=>`<span>${esc(String(x))}</span>`).join(""),hands=Number(item.system?.hands||1),pen=Number(item.system?.penetration||0);
+    return `<div class="gahla-choice-card compact"><div class="gahla-choice-meta">${pen?`<span>Penetracja ${pen}</span>`:""}<span>${hands===1?"1 ręka":hands===2?"2 ręce":`${String(hands).replace(".",",")} ręki`}</span>${traits}</div></div>`;
   }
   return `<div class="gahla-choice-card"><div class="gahla-choice-head"><b>${esc(item.name)}</b></div><p>${description}</p></div>`;
 }
@@ -144,17 +155,17 @@ function dialogRoot(dialog){ return (typeof HTMLElement!=="undefined" && dialog?
 
 
 /** Wybór drugiej broni: widoczny tylko wtedy, gdy postać ma legalną parę. */
-const offhandField=`<div data-offhand hidden><label>Druga broń <select name="offhandId"><option value="">— jedna broń —</option></select></label><p class="gahla-note" data-offhand-note>Jeden test trafienia, połowa kości i połowa kosztu drugiej broni.</p></div>`;
+const offhandField=`<div data-offhand hidden><label>Druga broń <select name="offhandId"><option value="">Tylko jedna broń</option></select></label><p class="gahla-note" data-offhand-note>Jeden test trafienia, połowa kości i połowa kosztu drugiej broni.</p></div>`;
 function bindOffhand(actor,root){
   const box=root.querySelector("[data-offhand]"),select=root.querySelector('[name="offhandId"]'),main=root.querySelector('[name="weaponId"]'),note=root.querySelector("[data-offhand-note]");if(!box||!select)return;
   const weapon=()=>actor.items.get(String(main?.value||""));
   const describe=()=>{const w=weapon(),second=select.value?actor.items.get(select.value):null;if(note)note.textContent=second?dualLabel(dualProfile(actor,w,second)):"Jeden test trafienia, połowa kości i połowa kosztu drugiej broni.";};
-  const fill=()=>{const keep=select.value,list=secondWeapons(actor,weapon());select.innerHTML='<option value="">— jedna broń —</option>'+list.map(w=>safeOption(w.id,w.name,w.id===keep)).join("");box.hidden=!list.length;describe();};
+  const fill=()=>{const keep=select.value,list=secondWeapons(actor,weapon());select.innerHTML='<option value="">Tylko jedna broń</option>'+list.map(w=>safeOption(w.id,w.name,w.id===keep)).join("");box.hidden=!list.length;describe();};
   main?.addEventListener("change",fill);select.addEventListener("change",describe);fill();
 }
 
 export async function openAttackAction(actor,weaponId=""){
-  if(!actor) return ui.notifications.warn("Gahla: brak Aktora do wykonania ataku.");
+  if(!actor) return ui.notifications.warn("Gahla: nie wybrano postaci, która atakuje.");
   const target=actor.getTokenTargetActor?.();
   if(!target) return ui.notifications.warn("Gahla: wskaż cel przed atakiem.");
   const weapons=actor.items.filter(i=>i.type==="weapon"&&i.system.equipped);
@@ -162,30 +173,29 @@ export async function openAttackAction(actor,weaponId=""){
   const maneuvers=actor.items.filter(i=>i.type==="maneuver"&&i.system.prepared);
   const content=`<div class="gahla-roll-dialog gahla-action-dialog gahla-attack-dialog">
     <div class="gahla-dialog-section">
-      <label>Broń <select name="weaponId">${weapons.map((w,i)=>safeOption(w.id,`${w.name} — ${w.system.damage||"—"}, OP ${Number(w.system.delay||0)}`,weapons.some(x=>x.id===weaponId)?w.id===weaponId:i===0)).join("")}</select></label>
+      <label>Broń <select name="weaponId">${weapons.map((w,i)=>safeOption(w.id,weaponOption(w),weapons.some(x=>x.id===weaponId)?w.id===weaponId:i===0)).join("")}</select></label>
       <div data-preview="weapon"></div>
       ${offhandField}
     </div>
     <div class="gahla-dialog-section">
-      <label>Manewr <select name="maneuverId"><option value="">— zwykły atak —</option>${maneuvers.map(m=>safeOption(m.id,m.name)).join("")}</select></label>
-      <div data-preview="maneuver"><div class="gahla-choice-empty">Zwykły atak — bez nakładki manewru.</div></div>
+      <label>Manewr <select name="maneuverId"><option value="">Zwykły atak</option>${maneuvers.map(m=>safeOption(m.id,m.name)).join("")}</select></label>
+      <div data-preview="maneuver"><div class="gahla-choice-empty">Zwykły atak bez manewru.</div></div>
     </div>
     <div class="gahla-dialog-section gahla-dialog-options">
       <label>Przycelowanie (do ${tier119(actor,"Celny Strzał")?6:4} segmentów, tylko dystans)<input name="aimSegments" type="number" min="0" max="${tier119(actor,"Celny Strzał")?6:4}" value="0"></label>
-      <details class="gahla-sequence-options"><summary>Sekwencja — kolejne manewry i talent</summary><label>Manewr Sekwencji (0 = poza Sekwencją)<input name="sequenceIndex" type="number" min="0" max="4" value="0"></label><label>Długość Sekwencji<input name="sequenceLength" type="number" min="1" max="4" value="4"></label><label><input name="sequenceIgnore" type="checkbox"> Kontrolowana Sekwencja T3: bez kary celowania (raz, nie pierwszy manewr)</label><label><input name="promoteSequenceBonus" type="checkbox"> Mistrz Sekwencji T4: awans trafienia do Bonusu (raz, nie pierwszy Manewr)</label><label>T4: czwarty manewr<select name="finisher"><option value="">Bez efektu</option><option value="armor">Ignoruj Pancerz</option><option value="wound">+1 Rana</option></select></label><p class="gahla-note">Zacznij od 1; kolejne numery muszą następować po sobie. Numer 0 kończy Sekwencję. Pominięcie kary celowania jest dostępne raz na Sekwencję.</p></details>
+      <details class="gahla-sequence-options"><summary>Sekwencja manewrów</summary><label>Który to manewr Sekwencji (0: poza Sekwencją)<input name="sequenceIndex" type="number" min="0" max="4" value="0"></label><label>Długość Sekwencji<input name="sequenceLength" type="number" min="1" max="4" value="4"></label><label><input name="sequenceIgnore" type="checkbox"> Kontrolowana Sekwencja T3: bez kary za celowanie</label><label><input name="promoteSequenceBonus" type="checkbox"> Mistrz Sekwencji T4: trafienie staje się trafieniem z Bonusem</label><label>Mistrz Sekwencji T4, czwarty manewr<select name="finisher"><option value="">Bez efektu</option><option value="armor">Ignoruj Pancerz</option><option value="wound">+1 Rana</option></select></label><p class="gahla-note">Numery muszą iść po kolei od 1, a 0 kończy Sekwencję. Z każdego talentu skorzystasz raz na Sekwencję, ale nie przy pierwszym manewrze.</p></details>
       <label>Modyfikator rzutu ${rollModifierField129}</label>
-      <label class="gahla-check-line"><span>Atak celowany −30</span><input type="checkbox" name="calledShot"></label>
-      <label data-called-location hidden>Lokacja <select name="calledShotLocation">${ARMOR_LOCATIONS.map(loc=>safeOption(loc.key,loc.label,loc.key==="body")).join("")}</select></label>
-      <p class="gahla-note">Wybierz broń i ewentualnie manewr. Podgląd pokazuje wartości broni oraz zmiany wynikające z manewru.</p>
+      <label class="gahla-check-line"><span>Atak celowany (−30)</span><input type="checkbox" name="calledShot"></label>
+      <label data-called-location>Lokacja <select name="calledShotLocation" disabled>${ARMOR_LOCATIONS.map(loc=>safeOption(loc.key,loc.label,loc.key==="body")).join("")}</select></label>
     </div>
   </div>`;
-  const fd=await DialogV2.input({window:{resizable:true,title:`Atak → ${target.name}`},position:{width:780,height:"auto"},content,render:(_event,dialog)=>{
+  const fd=await DialogV2.input({window:{resizable:true,title:`Atak na cel: ${target.name}`},position:{width:780,height:"auto"},content,render:(_event,dialog)=>{
     const root=dialogRoot(dialog);if(!root)return;
     const weaponSel=root.querySelector('[name="weaponId"]'),maneuverSel=root.querySelector('[name="maneuverId"]'),wp=root.querySelector('[data-preview="weapon"]'),mp=root.querySelector('[data-preview="maneuver"]'),shot=root.querySelector('[name="calledShot"]'),loc=root.querySelector('[data-called-location]');
-    const update=()=>{const w=actor.items.get(String(weaponSel?.value||""));const m=actor.items.get(String(maneuverSel?.value||""));if(w&&wp)wp.innerHTML=itemChoicePreview(w,{weapon:true});if(mp)mp.innerHTML=m?itemChoicePreview(m):'<div class="gahla-choice-empty">Zwykły atak — bez nakładki manewru.</div>';if(loc)loc.hidden=!Boolean(shot?.checked);};
+    const update=()=>{const w=actor.items.get(String(weaponSel?.value||""));const m=actor.items.get(String(maneuverSel?.value||""));if(w&&wp)wp.innerHTML=itemChoicePreview(w,{weapon:true});if(mp)mp.innerHTML=m?itemChoicePreview(m):'<div class="gahla-choice-empty">Zwykły atak bez manewru.</div>';if(loc)loc.querySelector("select").disabled=!shot?.checked;};
     bindOffhand(actor,root);
     weaponSel?.addEventListener("change",update);maneuverSel?.addEventListener("change",update);shot?.addEventListener("change",update);update();
-  },ok:{label:"Rzuć atak"}});
+  },ok:{label:"Atakuj"}});
   if(!fd) return;
   const weapon=actor.items.get(String(fd.weaponId||""));
   if(!weapon) return ui.notifications.warn("Gahla: nie wybrano poprawnej broni.");
@@ -197,7 +207,7 @@ export async function openAttackAction(actor,weaponId=""){
 }
 
 export async function openSpellAction(actor){
-  if(!actor) return ui.notifications.warn("Gahla: brak Aktora do rzucenia zaklęcia.");
+  if(!actor) return ui.notifications.warn("Gahla: nie wybrano postaci, która rzuca zaklęcie.");
   const spells=actor.items.filter(i=>i.type==="spell"&&i.system.prepared);
   const sec=secondaryArchetypeBridge(actor);
   const hasCleric=actor.system.archetype==="kaplan"||sec.archetype==="kaplan";
@@ -213,7 +223,6 @@ export async function openSpellAction(actor){
     <div class="gahla-dialog-section gahla-dialog-options">
       <label>Modyfikator rzutu ${rollModifierField129}</label>
       <label class="gahla-check-line" data-reaction-cast hidden><span>Rzuć jako reakcję (4 segmenty)</span><input type="checkbox" name="asReaction"></label>
-      <p class="gahla-note">Podgląd pokazuje zapisany opis i parametry wybranej zdolności. Rzut jako reakcję jest dostępny tylko dla zdolności z aspektem Reakcja.</p>
     </div>
   </div>`;
   const fd=await DialogV2.input({window:{resizable:true,title:onlyCleric?"Rzuć cud":onlyMage?"Rzuć zaklęcie":"Rzuć zaklęcie / cud"},position:{width:760,height:"auto"},content,render:(_event,dialog)=>{
@@ -221,7 +230,7 @@ export async function openSpellAction(actor){
     const select=root.querySelector('[name="spellId"]'),preview=root.querySelector('[data-preview="spell"]'),reactionLine=root.querySelector('[data-reaction-cast]'),reactionInput=root.querySelector('[name="asReaction"]');
     const update=()=>{const spell=actor.items.get(String(select?.value||""));if(preview)preview.innerHTML=itemChoicePreview(spell)+spellSourcePreview129(spell,actor);const canReact=Boolean(spell?.system?.aspects?.some?.(x=>String(x).includes("Reakcja")));if(reactionLine)reactionLine.hidden=!canReact;if(!canReact&&reactionInput)reactionInput.checked=false;};
     select?.addEventListener("change",update);update();
-  },ok:{label:"Rzuć"}});
+  },ok:{label:onlyCleric?"Rzuć cud":"Rzuć zaklęcie"}});
   if(!fd) return;
   const spell=actor.items.get(String(fd.spellId||""));
   if(!spell) return;
@@ -231,11 +240,11 @@ export async function openSpellAction(actor){
 
 export async function openManeuverDialog(actor,maneuver){
   if(!actor||!maneuver||maneuver.type!=="maneuver") return null;
-  if(!maneuver.system?.prepared) return ui.notifications.warn("Zdolność nie jest przygotowana. Włącz „Przygotowany” na karcie.");
+  if(!maneuver.system?.prepared) return ui.notifications.warn("Ta zdolność nie jest przygotowana. Użyj przycisku „Przygotuj” na karcie.");
   const target=actor.getTokenTargetActor?.(); if(!target) return ui.notifications.warn("Gahla: wskaż cel przed użyciem manewru.");
   const weapons=actor.items.filter(i=>i.type==="weapon"&&i.system.equipped); if(!weapons.length) return ui.notifications.warn("Gahla: brak wyposażonej broni.");
-  const content=`<div class="gahla-roll-dialog gahla-action-dialog"><label>Broń <select name="weaponId">${weapons.map((w,i)=>safeOption(w.id,`${w.name} — ${w.system.damage||"—"}, OP ${Number(w.system.delay||0)}`,i===0)).join("")}</select></label><div data-preview="weapon"></div>${offhandField}<div data-preview="maneuver">${itemChoicePreview(maneuver)}</div><label>Modyfikator rzutu ${rollModifierField129}</label><label class="gahla-check-line"><span>Atak celowany −30</span><input type="checkbox" name="calledShot"></label><label data-called-location hidden>Lokacja <select name="calledShotLocation">${ARMOR_LOCATIONS.map(loc=>safeOption(loc.key,loc.label,loc.key==="body")).join("")}</select></label></div>`;
-  const fd=await DialogV2.input({window:{resizable:true,title:`${maneuver.name} → ${target.name}`},position:{width:760,height:"auto"},content,render:(_event,dialog)=>{const root=dialogRoot(dialog);if(!root)return;const weaponSel=root.querySelector('[name="weaponId"]'),wp=root.querySelector('[data-preview="weapon"]'),shot=root.querySelector('[name="calledShot"]'),loc=root.querySelector('[data-called-location]');const updateWeapon=()=>{const w=actor.items.get(String(weaponSel?.value||""));if(w&&wp)wp.innerHTML=itemChoicePreview(w,{weapon:true});};const updateShot=()=>{if(loc)loc.hidden=!Boolean(shot?.checked);};bindOffhand(actor,root);weaponSel?.addEventListener("change",updateWeapon);shot?.addEventListener("change",updateShot);updateWeapon();updateShot();},ok:{label:"Wykonaj manewr"}});
+  const content=`<div class="gahla-roll-dialog gahla-action-dialog"><label>Broń <select name="weaponId">${weapons.map((w,i)=>safeOption(w.id,weaponOption(w),i===0)).join("")}</select></label><div data-preview="weapon"></div>${offhandField}<div data-preview="maneuver">${itemChoicePreview(maneuver)}</div><label>Modyfikator rzutu ${rollModifierField129}</label><label class="gahla-check-line"><span>Atak celowany (−30)</span><input type="checkbox" name="calledShot"></label><label data-called-location>Lokacja <select name="calledShotLocation" disabled>${ARMOR_LOCATIONS.map(loc=>safeOption(loc.key,loc.label,loc.key==="body")).join("")}</select></label></div>`;
+  const fd=await DialogV2.input({window:{resizable:true,title:`${maneuver.name}, cel: ${target.name}`},position:{width:760,height:"auto"},content,render:(_event,dialog)=>{const root=dialogRoot(dialog);if(!root)return;const weaponSel=root.querySelector('[name="weaponId"]'),wp=root.querySelector('[data-preview="weapon"]'),shot=root.querySelector('[name="calledShot"]'),loc=root.querySelector('[data-called-location]');const updateWeapon=()=>{const w=actor.items.get(String(weaponSel?.value||""));if(w&&wp)wp.innerHTML=itemChoicePreview(w,{weapon:true});};const updateShot=()=>{if(loc)loc.querySelector("select").disabled=!shot?.checked;};bindOffhand(actor,root);weaponSel?.addEventListener("change",updateWeapon);shot?.addEventListener("change",updateShot);updateWeapon();updateShot();},ok:{label:"Wykonaj manewr"}});
   if(!fd) return null;
   const weapon=actor.items.get(String(fd.weaponId||"")); if(!weapon) return null;
   let modifier;try{modifier=parseRollModifier129(fd.modifier);}catch(error){return ui.notifications.warn(error.message);}
@@ -246,7 +255,7 @@ export async function executeGahlaActorAction(actorUuid,action){
   let actor=null;
   try{ actor=actorUuid?await fromUuid(actorUuid):null; }catch(_err){}
   actor=actor?.actor ?? actor ?? canvas?.tokens?.controlled?.[0]?.actor ?? game.user?.character ?? null;
-  if(!actor) return ui.notifications.warn("Gahla: makro nie znalazło Aktora. Zaznacz token albo przypisz postać użytkownikowi.");
+  if(!actor) return ui.notifications.warn("Gahla: makro nie znalazło postaci. Zaznacz żeton albo przypisz postać użytkownikowi.");
   if(action==="attack") return openAttackAction(actor);
   if(action==="spell") return openSpellAction(actor);
   if(action==="tracker") return game.gahla?.openTracker?.();
@@ -383,7 +392,7 @@ function itemView(i){
     spellAspectTags,spellRiskTags,
     isRanged:Boolean(i.system?.isRanged||i.system?.reload),isRune:i.type==="rune",armor:Number(i.system?.armor||0),element:i.system?.element||"",isShield:Boolean(i.system?.isShield),shieldLocation:i.system?.shieldLocation||"",ignoreLow:Number(i.system?.ignoreLow||0),
     armorLocations,maneuverDamageDiceDelta:maneuver.damageDiceDelta,maneuverDelayDelta:maneuver.delayDelta,maneuverPenetrationBonus:maneuver.penetrationBonus,
-    maneuverHalfWeaponDice:maneuver.halfWeaponDice,maneuverExtraTargets:maneuver.extraTargets,maneuverReferenceWeapon:i.system?.maneuverWeapon||"",
+    maneuverHalfWeaponDice:maneuver.halfWeaponDice,maneuverExtraTargets:maneuver.extraTargets,maneuverChanges:i.type==="maneuver"?maneuverChanges(maneuver):[],
     maneuverDamageText:`${Number(maneuver.damageDiceDelta)>=0?"+":""}${Number(maneuver.damageDiceDelta)}k10`,
     maneuverDelayText:`${Number(maneuver.delayDelta)>=0?"+":""}${Number(maneuver.delayDelta)} OP`,
     maneuverHitText:`${Number(maneuver.hitMod)>=0?"+":""}${Number(maneuver.hitMod)} traf.`,
@@ -480,7 +489,7 @@ export class GahlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2){
       ...context,walkaHTML:combatPanelHTML(actor),hasCharacterChoices140:artView(actor).has||monkView(actor).has||masterView(actor).has,weaponMaster:masterView(actor),runeItems140,status147:statusView147(actor),effects139:effectsView139(actor),art:artView(actor),levelProgress:levelView(actor),sessionXP:SESSION_XP,monk:monkView(actor),canCreateMagic:canCreateMagic(actor),hasActiveTalents:talents.some(t=>t.active),creatureOfDarkness:Boolean(actor.flags?.["gahla-resurrected"]?.creatureOfDarkness),movementFactor:movementFactor(actor),dead:Boolean(actor.flags?.["gahla-resurrected"]?.dead),injuries:injuriesOf(actor).map(i=>({...i,locationLabel:ARMOR_LOCATIONS.find(l=>l.key===i.location)?.label??i.location})),developmentLedger:ledgerView(actor),auraAccess:auraAccess(actor),isGM:game.user.isGM,document:actor,actor,system,stats,talents,talentGroups,conditions,classFeatures:system.classFeatures||[],groupFate,
              nameLength:Math.max(1,this.actor.name.length),longName:this.actor.name.length>26,mortal:!isNPC&&Number(system.combat?.wounds?.value||0)>=Math.max(1,Number(system.stats?.zyw)||1),walletSummary:walletValue(system.wallet),archetypeLabel:ARCHETYPES[system.archetype]?.label||system.archetype||"Postać",speciesLabel:RACES[system.species]?.label||system.species||"—",editable:this.isEditable,creatorLabel:"Kreator postaci",creationComplete,isNPC,isMinion,usesHP,npcTypeLabel,
       secondaryArchetypeView,secondaryArchetypeOptions,deityOptions:DEITIES,
-      preparationPlanNames:(actor.flags?.["gahla-resurrected"]?.preparationPlan??actor.items.filter(i=>i.system.prepared).map(i=>i.id)).map(id=>actor.items.get(id)?.name).filter(Boolean).join(", "),weapons,armors,powerSources,otherEquipment,maneuvers,spells,preparedManeuvers,preparedSpells,preparedMiracles,armorLocations,woundBands,hands136:handsView136(actor),
+      statTiles:actor.isNPC?stats:stats.filter(s=>!["sz","bgl"].includes(s.key)),weapons,armors,powerSources,otherEquipment,maneuvers,spells,preparedManeuvers,preparedSpells,preparedMiracles,armorLocations,woundBands,hands136:handsView136(actor),
       equippedWeapons:weapons.filter(i=>i.equipped).map(w=>({...w,hit:Number(system.derived?.[w.isRanged?"hitRanged":"hitMelee"]||0)})),
       resistances:Object.entries(RESISTANCES).map(([stat,label])=>({stat,label,value:Number(system.derived?.[stat]||0)})),activeConditions:conditions.filter(c=>c.active),hasPreparedMagic:(preparedSpells.length+preparedMiracles.length)>0,
       hasMagicAction:Boolean(spells.length || hasMageAccess || hasClericAccess),
@@ -535,6 +544,10 @@ export class GahlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2){
       this._activeTab=tab;
     };
     nav.forEach(btn=>btn.addEventListener("click",e=>{e.preventDefault();activate(btn.dataset.gahlaTab);}));
+    // Wiersz ekwipunku otwiera przedmiot, wiersz zdolności rozwija opis. Przyciski i pola w wierszu działają po swojemu.
+    const rowClick=(selector,run)=>root.querySelectorAll(selector).forEach(row=>row.addEventListener("click",e=>{if(!e.target.closest("button,a,input,select,textarea,label,summary,details")&&!String(getSelection?.()??""))run(row);}));
+    rowClick("[data-row-item]",row=>GahlaActorSheet.#openItem.call(this,null,{dataset:{itemId:row.dataset.rowItem}}));
+    rowClick("[data-row-expand]",row=>{const d=row.querySelector("details");if(d)d.open=!d.open;});
     root.querySelectorAll("[data-edit-array]").forEach(input=>input.addEventListener("change",async()=>{
       const collection=input.dataset.editArray;
       const index=Number(input.dataset.index);
@@ -549,7 +562,7 @@ export class GahlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2){
       button.addEventListener("dragstart",event=>{
         const action=button.dataset.gahlaMacroAction;
         if(!action||!event.dataTransfer)return;
-        const label=button.dataset.gahlaMacroLabel||`${this.actor.name} — ${action==="attack"?"Atak / manewr":action==="spell"?"Zaklęcie / cud":"Gahla"}`;
+        const label=button.dataset.gahlaMacroLabel||`${this.actor.name}: ${action==="attack"?"atak":action==="spell"?"magia":"Gahla"}`;
         event.dataTransfer.setData("text/plain",JSON.stringify({type:"GahlaAction",actorUuid:this.actor.uuid,action,label}));
         event.dataTransfer.effectAllowed="copy";
       });
@@ -573,7 +586,7 @@ export class GahlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2){
   static async #effect139(_e,t){try{await manageEffect139(this.actor,t.dataset.kind,t.dataset.id,t.dataset.operation);await this.render({force:true});}catch(error){ui.notifications.error(error.message);}}
   static async #changeLevel(_e,t){
  captureApplicationScroll(this);
- try{await changeLevel(this.actor,Number(t.dataset.delta),{confirm:({old,next,tierDrop})=>DialogV2.confirm({window:{resizable:true,title:'Obniżenie poziomu'},content:'<p>Obniżyć poziom '+old+' → '+next+'?</p>'+(tierDrop?'<p>Może to ograniczyć możliwość dalszego rozwijania talentów wyższego Tieru. Istniejące zakupy nie zostaną usunięte ani refundowane.</p>':'')}),announce:async level=>{await DialogV2.wait({window:{resizable:true,title:'AWANS NA POZIOM '+level},content:'<p>Otrzymujesz dodatkowo: +1 SZ, nowe Doświadczenie i nową Cechę Specjalną Ścieżki. Możesz uzupełnić je później w Rozwoju.</p>',buttons:[{action:'experience',label:'Dodaj Doświadczenie',callback:()=>{this._activeTab='development';this._focusDevelopment='experiences';}},{action:'feature',label:'Dodaj Cechę Specjalną',callback:()=>{this._activeTab='development';this._focusDevelopment='classFeatures';}},{action:'later',label:'Później',default:true}]});}});await this.render({force:true});}catch(error){ui.notifications.warn(error.message);}
+ try{await changeLevel(this.actor,Number(t.dataset.delta),{confirm:({old,next,tierDrop})=>DialogV2.confirm({window:{resizable:true,title:'Obniżenie poziomu'},yes:{label:'Obniż poziom'},no:{label:'Zostaw poziom '+old},content:'<p>Obniżyć poziom z '+old+' na '+next+'?</p>'+(tierDrop?'<p>Tier też spadnie. Kupione talenty zostają, ale nie rozwiniesz ich ponad nowy Tier.</p>':'')}),announce:async level=>{await DialogV2.wait({window:{resizable:true,title:'Awans na poziom '+level},content:'<p>Postać zyskuje 1 punkt Szybkości, nowe Doświadczenie i nową Cechę Specjalną. Możesz je wpisać teraz albo później w zakładce Rozwój.</p>',buttons:[{action:'experience',label:'Dodaj Doświadczenie',callback:()=>{this._activeTab='development';this._focusDevelopment='experiences';}},{action:'feature',label:'Dodaj Cechę Specjalną',callback:()=>{this._activeTab='development';this._focusDevelopment='classFeatures';}},{action:'later',label:'Później',default:true}]});}});await this.render({force:true});}catch(error){ui.notifications.warn(error.message);}
  }
  static async #chooseArt(){try{const choice=await promptArt();if(choice){captureApplicationScroll(this);await chooseArt(this.actor,choice);await this.render({force:true});}}catch(error){ui.notifications.warn(error.message);}}
  static async #chooseWeaponKind(){try{captureApplicationScroll(this);if(await weaponKindDialog(this.actor))await this.render({force:true});}catch(error){ui.notifications.warn(error.message);}}
@@ -582,7 +595,7 @@ export class GahlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2){
   static async #sheetTool(_e,t){const key=t.dataset.sheetTool;if(['audit','session','boss','library','npc','encounter'].includes(key)&&!game.user.isGM)return ui.notifications.warn('Narzędzie dostępne tylko MG.');return game.gahla.executeTool(key,this.actor.uuid);}
   static async #useActiveTalent(_e,t){return game.gahla.executeTool('talent',this.actor.uuid,t.dataset.itemId);}
   static async #toggleDarkness(){if(!game.user.isGM)return ui.notifications.warn('Oznaczenie Mroku ustala MG.');await this.actor.setFlag('gahla-resurrected','creatureOfDarkness',!this.actor.flags?.['gahla-resurrected']?.creatureOfDarkness);}
-  static async #rollDerived(_e,t){const stat=t.dataset.stat;let againstCondition="";if(stat==='physicalResistance'&&fullForm119(this.actor)&&formRank119(this.actor,'Zmiennokształtny')>=2){const fd=await DialogV2.input({window:{resizable:true,title:'Zmiennokształtny T2 — kontekst Odporności'},content:'<label>Przeciw czemu?<select name="againstCondition"><option value="">Inny efekt</option><option value="prone">Powalenie — Ułatwienie</option><option value="pushed">Pchnięcie — Ułatwienie</option></select></label>',ok:{label:'Wykonaj test'}});if(!fd)return;againstCondition=fd.againstCondition??"";}await this.actor.rollTest(stat,{label:`Odporność ${RESISTANCES[stat]??stat}`,againstCondition});}
+  static async #rollDerived(_e,t){const stat=t.dataset.stat;let againstCondition="";if(stat==='physicalResistance'&&fullForm119(this.actor)&&formRank119(this.actor,'Zmiennokształtny')>=2){const fd=await DialogV2.input({window:{resizable:true,title:'Zmiennokształtny: test Odporności'},content:'<label>Przeciw czemu?<select name="againstCondition"><option value="">Inny efekt</option><option value="prone">Powalenie (Ułatwienie)</option><option value="pushed">Pchnięcie (Ułatwienie)</option></select></label>',ok:{label:'Rzuć test'}});if(!fd)return;againstCondition=fd.againstCondition??"";}await this.actor.rollTest(stat,{label:`Odporność ${RESISTANCES[stat]??stat}`,againstCondition});}
   static async #spendFate(){if(await this.actor.spendFate())ui.notifications.info("Wydano Punkt Losu.");else ui.notifications.warn("Brak Punktów Losu.");}
   /** Przyciski − i + na szynie: Rany, HP albo Bariera. */
   static async #adjustResource(_e,t){
@@ -603,25 +616,25 @@ export class GahlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2){
     captureApplicationScroll(this);
     await this.actor.update({"system.fate.personal":next});
   }
-  static async #longRest(){const r=await this.actor.longRest();ui.notifications.info(`Długi odpoczynek: +${r.heal} Rany odzyskane, Aura odnowiona.`);}
+  static async #longRest(){const r=await this.actor.longRest();ui.notifications.info(`Długi odpoczynek: odzyskane Rany: ${r.heal}, Aura odnowiona.`);}
   static async #injury(_e,t){try{await injuryAction(this.actor,t.dataset.id,t.dataset.kind);}catch(e){ui.notifications.warn(e.message);}}
   static async #reload(_e,t){try{await reloadWeapon(this.actor,this.actor.items.get(t.dataset.itemId));}catch(e){ui.notifications.warn(e.message);}}
   static async #runecraft(){try{await rollRunecraft(this.actor);}catch(e){ui.notifications.warn(e.message);}}
   static async #bodyRune(_e,t){try{await setBodyRune(this.actor,this.actor.items.get(t.dataset.itemId));}catch(e){ui.notifications.warn(e.message);}}
   static async #awardSessionXP(){try{const root=this.element;this._xpDraft={label:"",amount:String(SESSION_XP)};await awardSessionXP(this.actor,root.querySelector('[data-session-name]').value,root.querySelector('[data-session-xp]').value);}catch(e){ui.notifications.warn(e.message);}}
-  static async #undoPurchase(_e,t){try{if(await DialogV2.confirm({window:{resizable:true,title:'Cofnij zakup'},content:'<p>Cofnąć ostatni zakup i zwrócić jego EXP?</p>'}))await undoPurchase(this.actor,t.dataset.id);}catch(e){ui.notifications.warn(e.message);}}
+  static async #undoPurchase(_e,t){try{if(await DialogV2.confirm({window:{resizable:true,title:'Cofnięcie zakupu'},yes:{label:'Cofnij zakup'},no:{label:'Zostaw zakup'},content:'<p>Cofnąć ostatni zakup i odzyskać jego EXP?</p>'}))await undoPurchase(this.actor,t.dataset.id);}catch(e){ui.notifications.warn(e.message);}}
   static async #levelUp(){await this.actor.applyLevelProgression(Number(this.actor.system.level||1));}
   static async #addExperience(){const arr=[...(this.actor.system.experiences||[]),""];await this.actor.update({"system.experiences":arr});}
   static async #customFeatures125(){await editFeatures125(this.actor);await this.render({force:true});}
   static async #addFeature(){const arr=[...(this.actor.system.classFeatures||[]),""];await this.actor.update({"system.classFeatures":arr});}
-  static async #removeExperience(_e,t){const idx=Number(t.dataset.index),arr=[...(this.actor.system.experiences||[])];if(Number.isInteger(idx)&&idx>=0&&idx<arr.length){arr.splice(idx,1);await this.actor.update({"system.experiences":arr});}}
-  static async #removeFeature(_e,t){const idx=Number(t.dataset.index),arr=[...(this.actor.system.classFeatures||[])];if(Number.isInteger(idx)&&idx>=0&&idx<arr.length){arr.splice(idx,1);await this.actor.update({"system.classFeatures":arr});}}
-  static async #rollExperience(_e,t){const idx=Number(t.dataset.index);const exp=this.actor.system.experiences?.[idx];if(exp){const fd=await DialogV2.input({window:{resizable:true,title:'Doświadczenie — powiązany test'},content:'<p>Wybierz logicznie powiązaną cechę i uzasadnij użycie Doświadczenia.</p><select name="stat">'+Object.entries(STAT_LABELS).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select>',ok:{label:'Test z Ułatwieniem'}});if(fd)await this.actor.rollTest(fd.stat,{label:'Experience: '+exp,advantage:true});}}
+  static async #removeExperience(_e,t){const idx=Number(t.dataset.index),arr=[...(this.actor.system.experiences||[])];if(Number.isInteger(idx)&&idx>=0&&idx<arr.length&&await confirmTextRemoval("Doświadczenie",arr[idx])){arr.splice(idx,1);await this.actor.update({"system.experiences":arr});}}
+  static async #removeFeature(_e,t){const idx=Number(t.dataset.index),arr=[...(this.actor.system.classFeatures||[])];if(Number.isInteger(idx)&&idx>=0&&idx<arr.length&&await confirmTextRemoval("Cechę Specjalną",arr[idx])){arr.splice(idx,1);await this.actor.update({"system.classFeatures":arr});}}
+  static async #rollExperience(_e,t){const idx=Number(t.dataset.index);const exp=this.actor.system.experiences?.[idx];if(exp){const fd=await DialogV2.input({window:{resizable:true,title:'Test z Doświadczeniem'},content:'<label>Która cecha?<select name="stat">'+Object.entries(STAT_LABELS).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select></label>',ok:{label:'Rzuć test z Ułatwieniem'}});if(fd)await this.actor.rollTest(fd.stat,{label:'Doświadczenie: '+exp,advantage:true});}}
   static async #spellToHotbar(_e,t){const item=this.actor.items.get(t.dataset.itemId);if(!item)return;try{const m=await dropSpell146({actorUuid:this.actor.uuid,itemUuid:item.uuid});if(m)ui.notifications.info(`Dodano „${item.name}” do paska makr.`);}catch(error){ui.notifications.warn(error.message);}}
   static async #maneuverToHotbar(_e,t){const item=this.actor.items.get(t.dataset.itemId);if(!item)return;try{const m=await dropManeuver({actorUuid:this.actor.uuid,itemUuid:item.uuid});if(m)ui.notifications.info(`Dodano „${item.name}” do paska makr.`);}catch(error){ui.notifications.warn(error.message);}}
   static async #itemRoll(_e,t){const item=this.actor.items.get(t.dataset.itemId);if(item)await item.roll();}
   static async #openItem(_e,t){const item=this.actor.items.get(t.dataset.itemId);if(!item)return;const sheet=item.sheet||new GahlaItemSheet({document:item});await sheet.render({force:true});}
-  static async #removeItem(_e,t){const item=this.actor.items.get(t.dataset.itemId);if(item&&await DialogV2.confirm({window:{resizable:true,title:"Usuń przedmiot"},content:`<p>Usunąć <b>${foundry.utils.escapeHTML(item.name)}</b>?</p>`}))await item.delete();}
+  static async #removeItem(_e,t){const item=this.actor.items.get(t.dataset.itemId);if(item&&await DialogV2.confirm({window:{resizable:true,title:"Usuwanie z karty"},yes:{label:`Usuń: ${item.name}`},no:{label:"Zostaw"},content:`<p>Usunąć <b>${foundry.utils.escapeHTML(item.name)}</b>?</p>`}))await item.delete();}
   static async #toggleEquip(_e,t){const item=this.actor.items.get(t.dataset.itemId);if(item)await equipItem(item);}
   static async #togglePrepared(_e,t){const item=this.actor.items.get(t.dataset.itemId);if(item)await togglePreparationPlan(item);}
   static async #toggleCondition(_e,t){await this.actor.toggleCondition(t.dataset.condition);}
@@ -664,7 +677,7 @@ export class GahlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2){
     const data={name:"Atak bazowy",type:"weapon",system:{damage:`${dice}k10`,damageType:"physical",delay,hands:1,penetration:0,equipped:true,traits:["Podstawowa"],description:"Bazowy atak przeciwnika. Możesz edytować go jak zwykłą broń."},flags:{"gahla-resurrected":{npcBasicAttack:true}}};
     if(item) await item.update({"name":data.name,"system.damage":data.system.damage,"system.delay":delay,"system.equipped":true});
     else [item]=await this.actor.createEmbeddedDocuments("Item",[data]);
-    if(item) ui.notifications.info(`Gahla: ${this.actor.name} ma atak ${dice}k10 / OP ${delay}.`);
+    if(item) ui.notifications.info(`Gahla: ${this.actor.name} ma atak ${dice}k10, ${delay} OP.`);
   }
   static async #walka(_event,button){try{await combatPanelAction(this.actor,button.dataset.walka,this.element.querySelector('[data-walka-koszt]')?.value);}catch(error){ui.notifications.warn(error.message);}finally{refreshCombatPanels();}}
   static async #openTracker(){
@@ -674,8 +687,8 @@ export class GahlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2){
   }
   static async #spendXp(_e,t){
     const offer=growthOffer(this.actor);
-    const content='<p>Za 50 EXP wybierz dokładnie '+offer.count+' różne cechy.</p>'+offer.choices.map(c=>'<label><input type="checkbox" name="'+c.key+'"> '+c.label+' +'+c.growth+'</label>').join('<br>');
-    const fd=await DialogV2.input({window:{resizable:true,title:"Rozwój statystyk — 50 EXP"},position:{width:620,height:"auto"},content,ok:{label:"Wydaj 50 EXP"}});if(!fd)return;
+    const content='<p>Wybierz '+offer.count+' różne cechy.</p>'+offer.choices.map(c=>'<label><input type="checkbox" name="'+c.key+'"> '+c.label+' +'+c.growth+'</label>').join('<br>');
+    const fd=await DialogV2.input({window:{resizable:true,title:"Rozwój cech"},position:{width:620,height:"auto"},content,ok:{label:"Kup przyrost cech za 50 EXP"}});if(!fd)return;
     try{await buyGrowth(this.actor,offer.choices.filter(c=>Boolean(fd[c.key])).map(c=>c.key));}catch(e){ui.notifications.warn(e.message);}
   }
   static async #attack(_e,t){ return openAttackAction(this.actor,t?.dataset?.itemId); }
@@ -686,8 +699,15 @@ export class GahlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2){
   static async #studioInbox(){ const {openStudioInbox}=await import("./web-studio-sync.mjs"); return openStudioInbox(); }
 }
 
+const ELEMENT_NAMES=Object.fromEntries(Object.entries(ELEMENTS).map(([k,v])=>[k,v.label]));
+const STAT_CHOICES=Object.fromEntries(["zyw","sf","zr","per","er","um","og","wia"].map(k=>[k,STAT_FULL_LABELS[k]]));
+/** Puste pole znika od razu, wpisany tekst dopiero po potwierdzeniu. */
+const confirmTextRemoval=(what,text)=>!String(text||"").trim()||DialogV2.confirm({window:{resizable:true,title:`Usuwanie: ${what}`},yes:{label:`Usuń ${what}`},no:{label:"Zostaw"},content:`<p>Usunąć „${foundry.utils.escapeHTML(String(text))}”?</p>`});
+const itemChoices=system=>({damageType:choiceList(DAMAGE_NAMES,system.damageType),category:choiceList(TALENT_CATEGORY_LABELS,system.category,{empty:"Nie wybrano"}),runeStat:choiceList(STAT_CHOICES,system.runeStat),runeResistance:choiceList(RESIST_NAMES,system.runeResistance),
+  ...Object.fromEntries(["element","runeElement","armorElementResistance"].map(k=>[k,choiceList(ELEMENT_NAMES,system[k],{key:v=>elementKey(v)??v})]))});
+
 export class GahlaItemSheet extends HandlebarsApplicationMixin(ItemSheetV2){
-  static DEFAULT_OPTIONS={classes:["gahla","sheet","item"],tag:"form",position:{width:860,height:760},form:{submitOnChange:true,closeOnSubmit:false},window:{resizable:true,icon:"fas fa-scroll"},actions:{approveRisk:GahlaItemSheet.#approveRisk,processSource:GahlaItemSheet.#processSource,chooseCraft:GahlaItemSheet.#chooseCraft,craftTest:GahlaItemSheet.#craftTest,configureSource:GahlaItemSheet.#configureSource,saveItem:GahlaItemSheet.#saveItem,deleteItem:GahlaItemSheet.#deleteItem,roll:GahlaItemSheet.#roll,equip:GahlaItemSheet.#equip,prepare:GahlaItemSheet.#prepare,openBuilder:GahlaItemSheet.#openBuilder,toggleAspect:GahlaItemSheet.#toggleAspect,recalculate:GahlaItemSheet.#recalculate,setShieldLocation:GahlaItemSheet.#setShieldLocation}}
+  static DEFAULT_OPTIONS={classes:["gahla","sheet","item"],tag:"form",position:{width:860,height:760},form:{submitOnChange:true,closeOnSubmit:false},window:{resizable:true,icon:"fas fa-scroll"},actions:{approveRisk:GahlaItemSheet.#approveRisk,processSource:GahlaItemSheet.#processSource,chooseCraft:GahlaItemSheet.#chooseCraft,craftTest:GahlaItemSheet.#craftTest,configureSource:GahlaItemSheet.#configureSource,deleteItem:GahlaItemSheet.#deleteItem,roll:GahlaItemSheet.#roll,equip:GahlaItemSheet.#equip,prepare:GahlaItemSheet.#prepare,openBuilder:GahlaItemSheet.#openBuilder,toggleAspect:GahlaItemSheet.#toggleAspect,recalculate:GahlaItemSheet.#recalculate,setShieldLocation:GahlaItemSheet.#setShieldLocation}}
   static PARTS={form:{template:"systems/gahla-resurrected/templates/item/item-sheet.hbs",scrollable:[""]}};
   async _prepareContext(){
     captureApplicationScroll(this);
@@ -698,20 +718,14 @@ export class GahlaItemSheet extends HandlebarsApplicationMixin(ItemSheetV2){
     const runes=RUNE_TYPES.map(r=>({...r,selected:(system.runes||[]).includes(r.name)}));
     const locations=ARMOR_LOCATIONS;
     const maneuver=maneuverDisplay(system||{});
-    const maneuverView={
-      ...maneuver,
-      damageText:`${Number(maneuver.damageDiceDelta)>=0?"+":""}${Number(maneuver.damageDiceDelta)}k10`,
-      delayText:`${Number(maneuver.delayDelta)>=0?"+":""}${Number(maneuver.delayDelta)} OP`,
-      hitText:`${Number(maneuver.hitMod)>=0?"+":""}${Number(maneuver.hitMod)} traf.`,
-      penetrationText:`+${Number(maneuver.penetrationBonus||0)} Pen.`
-    };
+    const maneuverView={...maneuver,changes:maneuverChanges(maneuver)};
     const type=this.item.type;
     const typeLabel={weapon:"Broń",armor:"Pancerz / tarcza",talent:"Talent",spell:"Zaklęcie / cud",maneuver:"Manewr",rune:"Runa",powerSource:"Źródło Mocy",equipment:"Ekwipunek"}[type]||type;
     const embedded=Boolean(this.item.parent);
     const canEquip=embedded&&["weapon","armor","powerSource","equipment"].includes(type);
     const canPrepare=embedded&&["spell","maneuver"].includes(type);
     const canUse=embedded&&["weapon","spell","maneuver"].includes(type);
-    return {...context,fourHands:fourHands133(this.item),magic120:this.item.flags?.["gahla-resurrected"]?.magic120,craftItem:this.item.name==="Rzemieślnik (wybrany fach)",craftView:craftProfile120(this.item),weaponProfiles:Object.entries({...WEAPON_PROFILES,...Object.fromEntries(Object.entries(RANGED120).map(([k,v])=>[k,v.name]))}).map(([id,label])=>({id,label})),isGM:game.user.isGM,monkItem:this.item.name==="Szkolenie Mnicha",monkWeaponLabel:WEAPON_PROFILES[system.monkWeaponType]??"Nie wybrano",item:this.item,system,type,typeLabel,isEditable:this.isEditable,embedded,canEquip,canPrepare,canUse,
+    return {...context,fourHands:fourHands133(this.item),magic120:this.item.flags?.["gahla-resurrected"]?.magic120,craftItem:this.item.name==="Rzemieślnik (wybrany fach)",craftView:craftProfile120(this.item),weaponProfiles:Object.entries({...WEAPON_PROFILES,...Object.fromEntries(Object.entries(RANGED120).map(([k,v])=>[k,v.name]))}).map(([id,label])=>({id,label})),isGM:game.user.isGM,monkItem:this.item.name==="Szkolenie Mnicha",magicAspects:(this.item.flags?.["gahla-resurrected"]?.magic120?.aspects??[]).map(a=>({label:a.label,details:aspectDetails(a),proposal:a.proposal})),owner:this.item.parent?.name??"",useLabel:{weapon:"Atakuj",spell:"Rzuć zaklęcie",maneuver:"Wykonaj manewr"}[type]??"",customRisk:type==="spell"&&Number(readSpellState122(this.item)?.risks?.r_custom_cost)>0,choices:itemChoices(system),monkWeaponLabel:WEAPON_PROFILES[system.monkWeaponType]??"Nie wybrano",item:this.item,system,type,typeLabel,isEditable:this.isEditable,embedded,canEquip,canPrepare,canUse,
       spellAspects,maneuverAspects,runes,metals:METALS,locations,maneuverView,woundProfiles:WOUND_PROFILE_OPTIONS,effectRules:type==="spell"?spellEffectList(this.item):[],
       runesText:(system.runes||[]).join(", "),traitsText:(system.traits||[]).join(", ")};
   }
@@ -723,14 +737,10 @@ export class GahlaItemSheet extends HandlebarsApplicationMixin(ItemSheetV2){
     const data=super._processFormData(event,form,formData);
     return normalizeItemSubmitData(this.item.type,data,this.item.system);
   }
-  static async #saveItem(){
-    try{await this.submit();ui.notifications.info(`Gahla: zapisano ${this.item.name}.`);}
-    catch(err){console.error("[Gahla] Item save failed",err);ui.notifications.error("Gahla: nie udało się zapisać przedmiotu. Szczegóły w konsoli F12.");}
-  }
   static async #deleteItem(){
     const item=this.item;if(!item)return;
-    const place=item.parent?`z ${item.parent.name}`:"ze świata / biblioteki";
-    const ok=await DialogV2.confirm({window:{resizable:true,title:"Usuń Item"},content:`<p>Usunąć <b>${foundry.utils.escapeHTML(item.name)}</b> ${foundry.utils.escapeHTML(place)}?</p><p class="gahla-note">Tej operacji nie można cofnąć z poziomu karty.</p>`});
+    const place=item.parent?`z karty: ${item.parent.name}`:"z biblioteki świata";
+    const ok=await DialogV2.confirm({window:{resizable:true,title:"Usuwanie przedmiotu"},yes:{label:`Usuń: ${item.name}`},no:{label:"Zostaw"},content:`<p>Usunąć <b>${foundry.utils.escapeHTML(item.name)}</b> ${foundry.utils.escapeHTML(place)}?</p><p>Tego nie można cofnąć.</p>`});
     if(!ok)return; await item.delete(); await this.close();
   }
   static async #roll(){await this.item.roll();}
@@ -749,13 +759,13 @@ export class GahlaItemSheet extends HandlebarsApplicationMixin(ItemSheetV2){
   static async #approveRisk(){try{await approveRisk122(this.item);await this.render({force:true});}catch(e){ui.notifications.warn(e.message);}}
   static async #processSource(){try{await processSource120(this.item);await this.render({force:true});}catch(e){ui.notifications.warn(e.message);}}
   static async #chooseCraft(){try{await chooseCraft120(this.item);await this.render({force:true});}catch(e){ui.notifications.warn(e.message);}}
-  static async #craftTest(){const p=craftProfile120(this.item);if(!p.craft||!this.item.parent)return ui.notifications.warn('Wybierz fach i umieść talent na postaci.');const fd=await DialogV2.input({window:{resizable:true,title:p.craft+' — test fachu'},content:'<label>Cecha<select name="stat"><option value="sf">SF</option><option value="zr">ZR</option><option value="er">ER</option><option value="um">UM</option><option value="wia">WIA</option></select></label><p>Użyj tylko do zadania z wybranego fachu.</p>',ok:{label:'Rzuć'}});if(fd)await this.item.parent.rollTest(fd.stat,{craft:p.craft,label:p.craft});}
+  static async #craftTest(){const p=craftProfile120(this.item);if(!p.craft||!this.item.parent)return ui.notifications.warn('Wybierz fach i umieść talent na postaci.');const fd=await DialogV2.input({window:{resizable:true,title:'Test fachu: '+p.craft},content:'<label>Cecha<select name="stat"><option value="sf">SF</option><option value="zr">ZR</option><option value="er">ER</option><option value="um">UM</option><option value="wia">WIA</option></select></label>',ok:{label:'Rzuć test'}});if(fd)await this.item.parent.rollTest(fd.stat,{craft:p.craft,label:p.craft});}
   static async #configureSource(){await configureSource(this.item);}
   static async #toggleAspect(_e,t){const name=t.dataset.aspect;const current=[...(this.item.system.aspects||[])];const next=current.includes(name)?current.filter(x=>x!==name):[...current,name];await this.item.update({"system.aspects":next});}
   static async #recalculate(){
     if(this.item.type!=="spell" && this.item.type!=="maneuver") return;
-    if(this.item.type==="spell"){await this.item.update(spellPatch122(this.item));return ui.notifications.info("Przeliczono konstrukcję; brakujące dane wymagają edycji w Kreatorze.");}
-    if(this.item.type==="maneuver") ui.notifications.info("Gahla: zaznaczone aspekty manewru są zapisane. Koszty specjalne X pozostają do ustalenia przez MG.");
+    if(this.item.type==="spell"){await this.item.update(spellPatch122(this.item));return ui.notifications.info("Przeliczono koszt i OP. Jeśli czegoś brakuje, uzupełnij to w kreatorze.");}
+    if(this.item.type==="maneuver") ui.notifications.info("Gahla: zapisano aspekty manewru. Koszt własnych efektów ustala MG.");
   }
   static async #setShieldLocation(){try{await chooseShield(this.item);}catch(e){ui.notifications.warn(e.message);}}
 }

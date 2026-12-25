@@ -7,7 +7,7 @@ export async function changeLevel(actor,delta,{confirm=async()=>false,announce=a
  requireGM();if(actor.type!=='character'||![-1,1].includes(Number(delta)))throw Error('Niepoprawna zmiana poziomu.');
  return serial(actor.uuid,async()=>{const old=Number(actor.system.level),next=old+Number(delta);if(next<1||next>11)throw Error('Poziom musi należeć do zakresu 1–11.');
   if(delta<0&&!await confirm({old,next,tierDrop:tierFromLevel(next)<tierFromLevel(old)}))return false;
-  await actor.update({'system.level':next,...levelProgressionPatch(actor,next),...ledgerPatch(actor,'level','Poziom '+old+' → '+next,0)});
+  await actor.update({'system.level':next,...levelProgressionPatch(actor,next),...ledgerPatch(actor,'level','Poziom z '+old+' na '+next,0)});
   if(delta>0&&[3,6,11].includes(next))await announce(next);return true;
  });
 }

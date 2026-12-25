@@ -29,7 +29,7 @@ export async function allocateSpellQuality(state,actor,points){
  let current=structuredClone(state),left=points;const spent=[];
  while(left>0){
   const choices=qualityChoices(current,actor,left);if(!choices.length)break;
-  const fd=await DialogV2.input({window:{resizable:true,title:'Jakość czaru — '+left+' pkt'},content:'<p>Wzmacniaj istniejące aspekty. OP pozostaje bez zmian.</p><select name="choice"><option value="">Zakończ</option>'+choices.map((c,i)=>'<option value="'+i+'">'+foundry.utils.escapeHTML(c.label)+' +1 ('+c.cost+' pkt)</option>').join('')+'</select>',ok:{label:'Wybierz'}});
+  const fd=await DialogV2.input({window:{resizable:true,title:'Jakość czaru, punkty: '+left},content:'<label>Wzmocnij aspekt<select name="choice"><option value="">Nie wzmacniaj</option>'+choices.map((c,i)=>'<option value="'+i+'">'+foundry.utils.escapeHTML(c.label)+' +1, punkty: '+c.cost+'</option>').join('')+'</select></label>',ok:{label:'Wydaj punkty'}});
   if(!fd||fd.choice==='')break;const choice=choices[Number(fd.choice)];if(!choice)break;
   current=choice.next;left-=choice.cost;spent.push(choice.label+' +1');
  }
@@ -71,7 +71,7 @@ export async function handleSpellCondition(button){
  const advantage=resistanceAdvantage(target,{key,resist,attacker,element:cast.state?.elName});
  let roll,result;
  if(cast.effectRules?.[key]==='auto')result={success:false};
- else if(eligible&&await DialogV2.confirm?.({window:{resizable:true,title:'Naturalna Obrona T4'},content:'<p>Użyć raz na rundę Ułatwienia do tego testu Odporności Fizycznej przeciw stanowi po otrzymanym trafieniu?</p>'})){
+ else if(eligible&&await DialogV2.confirm?.({window:{resizable:true,title:'Naturalna Obrona T4'},yes:{label:'Użyj Ułatwienia'},no:{label:'Rzuć bez Ułatwienia'},content:'<p>Użyć Ułatwienia w tym teście Odporności Fizycznej? Możesz to zrobić raz na rundę.</p>'})){
   result=await activateTalent(target,natural.id,{disadvantage});if(!result)return false;roll={final:result.roll};
  }else{roll=rollD100({advantage,disadvantage});result=key==='hasted'?{success:false}:evaluateTest(roll.final,threshold);}
  await target.setFlag(NS,'spellEffects',{...target.flags?.[NS]?.spellEffects,[id]:true});

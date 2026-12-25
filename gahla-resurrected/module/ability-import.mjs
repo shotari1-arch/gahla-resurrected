@@ -11,10 +11,10 @@ async function chooseEquippedWeapon(actor,parsed){
   if(!weapons.length)fail("Najpierw wyposaż postać w broń, aby zaimportować manewr.");
   const hint=String(parsed.state.w_name||"").toLocaleLowerCase("pl");
   const preferred=weapons.find(w=>w.id===parsed.state.weaponId)||weapons.find(w=>w.name.toLocaleLowerCase("pl")===hint)||weapons[0];
-  const options=weapons.map(w=>'<option value="'+esc(w.id)+'"'+(w.id===preferred.id?' selected':'')+'>'+esc(w.name)+' · '+esc(w.system?.damage)+' · '+esc(w.system?.delay)+' OP</option>').join("");
+  const options=weapons.map(w=>'<option value="'+esc(w.id)+'"'+(w.id===preferred.id?' selected':'')+'>'+esc(w.name)+', '+esc(w.system?.damage)+', '+esc(w.system?.delay)+' OP</option>').join("");
   const selected=await DialogV2.input({
-    window:{title:"Gahla — dopasuj broń manewru",resizable:true},
-    content:'<p>Manewr jest nakładką na atak. Wybierz wyposażoną broń tej postaci; nie korzystamy z ID broni zewnętrznego kreatora.</p><label>Broń postaci<select name="weaponId" style="width:100%;margin-top:8px">'+options+'</select></label>',
+    window:{title:"Broń do manewru",resizable:true},
+    content:'<p>Wybierz broń, z którą liczymy ten manewr.</p><label>Broń postaci<select name="weaponId" style="width:100%;margin-top:8px">'+options+'</select></label>',
     ok:{label:"Sprawdź manewr"}
   });
   if(!selected)return null;
@@ -40,10 +40,10 @@ function previewBody(actor,result,duplicate){
     ...warnings
   ];
   return '<section class="gahla-import-preview">'+
-    '<p><strong>'+esc(data.name)+'</strong> · '+(isSpell?'Zaklęcie / cud':'Manewr')+'</p>'+
+    '<p><strong>'+esc(data.name)+'</strong>, '+(isSpell?'zaklęcie lub cud':'manewr')+'</p>'+
     '<p>Postać: <strong>'+esc(actor.name)+'</strong></p>'+details+
     (messages.length?'<p><strong>Uwagi:</strong></p><ul>'+messages.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+
-    '<p><small>Koszty przeliczono według obecnego Foundry. Import tworzy nowy przedmiot nieprzygotowany do użycia; zgody MG nie są przenoszone z JSON.</small></p></section>';
+    '<p><small>Koszty przeliczono od nowa. Zdolność trzeba przygotować na karcie, a zgody MG uzyskać ponownie.</small></p></section>';
 }
 
 export async function importAbilityFromText(actor,text,{fileName="zdolnosc.json"}={}){
@@ -56,10 +56,10 @@ export async function importAbilityFromText(actor,text,{fileName="zdolnosc.json"
   const prepared=prepareAbilityImport(parsed,actor,{weapon});
   const duplicate=Array.from(actor.items?.contents??actor.items??[]).some(i=>i.type===parsed.type&&i.name.toLocaleLowerCase("pl")===prepared.data.name.toLocaleLowerCase("pl"));
   const confirmed=await DialogV2.confirm({
-    window:{title:"Gahla — potwierdzenie importu",resizable:true},
+    window:{title:"Wczytanie zdolności",resizable:true},
     content:previewBody(actor,prepared,duplicate),
-    yes:{label:"Importuj jako nową zdolność"},
-    no:{label:"Anuluj"}
+    yes:{label:"Dodaj jako nową zdolność"},
+    no:{label:"Nie dodawaj"}
   });
   if(!confirmed)return {cancelled:true};
 

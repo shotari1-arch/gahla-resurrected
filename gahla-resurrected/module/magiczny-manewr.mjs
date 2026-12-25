@@ -58,7 +58,7 @@ export const weaveLabel=w=>`${w.name}: +${w.cost} OP, próg ${w.stat} ${w.thresh
 export function weaveHtml(w){
   if(!w)return '';
   if(!w.ok)return `<div class="gahla-weave gahla-weave-error"><b>Tego Magicznego Manewru nie można użyć.</b> ${esc(w.errors.join(' '))}</div>`;
-  return `<div class="gahla-weave"><p><b>${esc(w.name)}</b> · +${w.cost} OP · Złożoność ${w.complexity}/${w.limit}</p><p>Rzuć raz k100. Porównaj wynik z progiem trafienia oraz z progiem ${w.stat} <b>${w.threshold}</b>.</p>${outcomeList(w.stat)}</div>`;
+  return `<div class="gahla-weave"><p><b>${esc(w.name)}</b>: +${w.cost} OP, Złożoność ${w.complexity} z ${w.limit}</p><p>Rzuć raz k100. Porównaj wynik z progiem trafienia oraz z progiem ${w.stat} <b>${w.threshold}</b>.</p>${outcomeList(w.stat)}</div>`;
 }
 
 /** Dane wiersza w zakładce Manewry. */
@@ -67,11 +67,11 @@ export function weaveView(actor,maneuver){
   return w?{...w,html:weaveHtml(w),error:w.ok?'':w.errors.join(' '),cost:w.ok?w.cost:0}:null;
 }
 /** Część karty ataku: wynik czaru i przycisk rozliczenia. */
-export function weaveStep(cast,{hit,step=3}){
+export function weaveStep(cast,{hit}){
   const works=hit&&cast.success;
   const text=works?'Oba testy udane: cel otrzymuje cios i czar.':hit?(cast.criticalFailure?'Działa sam cios, a czar kończy się Pechem.':'Test '+cast.stat+' nieudany: działa sam cios.'):'Atak chybia, a czar przepada.';
   const button=works||hit&&cast.criticalFailure?`<div class="gahla-chat-actions"><button type="button" class="gahla-chat-primary" data-action="gahla-weave-cast">${works?'Rozlicz czar':'Rozlicz Pech czaru'}</button></div>`:'';
-  return `<section class="gahla-chat-step"><span class="gahla-step-no">${step}</span><div><b>Czar: ${esc(cast.name)}</b><small>Rzut ${String(cast.roll).padStart(2,'0')}, próg ${cast.stat} ${cast.threshold}. ${text}</small>${button}</div></section>`;
+  return `<section class="gahla-chat-step"><div><b>Czar: ${esc(cast.name)}</b><small>Rzut ${String(cast.roll).padStart(2,'0')}, próg ${cast.stat} ${cast.threshold}. ${text}</small>${button}</div></section>`;
 }
 export async function handleWeave(button){
   if(button.dataset.action!=='gahla-weave-cast')return false;

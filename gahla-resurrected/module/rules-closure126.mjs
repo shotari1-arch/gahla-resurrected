@@ -10,7 +10,7 @@ export async function auraExhaustion126(actor,state,result,castId){
   const wounds=Number(actor.system.combat.wounds.value||0)+missing;
   await actor.update({'system.combat.aura.value':after,'system.combat.wounds.value':wounds,...(missing&&wounds>=Number(actor.system.stats.zyw||actor.system.combat.wounds.max)?{'system.combat.deadly':true}:{}),...(castId?{['flags.'+NS+'.auraExhaustion126.'+castId]:true}:{})});
   if(after===0)await actor.toggleCondition('stunned',true);
-  await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor}),content:'<div class="gahla-chat"><h3>Wyczerpanie Aury</h3><p>Aura: '+before+' → '+after+'. Bezpośrednie Rany: '+missing+' (omijają Barierę, Pancerz i Progi).'+(after===0?' Oszołomienie.':'')+'</p></div>'});
+  await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor}),content:'<div class="gahla-chat"><h3>Wyczerpanie Aury</h3><p>Aura: '+before+', zostaje '+after+'. Bezpośrednie Rany: '+missing+' (omijają Barierę, Pancerz i Progi).'+(after===0?' Oszołomienie.':'')+'</p></div>'});
   return {spent,missing,after,stunned:after===0};
  });
 }

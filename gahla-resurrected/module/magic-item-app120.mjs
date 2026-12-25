@@ -1,11 +1,8 @@
 import {DialogV2} from "./okna.mjs";
-import {MAGIC_ASPECTS120,TYPE_LABELS120,SIMPLE_TALENTS120,magicLibrary120,generateMagic120,magicTotals120,validateMagic120,createMagicItem120,concreteAspect120,compatible120} from './magic-items120.mjs';
+import {PLACE_NAMES,aspectDetails,MAGIC_ASPECTS120,TYPE_LABELS120,SIMPLE_TALENTS120,magicLibrary120,generateMagic120,magicTotals120,validateMagic120,createMagicItem120,concreteAspect120,compatible120} from './magic-items120.mjs';
 import {METALS,ELEMENTS} from './content.mjs';
 import {captureApplicationScroll,restoreApplicationScroll} from './ui-state.mjs';
 const {ApplicationV2,HandlebarsApplicationMixin}=foundry.applications.api,esc=s=>foundry.utils.escapeHTML(String(s??''));
-const DAMAGE_NAMES={physical:'obrażenia fizyczne',mental:'obrażenia psychiczne',magical:'obrażenia magiczne',spiritual:'obrażenia duchowe'},RESIST_NAMES={physical:'Odporność Fizyczna',mental:'Odporność Psychiczna',magical:'Odporność Magiczna',spiritual:'Odporność Duchowa'},PLACE_NAMES={head:'głowa',body:'korpus',leftArm:'lewa ręka',rightArm:'prawa ręka',leftLeg:'lewa noga',rightLeg:'prawa noga'};
-/** Wybrany wariant aspektu słowami, bez kluczy zapisu. */
-const aspectDetails=a=>[a.element&&(ELEMENTS[a.element]?.label??a.element),a.stat&&String(a.stat).toUpperCase(),a.resistance&&(RESIST_NAMES[a.resistance]??a.resistance),a.damageType&&(DAMAGE_NAMES[a.damageType]??a.damageType),a.location&&(PLACE_NAMES[a.location]??a.location),a.talent].filter(Boolean).join(', ');
 export class GahlaMagicItemGenerator extends HandlebarsApplicationMixin(ApplicationV2){
  static DEFAULT_OPTIONS={classes:['gahla','gahla-magic-generator','gahla-tool120'],tag:'div',position:{width:1000,height:800},window:{resizable:true,title:'Generator przedmiotów magicznych'},actions:{generate:GahlaMagicItemGenerator.#generate,aspects:GahlaMagicItemGenerator.#aspects,create:GahlaMagicItemGenerator.#create,chat:GahlaMagicItemGenerator.#chat,edit:GahlaMagicItemGenerator.#edit,add:GahlaMagicItemGenerator.#add,remove:GahlaMagicItemGenerator.#remove}};
  static PARTS={form:{template:'systems/gahla-resurrected/templates/apps/magic-item-generator.hbs',scrollable:['']}};

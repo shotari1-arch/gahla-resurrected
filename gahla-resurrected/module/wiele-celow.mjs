@@ -84,8 +84,8 @@ async function hailArea(actor,weapon,targets,p){
     const paid=await actor.trackerAction(cost,'n');if(!paid.ok)throw Error(paid.error);
   }
   await weapon.update({[`flags.${NS}.loadedShots`]:0});
-  const buttons=targets.map(t=>`<button type="button" data-action="gahla-hail-dodge" data-target="${esc(t.uuid)}">${esc(t.name)} — test ZR</button>`).join('');
-  await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor}),content:`<div class="gahla-chat gahla-chat-card"><header class="gahla-chat-header"><div><small>AKCJA SPECJALNA</small><h3>Grad Strzał — obszar ${p.areaRadius} m</h3><p>${esc(actor.name)} · ${esc(weapon.name)} · ${cost} OP</p></div></header><p>Każda istota w obszarze wykonuje test ZR. Porażka: ${p.areaDice}k10 obrażeń.</p><div class="gahla-chat-actions">${buttons}</div></div>`,flags:{[NS]:{hail:{attacker:actor.uuid,weapon:weapon.uuid,targets:targets.map(t=>t.uuid),dice:p.areaDice}}}});
+  const buttons=targets.map(t=>`<button type="button" data-action="gahla-hail-dodge" data-target="${esc(t.uuid)}">${esc(t.name)}: rzuć test ZR</button>`).join('');
+  await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor}),content:`<div class="gahla-chat gahla-chat-card"><header class="gahla-chat-header"><div><h3>Grad Strzał, obszar ${p.areaRadius} m</h3><p>${esc(weapon.name)}, ${cost} OP</p></div></header><p>Każda istota w obszarze wykonuje test ZR. Porażka: ${p.areaDice}k10 obrażeń.</p><div class="gahla-chat-actions">${buttons}</div></div>`,flags:{[NS]:{hail:{attacker:actor.uuid,weapon:weapon.uuid,targets:targets.map(t=>t.uuid),dice:p.areaDice}}}});
   return {area:true,delay:cost};
 }
 export async function handleHail(button){
