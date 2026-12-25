@@ -3,7 +3,7 @@ import*as F from'../silnik/wezel.mjs';import*as W from'../silnik/walka.mjs';
 const M='../../gahla-resurrected/module/',K=F.postacie,NS='gahla-resurrected';
 const[TR,CR,TP]=await Promise.all(['tracker-rules','context-reactions','talent-presentation'].map(n=>import(M+n+'.mjs')));
 let rodzaje=[];
-const okna=(obrona={kind:'none'})=>F.ustawDialog((typ,c)=>{const t=c.window?.title??'';return t.startsWith('Reakcja przed')?obrona:t.startsWith('Mistrz Broni')?{weaponKind:rodzaje.shift()}:/^Rozdziel /.test(t)?{damageDice:0,penetration:0,prone:false}:typ==='confirm'?true:typ==='input'?{modifier:'0',points:0,choice:'',shots:'1'}:'transfer';});
+const okna=(obrona={kind:'none'})=>F.ustawDialog((typ,c)=>{const t=c.window?.title??'';return t.startsWith('Obrona: ')?obrona:t.startsWith('Mistrz Broni')?{weaponKind:rodzaje.shift()}:/^Rozdziel /.test(t)?{damageDice:0,penetration:0,prone:false}:typ==='confirm'?true:typ==='input'?{modifier:'0',points:0,choice:'',shots:'1'}:'transfer';});
 const ataki=()=>[...game.messages].filter(m=>m.flags?.[NS]?.attack).map(m=>({m,...m.flags[NS].attack}));
 const kliknij=async(m,akcja,i=0)=>{const b=W.przyciski(m).filter(x=>x.action===akcja)[i];assert.ok(b,'brak przycisku '+akcja);await F.kliknij(m,b);};
 async function arena(o={},...talenty){

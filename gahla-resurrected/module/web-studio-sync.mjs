@@ -262,7 +262,7 @@ export function validateStudioSubmission(sub, actorsLookup = game.actors) {
       errors.push(built.error);
     } else {
       const d = payload.draft;
-      details.push(`Rasa: ${d.species} · Archetyp: ${d.archetype} · Ścieżka: ${d.lifePath}`);
+      details.push(`Rasa: ${d.species}, Archetyp: ${d.archetype}, Ścieżka: ${d.lifePath}`);
       details.push(`Cechy startowe: ${STAT_METHODS[statMethodOf(d)]}`);
       if (!allowedStatMethods({ isGM: false }).includes(statMethodOf(d))) warnings.push(`Dla graczy obowiązuje inny sposób ustalania cech: ${STAT_METHODS[gmStatMethod()]}.`);
       details.push(`Przedmioty startowe: ${built.startItems.length}`);
@@ -300,7 +300,7 @@ export function validateStudioSubmission(sub, actorsLookup = game.actors) {
       if (!draft || !String(draft.name || "").trim()) return { ok: false, errors: ["Brak nazwy talentu / efektu."], warnings, details };
       try {
         const rules = buildRules137(draft.values || {}, draft.presets || [], Number(draft.tier || 1));
-        details.push(`Typ: ${draft.kind} · Tier ${draft.tier} · Modyfikatory: ${rules.length}`);
+        details.push(`Typ: ${draft.kind}, Tier ${draft.tier}, Modyfikatory: ${rules.length}`);
         if (draft.secondaryArchetype) details.push(`Nadaje drugi archetyp: ${draft.secondaryArchetype} (${draft.secondaryMode || "half"})`);
         details.push(`Odbiorca: ${targetActor ? `Postać ${targetActor.name}` : "Biblioteka MG (folder: Gahla — Talenty MG)"}`);
         if (["buff", "debuff"].includes(draft.kind) && !targetActor) errors.push("Efekt ActiveEffect (Błogosławieństwo/Klątwa) wymaga wybranej postaci gracza.");
@@ -332,7 +332,7 @@ export function validateStudioSubmission(sub, actorsLookup = game.actors) {
     const existingItem = payload.itemId ? actor.items?.get?.(payload.itemId) || Array.from(actor.items ?? []).find((i) => i.id === payload.itemId) : null;
     if (payload.itemId && !existingItem) warnings.push("Pierwotny przedmiot nie istnieje już na karcie — zostanie utworzony jako nowy.");
     details.push(existingItem ? `Aktualizacja istniejącego czaru „${existingItem.name}” (makro na pasku pozostanie aktywne)` : "Nowy przedmiot czaru / cudu");
-    details.push(`${safeState.spellClass} T${safeState.tier} · Złożoność ${calc.complexityCost}/${calc.maxCost} · ${calc.op} OP`);
+    details.push(`${safeState.spellClass} T${safeState.tier}, Złożoność ${calc.complexityCost}/${calc.maxCost}, ${calc.op} OP`);
     return { ok: errors.length === 0, errors, warnings, details, actor, safeState, calc, existingItem };
   }
 
@@ -360,7 +360,7 @@ export function validateStudioSubmission(sub, actorsLookup = game.actors) {
     if (!calc.balanced || !calc.hasModification) errors.push("Manewr nie jest dokładnie zbilansowany.");
     warnings.push(...(calc.warnings || []));
     details.push(existingItem ? `Aktualizacja manewru „${existingItem.name}” (makro zachowane)` : "Nowy manewr");
-    details.push(`Broń: ${weapon.name} · ${calc.finalDmg}k10 · ${calc.finalOp} OP · Gwiazdki ${calc.stars}/${calc.totalPaid}`);
+    details.push(`Broń: ${weapon.name}, ${calc.finalDmg}k10, ${calc.finalOp} OP, Gwiazdki ${calc.stars}/${calc.totalPaid}`);
     return { ok: errors.length === 0, errors, warnings, details, actor, safeState, calc, existingItem };
   }
 

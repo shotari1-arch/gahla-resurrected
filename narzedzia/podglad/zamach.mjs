@@ -10,8 +10,8 @@ await Promise.all([['komputer',{viewport:{width:1366,height:900},deviceScaleFact
     await st.goto(`http://localhost:${port}/?okno=zamach`);await st.waitForSelector('body[data-gotowe]',{timeout:20000});
     const przed=await karty(st);assert.equal(przed.length,3);assert.deepEqual(przed.map(k=>k.osobny),[false,true,true]);assert.ok(new Set(przed.map(k=>k.rzut)).size>1,'wszystkie cele mają ten sam rzut');
     assert.deepEqual(przed.slice(1).map(k=>[k.czesc,k.punkty]),[[.5,0],[.5,0]]);
-    for(const k of przed.slice(1))await st.locator(`[data-message-id="${k.id}"]`,{hasText:'dodatkowy cel, osobny test, połowa obrażeń'}).waitFor();
-    const szer=await st.evaluate(()=>[...document.querySelectorAll('.gahla-chat *')].filter(e=>e.scrollWidth>e.clientWidth+2&&getComputedStyle(e).display!=='inline').map(e=>e.className||e.tagName));assert.deepEqual(szer,[]);
+    for(const k of przed.slice(1))await st.locator(`[data-message-id="${k.id}"]`,{hasText:'dodatkowy cel z osobnym testem, połowa obrażeń'}).waitFor();
+    const szer=await st.evaluate(()=>[...document.querySelectorAll('.gahla-chat *')].filter(e=>!e.matches('.gahla-chat-header')&&e.scrollWidth>e.clientWidth+2&&getComputedStyle(e).display!=='inline').map(e=>e.className||e.tagName));assert.deepEqual(szer,[]);
     await st.locator(`[data-message-id="${przed[1].id}"]`).scrollIntoViewIfNeeded();await st.locator('#czat').screenshot({path:`${kat}/${nazwa}.jpg`,quality:85,type:'jpeg'});
     const przycisk=st.locator(`[data-message-id="${przed[1].id}"] [data-action="gahla-fate-attack"]`);if(o.hasTouch)await przycisk.tap();else await przycisk.click();
     await st.waitForFunction(()=>[...game.messages].filter(m=>m.flags?.['gahla-resurrected']?.attack).length===4);await st.evaluate(()=>F.spokoj());

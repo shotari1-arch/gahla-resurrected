@@ -2,7 +2,7 @@ import{test}from'node:test';import assert from'node:assert/strict';
 import*as F from'../silnik/wezel.mjs';import*as W from'../silnik/walka.mjs';
 const M='../../gahla-resurrected/module/',K=F.postacie,NS='gahla-resurrected';
 const[TR,AR,DB,RH,TW,BA,AA,KW,TP,SQ,DD]=await Promise.all(['tracker-rules','armor-rules','dwie-bronie','rany-hp','talenty-walki','barrier123','ability-automation','karta-walki','talent-presentation','spell-quality','weapon-access120'].map(n=>import(M+n+'.mjs')));
-const okna=(o={})=>F.ustawDialog((typ,c)=>{const t=c.window?.title??'';for(const[k,v]of Object.entries(o))if(t.includes(k))return v;return t.startsWith('Reakcja przed')?{kind:'none'}:/^Rozdziel /.test(t)?{damageDice:0,penetration:0,prone:false}:typ==='confirm'?true:typ==='input'?{modifier:'0',points:0,choice:'',shots:'1'}:'long';});
+const okna=(o={})=>F.ustawDialog((typ,c)=>{const t=c.window?.title??'';for(const[k,v]of Object.entries(o))if(t.includes(k))return v;return t.startsWith('Obrona: ')?{kind:'none'}:/^Rozdziel /.test(t)?{damageDice:0,penetration:0,prone:false}:typ==='confirm'?true:typ==='input'?{modifier:'0',points:0,choice:'',shots:'1'}:'long';});
 const ataki=()=>[...game.messages].filter(m=>m.flags?.[NS]?.attack).map(m=>({m,...m.flags[NS].attack}));
 const wez=(a,n)=>a.items.find(i=>i.name===n),tresc=()=>[...game.messages].map(m=>m.content).join('\n');
 const kliknij=async(m,akcja)=>{const b=W.przyciski(m).find(x=>x.action===akcja);assert.ok(b,'brak przycisku '+akcja);await F.kliknij(m,b);};

@@ -12,7 +12,7 @@ const sceny={
   },
   async splotczat(st,klik,zrzut){
     const karta=st.locator('.gahla-attack-card'),b=karta.getByRole('button',{name:'Rozlicz czar'});assert.match(await karta.textContent(),/Próg UM/);await b.scrollIntoViewIfNeeded();await zrzut(st);await klik(b);
-    await klik(st.locator('.gahla-okno',{hasText:'Jakość czaru'}).getByRole('button',{name:'Wybierz'}));await st.locator('.gahla-chat',{hasText:'opłacone w ataku'}).waitFor();
+    await klik(st.locator('.gahla-okno',{hasText:'Jakość czaru'}).getByRole('button',{name:'Wydaj punkty'}));await st.locator('.gahla-chat',{hasText:'opłacony w ataku'}).waitFor();
   },
   async kreator(st,klik,zrzut){
     const link=st.getByRole('link',{name:'Samouczek'});await zrzut(st);
@@ -23,7 +23,7 @@ const sceny={
     const wiersz=st.locator('.gahla-choice-row',{hasText:'Mistrz Broni'}),prog=()=>st.evaluate(async()=>{const a=await daj('szermierz');const{modified}=await import('/systems/gahla-resurrected/module/effects-engine.mjs');return modified(a,0,'hit',{weaponKind:a.mainWeapon.system.profileId});});
     await wiersz.getByText('Wymagany wybór').waitFor();const przed=await prog();await wiersz.scrollIntoViewIfNeeded();await zrzut(st);await klik(wiersz.getByRole('button',{name:'Wybierz'}));
     const okno=st.locator('.gahla-okno',{hasText:'+10 do trafienia tą bronią'});assert.equal(await okno.locator('select').inputValue(),'longSword','podpowiedź to broń główna');await zrzut(st,'-okno');
-    await klik(okno.getByRole('button',{name:'Zatwierdź'}));await wiersz.getByText('Długi Miecz').waitFor();assert.equal(await prog(),przed+10);assert.equal(await wiersz.getByText('Wymagany wybór').count(),0);
+    await klik(okno.getByRole('button',{name:'Wybierz rodzaj broni'}));await wiersz.getByText('Długi Miecz').waitFor();assert.equal(await prog(),przed+10);assert.equal(await wiersz.getByText('Wymagany wybór').count(),0);
   },
   async dwiebronie(st,klik,zrzut){
     const pole=st.locator('[data-offhand]'),opis=st.locator('[data-offhand-note]');await pole.waitFor();await st.selectOption('[name=offhandId]',{label:'Sztylet'});

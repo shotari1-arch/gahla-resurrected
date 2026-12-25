@@ -102,13 +102,13 @@ let stan=null;const nieznane=new Set();
 const poNazwie=t=>stan?.wszyscy.find(a=>t.endsWith(a.name));
 function odpowiedz(typ,c){
   const t=c.window?.title??'',html=c.content??'',tk=stan?.taktyka??TAKTYKA;
-  if(t.startsWith('Reakcja przed trafieniem'))return obrona(poNazwie(t),html,tk);
-  if(t.startsWith('Aura — obrona'))return{points:aura(poNazwie(t),html,tk)};
+  if(t.startsWith('Obrona: '))return obrona(poNazwie(t),html,tk);
+  if(t.startsWith('Aura: '))return{points:aura(poNazwie(t),html,tk)};
   if(t.startsWith('Rozdziel ')){const n=Number(t.match(/\d+/)[0]);return tk.bonus==='penetracja'?{damageDice:n%2,penetration:Math.floor(n/2),prone:false}:tk.bonus==='powalenie'&&n>=3?{damageDice:n-3,penetration:0,prone:true}:{damageDice:n,penetration:0,prone:false};}
   if(t==='Za mało segmentów')return tk.brak==='transfer'&&html.includes('Przeniesienie')?'transfer':'long';
   if(t.startsWith('Jakość czaru')){const o=[...html.matchAll(/<option value="(\d+)">([^<]*)/g)];const x=o.find(y=>/Obrażenia|Leczenie|Bariera/.test(y[2]))??o.find(y=>/Penetracja/.test(y[2]));return{choice:x?x[1]:''};}
   if(typ==='confirm')return true;
-  if(typ==='input'){if(!/modyfikator|Przeładuj|lokacj|Trwałe Rany/i.test(t))nieznane.add(t.replace(/—.*/,'').trim());const d=domyslne(html);if('modifier' in d&&d.modifier==='')d.modifier='0';if(t.startsWith('Przeładuj'))d.shots=String(Math.max(1,...[...html.matchAll(/<option value="(\d+)"/g)].map(x=>+x[1])));return d;}
+  if(typ==='input'){if(!/modyfikator|Przeładowanie|lokacj|Trwałe Rany/i.test(t))nieznane.add(t.replace(/—.*/,'').trim());const d=domyslne(html);if('modifier' in d&&d.modifier==='')d.modifier='0';if(t.startsWith('Przeładowanie: '))d.shots=String(Math.max(1,...[...html.matchAll(/<option value="(\d+)"/g)].map(x=>+x[1])));return d;}
   nieznane.add(typ+': '+t);return c.buttons?.find(b=>b.default)?.action??null;
 }
 export const nieznaneOkna=nieznane;

@@ -17,7 +17,7 @@ test('karta podaje broń w ręku, Odporności i aktywne stany',async()=>{
   assert.deepEqual(c.equippedWeapons.map(w=>w.hit),c.equippedWeapons.map(w=>w.isRanged?d.hitRanged:d.hitMelee));assert.ok(c.equippedWeapons.length&&!c.equippedWeapons.some(w=>w.name==='Krótki Łuk'));
   assert.deepEqual(c.resistances.map(r=>r.value),[d.physicalResistance,d.mentalResistance,d.magicalResistance,d.spiritualResistance]);
   assert.deepEqual(c.activeConditions.map(s=>s.key),['bleeding']);
-  const m=c.preparedManeuvers.find(m=>m.name==='Podcięcie');assert.equal(m.delaySigned,'+2');assert.match(m.hitSigned,/^[+-]\d+$/);
+  const m=c.preparedManeuvers.find(m=>m.name==='Podcięcie');assert.equal(m.delaySigned,'+2');assert.match(m.hitSigned,/^(0|[+−]\d+)$/);
 });
 test('Odporność rzuca się z karty pod polską nazwą',async()=>{
   const a=await wojownik();F.ustawDialog(t=>t==='input'?{modifier:'0'}:undefined);const n=game.messages.size;

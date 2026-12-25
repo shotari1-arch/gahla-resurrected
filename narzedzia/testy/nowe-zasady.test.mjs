@@ -3,7 +3,7 @@ import*as F from'../silnik/wezel.mjs';import*as W from'../silnik/walka.mjs';
 const M='../../gahla-resurrected/module/',K=F.postacie;
 const[AA,WC,ER,SQ,EE]=await Promise.all(['ability-automation','wiele-celow','automation-runtime','spell-quality','effects-engine'].map(n=>import(M+n+'.mjs')));
 const NS='gahla-resurrected',talent=(a,n)=>a.items.find(i=>i.type==='talent'&&i.name===n&&i.system.learned);
-const okna=f=>F.ustawDialog((typ,c)=>f?.(c.window?.title??'',c)??((c.window?.title??'').startsWith('Reakcja przed')?{kind:'none'}:/^Rozdziel /.test(c.window?.title??'')?{damageDice:0,penetration:0,prone:false}:typ==='confirm'?true:typ==='input'?{modifier:'0',points:0,choice:'',shots:'1'}:'transfer'));
+const okna=f=>F.ustawDialog((typ,c)=>f?.(c.window?.title??'',c)??((c.window?.title??'').startsWith('Obrona: ')?{kind:'none'}:/^Rozdziel /.test(c.window?.title??'')?{damageDice:0,penetration:0,prone:false}:typ==='confirm'?true:typ==='input'?{modifier:'0',points:0,choice:'',shots:'1'}:'transfer'));
 const ataki=()=>[...game.messages].filter(m=>m.flags?.[NS]?.attack).map(m=>({m,...m.flags[NS].attack}));
 const kliknij=async(m,akcja,i=0)=>{const b=W.przyciski(m).filter(x=>x.action===akcja)[i];assert.ok(b,'brak przycisku '+akcja);await F.kliknij(m,b);};
 /** Bohater i wrogowie w rozpoczętej walce; pierwszy działa bohater. */
@@ -85,7 +85,7 @@ test('Zamaszysty: Punkt Losu przerzuca test przeciw dodatkowemu celowi bez zmian
   assert.equal(a.system.fate.personal,1);assert.equal(a.system.combat.currentSegments,op);assert.equal(a.flags[NS].attacks[stare[1].m.id].replaced,true);assert.ok(!a.flags[NS].attacks[stare[0].m.id]?.replaced);assert.equal(a.flags[NS].lastRoll.messageId,stare[0].m.id);
 });
 test('Zamaszysty: dodatkowy cel broni się testem ZR, a Unik dodaje premię do tego testu zamiast do Obrony',async()=>{
-  const bij=async(wybor,...los)=>{const{a,w,m}=await zamach();okna((t,c)=>t.startsWith('Reakcja przed')&&/dodatkowy cel Zamaszystego/.test(c.content)?wybor:undefined);await w[1].update({'system.combat.currentSegments':20});F.ustawLos(kolejno(...los));await a.rollAttack(w[0],a.mainWeapon,{maneuver:m,promptModifier:false,extraTargets:[w[1].uuid]});return{zr:w[1].system.stats.zr,w,l:ataki()};};
+  const bij=async(wybor,...los)=>{const{a,w,m}=await zamach();okna((t,c)=>t.startsWith('Obrona: ')&&/dodatkowy cel Zamaszystego/.test(c.content)?wybor:undefined);await w[1].update({'system.combat.currentSegments':20});F.ustawLos(kolejno(...los));await a.rollAttack(w[0],a.mainWeapon,{maneuver:m,promptModifier:false,extraTargets:[w[1].uuid]});return{zr:w[1].system.stats.zr,w,l:ataki()};};
   const bez=await bij({kind:'none'},.98,.02);assert.equal(bez.l[0].declaredDefense.sweepTest,undefined,'główny cel nie ma tego testu');assert.equal(bez.l[1].declaredDefense.sweepTest.target,bez.zr);assert.equal(bez.l[1].stopped,false);
   const tak=await bij({kind:'none'},.05,.02);assert.equal(tak.l[1].stopped,true);assert.match(tak.l[1].m.content,/UNIK/);assert.equal(W.przyciski(tak.l[1].m).some(b=>/damage|bonus/.test(b.action)),false);assert.equal(tak.l[0].stopped,false);
   const unik=await bij({kind:'dodge',segments:2},.98,.02),t=unik.l[1].declaredDefense;assert.equal(t.sweepTest.target,unik.zr+10);assert.equal(t.sweepTest.bonus,10);assert.equal(t.defenseBonus,0);assert.equal(unik.l[1].targetNumber,bez.l[1].targetNumber,'Unik nie liczy się drugi raz');assert.equal(unik.w[1].system.combat.reactionLeft,0);

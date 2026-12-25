@@ -4,11 +4,17 @@
 - **Godło:** na karcie i w samouczku jest czarny feniks z logo. Papirus pod godłem na karcie napełnia się krwią, gdy przybywa Ran albo ubywa HP.
 - **Pasek z boku karty** pokazuje wszystko, co zmienia się w trakcie gry: Rany albo HP z przyciskami − i +, Barierę z przyciskami − i +, Progi obrażeń, Aurę, Los i aktywne stany. Widać go w każdej zakładce.
 - **Kość przy rzutach:** pole ze znakiem kości wykonuje rzut. Mają go cechy, Odporności, Doświadczenia oraz przyciski ataku, manewru i magii. Liczby bez kości służą tylko do odczytu.
-- **Podpowiedzi:** po najechaniu na wartość karta podaje, do czego ona służy. Przycisk „Zasady” otwiera samouczek, a postać z Ranami równymi Żywotności ma na pasku napis „Stan śmiertelny”.
+- **Podpowiedzi:** po najechaniu na wartość karta podaje, do czego ona służy. Przycisk „Samouczek” otwiera samouczek, a postać z Ranami równymi Żywotności ma na pasku napis „Stan śmiertelny”.
 - **Skalowanie:** wielkość liter i układ zależą od szerokości karty. Długie imiona, tabele i przyciski mieszczą się w oknie od 360 do 1500 pikseli.
-- **Postać:** Odporności, Trafienie i Sloty są od razu pod cechami, a Odporność rzucasz jednym kliknięciem. Pod nimi są Doświadczenia z rzutem z Ułatwieniem, Cechy Specjalne i nowe pole Notatki.
-- **Walka:** jedna tabela zbiera broń w ręku, przygotowane manewry i przygotowaną magię. Każdy wiersz ma liczby i przycisk użycia. „Atak” przy broni otwiera okno ataku z tą bronią.
+- **Postać:** Odporności, Trafienie i liczba rzeczy, które można przygotować, są od razu pod cechami, a Odporność rzucasz jednym kliknięciem. Pod nimi są Doświadczenia z rzutem z Ułatwieniem, Cechy Specjalne i nowe pole Notatki.
+- **Walka:** jedna tabela zbiera broń w ręku, przygotowane manewry i przygotowaną magię. Każdy wiersz ma liczby i przycisk użycia. „Atakuj” przy broni otwiera okno ataku z tą bronią.
 - **Ekwipunek:** na górze są broń i pancerz, a Sakwa jest teraz obok pancerza na ciele.
+- **Przyciski nazywają skutek:** zamiast „Zatwierdź” i „OK” okna mają „Wybierz obronę”, „Wydaj punkty” albo „Zadaj 3 Rany”. Usunięcie i zakończenie sesji zawsze proszą o potwierdzenie.
+- **Czat:** karta ataku i obrażeń pokazuje wynik oraz przyciski. Składniki rozwija „Jak to policzono”.
+- **Klikanie wierszy:** wiersz przedmiotu na karcie otwiera jego okno, a wiersz manewru albo czaru rozwija opis.
+- **Jeden wygląd zaznaczenia:** wybrana zakładka albo filtr ma czerwony pas, a włączony stan, przedmiot lub przygotowana zdolność jasny.
+- **Pismo:** karta, okna i samouczek mają po cztery wielkości liter. Zniknęły cienie pod literami, przejścia kolorów na polach i kolorowe paski z lewej strony.
+- **Nazwy okien MG:** okno ma jedną nazwę w menu, na przycisku i na pasku tytułu. Przeciąganie narzędzi na pasek makr jest w Narzędziach MG.
 - **Samouczek:** zasady są opisane od nowa: definicja, sposób rozliczenia, wyjątki i przykład.
 - **Czary i cuda wymagają talentu:** Umiejętności Magicznych albo Modlitwy. Bez talentu postać może użyć zwoju po udanym teście UM albo WIA. Zwój tworzy MG w Kreatorze Zdolności, polem „Zwój”. Zwój nie zajmuje slotu.
 - **Zamaszysty:** dodatkowy cel broni się testem ZR. Udany test oznacza, że cios go nie trafia. Unik jako Reakcja dodaje swoją premię do tego testu zamiast do Obrony.

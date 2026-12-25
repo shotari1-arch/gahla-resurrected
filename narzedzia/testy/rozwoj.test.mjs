@@ -85,7 +85,7 @@ test('limit rozwinięć jednej cechy zależy od Tieru: 1, 4, 7 i 11',async()=>{
 });
 test('efekt czaru: zwykle po nieudanym teście celu, a wyjątek MG działa tylko dla wskazanego stanu',async()=>{
   for(const[regula,rzut,wchodzi]of[[null,.01,false],[null,.99,true],['stunned',.01,true],['burning',.01,false]]){
-    F.wyczyscSwiat();F.ustawLos(()=>.4);F.ustawDialog((typ,c)=>(c.window?.title??'').startsWith('Reakcja przed')?{kind:'none'}:typ==='confirm'?false:{choice:''});
+    F.wyczyscSwiat();F.ustawLos(()=>.4);F.ustawDialog((typ,c)=>(c.window?.title??'').startsWith('Obrona: ')?{kind:'none'}:typ==='confirm'?false:{choice:''});
     const a=await K.postac({archetyp:'polmag',sciezka:'Dimidiagus',rasowy:'Mocna Skóra',poziom:11,nacisk:['um','er','per']});await K.kupTalent(a,'Umiejętności Magiczne',4);await a.update({'system.combat.aura.value':a.system.derived.auraMax});
     const[w]=await K.przeciwnicy({archetyp:'bestia_brutal',poziom:5}),s=await K.czar(a,'Grom',{dmg:2,range:1,state:'stunned',duration:1});if(regula)await s.update({[`flags.${NS}.effectRules.${regula}`]:'auto'});
     const c=await F.utworzWalke([a,w]);await c.startCombat();await a.update({'system.combat.currentSegments':60});await s.roll({target:w,promptModifier:false});if(a.system.combat.longReady)await a.resolveLongAction();

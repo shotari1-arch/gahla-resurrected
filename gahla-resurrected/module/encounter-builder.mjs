@@ -168,7 +168,7 @@ export async function createGeneratedEnemyActors(monster,{partyCount=1}={}){
       name:"Atak bazowy",type:"weapon",system:{damage:`${s.damageDice}k10`,damageType:"physical",delay,hands:1,penetration:0,equipped:true,traits:["Podstawowa"],description:"Bazowy atak wygenerowanego przeciwnika. Edytuj broń, jeśli potwór używa innego oręża."},flags:{[SYSTEM_ID]:{npcBasicAttack:true}}
     }];
     if(monster.baseBonus?.name) items.push({name:monster.baseBonus.name,type:"talent",system:{category:"special",learned:true,level:1,tier:1,description:monster.baseBonus.effect||"",requirements:"Cecha bazowa archetypu przeciwnika"}});
-    for(const tag of monster.tags) items.push({name:tag.name,type:"talent",system:{category:"special",learned:true,level:1,tier:tag.tier,description:tag.effect||"",requirements:`Tag przeciwnika · T${tag.tier} · ${tag.cost} TP`}});
+    for(const tag of monster.tags) items.push({name:tag.name,type:"talent",system:{category:"special",learned:true,level:1,tier:tag.tier,description:tag.effect||"",requirements:`Tag przeciwnika, T${tag.tier}, ${tag.cost} TP`}});
     try{await actor.createEmbeddedDocuments("Item",items);}catch(error){await actor.delete();throw error;}
     created.push(actor);
   }

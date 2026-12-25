@@ -4,7 +4,7 @@ const M='../../gahla-resurrected/module/',K=F.postacie,NS='gahla-resurrected';
 const{magicAccessTierForSchool}=await import(M+'talent-eligibility.mjs');
 const[MM,ER,AR,SP,TP]=await Promise.all(['magiczny-manewr','automation-runtime','automation-rules','splot','talent-presentation'].map(n=>import(M+n+'.mjs')));
 let obrona={kind:'none'};
-const okna=()=>F.ustawDialog((typ,c)=>{const t=c.window?.title??'';return t.startsWith('Reakcja przed')?obrona:/^Rozdziel /.test(t)?{damageDice:0,penetration:0,prone:false}:typ==='confirm'?true:typ==='input'?{modifier:'0',points:0,choice:'',shots:'1'}:'transfer';});
+const okna=()=>F.ustawDialog((typ,c)=>{const t=c.window?.title??'';return t.startsWith('Obrona: ')?obrona:/^Rozdziel /.test(t)?{damageDice:0,penetration:0,prone:false}:typ==='confirm'?true:typ==='input'?{modifier:'0',points:0,choice:'',shots:'1'}:'transfer';});
 const ataki=()=>[...game.messages].filter(m=>m.flags?.[NS]?.attack),kart=()=>[...game.messages].length,ostatnia=()=>[...game.messages].at(-1);
 const przycisk=(m,akcja)=>W.przyciski(m).find(x=>x.action===akcja),kliknij=(m,akcja)=>{const b=przycisk(m,akcja);assert.ok(b,'brak '+akcja);return F.kliknij(m,b);};
 /** Czar pasujący do Magicznego Manewru; w najwyższym Tierze dostępnym postaci. */
@@ -82,7 +82,7 @@ test('przerzut ataku rozstrzyga oba testy od nowa, ale nie po rozliczeniu czaru'
   await kliknij(n,'gahla-weave-cast');const ile=ataki().length;await kliknij(n,'gahla-fate-attack');assert.equal(ataki().length,ile);
 });
 test('Akcja Długa: opłacony atak zachowuje czar i oba progi',async()=>{
-  const s=await przyklad();await s.a.update({'system.combat.currentSegments':3});F.ustawDialog((typ,c)=>/^Reakcja przed/.test(c.window?.title??'')?{kind:'none'}:typ==='confirm'?true:typ==='input'?{modifier:'0',shots:'1'}:'long');
+  const s=await przyklad();await s.a.update({'system.combat.currentSegments':3});F.ustawDialog((typ,c)=>/^Obrona: /.test(c.window?.title??'')?{kind:'none'}:typ==='confirm'?true:typ==='input'?{modifier:'0',shots:'1'}:'long');
   rzuc(30);const q=await s.a.rollAttack(s.w,s.a.mainWeapon,{promptModifier:false,modifier:30,maneuver:s.mm}),ile=ataki().length;assert.ok(q.queued);assert.equal(s.a.flags[NS].pendingAttack.maneuverId,s.mm.id);
   await s.a.update({'system.combat.longDebt':0,'system.combat.longReady':true});await s.a.resolveLongAction?.();
   for(let i=0;i<12&&ataki().length===ile;i++){await s.c.nextTurn();await s.a.refreshTracker?.();}

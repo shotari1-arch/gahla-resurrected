@@ -35,6 +35,6 @@ export function walletValue(wallet={}){
     totalCopper:sum,
     normalized,
     copperText:fmt(sum),
-    breakdown:parts.length?parts.join(' · '):'0 monet'
+    breakdown:parts.length?parts.join(', '):'0 monet'
   };
 }

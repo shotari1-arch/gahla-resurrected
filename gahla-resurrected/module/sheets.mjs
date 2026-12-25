@@ -66,7 +66,6 @@ const STAT_FULL_LABELS=Object.freeze({"zyw":"Żywotność (ŻYW)","sf":"Siła Fi
 const aspectLabel=label=>String(label).replace(/^Stan: (.+?)(?= \(|$)/,(_,keys)=>"Stan: "+keys.split(" / ").map(k=>CONDITIONS[k]?.label??k).join(" / "));
 const STAT_USES=Object.freeze({zyw:"Tyle Ran wprowadza postać w stan śmiertelny.",sf:"Dźwiganie, wspinaczka, wyważanie drzwi.",zr:"Skradanie, równowaga, refleks.",sz:"Pośpiech i liczba segmentów na rundę.",per:"Wzrok, słuch, tropienie, celność.",er:"Wiedza, nauka, część magii.",um:"Czary i ich rozpoznawanie.",og:"Przekonywanie, kłamstwo, targowanie się.",wia:"Cuda i więź z bóstwem.",bgl:"Zwiększa Trafienie i parowanie."});
 const RESISTANCES=Object.freeze({physicalResistance:"Fizyczna",mentalResistance:"Psychiczna",magicalResistance:"Magiczna",spiritualResistance:"Duchowa"});
-const signed=value=>`${Number(value)>=0?"+":""}${Number(value)||0}`;
 const minus=value=>`${Number(value)>0?"+":"−"}${Math.abs(Number(value))}`;
 /** Tylko te liczby ataku, które manewr naprawdę zmienia. */
 const maneuverChanges=mv=>[["Obrażenia",mv.damageDiceDelta,"k10"],["Opóźnienie",mv.delayDelta," OP"],["Trafienie",mv.hitMod,""],["Penetracja",mv.penetrationBonus,""]].filter(([,v])=>Number(v)).map(([label,v,unit])=>({label,text:minus(v)+unit}));
@@ -393,10 +392,10 @@ function itemView(i){
     isRanged:Boolean(i.system?.isRanged||i.system?.reload),isRune:i.type==="rune",armor:Number(i.system?.armor||0),element:i.system?.element||"",isShield:Boolean(i.system?.isShield),shieldLocation:i.system?.shieldLocation||"",ignoreLow:Number(i.system?.ignoreLow||0),
     armorLocations,maneuverDamageDiceDelta:maneuver.damageDiceDelta,maneuverDelayDelta:maneuver.delayDelta,maneuverPenetrationBonus:maneuver.penetrationBonus,
     maneuverHalfWeaponDice:maneuver.halfWeaponDice,maneuverExtraTargets:maneuver.extraTargets,maneuverChanges:i.type==="maneuver"?maneuverChanges(maneuver):[],
-    maneuverDamageText:`${Number(maneuver.damageDiceDelta)>=0?"+":""}${Number(maneuver.damageDiceDelta)}k10`,
+    maneuverDamageText:Number(maneuver.damageDiceDelta)?`${minus(maneuver.damageDiceDelta)}k10`:"0",
     maneuverDelayText:`${Number(maneuver.delayDelta)>=0?"+":""}${Number(maneuver.delayDelta)} OP`,
     maneuverHitText:`${Number(maneuver.hitMod)>=0?"+":""}${Number(maneuver.hitMod)} traf.`,
-    hitSigned:signed(maneuver.hitMod||0),penSigned:signed(maneuver.penetrationBonus||0),delaySigned:signed(maneuver.delayDelta||0),penetration:Number(i.system?.penetration||0),
+    hitSigned:Number(maneuver.hitMod)?minus(maneuver.hitMod):"0",penSigned:Number(maneuver.penetrationBonus)?minus(maneuver.penetrationBonus):"0",delaySigned:Number(maneuver.delayDelta)?minus(maneuver.delayDelta):"0",penetration:Number(i.system?.penetration||0),
     maneuverPenText:`+${Number(maneuver.penetrationBonus||0)} Pen.`
   };
 }
@@ -482,14 +481,14 @@ export class GahlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2){
     const preparedMiracles=hasClericAccess?slotUsers.filter(i=>!isDualCaster||schoolOfSpell(i)==="Kapłan"):[];
     for(const row of maneuvers)row.weave=weaveView(actor,actorItems.find(i=>i.id===row.id));
     const armorLocations=ARMOR_LOCATIONS.map(loc=>({key:loc.key,label:loc.label,value:Number(system.derived?.armor?.[loc.key]||0)}));
-    const woundBands=Object.keys(DAMAGE_TYPES).map(type=>{const t=effectiveThresholds(actor,type);return {...t,key:type,range:'I: '+t.one+' · II: '+t.two,threshold:t.one+' / '+t.two};});
+    const woundBands=Object.keys(DAMAGE_TYPES).map(type=>{const t=effectiveThresholds(actor,type);return {...t,key:type,range:'I: '+t.one+', II: '+t.two,threshold:t.one+' / '+t.two};});
     let groupFate=0;
     try{groupFate=Number(game.settings.get("gahla-resurrected","groupFatePool")||0);}catch(e){console.warn("[Gahla] Nie można odczytać groupFatePool.",e);}
     return {
       ...context,walkaHTML:combatPanelHTML(actor),hasCharacterChoices140:artView(actor).has||monkView(actor).has||masterView(actor).has,weaponMaster:masterView(actor),runeItems140,status147:statusView147(actor),effects139:effectsView139(actor),art:artView(actor),levelProgress:levelView(actor),sessionXP:SESSION_XP,monk:monkView(actor),canCreateMagic:canCreateMagic(actor),hasActiveTalents:talents.some(t=>t.active),creatureOfDarkness:Boolean(actor.flags?.["gahla-resurrected"]?.creatureOfDarkness),movementFactor:movementFactor(actor),dead:Boolean(actor.flags?.["gahla-resurrected"]?.dead),injuries:injuriesOf(actor).map(i=>({...i,locationLabel:ARMOR_LOCATIONS.find(l=>l.key===i.location)?.label??i.location})),developmentLedger:ledgerView(actor),auraAccess:auraAccess(actor),isGM:game.user.isGM,document:actor,actor,system,stats,talents,talentGroups,conditions,classFeatures:system.classFeatures||[],groupFate,
              nameLength:Math.max(1,this.actor.name.length),longName:this.actor.name.length>26,mortal:!isNPC&&Number(system.combat?.wounds?.value||0)>=Math.max(1,Number(system.stats?.zyw)||1),walletSummary:walletValue(system.wallet),archetypeLabel:ARCHETYPES[system.archetype]?.label||system.archetype||"Postać",speciesLabel:RACES[system.species]?.label||system.species||"—",editable:this.isEditable,creatorLabel:"Kreator postaci",creationComplete,isNPC,isMinion,usesHP,npcTypeLabel,
       secondaryArchetypeView,secondaryArchetypeOptions,deityOptions:DEITIES,
-      statTiles:actor.isNPC?stats:stats.filter(s=>!["sz","bgl"].includes(s.key)),weapons,armors,powerSources,otherEquipment,maneuvers,spells,preparedManeuvers,preparedSpells,preparedMiracles,armorLocations,woundBands,hands136:handsView136(actor),
+      armorDefenseText:Number(actor.system.derived.armorDefense)?minus(actor.system.derived.armorDefense):"0",statTiles:actor.isNPC?stats:stats.filter(s=>!["sz","bgl"].includes(s.key)),weapons,armors,powerSources,otherEquipment,maneuvers,spells,preparedManeuvers,preparedSpells,preparedMiracles,armorLocations,woundBands,hands136:handsView136(actor),
       equippedWeapons:weapons.filter(i=>i.equipped).map(w=>({...w,hit:Number(system.derived?.[w.isRanged?"hitRanged":"hitMelee"]||0)})),
       resistances:Object.entries(RESISTANCES).map(([stat,label])=>({stat,label,value:Number(system.derived?.[stat]||0)})),activeConditions:conditions.filter(c=>c.active),hasPreparedMagic:(preparedSpells.length+preparedMiracles.length)>0,
       hasMagicAction:Boolean(spells.length || hasMageAccess || hasClericAccess),

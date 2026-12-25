@@ -202,8 +202,8 @@ export function injectCombatTrackerHealth(application, element){
     const badge=document.createElement("span");
     badge.className=`gahla-ct-health ${summary.usesHP?"is-hp":"is-wounds"}${summary.critical?" critical":""}`;
     badge.dataset.gahlaTrackerHealth="true";
-    badge.title=summary.usesHP?`Wytrzymałość (HP, widoczne tylko dla MG): ${summary.text}`:`Rany: ${summary.text}${summary.barrier?` · Bariera: ${summary.barrier}`:""}`;
-    badge.textContent=`${summary.label} ${summary.text}${summary.barrier?` · B${summary.barrier}`:""}`;
+    badge.title=summary.usesHP?`Wytrzymałość (HP, widoczne tylko dla MG): ${summary.text}`:`Rany: ${summary.text}${summary.barrier?`, Bariera: ${summary.barrier}`:""}`;
+    badge.textContent=`${summary.label} ${summary.text}${summary.barrier?`, B${summary.barrier}`:""}`;
     const targetSlot=li.querySelector(".token-initiative, .combatant-controls, .token-name");
     if(targetSlot?.classList?.contains("token-initiative")) targetSlot.insertAdjacentElement("beforebegin",badge);
     else if(targetSlot) targetSlot.append(badge);

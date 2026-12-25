@@ -404,3 +404,25 @@ Które rasy widzą w ciemności, to także fakt o świecie, więc tę kolumnę w
 | D66 | Półmag albo Kapłan, który na starcie wybierze dwa talenty ogólne, nie rzuca czarów, dopóki nie kupi talentu. Kreator o tym nie uprzedza, zgodnie z P35 | `buildCreation` w `module/creator.mjs` |
 | D67 | Strzały i bełty liczy gracz przyciskami − i +. Strzał sam ich nie odejmuje i nie jest blokowany przy zerze | `startingAmmo` w `module/creator.mjs` |
 | D68 | Rana nogi z wynikiem od 61 zawsze zmniejsza ruch o połowę, także gdy opis podaje tylko Ryzyko Śmierci | `data/lingering-wounds.json` |
+
+# Etap 9: porządki w wyglądzie i tekstach
+
+Wszystkie 57 punktów z audytu wyglądu jest wdrożonych. Zasady i liczby się nie zmieniły: 54 próbne walki dają te same wyniki co poprzednia wersja.
+
+## Do sprawdzenia w Foundry
+
+- Czy pasek przewijania jest dobrze widoczny na ciemnym tle.
+- Czy kolejne okna (obrona, Aura, podział punktów) nie zasłaniają się nawzajem.
+- Jak wygląda Skrzynka Web Studio z prawdziwymi zgłoszeniami. W podglądzie jest tylko komunikat o braku połączenia.
+
+## Decyzje, które podjąłem
+
+| Nr | Decyzja | Jak cofnąć lub zmienić |
+|---|---|---|
+| D69 | Zakładki Centrum MG nazywają się „Bossowie” i „Kontrola postaci” | `module/session-tools.mjs` i `templates/apps/session-panel.hbs` |
+| D70 | Wybrana zakładka albo filtr ma czerwony pas, a włączony stan i przedmiot jasny. Czerwień oznacza „tu jesteś” i główny przycisk, jasny pas „to działa” | reguły `aria-pressed` w `styles/motyw-ciernie.css` |
+| D71 | Na kartach czatu składniki rzutu są zwinięte pod „Jak to policzono”. Aby były od razu widoczne, wystarczy dodać `open` | `gahla-chat-liczenie` w `module/documents.mjs` |
+| D72 | Tracker nie ma przycisku „Odśwież”, bo odświeża się sam po każdej zmianie | `templates/apps/initiative-tracker.hbs` |
+| D73 | Przeciąganie narzędzi na pasek makr jest tylko w Narzędziach MG | `templates/apps/setup.hbs` |
+| D74 | Przyciski w tabeli walki są krótkie: „Atakuj”, „Wykonaj”, „Rzuć”. Pełną nazwę czyta czytnik ekranu | tabela `gahla-tura` w `templates/actor/character-sheet.hbs` |
+| D75 | Wielkości liter są w czterech zmiennych. Zmiana jednej zmienia całą kartę | `--pismo-male`, `--pismo`, `--pismo-duze`, `--pismo-liczba` w `styles/gahla.css`; w samouczku `--male`, `--pismo`, `--duze`, `--wielkie` |

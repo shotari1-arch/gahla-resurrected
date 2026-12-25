@@ -59,7 +59,7 @@ export function buildPlayerCore147({version,wounds}){
 const labels={description:'Opis',name:'Nazwa',label:'Nazwa',requirements:'Wymagania',stats:'Statystyki',growth:'Przyrosty',values:'Statystyki startowe',resist:'Odporności',identity:'Jestestwo',ranks:'Rangi',costEXP:'Koszt EXP',costEXPWithTeacher:'EXP z nauczycielem',requiredTier:'Wymagany Tier',effectTier:'Tier efektu',rank:'Ranga',level:'Poziom',tier:'Tier',cost:'Koszt',traits:'Cechy',lifePath:'Ścieżka Życia',species:'Rasa',archetype:'Archetyp',damage:'Obrażenia',delay:'OP',maxRangeMeters:'Maksymalny zasięg (m)',duration:'Czas',range:'Zakres',note:'Uwagi',source:'Źródło',consequence:'Konsekwencje',cumulativeBenefits:'Łączne bonusy poziomów'};
 function readable(value){
   if(Array.isArray(value))return value.map(readable).join('; ');
-  if(value&&typeof value==='object')return Object.entries(value).filter(([,v])=>v!==undefined).map(([k,v])=>(labels[k]??k)+': '+readable(v)).join(' · ');
+  if(value&&typeof value==='object')return Object.entries(value).filter(([,v])=>v!==undefined).map(([k,v])=>(labels[k]??k)+': '+readable(v)).join(', ');
   return value===true?'tak':value===false?'nie':String(value??'—');
 }
 export function playerCoreMarkdown147(core){

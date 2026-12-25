@@ -210,12 +210,12 @@
         </tbody>
         <tbody>
         <tr class="gahla-tura-dzial"><th scope="rowgroup" colspan="6">Przygotowane manewry</th></tr>
-        {{#each preparedManeuvers}}<tr><th scope="row">{{name}}</th><td data-l="Trafienie">{{hitSigned}}</td><td data-l="Obrażenia">{{maneuverDamageText}}</td><td data-l="Penetracja">{{penSigned}}</td><td data-l="OP">{{delaySigned}}</td><td><button type="button" class="gahla-toolbar-secondary" data-action="useManeuver" data-item-id="{{id}}" aria-label="Wykonaj manewr: {{name}}"><i class="gahla-kosc" aria-hidden="true"></i> Wykonaj manewr</button></td></tr>
+        {{#each preparedManeuvers}}<tr><th scope="row">{{name}}</th><td data-l="Trafienie">{{hitSigned}}</td><td data-l="Obrażenia">{{maneuverDamageText}}</td><td data-l="Penetracja">{{penSigned}}</td><td data-l="OP">{{delaySigned}}</td><td><button type="button" class="gahla-toolbar-secondary" data-action="useManeuver" data-item-id="{{id}}" aria-label="Wykonaj manewr: {{name}}"><i class="gahla-kosc" aria-hidden="true"></i> Wykonaj</button></td></tr>
         {{else}}<tr><td class="gahla-tura-pusto" colspan="6">Brak przygotowanych manewrów.</td></tr>{{/each}}
         </tbody>
         {{#if hasMagicAction}}<tbody>
         <tr class="gahla-tura-dzial"><th scope="rowgroup" colspan="6">{{#if isCleric}}Przygotowane cuda{{else}}{{#if isMage}}Przygotowane zaklęcia{{else}}Przygotowana magia{{/if}}{{/if}}</th></tr>
-        {{#each preparedMagic}}<tr><th scope="row">{{name}}</th><td class="gahla-tura-opis" colspan="3">{{#each spellAspectTags}}{{label}}{{#unless @last}}, {{/unless}}{{/each}}</td><td data-l="OP">{{delay}}</td><td><button type="button" class="gahla-toolbar-secondary" data-action="itemRoll" data-item-id="{{id}}" aria-label="Rzuć {{#if @root.isCleric}}cud{{else}}zaklęcie{{/if}}: {{name}}"><i class="gahla-kosc" aria-hidden="true"></i> Rzuć {{#if @root.isCleric}}cud{{else}}zaklęcie{{/if}}</button></td></tr>
+        {{#each preparedMagic}}<tr><th scope="row">{{name}}</th><td class="gahla-tura-opis" colspan="3">{{#each spellAspectTags}}{{label}}{{#unless @last}}, {{/unless}}{{/each}}</td><td data-l="OP">{{delay}}</td><td><button type="button" class="gahla-toolbar-secondary" data-action="itemRoll" data-item-id="{{id}}" aria-label="Rzuć {{#if @root.isCleric}}cud{{else}}zaklęcie{{/if}}: {{name}}"><i class="gahla-kosc" aria-hidden="true"></i> Rzuć</button></td></tr>
         {{else}}<tr><td class="gahla-tura-pusto" colspan="6">Brak przygotowanej magii.</td></tr>{{/each}}
         </tbody>{{/if}}
       </table>
@@ -260,7 +260,7 @@
         {{#each armors}}
           <article data-row-item="{{id}}" class="gahla-inventory-row armor-row {{#if equipped}}equipped{{/if}}">
             <div><b>{{name}}</b><div class="gahla-location-badges">{{#each armorLocations}}<span>{{label}} {{value}}</span>{{/each}}{{#if ignoreLow}}<span class="gahla-ignore-badge">kości do {{ignoreLow}} liczą się jako 0</span>{{/if}}</div></div>
-            <div class="gahla-row-actions"><button aria-pressed="{{#if equipped}}true{{else}}false{{/if}}" class="gahla-toolbar-secondary" type="button" data-action="toggleEquip" data-item-id="{{id}}">{{#if equipped}}Zdejmij{{else}}Wyposaż{{/if}}</button>{{#if isShield}}<button class="gahla-toolbar-secondary" type="button" data-action="moveShield" data-item-id="{{id}}">Zmień osłaniane lokacje</button>{{/if}}<button class="gahla-toolbar-secondary gahla-icon-action" aria-label="Edytuj: {{name}}" type="button" data-action="openItem" data-item-id="{{id}}" title="Edytuj"><i class="fas fa-pen"></i></button><button class="gahla-toolbar-secondary gahla-danger-action gahla-icon-action" aria-label="Usuń: {{name}}" type="button" data-action="removeItem" data-item-id="{{id}}" title="Usuń"><i class="fas fa-trash"></i></button></div>
+            <div class="gahla-row-actions"><button aria-pressed="{{#if equipped}}true{{else}}false{{/if}}" class="gahla-toolbar-secondary" type="button" data-action="toggleEquip" data-item-id="{{id}}">{{#if equipped}}Zdejmij{{else}}Wyposaż{{/if}}</button>{{#if isShield}}<button class="gahla-toolbar-secondary" type="button" data-action="moveShield" data-item-id="{{id}}">Zmień lokacje</button>{{/if}}<button class="gahla-toolbar-secondary gahla-icon-action" aria-label="Edytuj: {{name}}" type="button" data-action="openItem" data-item-id="{{id}}" title="Edytuj"><i class="fas fa-pen"></i></button><button class="gahla-toolbar-secondary gahla-danger-action gahla-icon-action" aria-label="Usuń: {{name}}" type="button" data-action="removeItem" data-item-id="{{id}}" title="Usuń"><i class="fas fa-trash"></i></button></div>
           </article>
         {{else}}<p>Brak pancerza.</p>{{/each}}
       </div>
@@ -273,7 +273,7 @@
     </div>
     <div class="gahla-eq-gora">
     <div class="gahla-panel gahla-armor-overview">
-      <div class="gahla-section-heading"><h2>Pancerz na ciele</h2><span>Obrona z pancerza <b>{{system.derived.armorDefense}}</b></span></div>
+      <div class="gahla-section-heading"><h2>Pancerz na ciele</h2><span>Obrona z pancerza <b>{{armorDefenseText}}</b></span></div>
       <div class="gahla-body-armor-grid">
         {{#each armorLocations}}<div class="gahla-body-location {{key}}"><small>{{label}}</small><b>{{value}}</b></div>{{/each}}
       </div>
@@ -449,7 +449,7 @@
     <div class="gahla-npc-stat-grid">
       <label><span>Tier tagów</span><input name="system.npc.tier" type="number" min="1" max="4" value="{{system.npc.tier}}"></label>
       <label><span>Poziom bojowy</span><input name="system.npc.combatLevel" type="number" min="1" max="11" value="{{system.npc.combatLevel}}"><small>tylko informacja</small></label>
-      <label><span>Biegłość (BGL)</span><input name="system.stats.bgl" type="number" min="0" value="{{system.stats.bgl}}"></label>
+      <label><span>Biegłość (BGŁ)</span><input name="system.stats.bgl" type="number" min="0" value="{{system.stats.bgl}}"></label>
       <label><span>Szybkość (SZ)</span><input name="system.stats.sz" type="number" min="1" value="{{system.stats.sz}}"></label>
       <label><span>Obrona</span><input name="system.npc.defense" type="number" value="{{system.npc.defense}}"></label>
       <label><span>Kości ataku</span><input name="system.npc.damageDice" type="number" min="1" value="{{system.npc.damageDice}}"><small>k10</small></label>

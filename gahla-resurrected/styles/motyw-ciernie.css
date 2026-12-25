@@ -17,43 +17,45 @@
     /* pełny pas pod środkiem pociągnięcia, żeby rysy pędzla nie przecinały liter */
     --kosc-napis:var(--pedzel-kosc) 50%/104% 112% no-repeat,linear-gradient(#cbb283,#cbb283) 50%/calc(100% - 12px) 64% no-repeat;
     --kolce:36px;
-    --rama:none;--tlo:var(--smola) #1f1610;--tlo-okna:radial-gradient(90% 80% at 50% 38%,#0000 45%,#070403b3),var(--smola) #1f1610;--tlo-naglowka:var(--smola) #1f1610;
-    --plytka:#0d080566;--rant-plytki:inset 0 0 0 1px #a98d5f66;--glowny:var(--pedzel) 50%/104% 112% no-repeat;--na-glownym:#fbecca;--cien-glownego:0 1px 3px #300;
+    --rama:none;--tlo:var(--smola) #1f1610;--tlo-okna:var(--smola) #1f1610;--tlo-naglowka:var(--smola) #1f1610;
+    --plytka:#0d080566;--rant-plytki:inset 0 0 0 1px #a98d5f66;--glowny:var(--pedzel) 50%/104% 112% no-repeat;--na-glownym:#fbecca;
     --sygnet:#ecdcb8;
     --prog-1:#5a140c80;--prog-2:#7a1a10b3;--prog-3:#a32315d9;--listwa:linear-gradient(#dcc391,#dcc391);--dobrze:#f0d596;--zle:#f0866c;
     --stary-druk:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='d' x='-2%25' y='-6%25' width='104%25' height='112%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.11' numOctaves='3' seed='3'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='2.6' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3C/svg%3E#d");
   }
 
   /* ── okno: pergamin sięga połowy cierni, a treść kończy się przed nimi ── */
-  .application:is(.gahla,.gahla-okno,.settings-config){padding:calc(var(--kolce)*.84);border:0;background:none;box-shadow:none;border-radius:0;font-size:18px}
+  .application:is(.gahla,.gahla-okno,.settings-config){padding:calc(var(--kolce)*.84);border:0;background:none;box-shadow:none;border-radius:0;font-size:var(--pismo)}
   .application.gahla.sheet.actor{--kolce:46px}
   .application:is(.gahla,.gahla-okno,.settings-config)::before{content:"";position:absolute;z-index:-1;inset:calc(var(--kolce)*.44);background:var(--tlo-okna);box-shadow:0 0 0 2px #0b0705,0 0 12px 3px #000c}
-  /* przyklejony nagłówek ma to samo tło co okno, więc winieta zostaje tylko u dołu */
-  .application.gahla.sheet::before{background:linear-gradient(#0000 62%,#070403b3),var(--smola) #1f1610}
   .application:is(.gahla,.gahla-okno,.settings-config)::after{content:"";position:absolute;z-index:60;inset:0;pointer-events:none;border:var(--kolce) solid;border-image:var(--ciernie) 92/var(--kolce) round}
   .application:is(.gahla,.gahla-okno,.settings-config).minimized{padding:0;background:#0b0705}.application:is(.gahla,.gahla-okno,.settings-config).minimized::after{content:none}
   :is(.gahla,.gahla-okno,.settings-config)>.window-header{flex-basis:34px;padding:0 6px 0 12px;background:none}
-  :is(.gahla,.gahla-okno,.settings-config)>.window-header .window-title{font:700 15px/1.5 var(--tytul);color:var(--zloto)}
-  :is(.gahla,.gahla-okno)>.window-content{font-size:18px;line-height:1.3;background:none}
-  :is(.gahla,.gahla-okno) .window-content :is(small,.gahla-note,.gahla-field-hint){font-size:16px}
+  :is(.gahla,.gahla-okno,.settings-config)>.window-header .window-title{font:700 var(--pismo-male)/1.5 var(--tytul);color:var(--zloto)}
+  :is(.gahla,.gahla-okno)>.window-content{font-size:var(--pismo);line-height:1.3;background:none}
+  :is(.gahla,.gahla-okno) .window-content :is(small,.gahla-note,.gahla-field-hint){font-size:var(--pismo-male)}
 
   /* ── nagłówki ── */
   :is(.gahla,.gahla-okno) .window-content :is(h1,h2,h3,h4),.gahla-chat :is(h3,h4){font-weight:700}
-  :is(.gahla,.gahla-okno) .window-content h2{min-height:42px;width:fit-content;min-width:210px;max-width:calc(100% + 8px);margin:0 0 6px -8px;padding:9px 40px 11px 20px;font-size:21px;line-height:22px;color:#fbecca;text-shadow:0 1px 3px #300;background:var(--pedzel) 50%/100% 100% no-repeat}
-  :is(.gahla,.gahla-okno) .window-content h3{font-size:19px;color:var(--zar)}
-  :is(.gahla,.gahla-okno) .window-content h4{font-size:17px}
-  .gahla .window-content :is(.gahla-tool-header,.gahla-tree-header) :is(h1,h2){min-height:0;margin:0;padding:0;width:auto;min-width:0;font-size:32px;line-height:1.1;color:var(--kosc);text-shadow:none;background:none;filter:var(--stary-druk)}
-  .gahla-tool-header,.gahla-tree-header{padding-bottom:14px}.gahla-tool-header::after,.gahla-tree-header::after{height:0;border-top:2px solid var(--zloto);border-bottom:1px solid var(--obrys);padding-top:2px;background:none}
+  :is(.gahla,.gahla-okno) .window-content h2{min-height:42px;width:fit-content;min-width:210px;max-width:calc(100% + 8px);margin:0 0 6px -8px;padding:9px 40px 11px 20px;font-size:var(--pismo-duze);line-height:22px;color:#fbecca;background:var(--pedzel) 50%/100% 100% no-repeat}
+  :is(.gahla,.gahla-okno) .window-content h3{font-size:var(--pismo);color:var(--zar)}
+  :is(.gahla,.gahla-okno) .window-content h4{font-size:var(--pismo)}
+  .gahla .window-content :is(.gahla-tool-header) :is(h1,h2){min-height:0;margin:0;padding:0;width:auto;min-width:0;font-size:var(--pismo-duze);line-height:1.1;color:var(--kosc);text-shadow:none;background:none;filter:var(--stary-druk)}
+  .gahla-tool-header{padding-bottom:14px}.gahla-tool-header::after{height:0;border-top:2px solid var(--zloto);border-bottom:1px solid var(--obrys);padding-top:2px;background:none}
 
   /* ── pola i przyciski ── */
-  :is(.gahla,.gahla-okno) .window-content :is(input:not([type=checkbox],[type=radio],[type=range],.gahla-name),select,textarea){box-shadow:inset 0 0 0 1px var(--rysa);font-size:18px}
-  :is(.gahla,.gahla-okno) .window-content input[type=number]{font:700 18px/1.2 var(--tytul)}
+  :is(.gahla,.gahla-okno) .window-content :is(input:not([type=checkbox],[type=radio],[type=range],.gahla-name),select,textarea){box-shadow:inset 0 0 0 1px var(--rysa);font-size:var(--pismo)}
+  :is(.gahla,.gahla-okno) .window-content input[type=number]{font:700 var(--pismo)/1.2 var(--tytul)}
   :is(.gahla,.gahla-okno) .window-content input[type=checkbox]:checked{background:linear-gradient(45deg,#0000 44%,#d8432d 44% 56%,#0000 56%),linear-gradient(-45deg,#0000 44%,#d8432d 44% 56%,#0000 56%),#0d0805;box-shadow:inset 0 0 0 1.5px var(--zloto)}
-  :is(.gahla,.gahla-okno,.gahla-chat) .window-content :is(button,a.gahla-tutorial-link),.gahla-chat button,.gahla-directory-creator,.gahla-combat-tracker-toolbar button{font-size:17px}
-  :is(.gahla,.gahla-okno) .window-content button:is(.gahla-primary,.gahla-toolbar-primary,.gahla-action--primary),.gahla-okno .form-footer button.gahla-action[type=submit]:first-of-type,.gahla-chat button.gahla-chat-primary{min-height:42px;padding-inline:14px;font:700 16px/1.15 var(--tytul);background:var(--glowny);box-shadow:none;color:var(--na-glownym)}
+  :is(.gahla,.gahla-okno,.gahla-chat) .window-content :is(button,a.gahla-tutorial-link),.gahla-chat button,.gahla-directory-creator,.gahla-combat-tracker-toolbar button{font-size:var(--pismo)}
+  :is(.gahla,.gahla-okno) .window-content button:is(.gahla-primary,.gahla-toolbar-primary,.gahla-action--primary),.gahla-okno .form-footer button.gahla-action[type=submit]:first-of-type,.gahla-chat button.gahla-chat-primary{min-height:42px;padding-inline:14px;font:700 var(--pismo-male)/1.15 var(--tytul);background:var(--glowny);box-shadow:none;color:var(--na-glownym)}
   :is(.gahla,.gahla-okno) .window-content button:is(.gahla-primary,.gahla-toolbar-primary,.gahla-action--primary):hover:not(:disabled),.gahla-okno .form-footer button.gahla-action[type=submit]:first-of-type:hover,.gahla-chat button.gahla-chat-primary:hover{background:var(--glowny);box-shadow:none;filter:brightness(1.4)}
   :is(.gahla,.gahla-okno) .window-content button:is(.gahla-primary,.gahla-toolbar-primary,.gahla-action--primary):focus-visible,.gahla-okno .form-footer button.gahla-action[type=submit]:first-of-type:focus-visible,.gahla-chat button.gahla-chat-primary:focus-visible{box-shadow:inset 0 0 0 3px var(--fokus)}
   :is(.gahla,.gahla-okno) .window-content button:is([aria-pressed=true],.active,.selected){background:var(--kosc-napis);color:var(--na-zlocie)}
+  /* wybór widoku: zakładki, filtry i tryby wyglądają tak samo, a wybrana pozycja leży na pociągnięciu krwi */
+  .gahla .window-content :is(.gahla-filter-strip,.gahla-tree-categories,.gahla-inbox-cats,nav.gahla-center-nav) button{min-height:38px;padding:4px 14px;background:none;box-shadow:none;font:700 var(--pismo-male)/1.1 var(--tytul);color:var(--jasny)}
+  .gahla .window-content :is(.gahla-filter-strip,.gahla-tree-categories,.gahla-inbox-cats,nav.gahla-center-nav) button:hover{color:var(--zar);box-shadow:none}.gahla .window-content :is(.gahla-filter-strip,.gahla-tree-categories,.gahla-inbox-cats,nav.gahla-center-nav) button:focus-visible{box-shadow:inset 0 0 0 3px var(--fokus)}
+  .gahla .window-content :is(.gahla-filter-strip,.gahla-tree-categories,.gahla-inbox-cats,nav.gahla-center-nav) button:is([aria-pressed=true],.active){background:var(--pedzel) 50%/106% 116% no-repeat;color:#fbecca}
 
   /* ── karta postaci ── */
   .gahla-character-sheet{grid-template-columns:268px minmax(0,1fr)}
@@ -64,7 +66,7 @@
   .gahla-feniks::before{content:"";position:absolute;z-index:-1;inset:0;background:url(../assets/motywy/krew-papirus.webp) 0 calc((var(--krew)*1.04 + min(var(--krew)*99,1)*.12 - 1)*100%)/100% 200% no-repeat,url(../assets/motywy/papirus.webp) 0/100% 100% no-repeat;background-blend-mode:multiply,normal;mask:url(../assets/motywy/papirus.webp) 0/100% 100% no-repeat;transition:background-position .9s cubic-bezier(.3,.1,.2,1)}
   .gahla-feniks i{background:#0b0705}
   @media(prefers-reduced-motion:reduce){.gahla-feniks::before{transition:none}}
-  .gahla .window-content .gahla-zywot input[type=number]{font-size:56px;color:var(--zar)}.gahla-zywot label small{font-size:25px}.gahla-zywot span{font:700 18px/1.1 var(--tytul)}.gahla .gahla-szyna :is(.gahla-zywot,.gahla-bariera) span{font:700 18px/1.15 var(--tytul);color:var(--kosc)}
+  .gahla .window-content .gahla-zywot input[type=number]{font-size:var(--pismo-liczba);color:var(--zar)}.gahla-zywot label small{font-size:var(--pismo-duze)}.gahla-zywot span{font:700 var(--pismo)/1.1 var(--tytul)}.gahla .gahla-szyna :is(.gahla-zywot,.gahla-bariera) span{font:700 var(--pismo)/1.15 var(--tytul);color:var(--kosc)}
   /* Rany i Bariera: liczba w osi papirusu, po bokach małe − i + */
   .gahla-szyna :is(.gahla-zywot,.gahla-bariera){display:grid;grid-template-columns:24px 132px 24px;justify-content:center;align-items:end;gap:0}.gahla-szyna :is(.gahla-zywot,.gahla-bariera) .gahla-plus-minus{display:contents}
   .gahla-szyna :is(.gahla-zywot,.gahla-bariera)>label{grid-area:1/2;grid-template-columns:auto auto;justify-content:center}.gahla-szyna :is(.gahla-zywot,.gahla-bariera)>label span{text-align:center}.gahla-szyna .gahla-bariera>label{grid-template-columns:auto}.gahla .window-content .gahla-bariera input[type=number]{justify-self:center;text-align:center}.gahla-plus-minus [data-delta="-1"]{grid-area:1/1}.gahla-plus-minus [data-delta="1"]{grid-area:1/3}
@@ -72,108 +74,108 @@
   .gahla .window-content :is(.gahla-plus-minus,.gahla-fate-adjust) button[data-delta="1"]{background:var(--kreska-znaku) 50%/10px 1.5px no-repeat,var(--kreska-znaku) 50%/1.5px 10px no-repeat}
   .gahla .window-content :is(.gahla-plus-minus,.gahla-fate-adjust) button:hover{color:#fbecca;background-color:var(--krew);box-shadow:inset 0 0 0 1px var(--zar)}.gahla .window-content :is(.gahla-plus-minus,.gahla-fate-adjust) button:focus-visible{box-shadow:0 0 0 2px var(--fokus)}
   .gahla-szyna :is(.gahla-plus-minus,.gahla-fate-adjust) button::after{content:"";position:absolute;inset:-6px}
-  .gahla-inventory-row .gahla-plus-minus{gap:20px;align-items:center;padding:0 10px}.gahla-inventory-row .gahla-plus-minus button::after{content:"";position:absolute;inset:-10px}
+  .gahla-plus-minus{gap:20px;align-items:center;padding:0 10px}:not(.gahla-szyna) .gahla-plus-minus button::after{content:"";position:absolute;inset:-10px}
   .gahla-zywot .gahla-plus-minus button{margin-bottom:15px}.gahla-bariera .gahla-plus-minus button{margin-bottom:5px}
   .gahla .window-content .gahla-fate-adjust button{width:18px;height:18px;background-size:8px 1.5px,1.5px 8px}.gahla-fate-adjust{grid-template-columns:18px auto 18px;gap:4px}
   /* kość: znak, że pole wykonuje rzut */
   .gahla-kosc{display:inline-block;flex:none;width:1em;height:1em;background:currentcolor;mask:url(../assets/motyw/kosc.svg) 50%/contain no-repeat}
   .gahla-stat>.gahla-kosc{width:30px;height:30px;margin-top:3px;color:var(--zloto);opacity:.9}.gahla-stat:is(.zyw,.sz,.bgl){grid-template-columns:auto auto auto}.gahla-stat:is(.zyw,.sz,.bgl)>.gahla-kosc{order:1;width:24px;height:24px;margin:0}.gahla-stat:has(.gahla-stat-test:is(:hover,:focus-visible))>.gahla-kosc{opacity:1;color:#fbecca;rotate:20deg}.gahla-stat>.gahla-kosc{transition:rotate .15s}
-  .gahla .window-content .gahla-stat:has(.gahla-stat-test:is(:hover,:focus-visible)){background:linear-gradient(#8c160c,#5a0f08);filter:none}.gahla .window-content .gahla-stat button.gahla-stat-test:hover{background:none;box-shadow:none}.gahla-stat:has(.gahla-stat-test:is(:hover,:focus-visible)) abbr{color:#fbecca}
+  .gahla .window-content .gahla-stat:has(.gahla-stat-test:is(:hover,:focus-visible)){background:var(--krew);filter:none}.gahla .window-content .gahla-stat button.gahla-stat-test:hover{background:none;box-shadow:none}.gahla-stat:has(.gahla-stat-test:is(:hover,:focus-visible)) abbr{color:#fbecca}
   .gahla-derived-grid button .gahla-kosc{width:22px;height:22px;margin-left:4px;vertical-align:-1px;color:var(--zloto);opacity:.9}.gahla-derived-grid button:is(:hover,:focus-visible) .gahla-kosc{opacity:1;color:var(--zar)}
   .gahla-legenda{display:flex;align-items:center;gap:8px}.gahla-legenda .gahla-kosc{width:26px;height:26px;color:var(--zloto)}
   .gahla-atut small .gahla-kosc,.gahla-tura button .gahla-kosc{width:20px;height:20px;vertical-align:-5px;color:var(--zloto)}.gahla-big-action>.gahla-kosc{width:36px;height:36px;margin-right:6px}
-  .gahla-progi caption b{display:block;font:700 18px/1.2 var(--tytul);color:var(--kosc)}.gahla-szyna .gahla-szyna-stany .gahla-smiertelny{flex-basis:100%;text-align:center;font-weight:700}
+  .gahla-progi caption b{display:block;font:700 var(--pismo)/1.2 var(--tytul);color:var(--kosc)}.gahla-szyna .gahla-szyna-stany .gahla-smiertelny{flex-basis:100%;text-align:center;font-weight:700}
   .gahla .window-content table.gahla-progi-szyna tbody td{font-weight:700}
   .gahla .window-content .gahla-szyna :is(.gahla-trzy,.gahla-bariera) input[type=number]:not(:focus-visible){box-shadow:0 1px 0 var(--rysa)}.gahla .window-content .gahla-zywot input[type=number]:not(:focus-visible){box-shadow:none}.gahla .window-content .gahla-zywot input[type=number]:hover:not(:focus-visible){box-shadow:0 2px 0 var(--rysa)}.gahla .window-content .gahla-szyna input[type=number]:focus-visible{box-shadow:0 2px 0 var(--fokus)}
-  .gahla-trzy{padding-top:10px;margin-top:12px}.gahla-trzy b,.gahla-trzy+.gahla-trzy b,.gahla .window-content :is(.gahla-trzy,.gahla-bariera) input[type=number]{font-size:30px}.gahla-szyna span{font-size:16px;color:var(--jasny)}
-  .gahla-szyna .gahla-szyna-stany span{padding:4px 12px 6px;font-size:16px;color:#fbecca;background:var(--pedzel) 50%/104% 120% no-repeat}
+  .gahla-trzy{padding-top:10px;margin-top:12px}.gahla-trzy b,.gahla-trzy+.gahla-trzy b,.gahla .window-content :is(.gahla-trzy,.gahla-bariera) input[type=number]{font-size:var(--pismo-duze)}.gahla-szyna span{font-size:var(--pismo-male);color:var(--jasny)}
+  .gahla-szyna .gahla-szyna-stany span{padding:4px 12px 6px;font-size:var(--pismo-male);color:#fbecca;background:var(--pedzel) 50%/104% 120% no-repeat}
   .gahla-gora{padding:2px 16px 0 22px}
-  .gahla .window-content input.gahla-name{font-size:52px;font-weight:700;letter-spacing:-.02em;filter:var(--stary-druk)}
-  .gahla-subtitle{font-size:19px;color:var(--jasny)}
+  .gahla .window-content input.gahla-name{font-size:var(--pismo-liczba);font-weight:700;letter-spacing:-.02em;filter:var(--stary-druk)}
+  .gahla-subtitle{font-size:var(--pismo);color:var(--jasny)}
   .gahla .window-content .gahla-main-tabs{gap:0;margin-top:4px;border-block:2px solid var(--linia-panelu)}
-  .gahla .window-content .gahla-main-tabs button{height:44px;padding:0 6px;font:700 16.5px/1 var(--tytul)}.gahla .window-content .gahla-main-tabs button:hover{color:var(--zar)}
+  .gahla .window-content .gahla-main-tabs button{height:44px;padding:0 6px;font:700 var(--pismo-male)/1 var(--tytul)}.gahla .window-content .gahla-main-tabs button:hover{color:var(--zar)}
   .gahla .window-content .gahla-main-tabs button.active{background:var(--pedzel) 50%/106% 116% no-repeat;color:#fbecca}
   .gahla-tab-content.active{padding:20px 20px 34px 26px;gap:22px}
   /* cechy: jeden wiersz tabeli, wartości wtórne pod nią */
-  .gahla-stat-grid{grid-template-columns:repeat(21,minmax(0,1fr));gap:0;padding:0;margin-top:6px;border-block:3px double var(--zloto);background:linear-gradient(#ecdcb814,#ecdcb80a)}
+  .gahla-stat-grid{grid-template-columns:repeat(21,minmax(0,1fr));gap:0;padding:0;margin-top:6px;border-block:3px double var(--zloto);background:#ecdcb80f}
   .gahla-stat{grid-column:span 3;padding:12px 4px 10px;background:none;box-shadow:inset -1px 0 0 var(--linia-panelu)}.gahla-stat.wia{box-shadow:none}
-  .gahla-stat abbr{font:700 22px/1 var(--tytul);color:var(--zar)}.gahla-stat b{margin:8px 0 6px;font-size:46px;filter:var(--stary-druk)}.gahla-stat span{font-size:15.5px;min-height:34px}
-  .gahla-stat:is(.zyw,.sz,.bgl){grid-column:span 7;padding:7px 12px 9px;background:none;box-shadow:inset 0 1px 0 var(--zloto),inset -1px 0 0 var(--linia-panelu)}.gahla-stat.bgl{box-shadow:inset 0 1px 0 var(--zloto)}.gahla-stat:is(.zyw,.sz,.bgl) b{order:1;font-size:28px;filter:none}.gahla-stat:is(.zyw,.sz,.bgl) span{font-size:18px}
+  .gahla-stat abbr{font:700 var(--pismo-duze)/1 var(--tytul);color:var(--zar)}.gahla-stat b{margin:8px 0 6px;font-size:var(--pismo-liczba);filter:var(--stary-druk)}.gahla-stat span{font-size:var(--pismo-male);min-height:34px}
+  .gahla-stat:is(.zyw,.sz,.bgl){grid-column:span 7;padding:7px 12px 9px;background:none;box-shadow:inset 0 1px 0 var(--zloto),inset -1px 0 0 var(--linia-panelu)}.gahla-stat.bgl{box-shadow:inset 0 1px 0 var(--zloto)}.gahla-stat-grid:not(:has(>.sz))>.gahla-stat.zyw{grid-column:1/-1;box-shadow:inset 0 1px 0 var(--zloto)}.gahla-stat:is(.zyw,.sz,.bgl) b{order:1;font-size:var(--pismo-duze);filter:none}.gahla-stat:is(.zyw,.sz,.bgl) span{font-size:var(--pismo)}
   .gahla-stat:has(.gahla-stat-test:is(:hover,:focus-visible)),.gahla-stat:is(.zyw,.sz,.bgl):has(.gahla-stat-test:is(:hover,:focus-visible)){background:#8c160c8c;filter:none}
-  .gahla .gahla-data-list{gap:0 18px}.gahla-data-list :is(dt,dd){padding:5px 0}.gahla-data-list dd{font-size:17px}
-  .gahla-derived-grid b{font-size:30px}.gahla-derived-sections{padding:0 2px}
-  .gahla .window-content button.gahla-atut{font:700 17px/1.2 var(--tytul)}.gahla .window-content .gahla-atut small{font:400 16px/1.2 var(--proza);color:var(--slaby)}
-  .gahla .window-content .gahla-tura button.gahla-toolbar-secondary{min-height:36px;background:var(--dol);box-shadow:inset 0 0 0 1px var(--rysa);color:var(--kosc);font:400 17px/1 var(--proza)}.gahla .window-content .gahla-tura button.gahla-toolbar-secondary:hover{background:var(--pedzel) 50%/104% 112% no-repeat;box-shadow:none;color:#fbecca}
-  .gahla .window-content .gahla-tura{border-block:3px double var(--zloto)}.gahla .window-content .gahla-tura thead :is(th,td){border-bottom:1px solid var(--zloto)}.gahla .window-content .gahla-tura tbody tr:not(.gahla-tura-dzial) th{font-size:18px;font-weight:700}.gahla .window-content .gahla-tura td[data-l]{font-size:21px;font-weight:700}.gahla .window-content .gahla-tura-dzial th{color:var(--zar);font:700 16px/1.2 var(--tytul)}
+  .gahla .gahla-data-list{gap:0 18px}.gahla-data-list :is(dt,dd){padding:5px 0}.gahla-data-list dd{font-size:var(--pismo)}
+  .gahla-derived-grid b{font-size:var(--pismo-duze)}.gahla-derived-sections{padding:0 2px}
+  .gahla .window-content button.gahla-atut{font:700 var(--pismo)/1.2 var(--tytul)}.gahla .window-content .gahla-atut small{font:400 var(--pismo-male)/1.2 var(--proza);color:var(--slaby)}
+  .gahla .window-content .gahla-tura button.gahla-toolbar-secondary{min-height:36px;background:var(--dol);box-shadow:inset 0 0 0 1px var(--rysa);color:var(--kosc);font:400 var(--pismo)/1 var(--proza)}.gahla .window-content .gahla-tura button.gahla-toolbar-secondary:hover{background:var(--pedzel) 50%/104% 112% no-repeat;box-shadow:none;color:#fbecca}
+  .gahla .window-content .gahla-tura{border-block:3px double var(--zloto)}.gahla .window-content .gahla-tura thead :is(th,td){border-bottom:1px solid var(--zloto)}.gahla .window-content .gahla-tura tbody tr:not(.gahla-tura-dzial) th{font-size:var(--pismo);font-weight:700}.gahla .window-content .gahla-tura td[data-l]{font-size:var(--pismo-duze);font-weight:700}.gahla .window-content .gahla-tura-dzial th{color:var(--zar);font:700 var(--pismo-male)/1.2 var(--tytul)}
   /* pancerz: zbroja zamiast kafelków */
   .gahla-body-armor-grid{grid-template-columns:96px 74px 74px 96px;grid-template-rows:82px 122px 128px;justify-content:center;gap:22px 0;max-width:none;padding-bottom:22px}
   .gahla-body-location,.gahla-body-location:is(.rightArm,.rightLeg){position:relative;isolation:isolate;place-content:center;padding:0;background:none;box-shadow:none}
   .gahla-body-location::before{content:"";position:absolute;z-index:-1;inset:0;background:var(--kosc);mask:var(--i) 50%/contain no-repeat}
   .gahla-body-location.head{--i:url(../assets/motywy/ikona-helm.svg);width:78px}.gahla-body-location.body{--i:url(../assets/motywy/ikona-tors.svg)}.gahla-body-location:is(.leftArm,.rightArm){--i:url(../assets/motywy/ikona-reka.svg)}.gahla-body-location.leftArm::before{scale:-1 1}
   .gahla-body-location:is(.leftLeg,.rightLeg){--i:url(../assets/motywy/ikona-nogi.svg)}.gahla-body-location.leftLeg::before{mask-size:128px;mask-position:100% 50%;mask-position:left 10px top 0}.gahla-body-location.rightLeg::before{mask-size:128px;mask-position:right 10px top 0}
-  .gahla-body-location b{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;font-size:19px;color:#1d1108;background:var(--zloto);box-shadow:0 0 0 3px #1a110b}.gahla .window-content .gahla-body-location>small{position:absolute;top:100%;left:50%;translate:-50% 1px;width:max-content;font-size:15px;line-height:1.1;color:var(--jasny)}
+  .gahla-body-location b{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;font-size:var(--pismo);color:#1d1108;background:var(--zloto);box-shadow:0 0 0 3px #1a110b}.gahla .window-content .gahla-body-location>small{position:absolute;top:100%;left:50%;translate:-50% 1px;width:max-content;font-size:var(--pismo-male);line-height:1.1;color:var(--jasny)}
   /* walka */
   .gahla-combat-action-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),380px))}
-  .gahla .window-content button.gahla-big-action{min-height:66px;font-size:18px;background:var(--pedzel) 50%/102% 112% no-repeat}.gahla .window-content .gahla-big-action b{font-size:25px}.gahla .window-content .gahla-big-action small{font:400 17px/1.1 var(--proza);color:#f6dfb8}
+  .gahla .window-content button.gahla-big-action{min-height:66px;font-size:var(--pismo);background:var(--pedzel) 50%/102% 112% no-repeat}.gahla .window-content .gahla-big-action b{font-size:var(--pismo-duze)}.gahla .window-content .gahla-big-action small{font:400 var(--pismo)/1.1 var(--proza);color:#f6dfb8}
   .gahla-walka,.gahla-walka.gahla-walka-kolej{padding:14px 22px 18px;border:0;box-shadow:inset 0 0 0 1px var(--obrys),inset 0 0 0 4px #0b0705,inset 0 0 0 5px var(--obrys)}.gahla-walka.gahla-walka-kolej{background:#8c160c33;box-shadow:inset 0 0 0 2px var(--zloto),inset 0 0 0 5px #0b0705,inset 0 0 0 6px #c2321f}
-  .gahla .window-content .gahla-condition-grid button[aria-pressed=true]{background:var(--pedzel) 50%/106% 120% no-repeat;box-shadow:none}
-  .gahla .window-content :is(.gahla-inventory-row>div>b,.gahla-maneuver-title b,.gahla-effect139 strong,.gahla-talent-card-head b,.gahla-tree-node-title b){font-size:18.5px;font-weight:700}
+  .gahla .window-content :is(.gahla-inventory-row>div>b,.gahla-maneuver-title b,.gahla-effect139 strong,.gahla-talent-card-head b,.gahla-tree-node-title b){font-size:var(--pismo);font-weight:700}
   .gahla-inventory-grid>.gahla-panel,.gahla-character-side>.gahla-panel{min-width:0}
 
   /* ── narzędzia i okna dialogowe ── */
   .gahla-tool120>.window-content>div,.gahla-tool120>.window-content>section{padding:10px 18px 24px}
   .gahla-item-sheet{padding:0 18px 24px}.gahla-item-header{margin:0 -18px;padding:6px 18px 14px;background:linear-gradient(var(--zloto),var(--zloto)) 18px 100%/calc(100% - 36px) 2px no-repeat,var(--tlo)}
-  .gahla .window-content .gahla-item-header input.gahla-name{font-size:32px}
+  .gahla .window-content .gahla-item-header input.gahla-name{font-size:var(--pismo-duze)}
   .gahla-tool120 :is(.gahla-panel,fieldset,.gahla-custom137-body>section,.gahla-session-content article){padding:14px 20px 18px;box-shadow:inset 0 0 0 1px var(--linia-panelu)}
   .gahla-tool120 .gahla-panel .gahla-panel{box-shadow:none;padding-inline:0}
-  .gahla-tracker-card{padding:14px 22px 16px}.gahla-tracker-card.active{background:linear-gradient(90deg,#8c160c73,#8c160c1f);box-shadow:inset 0 0 0 2px var(--zloto),inset 0 0 0 5px #0b0705,inset 0 0 0 6px #c2321f}
-  .gahla .window-content .gahla-tracker-name b{font-size:24px}.gahla .window-content .gahla-tracker-sz-ring strong{font-size:58px}
+  .gahla-tracker-card{padding:14px 22px 16px}.gahla-tracker-card.active{background:#8c160c4d;box-shadow:inset 0 0 0 2px var(--zloto),inset 0 0 0 5px #0b0705,inset 0 0 0 6px #c2321f}
+  .gahla .window-content .gahla-tracker-name b{font-size:var(--pismo-duze)}.gahla .window-content .gahla-tracker-sz-ring strong{font-size:var(--pismo-liczba)}
   .gahla .window-content .gahla-tag-card.selected :is(small,em){color:#3a2614}
   .gahla-okno .dialog-form{padding:10px 16px 14px}
-  .gahla-choice-card{padding:12px 18px 14px;background:#0d080566;box-shadow:inset 0 0 0 1px var(--linia-panelu)}.gahla-okno .window-content .gahla-choice-head b{font-size:21px}.gahla-okno .window-content .gahla-choice-head span{font-size:18px;color:var(--zar)}
-  .gahla-okno .window-content .form-footer button{min-height:50px;font-size:18px}
+  .gahla-choice-card{padding:12px 18px 14px;background:#0d080566;box-shadow:inset 0 0 0 1px var(--linia-panelu)}.gahla-okno .window-content .gahla-choice-head b{font-size:var(--pismo-duze)}.gahla-okno .window-content .gahla-choice-head span{font-size:var(--pismo);color:var(--zar)}
+  .gahla-okno .window-content .form-footer button{min-height:50px;font-size:var(--pismo)}
 
   /* ── czat ── */
-  .chat-message{position:relative;margin:0 0 10px;padding:14px 18px 16px;border:0;border-radius:0;background:var(--strzep) 50%/100% 100% no-repeat;box-shadow:none;color:var(--kosc);font:400 17px/1.3 var(--proza)}
-  .chat-message .message-header{color:var(--slaby);font:400 15px/1.2 var(--proza);opacity:1}.chat-message .message-header :is(h4,.title,.message-sender){font:700 15px/1.2 var(--tytul);color:var(--zloto)}
-  .chat-message .dice-roll :is(.dice-formula,.dice-total){border:1px solid var(--linia-panelu);border-radius:0;background:#0d080599;box-shadow:none;color:var(--kosc)}.chat-message .dice-roll .dice-total{font:700 26px/1.4 var(--tytul)}
-  .gahla-chat{gap:9px;padding:0;background:none;box-shadow:none;font-size:17px}.gahla-chat small,.gahla-chat :is(.gahla-chat-explain,.gahla-chat-muted,.gahla-note,.gahla-chat-math,.gahla-aura-spent,.gahla-lw-note){font-size:15.5px}
-  .gahla-chat-header{gap:7px;padding:5px 0 0;background:none}.gahla-chat-header h3{font-size:19px}
-  .gahla-chat .gahla-chat-header .gahla-chat-status{margin:0 -10px;padding:9px 14px 11px;text-align:center;font-size:19px;color:#1d1108;background:var(--kosc-napis)}
-  .gahla-chat .gahla-chat-header .gahla-chat-status:is(.failure,.critical-failure,.danger){color:#fbecca;text-shadow:0 1px 3px #300;background-image:var(--pedzel)}
-  .gahla-chat .gahla-chat-header .gahla-chat-status.critical{font-size:22px;padding-block:13px 15px}
-  .gahla-chat :is(.gahla-chat-kpis,.gahla-damage-total,.gahla-damage-pipeline) b{font-size:20px}.gahla-chat :is(.gahla-test-card,.gahla-attack-card)>.gahla-chat-kpis>span:first-child b,:is(.gahla-test-card,.gahla-attack-card)>.gahla-chat-kpis>span:first-child b{font-size:54px;filter:var(--stary-druk)}
-  .gahla-chat-section,.gahla-chat-step{border-top-color:var(--linia-panelu)}.gahla-chat h4{font-size:16px}
-  .gahla-die{min-width:31px;padding:7px 4px;background:var(--kosc);box-shadow:inset 0 0 0 1px #0b0705,inset 0 -5px 0 #a98d5f}.gahla-chat .gahla-die b{font-size:16px;color:#1d1108}.gahla-chat .gahla-die small{color:#4b341d}
+  .chat-message{position:relative;margin:0 0 10px;padding:14px 18px 16px;border:0;border-radius:0;background:var(--strzep) 50%/100% 100% no-repeat;box-shadow:none;color:var(--kosc);font:400 var(--pismo)/1.3 var(--proza)}
+  .chat-message .message-header{color:var(--slaby);font:400 var(--pismo-male)/1.2 var(--proza);opacity:1}.chat-message .message-header :is(h4,.title,.message-sender){font:700 var(--pismo-male)/1.2 var(--tytul);color:var(--zloto)}
+  .chat-message .dice-roll :is(.dice-formula,.dice-total){border:1px solid var(--linia-panelu);border-radius:0;background:#0d080599;box-shadow:none;color:var(--kosc)}.chat-message .dice-roll .dice-total{font:700 var(--pismo-duze)/1.4 var(--tytul)}
+  .gahla-chat{gap:9px;padding:0;background:none;box-shadow:none;font-size:var(--pismo)}.gahla-chat small,.gahla-chat :is(.gahla-chat-explain,.gahla-chat-muted,.gahla-note,.gahla-chat-math,.gahla-lw-note){font-size:var(--pismo-male)}
+  .gahla-chat-header{gap:7px;padding:5px 0 0;background:none}.gahla-chat-header h3{font-size:var(--pismo)}
+  .gahla-chat .gahla-chat-header .gahla-chat-status{margin:0 -10px;padding:9px 14px 11px;text-align:center;font-size:var(--pismo);color:#1d1108;background:var(--kosc-napis)}
+  .gahla-chat .gahla-chat-header .gahla-chat-status:is(.failure,.critical-failure,.danger){color:#fbecca;background-image:var(--pedzel)}
+  .gahla-chat .gahla-chat-header .gahla-chat-status.critical{font-size:var(--pismo-duze);padding-block:13px 15px}
+  .gahla-chat :is(.gahla-chat-kpis,.gahla-damage-pipeline) b{font-size:var(--pismo-duze)}.gahla-chat :is(.gahla-test-card,.gahla-attack-card)>.gahla-chat-kpis>span:first-child b,:is(.gahla-test-card,.gahla-attack-card)>.gahla-chat-kpis>span:first-child b{font-size:var(--pismo-liczba);filter:var(--stary-druk)}
+  .gahla-chat-section,.gahla-chat-step{border-top-color:var(--linia-panelu)}.gahla-chat h4{font-size:var(--pismo-male)}
+  .gahla-die{min-width:31px;padding:7px 4px;background:var(--kosc);box-shadow:inset 0 0 0 1px #0b0705,inset 0 -5px 0 #a98d5f}.gahla-chat .gahla-die b{font-size:var(--pismo-male);color:#1d1108}.gahla-chat .gahla-die small{color:#4b341d}
   .gahla-directory-creator,.gahla-combat-tracker-toolbar button{font-family:var(--proza)}
 
   /* ── okna i drobiazgi samego Foundry ── */
   .settings-config{color:var(--kosc);font-family:var(--proza)}
-  .settings-config .window-content{gap:0;padding:0;background:none;color:var(--kosc);font:400 18px/1.3 var(--proza)}
+  .settings-config .window-content{gap:0;padding:0;background:none;color:var(--kosc);font:400 var(--pismo)/1.3 var(--proza)}
   .settings-config :is(.sidebar,nav.tabs){border-color:var(--linia-panelu)}
   .settings-config .sidebar{padding:18px 16px 20px 10px;background:none;border-right:1px solid var(--linia-panelu)}.settings-config nav.tabs{border:0}
-  .settings-config :is(nav.tabs>button,nav.tabs>a){justify-content:space-between;min-height:42px;padding:0 16px;border:0;border-radius:0;background:none;color:var(--jasny);font:700 16px/1.1 var(--tytul)}.settings-config :is(nav.tabs>button,nav.tabs>a):hover{color:var(--zar)}
+  .settings-config :is(nav.tabs>button,nav.tabs>a){justify-content:space-between;min-height:42px;padding:0 16px;border:0;border-radius:0;background:none;color:var(--jasny);font:700 var(--pismo-male)/1.1 var(--tytul)}.settings-config :is(nav.tabs>button,nav.tabs>a):hover{color:var(--zar)}
   .settings-config nav.tabs>.active,.settings-config nav.tabs>.active:hover{background:var(--pedzel) 50%/104% 112% no-repeat;color:#fbecca}
   .settings-config :is(.categories,section.tab){padding:6px 16px 18px 24px}
-  .settings-config .form-group{padding:12px 0;border-bottom:1px solid var(--linia);background:none}.settings-config .form-group>label{color:var(--kosc);font:700 16.5px/1.25 var(--tytul)}.settings-config .form-group .hint{color:var(--slaby);font-size:16px;line-height:1.25}
-  .settings-config :is(input:not([type=checkbox],[type=range]),select){min-height:38px;height:auto;border:0;border-radius:0;background-color:#0d0805b3;box-shadow:inset 0 0 0 1px var(--rysa);color:var(--kosc);font:400 18px/1.2 var(--proza)}.settings-config option{background:#0b0705}
+  .settings-config .form-group{padding:12px 0;border-bottom:1px solid var(--linia);background:none}.settings-config .form-group>label{color:var(--kosc);font:700 var(--pismo-male)/1.25 var(--tytul)}.settings-config .form-group .hint{color:var(--slaby);font-size:var(--pismo-male);line-height:1.25}
+  .settings-config :is(input:not([type=checkbox],[type=range]),select){min-height:38px;height:auto;border:0;border-radius:0;background-color:#0d0805b3;box-shadow:inset 0 0 0 1px var(--rysa);color:var(--kosc);font:400 var(--pismo)/1.2 var(--proza)}.settings-config option{background:#0b0705}
   .settings-config input[type=checkbox]{appearance:none;width:22px;height:22px;margin:0;border:0;background:#0d0805;box-shadow:inset 0 0 0 1.5px var(--obrys)}.settings-config input[type=checkbox]:is(::before,::after){content:none}
   .settings-config input[type=checkbox]:checked{background:linear-gradient(45deg,#0000 44%,#d8432d 44% 56%,#0000 56%),linear-gradient(-45deg,#0000 44%,#d8432d 44% 56%,#0000 56%),#0d0805}
   .settings-config input[type=range]{accent-color:#c2321f}.settings-config :is(input,select,button):focus-visible{outline:2px solid var(--fokus);outline-offset:1px}
-  .settings-config footer{padding:14px 16px 8px 24px;margin:0;border-top:1px solid var(--linia-panelu)}.settings-config footer button{min-height:46px;border:0;border-radius:0;background:#0d080599;box-shadow:inset 0 0 0 1px var(--rysa);color:var(--kosc);font:700 16px/1 var(--tytul)}.settings-config footer button[type=submit]{background:var(--pedzel) 50%/102% 110% no-repeat;box-shadow:none;color:#fbecca}.settings-config footer button:hover{filter:brightness(1.3)}
-  #context-menu{padding:6px;border:0;border-radius:0;background:var(--smola) #1f1610;box-shadow:inset 0 0 0 1px var(--obrys),0 10px 26px #000;color:var(--kosc);font:400 17px/1.2 var(--proza)}
+  .settings-config footer{padding:14px 16px 8px 24px;margin:0;border-top:1px solid var(--linia-panelu)}.settings-config footer button{min-height:46px;border:0;border-radius:0;background:#0d080599;box-shadow:inset 0 0 0 1px var(--rysa);color:var(--kosc);font:700 var(--pismo-male)/1 var(--tytul)}.settings-config footer button[type=submit]{background:var(--pedzel) 50%/102% 110% no-repeat;box-shadow:none;color:#fbecca}.settings-config footer button:hover{filter:brightness(1.3)}
+  #context-menu{padding:6px;border:0;border-radius:0;background:var(--smola) #1f1610;box-shadow:inset 0 0 0 1px var(--obrys),0 10px 26px #000;color:var(--kosc);font:400 var(--pismo)/1.2 var(--proza)}
   #context-menu li{padding:8px 14px;color:var(--kosc);text-shadow:none}#context-menu li:hover{background:var(--pedzel) 50%/102% 112% no-repeat;color:#fbecca}
-  #tooltip{padding:9px 14px;border:0;border-radius:0;background:var(--smola) #1f1610;box-shadow:inset 0 0 0 1px var(--obrys),0 8px 20px #000;color:var(--kosc);font:400 17px/1.3 var(--proza)}
-  #notifications .notification{padding:12px 26px;border:0;border-radius:0;background:var(--strzep) 50%/100% 100% no-repeat;box-shadow:none;color:var(--kosc);font:400 18px/1.25 var(--proza);text-shadow:none}#notifications .notification.warning{color:var(--dobrze)}#notifications .notification.error{color:#fbecca;background-image:var(--pedzel)}
+  #tooltip{padding:9px 14px;border:0;border-radius:0;background:var(--smola) #1f1610;box-shadow:inset 0 0 0 1px var(--obrys),0 8px 20px #000;color:var(--kosc);font:400 var(--pismo)/1.3 var(--proza)}
+  #notifications .notification{padding:12px 26px;border:0;border-radius:0;background:var(--strzep) 50%/100% 100% no-repeat;box-shadow:none;color:var(--kosc);font:400 var(--pismo)/1.25 var(--proza);text-shadow:none}#notifications .notification.warning{color:var(--dobrze)}#notifications .notification.error{color:#fbecca;background-image:var(--pedzel)}
 
   /* ── węższe okna ── */
   @container okno (max-width:820px){
     .gahla-character-sheet{grid-template-columns:minmax(0,1fr)}
-    .gahla-karta{border-left:0}.gahla-szyna{border-bottom:1px solid var(--linia-panelu);padding:4px 16px 14px}.gahla .window-content .gahla-zywot input[type=number]{font-size:46px}
+    .gahla-karta{border-left:0}.gahla-szyna{border-bottom:1px solid var(--linia-panelu);padding:4px 16px 14px}.gahla .window-content .gahla-zywot input[type=number]{font-size:var(--pismo-liczba)}
     .gahla-gora{padding:14px 16px 0}.gahla-tab-content.active{padding:18px 16px 34px}
   }
   @container okno (max-width:560px){
-    .gahla-szyna :is(.gahla-plus-minus,.gahla-fate-adjust) button::after{inset:-11px}.gahla .window-content .gahla-fate-adjust button{width:22px;height:22px}.gahla-fate-adjust{grid-template-columns:22px auto 22px;gap:8px}.gahla-trzy b,.gahla-trzy+.gahla-trzy b,.gahla .window-content .gahla-trzy input[type=number]{font-size:25px}
+    :is(.gahla-szyna,.gahla-karta){--pismo-male:15px;--pismo:17px;--pismo-duze:20px}
+    .gahla-szyna :is(.gahla-plus-minus,.gahla-fate-adjust) button::after{inset:-11px}.gahla .window-content .gahla-fate-adjust button{width:22px;height:22px}.gahla-fate-adjust{grid-template-columns:22px auto 22px;gap:8px}.gahla-trzy b,.gahla-trzy+.gahla-trzy b,.gahla .window-content .gahla-trzy input[type=number]{font-size:var(--pismo-duze)}
     .gahla-szyna{grid-template-columns:auto minmax(0,1fr)}.gahla-szyna,.gahla-gora,.gahla-tab-content.active,.gahla-tool120>.window-content>:is(div,section){padding-inline:8px}
     .gahla-tag-cards{grid-template-columns:minmax(0,1fr)}.gahla-body-armor-grid{grid-template-columns:84px 74px 74px 84px}
   }
@@ -187,42 +189,44 @@
   .gahla .window-content .gahla-dlugie input.gahla-name{margin-block:2px;letter-spacing:0;filter:none}
   .gahla-sheet-menus{flex-wrap:wrap}.gahla .window-content .gahla-sheet-menus a.gahla-tutorial-link{margin:0}
   .gahla-atuty h3,.gahla-atut+h3{margin-top:18px}
-  .gahla .window-content .gahla-main-tabs button,.gahla .window-content .gahla-main-tabs button.active{font-size:clamp(14px,2.25cqi,17px);padding:0 4px}
-  .gahla-stat abbr{font-size:clamp(17px,3cqi,22px)}.gahla-stat b{font-size:clamp(30px,6.2cqi,46px)}.gahla-stat span{font-size:clamp(14px,2.1cqi,16px);min-height:2.2em}
-  .gahla-stat:is(.zyw,.sz,.bgl) b{font-size:28px}.gahla-stat:is(.zyw,.sz,.bgl) span{font-size:clamp(16px,2.5cqi,18px);min-height:0}
+  .gahla .window-content .gahla-main-tabs button,.gahla .window-content .gahla-main-tabs button.active{font-size:var(--pismo);padding:0 4px}
+  .gahla-stat abbr{font-size:var(--pismo-duze)}.gahla-stat b{font-size:var(--pismo-liczba)}.gahla-stat span{font-size:var(--pismo-male);min-height:2.2em}
+  .gahla-stat:is(.zyw,.sz,.bgl) b{font-size:var(--pismo-duze)}.gahla-stat:is(.zyw,.sz,.bgl) span{font-size:var(--pismo);min-height:0}
   .gahla .window-content .gahla-derived-grid>*{gap:3px;padding:4px 0;line-height:1.1}
   .gahla .window-content .gahla-inventory-row .gahla-row-actions{flex-wrap:wrap}
 
   /* pasek z boku: trzy równe kolumny, liczby i podpisy w jednej linii */
   .gahla-trzy{grid-template-columns:repeat(3,minmax(0,1fr));justify-content:stretch;align-items:stretch;gap:0 4px}
-  .gahla-trzy>:is(div,label){display:grid;grid-template-columns:auto auto;grid-template-rows:36px auto;justify-content:center;align-items:end;justify-items:center;text-align:center}
+  .gahla .window-content .gahla-trzy>button{min-height:0;padding:0;background:none;box-shadow:none;color:inherit}.gahla .window-content .gahla-trzy>button:hover :is(b,span){color:var(--zar)}.gahla .window-content .gahla-trzy>button:focus-visible{box-shadow:0 0 0 3px var(--fokus)}.gahla-trzy .gahla-kosc{width:14px;height:14px;vertical-align:-2px;color:var(--zloto)}
+  .gahla-trzy>:is(div,label),.gahla .window-content .gahla-trzy>button{display:grid;grid-template-columns:auto auto;grid-template-rows:26px auto;justify-content:center;align-items:end;justify-items:center;text-align:center}
   .gahla-trzy>*>:is(b,.gahla-fate-adjust),.gahla-szyna .gahla-trzy>*>span{grid-column:1/-1}.gahla-trzy>*>:is(b,input,small,.gahla-fate-adjust){align-self:baseline}
-  .gahla-szyna .gahla-trzy span{white-space:nowrap;font-size:15.5px}
+  .gahla-szyna .gahla-trzy span{white-space:nowrap;font-size:var(--pismo-male)}
   .gahla-fate-adjust{align-items:center}
   .gahla-bariera{margin-top:8px}
-  .gahla-derived-grid b{font-size:clamp(23px,4cqi,30px)}
+  .gahla-derived-grid b{font-size:var(--pismo-duze)}
 
   @container karta (max-width:800px){.gahla-character-header.gahla-dlugie{grid-template-columns:minmax(0,1fr);gap:8px}}
   @container karta (max-width:740px){.gahla-derived-sections{grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:14px 20px}.gahla-derived-sections>:first-child{grid-column:1/-1}.gahla .window-content .gahla-inventory-row .gahla-row-actions button:not(.gahla-icon-action){padding-inline:8px}}
   @container karta (max-width:690px){
     .gahla-character-header{grid-template-columns:minmax(0,1fr);gap:8px}
-    .gahla-main-tabs{display:grid;grid-template-columns:repeat(4,auto)}.gahla .window-content .gahla-main-tabs button,.gahla .window-content .gahla-main-tabs button.active{height:42px;font-size:clamp(13.5px,3.6cqi,16.5px)}
-    .gahla-tab-content .gahla-section-grid,.gahla-character-side,.gahla-inventory-grid{grid-template-columns:minmax(0,1fr)}
+    .gahla-main-tabs{display:grid;grid-template-columns:repeat(4,auto)}.gahla .window-content .gahla-main-tabs button,.gahla .window-content .gahla-main-tabs button.active{height:42px;font-size:var(--pismo-male)}
+    .gahla-character-side,.gahla-inventory-grid{grid-template-columns:minmax(0,1fr)}
     .gahla-gora{position:static}
   }
   @container karta (max-width:600px){
     .gahla-stat-grid{grid-template-columns:repeat(12,minmax(0,1fr))}.gahla-stat:is(.um,.og,.wia){grid-column:span 4;border-top:1px solid var(--linia-panelu)}.gahla-stat.er{box-shadow:none}
-    .gahla-stat b{font-size:38px}.gahla-stat abbr{font-size:20px}.gahla-stat span{font-size:15px;min-height:0}.gahla-stat:is(.zyw,.sz,.bgl){grid-column:span 4;gap:0 6px;padding-inline:4px}.gahla-stat:is(.zyw,.sz,.bgl) b{font-size:24px}
+    .gahla-stat b{font-size:var(--pismo-liczba)}.gahla-stat abbr{font-size:var(--pismo-duze)}.gahla-stat span{font-size:var(--pismo-male);min-height:0}.gahla-stat:is(.zyw,.sz,.bgl){grid-column:span 4;gap:0 6px;padding-inline:4px}.gahla-stat:is(.zyw,.sz,.bgl) b{font-size:var(--pismo-duze)}
     /* tabela ataków jako wpisy: nazwa, cztery liczby, przycisk */
-    .gahla-tura thead{display:none}.gahla-tura td[data-l]::before{content:attr(data-l);display:block;font:400 15px/1.2 var(--proza);color:var(--slaby)}
+    .gahla-tura thead{display:none}.gahla-tura td[data-l]::before{content:attr(data-l);display:block;font:400 var(--pismo-male)/1.2 var(--proza);color:var(--slaby)}
     .gahla .window-content .gahla-tura :is(tr,tbody){display:block}.gahla .window-content .gahla-tura tr:not(.gahla-tura-dzial){display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 104px;align-items:end;gap:2px 6px;padding:9px 0;border-bottom:1px solid var(--linia)}
     .gahla .window-content .gahla-tura tr>:is(th,td){padding:2px 0;border:0}.gahla .window-content .gahla-tura tr>:is(th,td[colspan]){grid-column:1/-1;width:auto}.gahla .window-content .gahla-tura tr>td:last-child:not([colspan]){width:auto}
   }
   @container karta (max-width:430px){
-    .gahla-editable-row{grid-template-columns:repeat(2,auto) 1fr}.gahla-editable-row>:is(input,textarea){grid-column:1/-1}.gahla .window-content .gahla-editable-row input{font-size:16px;padding-inline:8px}
+    .gahla-main-tabs{display:flex;flex-wrap:wrap}
+    .gahla-editable-row{grid-template-columns:repeat(2,auto) 1fr}.gahla-editable-row>:is(input,textarea){grid-column:1/-1}.gahla .window-content .gahla-editable-row input{font-size:var(--pismo-male);padding-inline:8px}
     .gahla .window-content .gahla-tura tr:not(.gahla-tura-dzial){grid-template-columns:repeat(4,minmax(0,1fr))}.gahla .window-content .gahla-tura tr>td:last-child:not([colspan]){grid-column:1/-1}
-    .gahla-derived-grid{gap:0 4px}.gahla-derived-grid :is(small,span){font-size:14.5px}
-    .gahla-stat b{font-size:32px}.gahla-stat span{font-size:14px}.gahla-stat:is(.zyw,.sz,.bgl){grid-column:span 12;grid-template-columns:1fr auto auto;justify-content:stretch;justify-items:start;text-align:left;padding-inline:8px}
+    .gahla-derived-grid{gap:0 4px}.gahla-derived-grid :is(small,span){font-size:var(--pismo-male)}
+    .gahla-stat b{font-size:var(--pismo-duze)}.gahla-stat span{font-size:var(--pismo-male)}.gahla-stat:is(.zyw,.sz,.bgl){grid-column:span 12;grid-template-columns:1fr auto auto;justify-content:stretch;justify-items:start;text-align:left;padding-inline:8px}
   }
   /* pasek nad kartą */
   @container okno (max-width:820px){
@@ -236,6 +240,6 @@
   @container okno (max-width:560px){
     .gahla-szyna{grid-template-columns:auto minmax(0,1fr);gap:4px 16px}.gahla-szyna>.gahla-feniks{width:104px;height:116px;padding:10px 0 11px}
     .gahla-szyna>.gahla-trzy:nth-child(1 of .gahla-trzy){grid-area:3/1/4/-1;background:var(--kreska) top/100% 1px no-repeat}.gahla-szyna>.gahla-trzy:nth-last-child(1 of .gahla-trzy){grid-area:4/1/5/-1}
-    .gahla .window-content .gahla-zywot input[type=number]{font-size:42px}
+    .gahla .window-content .gahla-zywot input[type=number]{font-size:var(--pismo-liczba)}
   }
 }

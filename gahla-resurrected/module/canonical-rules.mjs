@@ -42,7 +42,7 @@ export function auraAccess(actor){
   const locked=learned.some(i=>i.name.toLowerCase()==='blokada aury');
   const sec=secondaryArchetypeBridge(actor);
   const permitted=['polmag','kaplan','mag'].includes(actor.system.archetype)||['polmag','kaplan'].includes(sec.archetype)||actor.system.species==='therian'||modified(actor,0,'auraAccess')>0||learned.some(i=>['umiejętności magiczne','modlitwa','duchowa pięść','ziarna czasu','osłona koncentracji'].includes(i.name.toLowerCase()));
-  return {allowed:permitted&&!bodyArmor&&!locked,regenerate:!bodyArmor&&!locked,reason:bodyArmor?'Zbroja na ciele blokuje wydawanie i regenerację Aury.':locked?'Blokada Aury.':!permitted?'Brak mocy lub jawnego wyjątku pozwalającego używać Aury.':''};
+  return {allowed:permitted&&!bodyArmor&&!locked,regenerate:!bodyArmor&&!locked,reason:bodyArmor?'Zbroja na ciele blokuje wydawanie i regenerację Aury.':locked?'Blokada Aury.':!permitted?'Ta postać nie ma mocy, która pozwala używać Aury.':''};
 }
 export function powerSourceProfile(item,element=''){
   if(!item)return {test:0,aura:0,dice:0,bonus:0,critical:0,errors:[]};
