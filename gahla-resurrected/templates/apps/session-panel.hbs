@@ -1,28 +1,26 @@
 <section class="gahla-session-content" data-gahla-scroll="session-main">
-  <h2>{{title}}{{#if actorName}} — {{actorName}}{{/if}}</h2>
-  <nav class="gahla-center-nav">{{#each tools}}<button type="button" data-action="tool" data-tool="{{key}}">{{label}}</button>{{/each}}</nav>
-  <p class="gahla-note">Przeciągnij narzędzie lub aktywny talent na hotbar.</p>
+  <nav class="gahla-center-nav" aria-label="Narzędzia sesji">{{#each tools}}<button type="button" class="{{#if active}}active{{/if}}" {{#if panel}}aria-pressed="{{#if active}}true{{else}}false{{/if}}"{{/if}} data-action="tool" data-tool="{{key}}" title="Przeciągnij na pasek makr, aby mieć je pod ręką">{{label}}</button>{{/each}}</nav>
   {{#if development}}
-    <h3>Rozwój — {{xp}} EXP</h3><p>Pakiet za {{offer.cost}} EXP: wybierz {{offer.count}} różne cechy. Limit każdej cechy: {{offer.limit}}. EXP nie przepada, więc możesz zbierać na droższy talent.</p>
-    {{#if offer.versatile}}<p>Wszechstronny dostępny: zakup wykorzysta premię na obecnym poziomie.</p>{{/if}}
+    <h3>Rozwój cech</h3><p>Do wydania: <b>{{xp}} EXP</b>. Za {{offer.cost}} EXP podnosisz {{offer.count}} różne cechy, każdą najwyżej {{offer.limit}} razy.{{#if offer.versatile}} Ten zakup skorzysta z premii talentu Wszechstronny.{{/if}}</p>
     {{#each offer.choices}}<label><input type="checkbox" name="growth" value="{{key}}">{{label}} +{{growth}} (kupiono {{count}})</label>{{/each}}
-    <button type="button" data-action="growth">Wydaj 50 EXP</button>
-    <h3>Talenty — następny poziom</h3><p>Zakupy z nauczycielem są dostępne w istniejącym Drzewku Talentów.</p>
-    <table><thead><tr><th>Talent</th><th>Ranga / Tier / koszt</th><th>Legalność</th></tr></thead><tbody>{{#each talents}}<tr><td>{{name}}{{#if byGM}}<br><small>Rozstrzyga MG</small>{{/if}}</td><td>R{{level}} · Tier {{requiredTier}} · ×{{costLevel}} = {{cost}} EXP</td><td>{{#if available}}<button type="button" data-action="talent" data-name="{{name}}" data-level="{{level}}">Kup</button>{{else}}{{errors}}{{/if}}</td></tr>{{/each}}</tbody></table>
+    <button type="button" data-action="growth">Kup przyrost cech za {{offer.cost}} EXP</button>
+    <h3>Talenty na następnym poziomie</h3><p>Naukę u nauczyciela kupisz w Drzewku talentów.</p>
+    <table><thead><tr><th>Talent</th><th>Ranga</th><th>Koszt</th><th>Zakup</th></tr></thead><tbody>{{#each talents}}<tr><td>{{name}}{{#if byGM}}<br><small>Rozstrzyga MG</small>{{/if}}</td><td>{{level}}</td><td>{{cost}} EXP</td><td>{{#if available}}<button type="button" data-action="talent" data-name="{{name}}" data-level="{{level}}">Kup rangę {{level}}</button>{{else}}{{errors}}{{/if}}</td></tr>{{/each}}</tbody></table>
   {{/if}}
-  {{#if audit}}<h3>Audyt</h3><p>„review” oznacza wymaganie opisowe do sprawdzenia przez MG. Audyt niczego nie odbiera postaci.</p>{{#each issues}}<p><b>{{severity}}</b> — {{message}}</p>{{else}}<p>Brak naruszeń w regułach obsługiwanych przez audyt.</p>{{/each}}{{/if}}
+  {{#if audit}}{{#each issues}}<p><b>{{label}}:</b> {{message}}</p>{{else}}<p>Postać jest zgodna z zasadami, które sprawdza system.</p>{{/each}}{{/if}}
   {{#if showActors}}{{#each rows}}
-    <article><h3>{{name}}</h3><button type="button" data-action="conditionDetails" data-uuid="{{uuid}}">Parametry stanów</button>{{#if ../isGM}}<button type="button" data-action="configure" data-uuid="{{uuid}}">Dodaj zasób / Legendarną Odporność według zasady MG</button>{{/if}}<p>Reakcje {{reactions}}/{{reactionMax}} · SZ {{speed}}{{#if ../isGM}} · limit Ran/trafienie {{cap}}{{/if}}</p><p>{{join tags ", "}}</p>
-    <div class="gahla-center-nav">{{#each conditions}}{{#if ../../isGM}}<button type="button" data-action="condition" data-key="{{key}}" data-uuid="{{../uuid}}">{{#if active}}✓ {{/if}}{{label}}</button>{{else}}{{#if active}}<span>{{label}}</span>{{/if}}{{/if}}{{/each}}</div>
-    {{#each active}}{{#if canUse}}<button type="button" data-action="use" data-item-id="{{id}}" data-actor-uuid="{{actorUuid}}" data-talent-drag="{{id}}">{{name}} · {{remaining}}/{{max}} · {{rule.reset}}</button>{{else}}<span>{{name}} — włącza MG</span>{{/if}}{{/each}}
-    <details><summary>Zdolności rozstrzygane ręcznie</summary>{{#each manual}}<p><b>{{name}}</b> — {{description}}</p>{{/each}}</details></article>
-  {{/each}}{{/if}}
+    <article><h3>{{name}}</h3><p>Reakcje {{reactions}} / {{reactionMax}}, segmenty {{speed}}{{#if ../isGM}}, najwyżej {{cap}} Ran z jednego trafienia{{/if}}</p>{{#if tags.length}}<p>{{join tags ", "}}</p>{{/if}}
+    {{#if ../isGM}}<div class="gahla-condition-grid">{{#each conditions}}<button type="button" class="gahla-toolbar-secondary" data-action="condition" data-key="{{key}}" data-uuid="{{../uuid}}" aria-pressed="{{#if active}}true{{else}}false{{/if}}" title="{{description}}">{{label}}</button>{{/each}}</div>{{else}}<p>{{#each conditions}}{{#if active}}<span>{{label}}</span> {{/if}}{{/each}}</p>{{/if}}
+    <div class="gahla-center-nav">{{#if anyCondition}}<button type="button" data-action="conditionDetails" data-uuid="{{uuid}}">Ustaw poziomy stanów</button>{{/if}}{{#if ../isGM}}<button type="button" data-action="configure" data-uuid="{{uuid}}">Dodaj zdolność z licznikiem użyć</button>{{/if}}</div>
+    {{#each active}}{{#if canUse}}<button type="button" data-action="use" data-item-id="{{id}}" data-actor-uuid="{{actorUuid}}" data-talent-drag="{{id}}">Użyj: {{name}}{{#if counter}} ({{counter}}){{/if}}</button>{{else}}<p>{{name}}: włącza MG</p>{{/if}}{{/each}}
+    {{#if manual.length}}<details><summary>Zdolności, które rozstrzyga MG</summary>{{#each manual}}<p><b>{{name}}</b>: {{description}}</p>{{/each}}</details>{{/if}}</article>
+  {{else}}<p>Brak bossów w świecie. Boss to aktor typu Boss albo Część bossa.</p>{{/each}}{{/if}}
   {{#if session}}
     <h3>Rozwój drużyny</h3><p>EXP wydaje się między sesjami. Poziom przyznajesz osobno, za kamień milowy.</p><button type="button" data-action="advance">Przyznaj EXP albo poziom</button>
-    <h3>Sesja</h3>{{#if fateXPOptional}}<button type="button" data-action="fateXP">Opcjonalne EXP za Punkt Losu — zatwierdź nagrodę</button>{{/if}}<p>Grupowe Punkty Losu: <b>{{groupFate}}</b> <button type="button" data-action="fate" data-delta="-1">−1</button><button type="button" data-action="fate" data-delta="1">+1</button></p>
-    <button type="button" data-action="reset" data-scope="session">Nowa sesja — odnów zasoby sesyjne</button><button type="button" data-action="reset" data-scope="scene">Zakończ bieżącą scenę — wygaś jej pule</button>
-    {{#if combat}}<h3>{{combat.name}} · Runda {{combat.round}}</h3><button type="button" data-action="report">Raport aktywnego starcia</button>{{else}}<p>Brak aktywnego starcia.</p>{{/if}}
-    <h3>Szablony starć</h3><p>Odtworzenie używa zapisanych statystyk. Każde rozstawienie tworzy osobną scenę i nowych przeciwników.</p>{{#each templates}}<p>{{name}} <button type="button" data-action="deploy" data-id="{{id}}">Rozstaw</button><button type="button" class="gahla-danger-action" data-action="removeTemplate" data-id="{{id}}">Usuń szablon</button></p>{{else}}<p>Zapisz pierwszy szablon w Generatorze Starć.</p>{{/each}}
-    <h3>Archiwalne raporty</h3>{{#each reports}}<button type="button" data-action="report" data-id="{{id}}">{{name}}</button>{{/each}}
+    <h3>Grupowe Punkty Losu</h3><div class="gahla-session-fate"><div class="gahla-plus-minus"><button type="button" data-action="fate" data-delta="-1" aria-label="Odejmij grupowy Punkt Losu" title="Odejmij grupowy Punkt Losu"></button></div><b>{{groupFate}}</b><div class="gahla-plus-minus"><button type="button" data-action="fate" data-delta="1" aria-label="Dodaj grupowy Punkt Losu" title="Dodaj grupowy Punkt Losu"></button></div></div>{{#if fateXPOptional}}<button type="button" data-action="fateXP">Przyznaj EXP za wydany Punkt Losu</button>{{/if}}
+    <h3>Odnowienie zasobów</h3><div class="gahla-center-nav"><button type="button" data-action="reset" data-scope="session">Rozpocznij nową sesję</button><button type="button" data-action="reset" data-scope="scene">Zakończ scenę</button></div>
+    {{#if combat}}<h3>Trwająca walka</h3><p>{{combat.name}}, runda {{combat.round}}</p><button type="button" data-action="report">Pokaż raport z walki</button>{{/if}}
+    <h3>Szablony starć</h3>{{#each templates}}<div class="gahla-session-template"><b>{{name}}</b><button type="button" data-action="deploy" data-id="{{id}}" title="Tworzy nową scenę i nowych przeciwników">Rozstaw na nowej scenie</button><button type="button" class="gahla-danger-action" data-action="removeTemplate" data-id="{{id}}">Usuń szablon</button></div>{{else}}<p>Szablon zapiszesz w Generatorze starć.</p>{{/each}}
+    {{#if reports.length}}<h3>Raporty z poprzednich walk</h3><div class="gahla-center-nav">{{#each reports}}<button type="button" data-action="report" data-id="{{id}}">{{name}}</button>{{/each}}</div>{{/if}}
   {{/if}}
 </section>

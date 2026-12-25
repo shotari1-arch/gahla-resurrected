@@ -5,14 +5,15 @@ const calculated=new Set(['Oburęczny','Mistrz Bloku','Wojak','Szybka Wymiana','
 /** Talent, którego działania system nie liczy: gracz ma to wiedzieć przed zakupem. */
 export const GM_RESOLVED_NOTE='Rozstrzyga MG: system nie liczy tego talentu. Ustal z MG, kiedy i jak działa.';
 export const resolvedByGM=name=>!(name in ACTIVE_RULES)&&!(name in TALENT_RULES)&&!calculated.has(name);
-const resets={combat:'na walkę',round:'na rundę',scene:'na scenę',session:'na sesję',manual:'przyznaje MG'};
+const resets={combat:'na walkę',round:'na rundę',scene:'na scenę',session:'na sesję',manual:'przyznane przez MG'};
+/** Na jak długo starcza pula użyć. */
+export const resetName=key=>resets[key]??'na rundę';
 export function talentPresentation(actor,item){
  const rule=activeRule(item),state=resourceState(actor,item),description=String(item.system?.description??'');
  const automated=Boolean(rule)||!resolvedByGM(item.name);
- return {rank:currentRank(item),effectTier:effectTier(item),active:Boolean(rule),automationLabel:/WIP/i.test(description)?'WIP — bez automatyzacji':automated?'Automatyzacja całości lub części — szczegóły w audycie':'Rozstrzyga MG',
+ return {rank:currentRank(item),effectTier:effectTier(item),active:Boolean(rule),statusLabel:/WIP/i.test(description)?'W przygotowaniu':rule?.gmOnly?'Włącza MG na 2 rundy':automated?'Liczy system':'Rozstrzyga MG',
   useLabel:rule?.gmOnly?'Włącz T4 (MG)':rule?.action==='resistHit'?'Test stanu po trafieniu':rule?.label??'Użyj',canActivate:Boolean(rule&&(!rule.gmOnly||globalThis.game?.user?.isGM)),
-  resetLabel:rule?rule.gmOnly?'Włącza MG · 2 rundy':(resets[rule.reset]??'Według opisu talentu'):'Według opisu',
-  usesLabel:state?.max!=null?state.remaining+' / '+state.max:rule?'Bez licznika użyć':'—',shortEffect:description.length>210?description.slice(0,207)+'…':description};
+  usesLabel:state?.max!=null?`Użycia ${resetName(rule?.reset)}: ${state.remaining} / ${state.max}`:'',shortEffect:description.length>210?description.slice(0,207)+'…':description};
 }
 export function canCreateMagic(actor){
  const known=Array.from(actor.items??[]).filter(i=>i.type==='talent'&&i.system.learned);

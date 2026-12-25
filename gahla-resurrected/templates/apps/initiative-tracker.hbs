@@ -1,81 +1,58 @@
 <div class="gahla-tracker-form" data-gahla-scroll="tracker-main">
-  <header class="gahla-tracker-header gahla-tool-header">
-    <div class="gahla-tool-title">
-      <span class="gahla-tool-icon"><i class="fas fa-stopwatch"></i></span>
-      <div>
-        <h2>Tracker Inicjatywy</h2>
-        {{#if hasCombat}}
-          <div class="gahla-note">{{combatName}} · Runda <b>{{round}}</b> · {{combatantCount}} uczestników</div>
-        {{else}}
-          <div class="gahla-note">Brak aktywnego starcia w Foundry.</div>
-        {{/if}}
-      </div>
-    </div>
-    <div class="gahla-action-row gahla-tool-actions">
-      {{#if hasCombat}}<button type="button" data-action="newRound" class="gahla-primary"><i class="fas fa-forward-step"></i> Nowa runda</button>{{/if}}
-      {{#if hasCombat}}<button type="button" data-action="sync"><i class="fas fa-arrows-rotate"></i> Synchronizuj</button>{{/if}}
-      <button type="button" data-action="undo"><i class="fas fa-rotate-left"></i> Cofnij</button>
-      <button type="button" data-action="refresh" title="Odśwież Tracker" aria-label="Odśwież Tracker"><i class="fas fa-refresh"></i></button>
-    </div>
-  </header>
-
   {{#if hasCombat}}
-    <section class="gahla-tracker-overview">
-      <div><small>Aktywny</small><b>{{activeName}}</b></div>
-      <div><small>Runda</small><b>{{round}}</b></div>
-      <div><small>Encounter</small><b>{{combatantCount}}</b></div>
-      <div class="{{#unless allInSync}}warn{{/unless}}"><small>Foundry ↔ Gahla</small><b>{{#if allInSync}}Zgodne{{else}}Wymaga synchronizacji{{/if}}</b></div>
-    </section>
-
-    <section class="gahla-panel gahla-tracker-help">
-      <i class="fas fa-circle-info"></i>
-      <div><b>Initiative = aktualna pozycja segmentowa.</b> Reakcje spalają dolne segmenty bez zmiany pozycji, a ataki i czary odejmują OP automatycznie. Ten pełny tracker służy głównie do akcji własnych, przenoszenia i akcji długich.</div>
-    </section>
+    <header class="gahla-tracker-header gahla-tool-header">
+      <p class="gahla-tracker-turn">Runda <b>{{round}}</b>{{#if activeName}}, teraz działa <b>{{activeName}}</b>{{/if}} <i class="fas fa-circle-question gahla-help" tabindex="0" aria-label="Jak działa kolejność" data-tooltip="Działa ten, kto ma najwyższą pozycję, czyli najwięcej wolnej Szybkości. Ataki i czary odejmują koszt same. Reakcje zużywają Szybkość, ale nie zmieniają pozycji. Tutaj rozliczasz pozostałe akcje."></i></p>
+      <div class="gahla-tool-actions">
+        <button type="button" data-action="newRound" class="gahla-primary"><i class="fas fa-forward-step"></i> Rozpocznij nową rundę</button>
+        {{#unless allInSync}}<button type="button" data-action="sync" title="Kolejność w oknie walki Foundry różni się od pozycji postaci"><i class="fas fa-arrows-rotate"></i> Wyrównaj kolejność w Foundry</button>{{/unless}}
+        <button type="button" data-action="undo"><i class="fas fa-rotate-left"></i> Cofnij ostatnią zmianę</button>
+      </div>
+    </header>
 
     <section class="gahla-tracker-list">
       {{#each characters}}
         <article class="gahla-tracker-card {{#if active}}active{{/if}} {{#if isBoss}}boss{{/if}} {{#if paused}}paused{{/if}} {{#if passedThisRound}}gahla-passed{{/if}}">
           <header class="gahla-tracker-card-header">
             <div class="gahla-tracker-name-block">
-              <div class="gahla-tracker-name"><b>{{name}}</b>{{#if passedThisRound}} <span class="gahla-tracker-badge">PAS</span>{{/if}}{{#if isBoss}} <span class="gahla-tracker-badge">BOSS</span>{{/if}}</div>
-              <small>ZR {{zr}} · initiative Foundry {{initiative}} {{#unless inSync}}<span class="gahla-sync-warning">≠ {{currentSegments}}</span>{{/unless}}</small>
+              <div class="gahla-tracker-name"><b>{{name}}</b>{{#if passedThisRound}} <span class="gahla-tracker-badge">Pas</span>{{/if}}</div>
+              <small>ZR {{zr}}{{#unless inSync}}, <span class="gahla-sync-warning">w Foundry pozycja {{initiative}} zamiast {{currentSegments}}</span>{{/unless}}</small>
             </div>
-            <div class="gahla-tracker-meta">{{#if canPass}}<button type="button" data-action="pass" data-actor="{{uuid}}" title="Zakończ własne działania w tej rundzie. Pozostała SZ nie jest wydawana. Nadal możesz wykonywać legalne Reakcje.">PAS</button>{{/if}}{{#if canUnpass}}<button type="button" data-action="unpass" data-actor="{{uuid}}">Anuluj PAS</button>{{/if}}
-              <span>Baza SZ</span>
-              <button type="button" data-action="adjustBase" data-actor="{{uuid}}" data-amt="-1">−</button>
+            <div class="gahla-tracker-meta">{{#if canPass}}<button type="button" data-action="pass" data-actor="{{uuid}}" title="Postać nie działa już w tej rundzie. Niewydana Szybkość zostaje na Reakcje.">Spasuj do końca rundy</button>{{/if}}{{#if canUnpass}}<button type="button" data-action="unpass" data-actor="{{uuid}}">Cofnij pas</button>{{/if}}
+              <span>Szybkość na rundę</span>
+              <div class="gahla-plus-minus"><button type="button" data-action="adjustBase" data-actor="{{uuid}}" data-amt="-1" data-delta="-1" aria-label="Zmniejsz Szybkość na rundę o 1" title="Zmniejsz Szybkość na rundę o 1"></button></div>
               <b>{{baseSZ}}</b>
-              <button type="button" data-action="adjustBase" data-actor="{{uuid}}" data-amt="1">+</button>
-              <button type="button" data-action="toggleBoss" data-actor="{{uuid}}" class="gahla-quiet-button">{{#if isBoss}}Usuń BOSS{{else}}BOSS{{/if}}</button>
+              <div class="gahla-plus-minus"><button type="button" data-action="adjustBase" data-actor="{{uuid}}" data-amt="1" data-delta="1" aria-label="Zwiększ Szybkość na rundę o 1" title="Zwiększ Szybkość na rundę o 1"></button></div>
+              <button type="button" data-action="toggleBoss" data-actor="{{uuid}}" class="gahla-toolbar-secondary" aria-pressed="{{#if isBoss}}true{{else}}false{{/if}}">Boss</button>
             </div>
           </header>
 
           <div class="gahla-tracker-main">
             <div class="gahla-tracker-sz-ring">
               <strong>{{effective}}</strong>
-              <span>dostępna SZ</span>
-              <small>Pozycja {{currentSegments}}</small>
+              <span>wolna Szybkość</span>
+              {{#if showPosition}}<small>pozycja {{currentSegments}}</small>{{/if}}
             </div>
             <div class="gahla-tracker-derived">
-              {{#if showHealth}}<div class="gahla-tracker-health {{#if healthCritical}}critical{{/if}}"><span>{{#if usesHP}}HP{{else}}Rany{{/if}}</span><b>{{#if usesHP}}{{hpValue}} / {{hpMax}}{{else}}{{woundsValue}} / {{woundsMax}}{{/if}}</b><small>{{#if barrierValue}}Bariera {{barrierValue}}{{else}}{{#if usesHP}}wytrzymałość (MG){{else}}aktualne / max{{/if}}{{/if}}</small></div>{{/if}}
-              <div><span>Spalone od dołu</span><b>{{reservedSZ}}</b><small>reakcje</small></div>
-              <div><span>Reakcje</span><b>{{reactionLeft}} / {{reactionMax}}</b><small>ta runda</small></div>
-              
-              {{#if transferSegments}}<div>Zaliczka pierwszej akcji: {{transferSegments}} OP (min. 2)</div>{{/if}}{{#if longReady}}<div>Akcja Długa: oczekiwanie na pozycję {{currentSegments}} <button type="button" data-action="cancelLong" data-actor="{{uuid}}">Przerwij</button></div>{{/if}}{{#if longDebt}}<div class="long"><span>Akcja długa</span><b>{{longDebt}} OP</b><button type="button" data-action="cancelLong" data-actor="{{uuid}}">Przerwij</button></div>{{/if}}
-              {{#if done}}<div class="done"><span>Stan</span><b>KONIEC DZIAŁAŃ</b><small>do następnej rundy</small></div>{{/if}}
+              {{#if showHealth}}<div class="gahla-tracker-health {{#if healthCritical}}critical{{/if}}"><span>{{#if usesHP}}HP{{else}}Rany{{/if}}</span><b>{{#if usesHP}}{{hpValue}} / {{hpMax}}{{else}}{{woundsValue}} / {{woundsMax}}{{/if}}</b></div>{{#if barrierValue}}<div><span>Bariera</span><b>{{barrierValue}}</b></div>{{/if}}{{/if}}
+              <div><span>Reakcje</span><b>{{reactionLeft}} / {{reactionMax}}</b></div>
+              {{#if reservedSZ}}<div><span>Wydane na reakcje</span><b>{{reservedSZ}}</b></div>{{/if}}
+              {{#if transferSegments}}<div><span>Zaliczka na pierwszą akcję (min. 2)</span><b>{{transferSegments}} OP</b></div>{{/if}}{{#if longReady}}<div><span>Akcja Długa czeka na pozycję</span><b>{{currentSegments}}</b><button type="button" data-action="cancelLong" data-actor="{{uuid}}">Przerwij Akcję Długą</button></div>{{/if}}{{#if longDebt}}<div class="long"><span>Akcja Długa, zostało</span><b>{{longDebt}} OP</b><button type="button" data-action="cancelLong" data-actor="{{uuid}}">Przerwij Akcję Długą</button></div>{{/if}}
+              {{#if done}}<div class="done"><span>W tej rundzie</span><b>Koniec działań</b></div>{{/if}}
             </div>
           </div>
 
           <div class="gahla-tracker-controls">
-            <div class="gahla-tracker-control-title"><b>Rozlicz inną akcję</b><small>Ataki i czary rozliczają OP automatycznie</small></div>{{#if isBoss}}<label><input type="checkbox" name="gahla-offensive-{{actorId}}"> Główna akcja ofensywna — Pauza Bossa</label>{{/if}}
+            {{#if isBoss}}<label><input type="checkbox" name="gahla-offensive-{{actorId}}"> Główna akcja ofensywna, uruchamia Pauzę Bossa</label>{{/if}}
             <div class="gahla-tracker-modes">
-              <label><input type="radio" name="gahla-mode-{{actorId}}" value="n" checked> Zwykła</label>
-              <label><input type="radio" name="gahla-mode-{{actorId}}" value="c"> Zakończ rundę / Przeniesienie <small>(bez kosztu reakcji)</small></label>
-              <label><input type="radio" name="gahla-mode-{{actorId}}" value="l"> Akcja długa</label>
+              <label><input type="radio" name="gahla-mode-{{actorId}}" value="n" checked> Zwykła akcja</label>
+              <label title="Bez kosztu reakcji"><input type="radio" name="gahla-mode-{{actorId}}" value="c"> Zakończenie rundy z przeniesieniem</label>
+              <label><input type="radio" name="gahla-mode-{{actorId}}" value="l"> Akcja Długa</label>
             </div>
             <div class="gahla-tracker-buttons">
               <label class="gahla-cost-field"><span>Koszt OP</span><input type="number" id="gahla-cost-{{actorId}}" min="1" step="1" value="{{costPlaceholder}}" placeholder="np. 3"></label>
-              <button type="button" data-action="special125" data-actor="{{uuid}}">Akcja Specjalna</button><button type="button" data-action="act" data-actor="{{uuid}}" class="gahla-primary"><i class="fas fa-bolt"></i> Akcja</button>
-              <button type="button" class="gahla-tracker-reaction" data-action="react" data-actor="{{uuid}}" {{#if (eq reactionLeft 0)}}{{#unless reflexLabel}}disabled{{/unless}}{{/if}}><i class="fas fa-shield-halved"></i> {{#if reflexLabel}}{{reflexLabel}} (Szybki Refleks){{else}}Reakcja ({{reactionLeft}}){{/if}}</button>
+              <button type="button" data-action="act" data-actor="{{uuid}}" class="gahla-primary"><i class="fas fa-bolt"></i> Rozlicz akcję</button>
+              <button type="button" class="gahla-tracker-reaction" data-action="react" data-actor="{{uuid}}" {{#if (eq reactionLeft 0)}}{{#unless reflexLabel}}disabled{{/unless}}{{/if}}><i class="fas fa-shield-halved"></i> {{#if reflexLabel}}{{reflexLabel}} (Szybki Refleks){{else}}Rozlicz reakcję{{/if}}</button>
+              <button type="button" data-action="special125" data-actor="{{uuid}}">Akcja Specjalna</button>
             </div>
           </div>
         </article>
@@ -83,9 +60,8 @@
     </section>
   {{else}}
     <section class="gahla-panel gahla-empty-tool">
-      <i class="fas fa-swords"></i>
-      <h3>Najpierw utwórz starcie</h3>
-      <p>Dodaj tokeny do natywnego Combat Trackera Foundry i rozpocznij walkę. Gahla przejmie initiative jako dostępne segmenty SZ.</p>
+      <h3>Nie trwa żadna walka</h3>
+      <p>Dodaj żetony do walki w zakładce walki Foundry i ją rozpocznij. Kolejność ustawi się sama według Szybkości.</p>
     </section>
   {{/if}}
 </div>

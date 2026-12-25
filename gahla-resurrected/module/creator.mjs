@@ -204,7 +204,7 @@ export class GahlaCharacterCreator extends HandlebarsApplicationMixin(Applicatio
     classes:["gahla","gahla-tool120","character-creator"],tag:"form",
     form:{handler:GahlaCharacterCreator.#submit,closeOnSubmit:false},
     position:{width:980,height:820},
-    window:{resizable:true,title:"Gahla Resurrected — Kreator postaci",icon:"fas fa-dice-d20"},
+    window:{resizable:true,title:"Kreator postaci",icon:"fas fa-dice-d20"},
     actions:{create:GahlaCharacterCreator.#create,refreshPath:GahlaCharacterCreator.#refreshPath,randomize:GahlaCharacterCreator.#randomize,pointbuyEven:GahlaCharacterCreator.#pointbuyEven}
   };
   static PARTS={form:{template:"systems/gahla-resurrected/templates/apps/character-creator.hbs",scrollable:[""]}};
@@ -261,6 +261,11 @@ export class GahlaCharacterCreator extends HandlebarsApplicationMixin(Applicatio
     await super._onRender(context, options);
     const rerender=async()=>{this.#captureForm(); captureApplicationScroll(this); await this.render({force:true});};
     this.element.querySelectorAll("[name=species],[name=archetype],[name=sex],[name=deity],[name=lifePath],[name=statMode],[name=racialTalent],[name=archetypeTalent],[name=therianFormTalent],[name^=roll_],[name^=assign_]").forEach(el=>el.addEventListener("change",rerender,{once:true}));
+    this.element.querySelectorAll("[data-creator-step]").forEach(b=>b.addEventListener("click",()=>{
+      const part=this.element.querySelector(`[data-creator-section="${b.dataset.creatorStep}"]`);
+      part?.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+      part?.querySelector("input,select,button")?.focus({preventScroll:true});
+    }));
     restoreApplicationScroll(this);
   }
 
@@ -307,11 +312,10 @@ export class GahlaCharacterCreator extends HandlebarsApplicationMixin(Applicatio
       selectedRacialTalent:mark(RACIAL_TALENTS.find(t=>t.name===this.draft.racialTalent))||null,
       isTherian:species==="therian",therianFormTalents:RACIAL_TALENTS.filter(t=>["Zmiennokształtny","Bestialska Hybryda"].includes(t.name)),
       selectedArchetypeTalent:mark(ARCHETYPE_TALENTS.find(t=>t.name===this.draft.archetypeTalent))||null,
-      racialTalentNote:species==="niziolek"?"Wybierz 1 z czterech talentów Niziołka. Każdy ma dwie rangi: pierwszą od T1, drugą od T3.":"Talenty z wymogiem „wszyscy” są rasowe, ale dostępne każdej rasie. Specjalistyczne talenty rasowe są filtrowane wg wybranej rasy.",
+      racialTalentNote:species==="niziolek"?"Każdy talent Niziołka ma dwie rangi: pierwszą od T1, drugą od T3.":"Lista pokazuje talenty twojej rasy oraz te, które może wziąć każda rasa.",
       weapons:WEAPONS,startingWeapons:[...WEAPONS,...SHIELDS],armors:STARTING_ARMORS,
       deities:DEITIES,deityTalentOptions:deityTalentOptions.map(mark),powerSourcePackages:Object.entries(POWER_SOURCE_PACKAGES).map(([key,label])=>({key,label})),
-      elements:Object.entries(ELEMENTS).map(([key,v])=>({key,label:v.label})),hasDeity:arch==="kaplan",isCombat:Boolean(ARCHETYPES[arch]?.combat),
-      sourceNote:"Statystyki na karcie są wynikiem kreatora: rasa + Ścieżka Życia + rzuty + późniejszy rozwój."
+      elements:Object.entries(ELEMENTS).map(([key,v])=>({key,label:v.label})),hasDeity:arch==="kaplan",isCombat:Boolean(ARCHETYPES[arch]?.combat)
     };
   }
 
@@ -358,7 +362,7 @@ export class GahlaCharacterCreator extends HandlebarsApplicationMixin(Applicatio
       await actor.sheet?.render({force:true});
     }catch(err){
       console.error("[Gahla] character creator failed",err);
-      ui.notifications.error(`Gahla: ${err?.message||"nie udało się utworzyć postaci. Sprawdź konsolę."}`);
+      ui.notifications.error(`Gahla: ${err?.message||"nie udało się utworzyć postaci. Szczegóły są w konsoli przeglądarki (F12)."}`);
     }finally{this.#busy=false;}
   }
   #busy=false;

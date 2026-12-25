@@ -165,8 +165,8 @@ export function injectGahlaTrackerButton(application, element){
   const button=document.createElement("button");
   button.type="button";
   button.className="gahla-combat-tracker-button";
-  button.innerHTML='<i class="fas fa-stopwatch"></i><span>Tracker Gahla</span>';
-  button.title="Otwórz pełny Tracker Inicjatywy Gahla";
+  button.innerHTML='<i class="fas fa-stopwatch"></i><span>Tracker inicjatywy</span>';
+  button.title="Otwórz Tracker inicjatywy";
   button.addEventListener("click",event=>{
     event.preventDefault();
     event.stopPropagation();

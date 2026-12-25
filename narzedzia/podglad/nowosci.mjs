@@ -15,7 +15,7 @@ const sceny={
     await klik(st.locator('.gahla-okno',{hasText:'Jakość czaru'}).getByRole('button',{name:'Wybierz'}));await st.locator('.gahla-chat',{hasText:'opłacone w ataku'}).waitFor();
   },
   async kreator(st,klik,zrzut){
-    const link=st.getByRole('link',{name:'Samouczek dla nowego gracza'});await zrzut(st);
+    const link=st.getByRole('link',{name:'Samouczek'});await zrzut(st);
     const [nowa]=await Promise.all([st.context().waitForEvent('page'),klik(link)]);await nowa.waitForLoadState();assert.match(nowa.url(),/\/systems\/gahla-resurrected\/samouczek\/gahla-samouczek\.html$/);
     assert.equal(await nowa.title(),'Gahla Resurrected: samouczek');assert.ok(await nowa.locator('h1').first().isVisible());
   },

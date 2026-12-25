@@ -4,15 +4,16 @@ import {canonicalTalentName} from './canon-names.mjs';
 import { WEAPONS, ARMORS, SHIELDS, ALL_TALENTS, ELEMENTS, SPELL_ASPECTS, MANEUVER_ASPECTS, DEITY_TALENTS, RUNE_TYPES, METALS } from "./content.mjs";
 import { GahlaCharacterCreator } from "./creator.mjs";
 import { captureApplicationScroll, restoreApplicationScroll } from "./ui-state.mjs";
+import { makeToolsDraggable } from "./session-tools.mjs";
 import { wczytajWyglad } from "./wyglad.mjs";
 import { openStudioInbox, openGmStudioWeb, checkStudioPending, checkSystemUpdate, pinToolMacro } from "./web-studio-sync.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin} = foundry.applications.api;
 
 export class GahlaSetupApp extends HandlebarsApplicationMixin(ApplicationV2){
-  static DEFAULT_OPTIONS={classes:["gahla","gahla-tool120","gahla-setup"],tag:"form",form:{handler:GahlaSetupApp.#submit,closeOnSubmit:false},position:{width:820,height:700},window:{resizable:true,title:"Gahla Resurrected — Narzędzia",icon:"fas fa-toolbox"},actions:{exportPlayerCore:GahlaSetupApp.#exportPlayerCore,custom137:GahlaSetupApp.#custom137,magicItems:GahlaSetupApp.#magicItems,creator:GahlaSetupApp.#creator,tracker:GahlaSetupApp.#tracker,builder:GahlaSetupApp.#builder,encounter:GahlaSetupApp.#encounter,seed:GahlaSetupApp.#seed,updateFate:GahlaSetupApp.#updateFate,studioInbox:GahlaSetupApp.#studioInbox,openGmStudio:GahlaSetupApp.#openGmStudio,checkStudioUpdates:GahlaSetupApp.#checkStudioUpdates,checkSystemUpdate:GahlaSetupApp.#checkSystemUpdate,inboxToHotbar:GahlaSetupApp.#inboxToHotbar,setupToHotbar:GahlaSetupApp.#setupToHotbar}};
+  static DEFAULT_OPTIONS={classes:["gahla","gahla-tool120","gahla-setup"],tag:"form",form:{handler:GahlaSetupApp.#submit,closeOnSubmit:false},position:{width:820,height:700},window:{resizable:true,title:"Narzędzia MG",icon:"fas fa-toolbox"},actions:{exportPlayerCore:GahlaSetupApp.#exportPlayerCore,custom137:GahlaSetupApp.#custom137,magicItems:GahlaSetupApp.#magicItems,creator:GahlaSetupApp.#creator,tracker:GahlaSetupApp.#tracker,builder:GahlaSetupApp.#builder,encounter:GahlaSetupApp.#encounter,seed:GahlaSetupApp.#seed,updateFate:GahlaSetupApp.#updateFate,studioInbox:GahlaSetupApp.#studioInbox,openGmStudio:GahlaSetupApp.#openGmStudio,checkStudioUpdates:GahlaSetupApp.#checkStudioUpdates,checkSystemUpdate:GahlaSetupApp.#checkSystemUpdate,inboxToHotbar:GahlaSetupApp.#inboxToHotbar,setupToHotbar:GahlaSetupApp.#setupToHotbar}};
   static PARTS={form:{template:"systems/gahla-resurrected/templates/apps/setup.hbs",scrollable:[""]}};
-  async _onRender(context,options){ await super._onRender(context,options); restoreApplicationScroll(this); }
+  async _onRender(context,options){ await super._onRender(context,options); restoreApplicationScroll(this); makeToolsDraggable(this.element); }
     static async #submit(){ /* Tools are action-driven. */ }
   async _prepareContext(){
     captureApplicationScroll(this);
@@ -51,7 +52,7 @@ export class GahlaSetupApp extends HandlebarsApplicationMixin(ApplicationV2){
   }
   static async #setupToHotbar(){
     if(!game.user.isGM)return;
-    await pinToolMacro({flagKey:"gmSetupTools",name:"Narzędzia MG Gahla",img:"icons/svg/tower.svg",command:"game.gahla.openSetup();"});
+    await pinToolMacro({flagKey:"gmSetupTools",name:"Narzędzia MG",img:"icons/svg/tower.svg",command:"game.gahla.openSetup();"});
   }
   static async #exportPlayerCore(){try{await exportPlayerCore147();}catch(error){ui.notifications.error(error.message);}}
   static async #custom137(){if(!game.user.isGM)return;return game.gahla.executeTool("custom137");}
@@ -68,7 +69,7 @@ export class GahlaSetupApp extends HandlebarsApplicationMixin(ApplicationV2){
     const button=this.element?.querySelector?.('[data-action="seed"]');
     if(button)button.disabled=true;
     try{
-      const ok=await DialogV2.confirm({window:{resizable:true,title:"Potwierdź porządkowanie biblioteki"},content:"<p>Utworzyć lub uporządkować bibliotekę systemową?</p><p>Ta operacja może <b>dodawać i przenosić wpisy, aktualizować opisy i dane szablonów oraz usuwać duplikaty</b>. Nie zmienia przedmiotów przypisanych do postaci.</p><p>Zalecana jest kopia świata przed pierwszym porządkowaniem.</p>"});
+      const ok=await DialogV2.confirm({window:{resizable:true,title:"Wczytanie biblioteki"},yes:{label:"Wczytaj bibliotekę"},no:{label:"Zostaw bez zmian"},content:"<p>Wczytać bibliotekę z podręcznika?</p><p>Ta operacja może <b>dodawać i przenosić wpisy, aktualizować opisy i dane szablonów oraz usuwać duplikaty</b>. Nie zmienia przedmiotów przypisanych do postaci.</p><p>Zalecana jest kopia świata przed pierwszym porządkowaniem.</p>"});
       if(!ok)return;
     const folderParentId=f=>f?.folder?.id ?? f?._source?.folder ?? null;
     const itemFolderId=i=>i?.folder?.id ?? i?._source?.folder ?? null;

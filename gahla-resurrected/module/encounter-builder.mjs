@@ -177,12 +177,12 @@ export async function createGeneratedEnemyActors(monster,{partyCount=1}={}){
 
 export class GahlaEncounterBuilder extends HandlebarsApplicationMixin(ApplicationV2){
   static DEFAULT_OPTIONS={
-    classes:["gahla","gahla-tool120","gahla-encounter-builder"],tag:"form",position:{width:1120,height:860},window:{resizable:true,title:"Gahla — Generator Starć",icon:"fas fa-dragon"},
+    classes:["gahla","gahla-tool120","gahla-encounter-builder"],tag:"form",position:{width:1120,height:860},window:{resizable:true,title:"Generator starć",icon:"fas fa-dragon"},
     form:{handler:GahlaEncounterBuilder.#submit,closeOnSubmit:false},
     actions:{deploy:GahlaEncounterBuilder.#deploy,saveTemplate:GahlaEncounterBuilder.#saveTemplate,toggleParty:GahlaEncounterBuilder.#toggleParty,partyFromCombat:GahlaEncounterBuilder.#partyFromCombat,toggleTag:GahlaEncounterBuilder.#toggleTag,addMonster:GahlaEncounterBuilder.#addMonster,removeMonster:GahlaEncounterBuilder.#removeMonster,clear:GahlaEncounterBuilder.#clear,createActors:GahlaEncounterBuilder.#createActors}
   };
   static PARTS={form:{template:`systems/${SYSTEM_ID}/templates/apps/encounter-builder.hbs`,scrollable:["","[data-gahla-scroll='encounter-main']"]}};
-  constructor(options={}){super(options);this.draft={partyIds:new Set(),selectedTags:new Set(),encounter:[],name:"",count:1,category:"zolnierz_standard",tier:1,archetypeId:"",allowForeign:false};this._loaded=false;this.data=null;}
+  constructor(options={}){super(options);this.draft={partyIds:new Set(),selectedTags:new Set(),encounter:[],name:"",count:1,category:"zolnierz_standard",tier:1,archetypeId:"",allowForeign:false,start:false};this._loaded=false;this.data=null;}
 
   static async #submit(){ }
 
@@ -203,6 +203,7 @@ export class GahlaEncounterBuilder extends HandlebarsApplicationMixin(Applicatio
     this.draft.tier=clamp(root.querySelector('[name="monsterTier"]')?.value||this.draft.tier,1,4);
     this.draft.archetypeId=String(root.querySelector('[name="monsterArchetype"]')?.value||this.draft.archetypeId);
     this.draft.allowForeign=Boolean(root.querySelector('[name="allowForeign"]')?.checked);
+    const start=root.querySelector('[name="startEncounter"]');if(start)this.draft.start=start.checked;
   }
 
   #current(){
@@ -249,12 +250,8 @@ export class GahlaEncounterBuilder extends HandlebarsApplicationMixin(Applicatio
     const preview=computeEncounterMonsterStats(this.data,archetype,rule,this.draft.tier,partyCount,referenceLevel);
     const divisor=Number(this.data.system_info.party_power?.speed_divisor||5);
     const pp=partyPowerV3(party,divisor);
-    const v2PP=partyPowerV2(party,divisor);
-    const legacyPP=partyPowerLegacy(party,divisor);
     const mc=this.draft.encounter.reduce((s,m)=>s+monsterCostV3(m,divisor),0);
-    const v2MC=this.draft.encounter.reduce((s,m)=>s+monsterCostV2(m,divisor),0);
-    const legacyMC=this.draft.encounter.reduce((s,m)=>s+monsterCostLegacy(m),0);
-    const ratio=pp>0?mc/pp:0,v2Ratio=v2PP>0?v2MC/v2PP:0,legacyRatio=legacyPP>0?legacyMC/legacyPP:0;
+    const ratio=pp>0?mc/pp:0;
     const diff=ratio>0?difficultyFor(this.data,Math.round(ratio*100)/100):null;
     const previewMC=monsterCostV3({count:this.draft.count,ruleMult:rule.mult,tier:this.draft.tier,stats:preview},divisor);
     return {
@@ -262,8 +259,8 @@ export class GahlaEncounterBuilder extends HandlebarsApplicationMixin(Applicatio
       categories:Object.entries(this.data.system_info.tag_budget_rules).map(([key,r])=>({key,label:r.name,selected:key===this.draft.category,tp:r.tag_points,mult:r.mc_multiplier})),
       archetypes:this.data.archetypes.map(a=>({id:a.id,name:a.name,selected:a.id===archetype.id,role:a.role})),draft:this.draft,rule,archetype,tagGroups:groups,tagSpent,tagRemaining,allowedTier,
       preview:{...preview,woundBands:woundBands(preview),mc:round1(previewMC)},
-      encounter:this.draft.encounter.map((m,index)=>({...m,index,mc:round1(monsterCostV3(m,divisor)),v2MC:round1(monsterCostV2(m,divisor)),legacyMC:round1(monsterCostLegacy(m)),woundBands:woundBands(m.stats)})),
-      balance:{pp:round1(pp),mc:round1(mc),ratio:ratio?ratio.toFixed(2):"—",difficulty:diff?.label||"Brak danych",difficultyId:diff?.id||"none",description:diff?.description||"",v2PP:round1(v2PP),v2MC:round1(v2MC),v2Ratio:v2Ratio?v2Ratio.toFixed(2):"—",legacyPP:round1(legacyPP),legacyMC:round1(legacyMC),legacyRatio:legacyRatio?legacyRatio.toFixed(2):"—"}
+      encounter:this.draft.encounter.map((m,index)=>({...m,index,mc:round1(monsterCostV3(m,divisor)),woundBands:woundBands(m.stats)})),
+      balance:{pp:round1(pp),mc:round1(mc),ratio:ratio?ratio.toFixed(2):"—",difficulty:diff?.label||"—",difficultyId:diff?.id||"none",description:diff?.description||""}
     };
   }
 
@@ -281,8 +278,8 @@ export class GahlaEncounterBuilder extends HandlebarsApplicationMixin(Applicatio
     this.#syncForm();const id=t.dataset.tagId;if(!id)return;const map=this.#tagMap();const tag=map.get(id);const {rule}=this.#current();if(!tag)return;
     if(this.draft.selectedTags.has(id))this.draft.selectedTags.delete(id);else{
       const spent=[...this.draft.selectedTags].reduce((s,x)=>s+Number(map.get(x)?.cost||0),0);const maxTier=allowedTagTier(rule,this.draft.tier);
-      if(tag.tier>maxTier)return ui.notifications.warn(`Gahla: tag T${tag.tier} wymaga przeciwnika co najmniej T${tag.tier} i odpowiedniej kategorii.`);
-      if(spent+Number(tag.cost||0)>rule.tp)return ui.notifications.warn("Gahla: brak Punktów Tagów.");
+      if(tag.tier>maxTier)return ui.notifications.warn(`Gahla: ta cecha wymaga przeciwnika na Tierze ${tag.tier} i odpowiedniej kategorii.`);
+      if(spent+Number(tag.cost||0)>rule.tp)return ui.notifications.warn("Gahla: za mało Punktów Tagów.");
       this.draft.selectedTags.add(id);
     }captureApplicationScroll(this);await this.render({force:true});
   }
@@ -293,14 +290,16 @@ export class GahlaEncounterBuilder extends HandlebarsApplicationMixin(Applicatio
     this.draft.encounter.push({name:this.draft.name.trim()||archetype.name,count:this.draft.count,category:this.draft.category,categoryLabel:rule.name,ruleMult:rule.mult,ruleDescription:rule.description,tier:this.draft.tier,archetypeId:archetype.id,archetypeName:archetype.name,role:archetype.role||"",baseBonus:{...archetype.base_bonus},tags:tags.map(x=>({...x})),tpBudget:rule.tp,tagSpent:spent,stats});
     this.draft.name="";this.draft.count=1;this.draft.selectedTags.clear();captureApplicationScroll(this);await this.render({force:true});
   }
-  static async #removeMonster(_e,t){const idx=Number(t.dataset.index);if(Number.isInteger(idx)&&idx>=0)this.draft.encounter.splice(idx,1);captureApplicationScroll(this);await this.render({force:true});}
-  static async #clear(){if(this.draft.encounter.length&&!(await DialogV2.confirm({window:{resizable:true,title:"Wyczyść starcie"},content:"<p>Usunąć wszystkie wpisy z projektowanego starcia?</p>"})))return;this.draft.encounter=[];captureApplicationScroll(this);await this.render({force:true});}
+  static async #removeMonster(_e,t){this.#syncForm();const idx=Number(t.dataset.index),monster=this.draft.encounter[idx];if(!monster)return;
+    if(!(await DialogV2.confirm({window:{resizable:true,title:"Usuwanie przeciwnika"},yes:{label:"Usuń przeciwnika"},no:{label:"Zostaw przeciwnika"},content:`<p>Usunąć ze starcia: <b>${foundry.utils.escapeHTML(monster.name)}</b> (${Number(monster.count)} szt.)?</p>`})))return;
+    this.draft.encounter.splice(idx,1);captureApplicationScroll(this);await this.render({force:true});}
+  static async #clear(){if(this.draft.encounter.length&&!(await DialogV2.confirm({window:{resizable:true,title:"Usuwanie przeciwników"},yes:{label:"Usuń wszystkich"},no:{label:"Zostaw starcie"},content:"<p>Usunąć ze starcia wszystkich przeciwników?</p>"})))return;this.draft.encounter=[];captureApplicationScroll(this);await this.render({force:true});}
   static async #deploy(){
     if(this.deploying)return;this.deploying=true;
     try{await guarded(()=>deployEncounter(this.draft.encounter,[...this.draft.partyIds],{start:Boolean(this.element.querySelector('[name="startEncounter"]')?.checked)}));}finally{this.deploying=false;}
   }
   static async #saveTemplate(){
-    const fd=await DialogV2.input({window:{resizable:true,title:"Zapisz szablon starcia"},content:'<label>Nazwa <input name="name" required></label>',ok:{label:"Zapisz"}});if(!fd)return;
+    const fd=await DialogV2.input({window:{resizable:true,title:"Nowy szablon starcia"},content:'<label>Nazwa szablonu <input name="name" required></label>',ok:{label:"Zapisz szablon"}});if(!fd)return;
     await guarded(()=>saveEncounterTemplate(String(fd.name??""),this.draft.encounter,[...this.draft.partyIds]));
   }
   static async #createActors(){
@@ -312,7 +311,7 @@ export class GahlaEncounterBuilder extends HandlebarsApplicationMixin(Applicatio
     if(button)button.disabled=true;
     try{
     let count=0;for(const m of this.draft.encounter){const made=await createGeneratedEnemyActors(m,{partyCount:this.draft.partyIds.size||1});count+=made.length;}
-    ui.notifications.info(`Gahla: utworzono ${count} Actorów w folderze „Gahla — Przeciwnicy”.`);
+    ui.notifications.info(`Gahla: utworzono karty przeciwników (${count}) w folderze „Gahla — Przeciwnicy”.`);
     }finally{
       this._uiActorsBusy=false;
       if(button?.isConnected)button.disabled=false;

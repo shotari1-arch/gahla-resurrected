@@ -2,6 +2,8 @@ import {conditionCost122,conditionKeys122} from './spell-costs122.mjs';
 function i(v,d=0){const x=Number(v);return Number.isInteger(x)?x:d;}
 function bool(v){return v===true||v==="true"||v===1||v==="1";}
 /** Czar większy, niż pozwala jego Tier, liczy minimum OP jak czar Tieru odpowiadającego złożoności. */
+/** Liczba gwiazdek manewru słowami: 1 gwiazdka, 2 gwiazdki, 5 gwiazdek. */
+export const starsText=n=>{const a=Math.abs(Number(n)||0),t=a%100,u=a%10;return `${n} ${a===1?"gwiazdka":u>=2&&u<=4&&(t<12||t>14)?"gwiazdki":"gwiazdek"}`;};
 export function spellMinimumOp(tier,complexity){
   const t=Math.min(4,Math.max(Number(tier)||1,Math.ceil(complexity/5)));
   return t>1&&complexity>5*(t-1)?t+3:4;
@@ -57,20 +59,20 @@ export function calculateManeuver(state){
   const heavyWeapon=bool(state.weaponHeavy);
   const twoHandCapable=state.weaponTwoHandCapable===undefined?true:bool(state.weaponTwoHandCapable);
 
-  if(strong>0){stars+=strong;bullets.push(`Silny x${strong} (+${strong}k10, ${strong}*)`);}
-  if(accurate>0){stars+=accurate;bullets.push(`Celny x${accurate} (+${accurate*10} traf., ${accurate}*)`);}
-  if(pen>0){stars+=pen*2;bullets.push(`Penetrujący x${pen} (+${pen} Pen., ${pen*2}*)`);}
+  if(strong>0){stars+=strong;bullets.push(`Silny ×${strong} (+${strong}k10): ${starsText(strong)}`);}
+  if(accurate>0){stars+=accurate;bullets.push(`Celny ×${accurate} (+${accurate*10} do trafienia): ${starsText(accurate)}`);}
+  if(pen>0){stars+=pen*2;bullets.push(`Penetrujący ×${pen} (+${pen} Penetracji): ${starsText(pen*2)}`);}
   if(bool(state.knockdown)){
     const cost=Math.max(0,3-(heavyWeapon?1:0)); stars+=cost;
-    bullets.push(`Powalający (${cost}*${heavyWeapon?", broń Ciężka −1*":""})`);
+    bullets.push(`Powalający ${heavyWeapon?" (broń Ciężka)":""}: ${starsText(cost)}`);
   }
-  if(bool(state.bloody)){stars+=4;bullets.push("Krwawy (4*)");}
+  if(bool(state.bloody)){stars+=4;bullets.push("Krwawy: 4 gwiazdki");}
   if(bool(state.stun)){
     const cost=Math.max(0,4-(heavyWeapon?1:0)); stars+=cost;
-    bullets.push(`Ogłuszający (${cost}*${heavyWeapon?", broń Ciężka −1*":""})`);
+    bullets.push(`Ogłuszający ${heavyWeapon?" (broń Ciężka)":""}: ${starsText(cost)}`);
   }
-  if(sweep>0){stars+=sweep*2;bullets.push(`Zamaszysty (+${sweep} cel, poł. obr., ${sweep*2}*)`);}
-  const cc=i(state.customCost);if(cc!==0){stars+=cc;bullets.push(`${state.customDesc||"Własny efekt"} (${cc}*)`);}
+  if(sweep>0){stars+=sweep*2;bullets.push(`Zamaszysty (dodatkowe cele: ${sweep}, połowa obrażeń): ${starsText(sweep*2)}`);}
+  const cc=i(state.customCost);if(cc!==0){stars+=cc;bullets.push(`${state.customDesc||"Własny efekt"}: ${starsText(cc)}`);}
 
   // Gwiazdki płaci się DOPIERO po wybraniu aspektów. Każda jednostka płatności to 1*.
   // Płatności są niezależne od bazowego ataku broni i nie są domyślną częścią manewru.
@@ -89,13 +91,13 @@ export function calculateManeuver(state){
   const penetrationBonus=pen;
   const extraTargets=sweep;
 
-  if(pDmg>0) bullets.push(`Płatność *: -${pDmg}k10 obrażeń = ${pDmg}*`);
-  if(pOp>0) bullets.push(`Płatność *: +${pOp} OP = ${pOp}*`);
-  if(pHit>0) bullets.push(`Płatność *: -${pHit*10} trafienia = ${pHit}*`);
-  if(fast>0) bullets.push(`Szybki x${fast}: -${fast}k10, -${fast} OP`);
-  if(fastRequested>fast) bullets.push(`Szybki ograniczony z x${fastRequested} do x${fast} przez minimalne OP broni`);
+  if(pDmg>0) bullets.push(`−${pDmg}k10 obrażeń opłaca: ${starsText(pDmg)}`);
+  if(pOp>0) bullets.push(`+${pOp} OP opłaca: ${starsText(pOp)}`);
+  if(pHit>0) bullets.push(`−${pHit*10} do trafienia opłaca: ${starsText(pHit)}`);
+  if(fast>0) bullets.push(`Szybki ×${fast}: −${fast}k10 obrażeń, −${fast} OP`);
+  if(fastRequested>fast) bullets.push(`Szybki działa tylko ×${fast}, bo broń ma najmniejsze możliwe OP`);
   let halfDiceText="";
-  if(halfWeaponDice){halfDiceText=" + 1/2 kości broni";bullets.push("Użycie obu rąk: +2 OP, +1/2 kości broni");}
+  if(halfWeaponDice){halfDiceText=" + 1/2 kości broni";bullets.push("Użycie obu rąk: +2 OP i połowa kości broni więcej");}
   else if(requestedTwoHanded&&!twoHandCapable){bullets.push("Użycie obu rąk: niedostępne dla tej broni");}
 
   // finalOp/finalDmg to podgląd aktualnej broni + świadomie wybrane delty.

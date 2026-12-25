@@ -108,8 +108,10 @@ export function buildTalentTree(actor, definitions=ALL_TALENTS){
     const walk=(node,depth=0)=>{
       node.depth=Math.min(depth,4);
       node.depthClass=`depth-${node.depth}`;
-      node.prereqText=node.prereqs.map(p=>`${p.name}${p.level>1?` T${p.level}`:""}`).join(", ");
-      node.missingText=node.missingPrereqs.map(p=>`${p.name}${p.level>1?` T${p.level}`:""}`).join(", ");
+      // Nazwy wymaganych talentów są już w treści wymagania; próg Tieru dopisujemy, gdy go brakuje.
+      const own=String(node.requirements??"").trim(),plain=/^([–—-]?|wszyscy)$/i.test(own)?"":own;
+      node.requirementText=[plain,node.tierLocked&&!/tier/i.test(plain)?`Tier ${node.requiredTier}`:""].filter(Boolean).join("; ");
+      node.unmet=Boolean(!node.maxed&&(node.missingPrereqs.length||node.tierLocked||node.deityLocked));
       node.children.sort((a,b)=>String(a.name).localeCompare(String(b.name),"pl"));
       flat.push(node);
       node.children.forEach(c=>walk(c,depth+1));

@@ -21,10 +21,10 @@ export const DEFAULT_STUDIO_URL = "https://gahla-studio.gahla-resurrected.worker
 
 export const INBOX_CATEGORIES = [
   { key: "all", label: "Wszystkie" },
-  { key: "character", label: "Nowe Postacie" },
-  { key: "spell", label: "Czary i Cuda" },
+  { key: "character", label: "Nowe postacie" },
+  { key: "spell", label: "Czary i cuda" },
   { key: "maneuver", label: "Manewry" },
-  { key: "loadout", label: "Ekwipunek i Przygotowanie" },
+  { key: "loadout", label: "Ekwipunek i przygotowanie" },
   { key: "xp", label: "Rozwój (EXP)" },
   { key: "gm_tool", label: "Strefa MG" }
 ];
@@ -103,15 +103,20 @@ async function studioApi(path, { method = "GET", body = null, worldId = null, gm
   const baseUrl = studioBaseUrl();
   const wid = worldId || String(game.settings.get(SYSTEM_ID, "studioWorldId") || "").trim();
   const key = gmKey || String(game.settings.get(SYSTEM_ID, "studioGmKey") || "").trim();
-  const res = await fetch(`${baseUrl}${path}`, {
-    method,
-    headers: {
-      ...(body ? { "Content-Type": "application/json" } : {}),
-      ...(wid ? { "X-Gahla-World-Id": wid } : {}),
-      ...(key ? { "X-Gahla-Gm-Key": key } : {})
-    },
-    body: body ? JSON.stringify(body) : null
-  });
+  let res;
+  try {
+    res = await fetch(`${baseUrl}${path}`, {
+      method,
+      headers: {
+        ...(body ? { "Content-Type": "application/json" } : {}),
+        ...(wid ? { "X-Gahla-World-Id": wid } : {}),
+        ...(key ? { "X-Gahla-Gm-Key": key } : {})
+      },
+      body: body ? JSON.stringify(body) : null
+    });
+  } catch {
+    throw new Error("Brak połączenia z Web Studio. Sprawdź internet i adres Web Studio w ustawieniach systemu, potem spróbuj ponownie.");
+  }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || `Błąd Web Studio (${res.status})`);
   return data;
@@ -142,7 +147,7 @@ export function serializeActorSnapshot(actor) {
 
 export async function pushActorSnapshot(actor, { rotateToken = false, markShared = true } = {}) {
   requireGM();
-  if (!actor || actor.type !== "character") throw new Error("Synchronizacja Web Studio dotyczy postaci graczy.");
+  if (!actor || actor.type !== "character") throw new Error("Do Web Studio można wysłać tylko postać gracza.");
   await ensureStudioCredentials();
   const res = await studioApi("/api/gm/snapshot", {
     method: "POST",
@@ -199,7 +204,7 @@ export async function openGmStudioWeb() {
   const info = await syncPartyRosterToStudio();
   const url = `${info.baseUrl}/#gm=${encodeURIComponent(info.worldId)}:${encodeURIComponent(info.gmKey)}`;
   window.open(url, "_blank", "noopener");
-  ui.notifications.info(`Otwarto Strefę MG w przeglądarce (zsynchronizowano ${info.partyCount} postaci drużyny).`);
+  ui.notifications.info(`Otwarto Strefę MG w przeglądarce (wysłano ${info.partyCount} postaci drużyny).`);
   return info;
 }
 
@@ -214,14 +219,14 @@ export async function openShareLinkDialog(actor) {
     const choice = await DialogV2.wait({
       window: { title: `Gahla Web Studio — link dla ${actor.name}`, resizable: true },
       content: `
-        <p>Stan postaci <b>${esc(actor.name)}</b> został zsynchronizowany z chmurą.</p>
+        <p>Stan postaci <b>${esc(actor.name)}</b> został wysłany do Web Studio.</p>
         <p>Wyślij poniższy prywatny link graczowi (daje dostęp wyłącznie do tej postaci):</p>
         <input type="text" readonly value="${esc(info.link)}" style="width:100%;padding:6px;margin:6px 0;font-family:monospace" onclick="this.select()">
-        <p><small>Wszystkie propozycje gracza (czary, manewry, ekwipunek, EXP) trafią do Twojej Skrzynki Web Studio do zatwierdzenia.</small></p>
+        <p><small>Wszystkie propozycje gracza (czary, manewry, ekwipunek, EXP) trafią do Skrzynki Web Studio i tam czekają na decyzję MG.</small></p>
       `,
       buttons: [
-        { action: "copy", label: "Kopiuj link", icon: "fas fa-copy", default: true },
-        { action: "rotate", label: "Wygeneruj nowy token (unieważnij stary)", icon: "fas fa-rotate" },
+        { action: "copy", label: "Kopiuj link postaci", icon: "fas fa-copy", default: true },
+        { action: "rotate", label: "Nowy link (stary przestanie działać)", icon: "fas fa-rotate" },
         { action: "close", label: "Zamknij" }
       ],
       rejectClose: false
@@ -276,9 +281,9 @@ export function validateStudioSubmission(sub, actorsLookup = game.actors) {
       const total = entries.reduce((s, e) => s + Number(e.count || 1), 0);
       details.push(`Nazwa starcia: ${payload.name || "Starcie"} (${total} przeciwników)`);
       for (const e of entries.slice(0, 6)) {
-        details.push(`• ${e.name} ×${e.count} (${e.categoryLabel || e.category}, Poz. ${e.stats?.combatLevel || 1}, ${e.tags?.length || 0} puzzli)`);
+        details.push(`${e.name} ×${e.count} (${e.categoryLabel || e.category}, poziom ${e.stats?.combatLevel || 1}, cechy: ${e.tags?.length || 0})`);
       }
-      details.push("Po zatwierdzeniu: utworzy Aktorów w folderze „Gahla — Przeciwnicy” oraz zapisze Szablon Starcia.");
+      details.push("Po zatwierdzeniu przeciwnicy trafią do folderu „Gahla — Przeciwnicy”, a starcie do zapisanych szablonów.");
       return { ok: errors.length === 0, errors, warnings, details, gmKind, entries, name: payload.name || "Starcie", partyIds: payload.partyIds || [], partyCount: Number(payload.partyCount || 1) };
     }
     if (gmKind === "gm_item") {
@@ -591,7 +596,7 @@ export async function pinToolMacro({ flagKey, name, img = "icons/svg/chest.svg",
     await macro.update({ name, img, command });
   }
   if (macro) await game.user.assignHotbarMacro(macro, slot);
-  ui.notifications.info(`Dodano makro „${name}” na pasek makr (slot ${slot}).`);
+  ui.notifications.info(`Dodano makro „${name}” na pasek makr (miejsce ${slot}).`);
   return macro;
 }
 
@@ -600,7 +605,7 @@ export class GahlaStudioInbox extends HandlebarsApplicationMixin(ApplicationV2) 
     id: "gahla-studio-inbox",
     classes: ["gahla", "gahla-studio-inbox"],
     position: { width: 920, height: 740 },
-    window: { resizable: true, title: "Gahla Web Studio — Skrzynka zatwierdzeń MG", icon: "fas fa-inbox" },
+    window: { resizable: true, title: "Skrzynka Web Studio", icon: "fas fa-inbox" },
     actions: {
       selectCategory: GahlaStudioInbox.#selectCategory,
       refresh: GahlaStudioInbox.#refresh,
@@ -620,19 +625,29 @@ export class GahlaStudioInbox extends HandlebarsApplicationMixin(ApplicationV2) 
     super(options);
     this.activeCategory = "all";
     this.inboxData = null;
+    this.loading = false;
     this.error = "";
   }
 
-  async _prepareContext() {
-    captureApplicationScroll(this);
+  async #load() {
+    if (this.loading) return;
+    this.loading = true;
     this.error = "";
+    await this.render();
     try {
       const creds = await ensureStudioCredentials();
       const data = await studioApi("/api/gm/inbox");
       this.inboxData = { ...data, inviteCode: data.inviteCode || creds.inviteCode, baseUrl: creds.baseUrl };
     } catch (err) {
       this.error = err.message;
+    } finally {
+      this.loading = false;
     }
+    await this.render();
+  }
+
+  async _prepareContext() {
+    captureApplicationScroll(this);
     const rawPending = this.inboxData?.pending || [];
     const enriched = rawPending.map((sub) => {
       const v = validateStudioSubmission(sub);
@@ -656,6 +671,8 @@ export class GahlaStudioInbox extends HandlebarsApplicationMixin(ApplicationV2) 
     const validVisibleCount = visible.filter((x) => x.valid).length;
     return {
       error: this.error,
+      loading: this.loading && !this.inboxData,
+      ready: Boolean(this.inboxData),
       baseUrl: studioBaseUrl(),
       inviteCode: this.inboxData?.inviteCode || "",
       inviteUrl: this.inboxData?.inviteCode ? `${studioBaseUrl()}/?invite=${this.inboxData.inviteCode}` : "",
@@ -674,18 +691,19 @@ export class GahlaStudioInbox extends HandlebarsApplicationMixin(ApplicationV2) 
   _onRender(context, options) {
     super._onRender(context, options);
     restoreApplicationScroll(this);
+    if (!this.inboxData && !this.error) this.#load();
   }
 
   static #selectCategory(_ev, target) {
     this.activeCategory = target.dataset.category || "all";
     this.render();
   }
-  static #refresh() { this.render(); }
+  static #refresh() { return this.#load(); }
   static async #syncAll() {
     try {
       const res = await syncAllCharactersToStudio({ createMissing: true });
-      ui.notifications.info(`Gahla Web Studio: zsynchronizowano ${res.count} postaci graczy.`);
-      this.render();
+      ui.notifications.info(`Gahla Web Studio: wysłano ${res.count} postaci graczy.`);
+      await this.#load();
     } catch (err) { ui.notifications.error(err.message); }
   }
   static async #copyInvite() {
@@ -698,7 +716,7 @@ export class GahlaStudioInbox extends HandlebarsApplicationMixin(ApplicationV2) 
     try {
       await studioApi("/api/gm/world/rotate-invite", { method: "POST" });
       ui.notifications.info("Wygenerowano nowy kod zaproszenia dla nowych graczy.");
-      this.render();
+      await this.#load();
     } catch (err) { ui.notifications.error(err.message); }
   }
   static async #openWeb() {
@@ -722,7 +740,7 @@ export class GahlaStudioInbox extends HandlebarsApplicationMixin(ApplicationV2) 
       const res = await applyStudioSubmission(sub);
       await studioApi(`/api/gm/inbox/${encodeURIComponent(id)}/resolve`, { method: "POST", body: { status: "approved" } });
       ui.notifications.info(`Gahla Web Studio: ${res.message}`);
-      this.render();
+      await this.#load();
     } catch (err) {
       ui.notifications.error(`Nie udało się zatwierdzić: ${err.message}`);
     }
@@ -733,7 +751,7 @@ export class GahlaStudioInbox extends HandlebarsApplicationMixin(ApplicationV2) 
     const fd = await DialogV2.input({
       window: { title: "Odrzuć zgłoszenie gracza", resizable: true },
       content: `<label>Powód dla gracza (opcjonalny)<input type="text" name="reason" style="width:100%;margin-top:6px" placeholder="np. Ten czar wymaga jeszcze doprecyzowania fabularnego"></label>`,
-      ok: { label: "Odrzuć" }
+      ok: { label: "Odrzuć zgłoszenie" }
     });
     if (!fd) return;
     try {
@@ -742,7 +760,7 @@ export class GahlaStudioInbox extends HandlebarsApplicationMixin(ApplicationV2) 
         body: { status: "rejected", reason: String(fd.reason || "").trim() }
       });
       ui.notifications.info("Zgłoszenie zostało odrzucone.");
-      this.render();
+      await this.#load();
     } catch (err) { ui.notifications.error(err.message); }
   }
 
@@ -760,8 +778,8 @@ export class GahlaStudioInbox extends HandlebarsApplicationMixin(ApplicationV2) 
         ui.notifications.warn(`Pominięto ${sub.title}: ${err.message}`);
       }
     }
-    ui.notifications.info(`Gahla Web Studio: zatwierdzono ${okCount} poprawnych zgłoszeń.`);
-    this.render();
+    ui.notifications.info(`Gahla Web Studio: zatwierdzono zgłoszenia (${okCount}).`);
+    await this.#load();
   }
 }
 
@@ -793,7 +811,7 @@ export async function checkStudioInboxOnReady() {
     if (!gmKey || !worldId) return;
     const data = await studioApi("/api/gm/inbox");
     if (Number(data.totalPending || 0) > 0) {
-      ui.notifications.info(`Gahla Web Studio: czeka ${data.totalPending} zgłoszeń graczy do zatwierdzenia. Kliknij „Web Studio” w panelu Aktorów.`);
+      ui.notifications.info(`Gahla Web Studio: zgłoszenia graczy do zatwierdzenia: ${data.totalPending}. Otwórz Skrzynkę Web Studio w panelu Aktorów.`);
     }
   } catch (err) {
     console.debug("[Gahla Web Studio] startup inbox check skipped", err.message);

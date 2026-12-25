@@ -4,7 +4,7 @@ import {validateAuraPayment119} from './talent-aura119.mjs';
 import {profile119,tier119} from './talent-values119.mjs';
 import {talentTier,bloodPoints} from './talenty-walki.mjs';
 import { powerSourceProfile, elementKey } from './canonical-rules.mjs';
-import { calculateSpell, calculateManeuver, spellMinimumOp } from "./ability-builder-rules.mjs";
+import { calculateSpell, calculateManeuver, spellMinimumOp, starsText } from "./ability-builder-rules.mjs";
 import { collectModifiers, resolveModifiers, itemsOf, modified } from "./effects-engine.mjs";
 import { CONDITIONS } from "./rules.mjs";
 import { magicAccessTierForSchool, spellCostRank } from "./talent-eligibility.mjs";
@@ -32,12 +32,12 @@ export function calculateActorAbility(state,actor,{customRiskApproval=null}={}){
     const weapon=itemsOf(actor).find(i=>i.id===s.weaponId&&i.type==="weapon"&&i.system.equipped),giant=sweepTalent(actor,weapon);
     for(const [key,max]of Object.entries({strong:2,accurate:2,pen:2,sweep:3+giant.targets,fast:2}))if(Number(s[key]??0)>max+(s.favourite&&favouriteBudget>0?1:0))errors.push(`Aspekt ${key}: limit ${max+(s.favourite&&favouriteBudget>0?1:0)}.`);
     const c=calculateManeuver({...s,favourite:Boolean(s.favourite&&favouriteBudget>0),sweepLimit:3+giant.targets});
-    if(giant.discount&&c.extraTargets){const saved=Math.min(giant.discount,2*c.extraTargets-1);c.stars-=saved;c.bullets.push('Rozmach Olbrzyma: Zamaszysty −'+saved+'*');}
+    if(giant.discount&&c.extraTargets){const saved=Math.min(giant.discount,2*c.extraTargets-1);c.stars-=saved;c.bullets.push('Rozmach Olbrzyma: Zamaszysty tańszy o '+starsText(saved).replace('gwiazdka','gwiazdkę'));}
     c.normalStars=c.stars;c.customStars=custom('stars');c.baseStars=c.normalStars+c.customStars;
     c.favouriteBudget=favouriteBudget;c.favouriteCovered=Math.max(0,Math.min(c.baseStars,favouriteBudget));
     c.stars=Math.max(0,c.baseStars-c.favouriteCovered);
     // Wojak: pierwszy bonus tańszy o 1. Zapisany wcześniej Manewr opłacony w całości pozostaje legalny.
-    const cheaper=c.stars>0&&talentTier(actor,'Wojak')?1:0;c.stars-=cheaper;if(cheaper)c.bullets.push('Wojak: pierwszy bonus −1*');
+    const cheaper=c.stars>0&&talentTier(actor,'Wojak')?1:0;c.stars-=cheaper;if(cheaper)c.bullets.push('Wojak: pierwszy efekt tańszy o 1 gwiazdkę');
     const paid=()=>c.totalPaid===c.stars||cheaper>0&&c.totalPaid===c.stars+cheaper;c.balanced=paid();c.hasModification=c.hasModification||c.baseStars>0;
     c.damageDiceDelta+=custom('dice');c.finalDmg=Math.max(0,c.finalDmg+custom('dice'));c.modHit+=custom('hit');c.penetrationBonus+=custom('pen');c.extraTargets+=custom('targets');c.delayDelta+=custom('op');c.finalOp=Math.max(c.minOp,c.baseOp+c.delayDelta);
     if(s.favourite)warnings.push("Ulubiony Manewr zajmuje normalny slot. Numeryczne limity aspektów +1; minimum OP broni nadal obowiązuje.");

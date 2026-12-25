@@ -11,8 +11,8 @@ export class GahlaTalentTree extends HandlebarsApplicationMixin(ApplicationV2){
   static DEFAULT_OPTIONS={
     classes:["gahla","gahla-tool120","talent-tree"],
     position:{width:1080,height:820},
-    window:{resizable:true,title:"Gahla Resurrected — Drzewko talentów",icon:"fas fa-sitemap"},
-    actions:{buy:GahlaTalentTree.#buy,close:GahlaTalentTree.#close}
+    window:{resizable:true,title:"Drzewko talentów",icon:"fas fa-sitemap"},
+    actions:{buy:GahlaTalentTree.#buy}
   };
   static PARTS={form:{template:"systems/gahla-resurrected/templates/apps/talent-tree.hbs",scrollable:["",".gahla-tree-scroll"]}};
 
@@ -21,6 +21,8 @@ export class GahlaTalentTree extends HandlebarsApplicationMixin(ApplicationV2){
     super(appOptions);
     this.actor=actor||game.user?.character||game.gahla?.lastActor||null;
   }
+
+  get title(){return this.actor?`Drzewko talentów: ${this.actor.name}`:"Drzewko talentów";}
 
   async _prepareContext(options){
     captureApplicationScroll(this);
@@ -62,7 +64,7 @@ export class GahlaTalentTree extends HandlebarsApplicationMixin(ApplicationV2){
         }
         group.hidden=!catVisible||shown===0;
       }
-      categoryButtons.forEach(b=>b.classList.toggle("active",b.dataset.treeCategory===activeCategory));
+      categoryButtons.forEach(b=>{const on=b.dataset.treeCategory===activeCategory;b.classList.toggle("active",on);b.setAttribute("aria-pressed",String(on));});
     };
     search?.addEventListener("input",apply);
     onlyAvailable?.addEventListener("change",apply);
@@ -79,14 +81,14 @@ export class GahlaTalentTree extends HandlebarsApplicationMixin(ApplicationV2){
     const current=Number(target.dataset.current||0);
     const maxLevel=Math.max(1,Math.min(4,Number(target.dataset.maxLevel||4)));
     const next=current?current+1:1;
-    if(next>maxLevel) return ui.notifications.warn(`Gahla: talent ma już maksymalny ${maxLevel}. poziom.`);
+    if(next>maxLevel) return ui.notifications.warn(`Gahla: ten talent ma już najwyższą rangę (${maxLevel}).`);
     const normal=Number(target.dataset.cost||0);
     const lesson=current?null:teacherRequirement(ALL_TALENTS.find(t=>t.name===name),this.actor),needs=lesson&&!lesson.met;
     const fd=await DialogV2.input({
       window:{resizable:true,title:current?"Ulepszenie talentu":"Nauka talentu"},
       position:{width:560,height:"auto"},
-      content:`<p><b>${foundry.utils.escapeHTML(name)}</b> — ranga ${next}</p><p>Koszt: <b>${normal} EXP</b>. Nauczyciel redukuje koszt o połowę.</p><label><input type="checkbox" name="teacher" value="1"> Korzystam z nauczyciela (−50%)</label>${needs?`<p class="gahla-note">Ta umiejętność ma wymaganie: <b>${foundry.utils.escapeHTML(lesson.text)}</b>. Zaznacz, jak postać je spełnia.</p>${lesson.other?`<label><input type="checkbox" name="requirementMet" value="1"> Zamiast nauczyciela: ${foundry.utils.escapeHTML(lesson.other)}, za zgodą MG</label>`:""}`:""}${resolvedByGM(name)?`<p class="gahla-note gahla-by-gm-note">${GM_RESOLVED_NOTE}</p>`:""}`,
-      ok:{label:current?"Ulepsz":"Kup"}
+      content:`<p><b>${foundry.utils.escapeHTML(name)}</b>, ranga ${next}. Koszt: <b>${normal} EXP</b>.</p><label><input type="checkbox" name="teacher" value="1"> Uczy mnie nauczyciel (połowa kosztu)</label>${needs?`<p class="gahla-note">Ta umiejętność ma wymaganie: <b>${foundry.utils.escapeHTML(lesson.text)}</b>. Zaznacz, jak postać je spełnia.</p>${lesson.other?`<label><input type="checkbox" name="requirementMet" value="1"> Zamiast nauczyciela: ${foundry.utils.escapeHTML(lesson.other)}, za zgodą MG</label>`:""}`:""}${resolvedByGM(name)?`<p class="gahla-note gahla-by-gm-note">${GM_RESOLVED_NOTE}</p>`:""}`,
+      ok:{label:current?`Kup rangę ${next}`:"Kup talent"}
     });
     if(!fd) return;
     const ok=await this.actor.buyTalent(name,next,{teacher:Boolean(fd.teacher),requirementMet:Boolean(fd.requirementMet)});
@@ -96,6 +98,4 @@ export class GahlaTalentTree extends HandlebarsApplicationMixin(ApplicationV2){
       try{await this.actor.sheet?.render?.({force:true});}catch(_e){}
     }
   }
-
-  static async #close(){ await this.close(); }
 }

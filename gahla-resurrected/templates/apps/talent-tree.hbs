@@ -1,55 +1,44 @@
 <div class="gahla-talent-tree-app">
-  <header class="gahla-tree-header">
-    <div>
-      <h2>Drzewko talentów — {{actor.name}}</h2>
-      <p>Tier {{tree.tier}} · EXP {{tree.xp}} · posiadane {{tree.knownCount}} · pasujące do postaci {{tree.relevantCount}} / {{tree.totalCount}}</p>
-    </div>
-    <button type="button" data-action="close" title="Zamknij drzewko talentów" aria-label="Zamknij drzewko talentów"><i class="fas fa-xmark"></i></button>
-  </header>
+  <p class="gahla-tree-summary">Tier {{tree.tier}}, do wydania {{tree.xp}} EXP. Znane talenty: {{tree.knownCount}}.</p>
 
   <section class="gahla-tree-toolbar">
     <input type="search" aria-label="Szukaj talentu, wymagania lub opisu" data-talent-search placeholder="Szukaj talentu, wymagania lub opisu…">
     <label><input type="checkbox" data-only-available> Tylko możliwe do kupienia teraz</label>
     <label><input type="checkbox" data-only-known> Tylko posiadane</label>
-    <label><input type="checkbox" data-show-all> Pokaż także talenty spoza mojej rasy/archetypu</label>
+    <label><input type="checkbox" data-show-all> Pokaż talenty innych ras i archetypów</label>
+    <p class="gahla-note">{{#if tree.isCleric}}Kapłan może brać Talenty Boskie tylko swojego bóstwa.{{else}}Talenty Boskie są tylko dla Kapłanów.{{/if}}</p>
   </section>
 
   <nav class="gahla-tree-categories">
-    <button type="button" class="active" data-tree-category="all">Wszystkie</button>
-    {{#each groups}}<button type="button" data-tree-category="{{key}}">{{label}} <span>{{relevantCount}}/{{count}}</span></button>{{/each}}
+    <button type="button" class="active" aria-pressed="true" data-tree-category="all">Wszystkie</button>
+    {{#each groups}}<button type="button" aria-pressed="false" data-tree-category="{{key}}">{{label}}</button>{{/each}}
   </nav>
 
   <div class="gahla-tree-scroll" data-gahla-scroll="talent-tree">
     {{#each groups}}
       <section class="gahla-tree-group" data-tree-group="{{key}}">
-        <header><h3>{{label}}</h3><span>{{count}}</span></header>
+        <header><h3>{{label}}</h3></header>
         <div class="gahla-tree-branch">
           {{#each nodes}}
             <article class="gahla-tree-node {{depthClass}} {{#if current}}learned{{/if}} {{#if canAttempt}}available{{/if}} {{#unless relevant}}irrelevant{{/unless}}" data-talent-node data-search="{{search}}" data-available="{{canAttempt}}" data-level="{{current}}" data-relevant="{{relevant}}">
               <div class="gahla-tree-node-main">
                 <div class="gahla-tree-node-title">
                   <b>{{name}}</b>
-                  {{#if current}}<span class="gahla-tree-level">Ranga {{current}}</span>{{else}}<span class="gahla-tree-level muted">Nieznany</span>{{/if}}
-                  <span class="gahla-tree-category-badge">{{categoryLabel}}</span>
-                  {{#if deity}}<span class="gahla-tree-deity">{{deity}}</span>{{/if}}
+                  {{#if current}}<span class="gahla-tree-level">Ranga {{current}}</span>{{/if}}
                   {{#if byGM}}<span class="gahla-tree-by-gm" title="System nie liczy tego talentu. Ustal z MG, kiedy i jak działa.">Rozstrzyga MG</span>{{/if}}
                 </div>
-                <div class="gahla-tree-node-meta">
-                  {{#if requirements}}<span><i class="fas fa-lock"></i> {{requirements}}</span>{{/if}}
-                  {{#if prereqText}}<span><i class="fas fa-code-branch"></i> {{prereqText}}</span>{{/if}}
-                </div>
+                {{#if requirementText}}<p class="gahla-tree-requirement{{#if unmet}} unmet{{/if}}">Wymaga: {{requirementText}}</p>{{/if}}
                 <p class="gahla-tree-desc">{{descriptionShort}}</p>
                 {{#unless (eq descriptionShort description)}}<details><summary>Pełny opis</summary><p>{{description}}</p></details>{{/unless}}
               </div>
               <div class="gahla-tree-node-actions">
                 {{#if maxed}}
-                  <b class="gahla-tree-ok">MAX</b>
+                  <span class="gahla-tree-ok">Najwyższa ranga</span>
                 {{else}}
-                  <span>{{cost}} EXP → ranga {{next}} (koszt ×{{costLevel}})</span>
-                  {{#if missingText}}<small>Brakuje: {{missingText}}</small>{{/if}}
-                  {{#if deityLocked}}<small>Inne bóstwo</small>{{/if}}
-                  {{#if rankNeedsDecision}}<small>Kolejne rangi nie są jeszcze dostępne.</small>{{/if}}{{#if tierLocked}}<small>Wymaga Tier {{requiredTier}}</small>{{/if}}
-                  <button type="button" data-action="buy" data-name="{{name}}" data-current="{{current}}" data-cost="{{cost}}" data-max-level="{{maxLevel}}" {{#unless canAttempt}}disabled{{/unless}}>{{#if current}}Ulepsz{{else}}Kup{{/if}}</button>
+                  {{#if rankNeedsDecision}}<small>Kolejne rangi nie są jeszcze dostępne.</small>{{else}}
+                  <span>{{cost}} EXP</span>
+                  <button type="button" data-action="buy" data-name="{{name}}" data-current="{{current}}" data-cost="{{cost}}" data-max-level="{{maxLevel}}" {{#unless canAttempt}}disabled{{/unless}}>{{#if current}}Kup rangę {{next}}{{else}}Kup talent{{/if}}</button>
+                  {{/if}}
                 {{/if}}
               </div>
             </article>
@@ -58,8 +47,4 @@
       </section>
     {{/each}}
   </div>
-
-  <footer class="gahla-tree-footer">
-    <p>Cztery gałęzie są układem wizualnym: Rasa, Ogólne, Archetyp i Specjalne. {{#if tree.isCleric}}Kapłan widzi tu dodatkowo Talenty Boskie wyłącznie swojego bóstwa.{{else}}Talenty Boskie są ukryte, ponieważ są dostępne wyłącznie dla Kapłanów.{{/if}} „Pokaż także…” odsłania inne legalne talenty spoza bieżącej rasy/archetypu, ale nie omija ograniczeń Talentów Boskich. Połączenia powstają wyłącznie z jawnych wymagań źródłowych.</p>
-  </footer>
 </div>

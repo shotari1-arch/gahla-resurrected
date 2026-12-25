@@ -42,7 +42,7 @@ export function maneuverItemSystem(s,c){
 }
 
 export class GahlaAbilityBuilder extends HandlebarsApplicationMixin(ApplicationV2){
-  static DEFAULT_OPTIONS={classes:["gahla","gahla-tool120","gahla-ability-builder"],tag:"form",form:{handler:GahlaAbilityBuilder.#submit,closeOnSubmit:false},position:{width:1280,height:900},window:{resizable:true,title:"Gahla Resurrected — Kreator Zdolności",icon:"fas fa-magic"},actions:{custom125:GahlaAbilityBuilder.#custom125,save:GahlaAbilityBuilder.#save,mode:GahlaAbilityBuilder.#mode,print:GahlaAbilityBuilder.#print}};
+  static DEFAULT_OPTIONS={classes:["gahla","gahla-tool120","gahla-ability-builder"],tag:"form",form:{handler:GahlaAbilityBuilder.#submit,closeOnSubmit:false},position:{width:1280,height:900},window:{resizable:true,title:"Kreator zdolności",icon:"fas fa-magic"},actions:{custom125:GahlaAbilityBuilder.#custom125,save:GahlaAbilityBuilder.#save,mode:GahlaAbilityBuilder.#mode,print:GahlaAbilityBuilder.#print}};
   static PARTS={form:{template:"systems/gahla-resurrected/templates/apps/ability-builder.hbs",scrollable:["",".gahla-builder-preview-panel"]}};
   constructor(options={}){
     const {actor=null,item=null,mode=null,...appOptions}=options;
@@ -94,43 +94,44 @@ export class GahlaAbilityBuilder extends HandlebarsApplicationMixin(ApplicationV
     const match=String(weapon.system?.damage||"").match(/^(\d+)k10/i);
     if(match) this.draft.w_dmg=Math.max(1,Number(match[1]));
   }
+  get title(){return this.item?`Kreator zdolności: ${this.item.name}`:"Kreator zdolności";}
   async _prepareContext(options){
     captureApplicationScroll(this);
     const context=await super._prepareContext(options);
     const spell=calculateActorAbility({...this.draft,mode:"spell"},this.actor), maneuver=calculateActorAbility({...this.draft,mode:"maneuver"},this.actor);
     const actors=Array.from(game.actors ?? []).filter(a=>a?.isOwner).map(a=>({id:a.id,name:a.name}));
     const maneuverWeapons=this.#equippedWeapons().map(w=>({id:w.id,name:w.name,damage:w.system?.damage||"—",delay:Number(w.system?.delay||0),hands:Number(w.system?.hands||1),selected:w.id===this.draft.weaponId}));
-    return {...context,isGM:Boolean(game.user?.isGM),state:this.draft,spell,maneuver,actors,maneuverWeapons,hasManeuverWeapons:maneuverWeapons.length>0,currentActorId:this.actor?.id||"",editing:Boolean(this.item),editingName:this.item?.name||"",note:"Kalkulator 1.5 odwzorowuje logikę dostarczonego narzędzia HTML. Pola Kreatywny/Własne Ryzyko pozostają decyzją MG i nie dostają automatycznej interpretacji."};
+    return {...context,isGM:Boolean(game.user?.isGM),state:this.draft,spell,maneuver,actors,maneuverWeapons,hasManeuverWeapons:maneuverWeapons.length>0,currentActorId:this.actor?.id||"",editing:Boolean(this.item),editingName:this.item?.name||""};
   }
   async _onRender(context,options){
     await super._onRender(context,options);
     this.#automationFields();this.#wireInputs();this.#updatePreview();
     restoreApplicationScroll(this);
   }
-  static async #custom125(){this.#syncFromDom();const entries=await editCustom125(this.draft.gmCustom??[],{context:this.draft.mode,title:'Ustal z MG — '+this.draft.mode,targets:this.draft.mode==='spell'?['complexity','finalCost','op']:['stars','op','hit','dice','pen','targets']});if(entries){this.draft.gmCustom=entries;await this.render({force:true});}}
+  static async #custom125(){this.#syncFromDom();const entries=await editCustom125(this.draft.gmCustom??[],{context:this.draft.mode,title:'Ustal z MG',targets:this.draft.mode==='spell'?['complexity','finalCost','op']:['stars','op','hit','dice','pen','targets']});if(entries){this.draft.gmCustom=entries;await this.render({force:true});}}
   #automationFields(){
     const root=this.element;root.querySelectorAll('[data-builder-generated],.gahla-builder-extras').forEach(e=>e.remove());
     const esc=v=>foundry.utils.escapeHTML(String(v??''));
     const append=(slot,html,classes='')=>{const node=document.createElement('div');node.dataset.builderGenerated='1';node.className='gahla-extra-fields '+classes;node.innerHTML=html;(root.querySelector('[data-extra-slot="'+slot+'"]')??root.querySelector('.gahla-builder-workspace')).append(node);};
-    append(this.draft.mode==='spell'?'custom':'maneuver','<button type="button" data-action="custom125">Ustal z MG — wpisy i modyfikatory</button>');
-    append(this.draft.mode==='spell'?'favourite':'maneuver','<label class="gahla-check-card"><span>'+ (this.draft.mode==='spell'?'Ulubione zaklęcie / cud':'Ulubiony Manewr')+'<small>Jeden istniejący, normalny slot. Zmiana czaru przy długim odpoczynku.</small></span><input id="auto_favourite125" type="checkbox" '+(this.draft.favourite?'checked':'')+' '+(!favouriteTalent125(this.actor,this.draft.mode)?'disabled':'')+'></label>');
-    if(this.draft.mode!=='spell'){append('maneuver','<label>Skupienie Bojowe — zablokowana Aura<input id="auto_aura119" type="number" min="0" max="3" value="'+Number(this.draft.pay_aura||0)+'"></label>');return;}
+    append(this.draft.mode==='spell'?'custom':'maneuver','<button type="button" data-action="custom125">Ustal z MG</button>');
+    append(this.draft.mode==='spell'?'favourite':'maneuver','<label class="gahla-check-card"><span>'+ (this.draft.mode==='spell'?'Ulubione zaklęcie / cud':'Ulubiony Manewr')+'<small>Zajmuje jedno zwykłe miejsce. Zmienisz je przy długim odpoczynku.</small></span><input id="auto_favourite125" type="checkbox" '+(this.draft.favourite?'checked':'')+' '+(!favouriteTalent125(this.actor,this.draft.mode)?'disabled':'')+'></label>');
+    if(this.draft.mode!=='spell'){append('maneuver','<label>Skupienie Bojowe: ile Aury blokujesz<input id="auto_aura119" type="number" min="0" max="3" value="'+Number(this.draft.pay_aura||0)+'"></label>');return;}
     const blood=bloodPoints(this.actor);
-    if(blood||this.draft.bloodEnergy)append('casting','<label class="gahla-check-card"><span>Energia Krwi<small class="gahla-field-hint">−'+blood+' kosztu; 1 Rana dla rzucającego przy każdym rzuceniu</small></span><input id="auto_blood" type="checkbox" '+(this.draft.bloodEnergy?'checked':'')+'></label>');
+    if(blood||this.draft.bloodEnergy)append('casting','<label class="gahla-check-card"><span>Energia Krwi<small class="gahla-field-hint">−'+blood+' kosztu, ale każde rzucenie zadaje ci 1 Ranę</small></span><input id="auto_blood" type="checkbox" '+(this.draft.bloodEnergy?'checked':'')+'></label>');
     const sources=Array.from(this.actor?.items??[]).filter(i=>i.type==='powerSource'&&i.system.equipped);
-    append('source','<label>Źródło Mocy<select id="auto_source"><option value="">Automatyczne</option>'+sources.map(i=>'<option value="'+esc(i.id)+'" '+(this.draft.sourceId===i.id?'selected':'')+'>'+esc(i.name)+'</option>').join('')+'</select><small class="gahla-field-hint">Premie źródła i talentów w podsumowaniu.</small></label>','gahla-builder-extras');
-    append('target','<label class="gahla-check-card"><span>Cel: rzucający<small class="gahla-field-hint">Koszt celu 0 · zasięg Dotyk</small></span><input id="auto_self" type="checkbox" '+(this.draft.selfTarget?'checked':'')+'></label><label>Liczba celów<small class="gahla-field-hint">1 / cel</small><input id="auto_targets" type="number" min="1" max="100" value="'+Number(this.draft.targetCount??1)+'"></label><label>Obszar: jednostki po 10 m²<small class="gahla-field-hint">3 / jednostka</small><input id="auto_area" type="number" min="1" max="100" value="'+Number(this.draft.areaUnits??1)+'"></label>');
-    const statLabels={sf:"SF — Siła Fizyczna",zr:"ZR — Zręczność",per:"PER — Percepcja",er:"ER — Erudycja",um:"UM — Umiejętności Magiczne",og:"OG — Ogłada",wia:"WIA — Wiara"};
+    append('source','<label>Źródło Mocy<select id="auto_source"><option value="">Wybierz za mnie</option>'+sources.map(i=>'<option value="'+esc(i.id)+'" '+(this.draft.sourceId===i.id?'selected':'')+'>'+esc(i.name)+'</option>').join('')+'</select></label>','gahla-builder-extras');
+    append('target','<label class="gahla-check-card"><span>Cel: rzucający<small class="gahla-field-hint">Cel nic nie kosztuje, zasięg Dotyk</small></span><input id="auto_self" type="checkbox" '+(this.draft.selfTarget?'checked':'')+'></label><label>Liczba celów<small class="gahla-field-hint">1 za cel</small><input id="auto_targets" type="number" min="1" max="100" value="'+Number(this.draft.targetCount??1)+'"></label><label>Obszar, ile razy po 10 m²<small class="gahla-field-hint">3 za każde 10 m²</small><input id="auto_area" type="number" min="1" max="100" value="'+Number(this.draft.areaUnits??1)+'"></label>');
+    const statLabels={sf:"SF, Siła Fizyczna",zr:"ZR, Zręczność",per:"PER, Percepcja",er:"ER, Erudycja",um:"UM, Umiejętności Magiczne",og:"OG, Ogłada",wia:"WIA, Wiara"};
     const statOptions=selected=>Object.entries(statLabels).map(([key,label])=>'<option value="'+key+'" '+(selected===key?'selected':'')+'>'+esc(label)+'</option>').join('');
-    const conditionOptions='<option value="">— brak (0 kosztu) —</option>'+Object.entries(CONDITIONS).map(([key,v])=>'<option value="'+key+'" '+(this.draft.removeCondition===key?'selected':'')+'>'+esc(v.label)+'</option>').join('');
-    const aspectField=key=>{const v=EXTRA_ASPECTS[key];return '<label>'+esc(v.label)+'<small class="gahla-field-hint">'+(v.exponential?'Końcowy koszt: +1 SZ = 2; +2 = 4; +3 = 8 (nie sumuj)':v.cost+' / poziom')+(v.max?' · maks. '+v.max:'')+'</small><input aria-label="'+esc(v.label)+'" data-extra-aspect="'+key+'" type="number" min="0" max="'+(v.max??100)+'" value="'+Number(this.draft.extraAspects?.[key]??0)+'"></label>';};
+    const conditionOptions='<option value="">Bez usuwania stanu</option>'+Object.entries(CONDITIONS).map(([key,v])=>'<option value="'+key+'" '+(this.draft.removeCondition===key?'selected':'')+'>'+esc(v.label)+'</option>').join('');
+    const aspectField=key=>{const v=EXTRA_ASPECTS[key];return '<label>'+esc(v.label)+'<small class="gahla-field-hint">'+(v.exponential?'+1 SZ za 2, +2 za 4, +3 za 8':v.cost+' za poziom')+(v.max?', najwyżej '+v.max:'')+'</small><input aria-label="'+esc(v.label)+'" data-extra-aspect="'+key+'" type="number" min="0" max="'+(v.max??100)+'" value="'+Number(this.draft.extraAspects?.[key]??0)+'"></label>';};
     append('support',
-      '<label>Usunięcie / odporność na stan<small class="gahla-field-hint">2 koszt · wybór stanu automatycznie włącza aspekt</small><select id="auto_condition">'+conditionOptions+'</select></label>'
-      +'<div class="gahla-paired-field">'+aspectField('statBonus')+'<label>Wybrana cecha (premia)<small class="gahla-field-hint">Cecha objęta bonusem +10</small><select id="auto_stat">'+statOptions(this.draft.extraStat||'sf')+'</select></label></div>'
+      '<label>Usunięcie / odporność na stan<small class="gahla-field-hint">2</small><select id="auto_condition">'+conditionOptions+'</select></label>'
+      +'<div class="gahla-paired-field">'+aspectField('statBonus')+'<label>Cecha z premią<select id="auto_stat">'+statOptions(this.draft.extraStat||'sf')+'</select></label></div>'
       +['removeAll','damageBonus','resistance','allResistance','defenseBonus','armorBonus','threshold','speedBonus','enchant'].map(aspectField).join('')
     );
     append('debuff',
-      '<div class="gahla-paired-field">'+aspectField('statPenalty')+'<label>Wybrana cecha (kara)<small class="gahla-field-hint">Cecha objęta karą −10</small><select id="auto_stat_debuff">'+statOptions(this.draft.extraStatDebuff||this.draft.extraStat||'sf')+'</select></label></div>'
+      '<div class="gahla-paired-field">'+aspectField('statPenalty')+'<label>Cecha z karą<select id="auto_stat_debuff">'+statOptions(this.draft.extraStatDebuff||this.draft.extraStat||'sf')+'</select></label></div>'
       +['allTestsPenalty','speedPenalty','thresholdPenalty'].map(aspectField).join('')
     );
     const groups={conditions:['asleep','blind','fatigued','burning','stunned','frightened'],elements:['elementArmor','vulnerability'],casting:['trigger']};
@@ -203,24 +204,25 @@ export class GahlaAbilityBuilder extends HandlebarsApplicationMixin(ApplicationV
   #updatePreview(){
     if(!this.element)return;
     const root=this.element;const state=this.draft;
-    if(state.mode==='maneuver')for(const [key,max]of Object.entries({strong:2,accurate:2,pen:2,sweep:3+sweepTalent(this.actor,Array.from(this.actor?.items??[]).find(w=>w.id===state.weaponId)).targets,fast:2})){const input=this.element?.querySelector('#m_'+key);if(input){input.max=String(max+(state.favourite&&favouriteTalent125(this.actor,'maneuver')?1:0));const hint=input.closest('label')?.querySelector('small');if(hint)hint.textContent=hint.textContent.replace(/ · max \d+/g,'')+' · max '+input.max;}}
+    if(state.mode==='maneuver')for(const [key,max]of Object.entries({strong:2,accurate:2,pen:2,sweep:3+sweepTalent(this.actor,Array.from(this.actor?.items??[]).find(w=>w.id===state.weaponId)).targets,fast:2})){const input=this.element?.querySelector('#m_'+key);if(input){input.max=String(max+(state.favourite&&favouriteTalent125(this.actor,'maneuver')?1:0));const hint=input.closest('label')?.querySelector('small');if(hint)hint.textContent=hint.textContent.replace(/, (do \d+ razy|najwyżej \d+)/g,'')+(key==='sweep'?', najwyżej '+input.max:', do '+input.max+' razy');}}
     const validation=calculateActorAbility(state,this.actor,{customRiskApproval:this.item?.flags?.["gahla-resurrected"]?.customRiskApproval122});
     const esc=v=>foundry.utils.escapeHTML(String(v??''));
     const notice=root.querySelector('[data-automation-validation]');
     if(notice){const list=(title,entries,cls)=>entries.length?'<div class="'+cls+'"><h4>'+title+'</h4><ul>'+entries.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>':'';
-      notice.innerHTML='<h3>Walidacja</h3>'+list('Popraw przed zapisem',validation.errors,'validation-errors')+(!validation.errors.length?'<p class="validation-ok">✓ Zdolność spełnia sprawdzane wymagania.</p>':'')+list('Uwagi',validation.warnings,'validation-warnings')+(state.mode==='spell'?'<h4>Podsumowanie kosztu</h4><dl><dt>Ceny katalogowe</dt><dd>'+validation.baseCost+'</dd><dt>Koszt aspektów po modyfikatorach</dt><dd>'+validation.baseAspectCost+'</dd><dt>Ulubione - wykorzystany budżet</dt><dd>-'+validation.favouriteCovered+'</dd><dt>Skupienie - redukcja</dt><dd>-'+validation.focusReduction+'</dd><dt>Ryzyka Półmaga - redukcja</dt><dd>-'+validation.riskReduction+'</dd><dt>Złożoność po redukcjach / limit rangi talentu</dt><dd>'+validation.complexityCost+' / '+validation.constructionBudget+'</dd><dt>Końcowy koszt rzucenia</dt><dd>'+validation.finalCost+'</dd><dt>Czas rzucania</dt><dd>'+validation.op+' OP</dd><dt>Źródło — test / punkty bonusu</dt><dd>+'+validation.sourceBonus+' / +'+validation.sourcePoints+'</dd></dl>':'')+list('Zastosowane modyfikatory',validation.trace.map(t=>t.source+': '+t.before+' → '+t.after),'validation-trace');
+      const changes=validation.trace.map(t=>t.source+': '+t.before+' na '+t.after);
+      notice.innerHTML=list('Popraw przed zapisem',validation.errors,'validation-errors')+list('Uwagi',validation.warnings,'validation-warnings')+(changes.length?'<details class="validation-trace"><summary>Co zmieniło koszt</summary><ul>'+changes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></details>':'');
+      notice.hidden=!notice.innerHTML;
     }
-    if(notice){const d=document.createElement('div');d.className='validation-trace';d.textContent=state.mode==='spell'?'Bazowy koszt aspektów: '+validation.baseAspectCost+' | Budżet Ulubionego: '+validation.favouriteBudget+' | Pokryte: '+validation.favouriteCovered+' | Złożoność po redukcjach: '+validation.complexityCost+' | Koszt rzucenia: '+validation.finalCost+' | OP: '+validation.op:'Koszt bazowy: '+validation.normalStars+'* | Ustalenia MG: '+(validation.customStars>=0?'+':'')+validation.customStars+'* | Budżet Ulubionego: '+validation.favouriteBudget+'* | Do opłacenia: '+validation.stars+'* | Pen: '+validation.penetrationBonus+' | Cele +'+validation.extraTargets;notice.append(d);}
-    this.#txt('summary_cost',state.mode==='spell'?validation.complexityCost+' / '+validation.maxCost:validation.stars+'* / '+validation.totalPaid+'*');
-    this.#txt('summary_base',validation.baseAspectCost??'—');this.#txt('summary_favourite',validation.favouriteCovered??0);this.#txt('summary_custom',(state.gmCustom??[]).filter(e=>e.enabled!==false).length+' wpisów');
-    this.#txt('summary_focus',state.mode==='spell'?'-'+(validation.focusReduction??0):'-');const focusInput=root.querySelector('#s_focus');if(focusInput){const accessTier=this.actor&&this.actor.type==='character'?magicAccessTierForSchool(this.actor,state.spellClass):Number(this.actor?.system?.derived?.tier??state.tier);focusInput.max=String(accessTier>0?accessTier:state.tier);}
-    this.#txt('summary_risk',state.mode==='spell'?'−'+validation.riskReduction:'—');this.#txt('summary_final',state.mode==='spell'?validation.finalCost:'—');
+    const spellMode=state.mode==='spell';
+    this.#txt('summary_cost',spellMode?validation.complexityCost+' / '+validation.maxCost:validation.totalPaid+' / '+validation.stars);
+    for(const [id,value,text]of [['favourite',spellMode?validation.favouriteCovered??0:0],['risk',spellMode?validation.riskReduction??0:0],['focus',spellMode?validation.focusReduction??0:0],['custom',(state.gmCustom??[]).filter(e=>e.enabled!==false).length]]){this.#txt('summary_'+id,value);const box=root.querySelector('#summary_'+id)?.closest('[data-nonzero]');if(box)box.hidden=!Number(value);}
+    const focusInput=root.querySelector('#s_focus');if(focusInput){const accessTier=this.actor&&this.actor.type==='character'?magicAccessTierForSchool(this.actor,state.spellClass):Number(this.actor?.system?.derived?.tier??state.tier);focusInput.max=String(accessTier>0?accessTier:state.tier);}
+    this.#txt('summary_final',spellMode?validation.finalCost:'—');
     root.querySelectorAll('[data-spell-cost-only]').forEach(e=>e.hidden=state.mode!=='spell');
     this.#txt('summary_op',state.mode==='spell'?validation.op:validation.finalOp);
-    this.#txt('summary_min',state.mode==='spell'?validation.minOp:validation.minOp);
-    this.#txt('summary_validation',validation.errors.length?validation.errors.length+' bł.':'OK');
+    this.#txt('summary_validation',validation.errors.length?'Do poprawy: '+validation.errors.length:'');
     root.querySelector('.gahla-builder-summary')?.classList.toggle('has-errors',validation.errors.length>0);
-    root.querySelectorAll('[data-action="save"]').forEach(e=>{e.disabled=!validation.valid;e.title=validation.valid?'Zapisz zdolność':'Popraw błędy w sekcji Walidacja';});
+    root.querySelectorAll('[data-action="save"]').forEach(e=>{e.disabled=!validation.valid;e.title=validation.valid?'':'Najpierw popraw to, co wypisano obok karty zdolności';});
     const targetInput=root.querySelector('#auto_targets'),areaInput=root.querySelector('#auto_area');
     if(targetInput)targetInput.disabled=Boolean(state.selfTarget||state.aoe);
     if(areaInput)areaInput.disabled=Boolean(state.selfTarget||!state.aoe);
@@ -228,15 +230,15 @@ export class GahlaAbilityBuilder extends HandlebarsApplicationMixin(ApplicationV
     root.querySelectorAll('[data-preview="maneuver"]').forEach(e=>e.classList.toggle("hidden",state.mode!=="maneuver"));
     root.querySelector("[data-mage-risks]")?.classList.toggle("hidden",state.mode!=="spell" || state.spellClass!=="Półmag");
     if(state.mode==="spell"){
-      const c=calculateActorAbility(state,this.actor,{customRiskApproval:this.item?.flags?.["gahla-resurrected"]?.customRiskApproval122});this.#txt("c_title",state.name||"Zaklęcie");this.#txt("c_type",`${state.spellClass||"Półmag"} · TIER ${c.tier}`);this.#txt("c_cost",c.finalCost);this.#txt("c_op",c.op);this.#txt("c_range",c.rangeLabel);this.#txt("c_target",c.target);this.#txt("c_effect",c.effectStr||"Efekt wspierający / status.");this.#txt("c_desc",state.desc||"");this.#setHtml("c_bullets",c.bullets.map(x=>`<span class=\"c-bullet\">${foundry.utils.escapeHTML(x)}</span>`).join(""));this.#setHtml("c_risks",c.risksList.map(x=>`<span class=\"c-bullet risk\">${foundry.utils.escapeHTML(x)}</span>`).join(""));root.querySelector("#c_risks_box")?.classList.toggle("hidden",c.risksList.length===0);this.#txt("s_balance",`Koszt konstrukcji: ${c.complexityCost} / ${c.constructionBudget} | Ryzyka: −${c.riskReduction} | Koszt rzucenia: ${c.finalCost} | OP: ${c.op} (Min: ${c.minOp})`);this.#setClass("s_balance",`balance gahla-builder-balance ${c.valid?"ok":"err"}`);
-    }else{const c=calculateActorAbility(state,this.actor,{customRiskApproval:this.item?.flags?.["gahla-resurrected"]?.customRiskApproval122});this.#txt("c_title",state.name||"Manewr");this.#txt("c_type","MANEWR · ZWARCIE");this.#txt("c_m_final_op",c.finalOp);this.#txt("c_m_final_dmg",`${c.finalDmg}k10`);this.#txt("c_m_hit",c.modHit>0?`+${c.modHit}`:c.modHit);this.#txt("c_m_stars",c.stars);this.#txt("c_m_effect",`Baza: ${c.weaponName} — ${c.baseDmg}k10 / OP ${c.baseOp}`);this.#txt("c_m_desc",c.hasModification?`Po modyfikacjach: ${c.finalDmg}k10${c.halfDiceText} / OP ${c.finalOp} / ${c.modHit>=0?"+":""}${c.modHit} trafienia. Każdy koszt * jest opłacany osobno: −1k10, +1 OP lub −10 trafienia.`:`Czysty atak broni: ${c.baseDmg}k10 / OP ${c.baseOp} / +0 trafienia. Nic nie jest doliczane automatycznie — wybierz aspekty, a potem opłać ich gwiazdki.`);this.#setHtml("c_m_bullets",c.bullets.map(x=>`<span class=\"c-bullet\">${foundry.utils.escapeHTML(x)}</span>`).join(""));this.#txt("m_balance",c.stars===0&&c.totalPaid===0?"Baza czysta: 0* wymagane / 0* zapłacone":`Wymagane *: ${c.stars} | Zapłacone: ${c.totalPaid} ${c.balanced?"(Zbilansowano!)":"(Brak balansu!)"}`);this.#setClass("m_balance",`balance gahla-builder-balance ${c.stars===0&&c.totalPaid===0?"":(c.balanced?"ok":"err")}`);}
+      const c=calculateActorAbility(state,this.actor,{customRiskApproval:this.item?.flags?.["gahla-resurrected"]?.customRiskApproval122});this.#txt("c_title",state.name||"Zaklęcie");this.#txt("c_type",`${state.spellClass==="Kapłan"?"Cud Kapłana":"Zaklęcie Półmaga"}, Tier ${c.tier}`);this.#txt("c_cost",c.finalCost);this.#txt("c_op",c.op);this.#txt("c_range",c.rangeLabel);this.#txt("c_target",c.target);this.#txt("c_effect",c.effectStr||"Efekt wspierający.");this.#txt("c_desc",state.desc||"");this.#setHtml("c_bullets",c.bullets.map(x=>`<span class=\"c-bullet\">${foundry.utils.escapeHTML(x)}</span>`).join(""));this.#setHtml("c_risks",c.risksList.map(x=>`<span class=\"c-bullet risk\">${foundry.utils.escapeHTML(x)}</span>`).join(""));root.querySelector("#c_risks_box")?.classList.toggle("hidden",c.risksList.length===0);
+    }else{const c=calculateActorAbility(state,this.actor,{customRiskApproval:this.item?.flags?.["gahla-resurrected"]?.customRiskApproval122});this.#txt("c_title",state.name||"Manewr");this.#txt("c_type","Manewr w zwarciu");this.#txt("c_m_final_op",c.finalOp);this.#txt("c_m_final_dmg",`${c.finalDmg}k10`);this.#txt("c_m_hit",c.modHit>0?`+${c.modHit}`:c.modHit);this.#txt("c_m_stars",c.stars);this.#txt("c_m_effect",`${c.weaponName}: ${c.baseDmg}k10, ${c.baseOp} OP`);this.#txt("c_m_desc",c.hasModification?`Z manewrem: ${c.finalDmg}k10, ${c.finalOp} OP${c.modHit?`, ${c.modHit>0?"+":"−"}${Math.abs(c.modHit)} do trafienia`:""}.`:"To jeszcze zwykły atak bronią. Wybierz efekty i opłać ich gwiazdki.");this.#setHtml("c_m_bullets",c.bullets.map(x=>`<span class=\"c-bullet\">${foundry.utils.escapeHTML(x)}</span>`).join(""));this.#txt("m_balance",c.stars===0&&c.totalPaid===0?"Wybrane efekty nie kosztują gwiazdek.":`Wymagane gwiazdki: ${c.stars}, opłacone: ${c.totalPaid}.${c.balanced?"":c.totalPaid<c.stars?` Brakuje ${c.stars-c.totalPaid}.`:` Za dużo o ${c.totalPaid-c.stars}.`}`);this.#setClass("m_balance",`balance gahla-builder-balance ${c.stars===0&&c.totalPaid===0?"":(c.balanced?"ok":"err")}`);}
   }
   #txt(id,value){const e=this.element?.querySelector?.(`#${id}`);if(e)e.textContent=String(value??"");}
   #setHtml(id,value){const e=this.element.querySelector(`#${id}`);if(e)e.innerHTML=value||"";}
   #setClass(id,value){const e=this.element.querySelector(`#${id}`);if(e)e.className=value;}
   static async #submit(){ /* Builder is action-driven; prevent native form submit. */ }
   static async #mode(_e,t){
-    if(this.item && t.dataset.mode!==this.item.type) return ui.notifications.warn("Gahla: przy edycji istniejącego Itemu nie można zmienić jego typu.");
+    if(this.item && t.dataset.mode!==this.item.type) return ui.notifications.warn("Gahla: zapisanej zdolności nie można zmienić z zaklęcia w manewr ani odwrotnie.");
     this.#syncFromDom(); this.draft={...(t.dataset.mode==="spell"?clone(SPELL_DEFAULTS):clone(MANEUVER_DEFAULTS)),mode:t.dataset.mode};
     if(t.dataset.mode==="maneuver"){
       const weapons=this.#equippedWeapons(); if(weapons.length)this.#applyWeaponBase(weapons[0]);
@@ -251,20 +253,20 @@ export class GahlaAbilityBuilder extends HandlebarsApplicationMixin(ApplicationV
     if(!await confirmFavourite125(actor,this.item,state))return;
     let docData,savedItem=this.item;
     if(state.mode==="spell"){
-      const calc=calculateActorAbility(state,this.actor,{customRiskApproval:this.item?.flags?.["gahla-resurrected"]?.customRiskApproval122});if(!calc.valid)return ui.notifications.warn(`Gahla: koszt ${calc.finalCost} przekracza limit rangi talentu (${calc.maxCost}).`);docData={name:state.name||"Zaklęcie",type:"spell",system:{...spellItemSystem(state,calc),...(state.scroll&&!this.item?{prepared:true}:{})}};
+      const calc=calculateActorAbility(state,this.actor,{customRiskApproval:this.item?.flags?.["gahla-resurrected"]?.customRiskApproval122});if(!calc.valid)return ui.notifications.warn(`Gahla: Złożoność ${calc.complexityCost} przekracza limit rangi talentu (${calc.maxCost}).`);docData={name:state.name||"Zaklęcie",type:"spell",system:{...spellItemSystem(state,calc),...(state.scroll&&!this.item?{prepared:true}:{})}};
     }else{
-      const calc=calculateActorAbility(state,this.actor,{customRiskApproval:this.item?.flags?.["gahla-resurrected"]?.customRiskApproval122});if(!calc.balanced)return ui.notifications.warn(`Gahla: manewr nie jest zbilansowany — wymagane * ${calc.stars}, opłacone ${calc.totalPaid}.`);if(!calc.hasModification)return ui.notifications.warn("Gahla: to nadal czysty atak broni. Wybierz przynajmniej jeden aspekt, Szybki albo Użycie obu rąk, aby zapisać manewr.");docData={name:state.name||"Manewr",type:"maneuver",system:maneuverItemSystem(state,calc)};
+      const calc=calculateActorAbility(state,this.actor,{customRiskApproval:this.item?.flags?.["gahla-resurrected"]?.customRiskApproval122});if(!calc.balanced)return ui.notifications.warn(`Gahla: manewr wymaga ${calc.stars} gwiazdek, a opłacono ${calc.totalPaid}.`);if(!calc.hasModification)return ui.notifications.warn("Gahla: to jeszcze zwykły atak bronią. Wybierz przynajmniej jeden aspekt, Szybki albo Użycie obu rąk, aby zapisać manewr.");docData={name:state.name||"Manewr",type:"maneuver",system:maneuverItemSystem(state,calc)};
     }
     if(this.item){
       docData.system.prepared=this.item.system.prepared;
       docData['flags.gahla-resurrected.pendingAbility']=null;
       if(state.mode==='spell')docData['flags.gahla-resurrected.costReview122']=[];
-      if(actor&&state.mode==='maneuver'){savedItem=await saveAuraManeuver119(actor,this.item,docData);ui.notifications.info('Zaktualizowano '+docData.name);}
-      else{await this.item.update({name:docData.name,system:docData.system,'flags.gahla-resurrected.costReview122':[],'flags.gahla-resurrected.pendingAbility':null,'flags.gahla-resurrected.schoolNeedsReview':false,'flags.gahla-resurrected.illegalElement':false});ui.notifications.info('Zaktualizowano '+docData.name);}
+      if(actor&&state.mode==='maneuver'){savedItem=await saveAuraManeuver119(actor,this.item,docData);ui.notifications.info('Zapisano zmiany: '+docData.name);}
+      else{await this.item.update({name:docData.name,system:docData.system,'flags.gahla-resurrected.costReview122':[],'flags.gahla-resurrected.pendingAbility':null,'flags.gahla-resurrected.schoolNeedsReview':false,'flags.gahla-resurrected.illegalElement':false});ui.notifications.info('Zapisano zmiany: '+docData.name);}
     } 
-    else if(actor&&state.mode==='maneuver'){savedItem=await saveAuraManeuver119(actor,null,docData);ui.notifications.info('Utworzono '+docData.name);}
-    else if(actor){savedItem=(await actor.createEmbeddedDocuments("Item",[docData]))[0];ui.notifications.info(`Gahla: utworzono ${docData.name} na ${actor.name}.`);}
-    else {await Item.createDocuments([docData]);ui.notifications.info(`Gahla: utworzono ${docData.name} w świecie.`);}
+    else if(actor&&state.mode==='maneuver'){savedItem=await saveAuraManeuver119(actor,null,docData);ui.notifications.info('Utworzono: '+docData.name);}
+    else if(actor){savedItem=(await actor.createEmbeddedDocuments("Item",[docData]))[0];ui.notifications.info(`Gahla: ${actor.name} ma teraz: ${docData.name}.`);}
+    else {await Item.createDocuments([docData]);ui.notifications.info(`Gahla: utworzono w bibliotece świata: ${docData.name}.`);}
     if(savedItem){await savedItem.update({'flags.gahla-resurrected.favouriteReview125':null});await clearOtherFavourites125(actor,savedItem,state);this.item=savedItem;this.draft.reservationItemId=savedItem.id;}
     if(this.item) await this.item.sheet?.render?.({force:true});
   }
