@@ -12,24 +12,24 @@ Etapy 1–7. Numery K, W, S i N odsyłają do `docs/audyt/AUDYT-ETAP-1.md`. Najn
 | Nr | Pytanie | Moja propozycja | Stan teraz |
 |---|---|---|---|
 | P1 (K1) | Czy Runa Obrażeń i Runa Elementu mają dawać +1k10? | Tak | **Zrobione w 0.16.0-beta** |
-| P2 (K2) | Które talenty bez działania automatyzować, a które usunąć lub przepisać? | Mistrza Bloku połączyć z Parowaniem tarczą. Oburęczny: propozycja w P58 | **Zrobione w 0.17.0-beta.** Bez reguły w walce zostają Krok Widma (opis nie podaje liczb) i Magiczne Manewry (osobny, większy etap). Liczby i odczytanie opisów: P62–P66, zatwierdzone |
+| P2 (K2) | Które talenty bez działania automatyzować, a które usunąć lub przepisać? | Mistrza Bloku połączyć z Parowaniem tarczą. Oburęczny: propozycja w P58 | **Zrobione w 0.17.0-beta**, Magiczne Manewry w 0.18.0-beta, Krok Widma w 0.19.0-beta. Liczby i odczytanie opisów: P62–P66, zatwierdzone |
 | P3 (K3) | Czy czar jako Reakcja ma być dostępny wcześniej? | Zdjąć wymóg OP 4 i pobierać stałe 4 segmenty, a siłę ograniczać samą Złożonością | **Zamknięte, bez zmian.** Czar jako Reakcja ma być nagrodą dla lepiej wyszkolonych magów |
 | P4 (K4) | Czy rzucający ma automatycznie stać się źródłem Przerażenia? | Tak | **Zrobione w 0.17.0-beta.** Zdjęcie stanu czyści źródło |
 | P5 (W1, W2) | Czy ciężka broń ma stałe −25 Obrony także przy SF od 50? Czy premia metalu zostaje przy karze zbroi? | Przyjąć README: przy SF od 50 brak kary. Premię metalu zachować | **Zrobione w 0.17.0-beta.** SF od 50 bez kary, 40–49 −10, poniżej 40 −25. Premia metalu zostaje |
 | P6 (W3, S12) | Czy Fach kowala run ma dawać +1 Pancerza, a Metal Antymagiczny obrażenia fizyczne? | Tak, oba zgodnie z opisem | **Zrobione w 0.17.0-beta.** |
-| P7 (W4, N6) | Czy niesprawna noga ma zawsze dawać połowę ruchu? Czy broń palna zostaje w systemie? Czy pazury mają ranić jak broń sieczna? | Połowa ruchu: tak. Pazury: tak. Broń palną ukryć do czasu dodania broni | Bez zmian |
-| P8 (W5) | Czym zastąpić „test Uniku” przy atakach obszarowych? | Zwykłym testem ZR | Bez zmian |
+| P7 (W4, N6) | Czy niesprawna noga ma zawsze dawać połowę ruchu? Czy broń palna zostaje w systemie? Czy pazury mają ranić jak broń sieczna? | Połowa ruchu: tak. Pazury: tak. Broń palną ukryć do czasu dodania broni | **Zrobione w 0.19.0-beta.** Każda Trwała Rana nogi od 61 wzwyż daje połowę ruchu, pazury ranią jak broń sieczna. Broń palna **zostaje** w tabelach Ran: przyda się, gdy dojdą bronie palne |
+| P8 (W5) | Czym zastąpić „test Uniku” przy atakach obszarowych? | Zwykłym testem ZR | **Zatwierdzone:** zwykły test ZR. Opisy mówią teraz „test ZR” |
 | P9 (W6) | Jak leczenie, Bariera i „+1 Rana” działają na HP? | 1 Rana = 5 HP u Płotki i 10 HP u Żołnierza, bo tyle HP daje im 1 ŻYW | **Zrobione w 0.17.0-beta.** Nie ma stałego przelicznika, wszystko zależy od Żywotności: 1 Rana = tyle HP, ile cel ma ŻYW. Całość w `module/rany-hp.mjs` |
 | P10 (S1) | Akrobatyczny Unik: +8 za segment czy cyfra dziesiątek ZR? | +8, tak samo mają przeciwnicy | Opis zmieniony na +8 |
 | P11 (S2) | Czy Szok ma przerywać tylko Akcję Długą? | Tak | Opis zmieniony, by mówił to, co robi kod |
 | P12 (S7) | Czy strefy Kapłana mają wymagać przygotowania rundę wcześniej? | Pozwolić opłacić je Akcją Długą | **Zrobione w 0.17.0-beta.** Dotyczy Sanktuarium Eruela i Ostoi Wędrowca |
-| P13 (S8) | Jaka zniżka po Sekwencji z 3 ruchów? | Taka jak po 2 | Brak zniżki |
+| P13 (S8) | Jaka zniżka po Sekwencji z 3 ruchów? | Taka jak po 2 | **Zamknięte, bez zmian.** Zniżka po 2 i po 4 ruchach jest zgodna z zamysłem systemu |
 | P14 (S9, S10) | Czy nadmiar Penetracji (+5 za punkt) i omijanie Pancerza przez kość Mnicha są zamierzone? | Pierwsze tak i opisać w tutorialu. Drugie zmienić, by Pancerz działał | Kość Mnicha: **Zrobione w 0.17.0-beta.** Nadmiar Penetracji działa jak dotąd i czeka na opis w samouczku |
-| P15 (S11) | Jaka Odporność broni przed Światłem, Cieniem i Szokiem? | Jedna na stan, niezależnie od źródła | Różne wartości |
-| P16 (S13) | Czym mają się wyróżniać Włócznia, Maczuga i Młot Bojowy? | Włóczni dać zasięg, Maczudze zdjąć karę | Bez zmian |
+| P15 (S11) | Jaka Odporność broni przed Światłem, Cieniem i Szokiem? | Jedna na stan, niezależnie od źródła | **Zrobione w 0.19.0-beta.** Przerażenie: Psychiczna. Ślepota: Duchowa. Szok: Magiczna |
+| P16 (S13) | Czym mają się wyróżniać Włócznia, Maczuga i Młot Bojowy? | Włóczni dać zasięg, Maczudze zdjąć karę | **Zrobione w 0.19.0-beta.** Włócznia ma zasięg +2 m, Maczuga nie jest Nieporęczna. Młot Bojowy bez zmian |
 | P17 (N2) | Czy zmienić nazwę talentu Szybki, skoro daje Obronę? | Tak, np. „Czujny” | Bez zmian |
-| P19 | Czy Niziołek ma być odcięty od talentów rasowych „wszyscy”? Opis mówi, że są dla każdej rasy | Zostawić wyjątek i dopisać go w kreatorze | Zablokowane w kodzie |
-| P20 | Jak działają Sekwencje w częściowej formie Therianina? Opis Walki Wręcz mówi, że to nierozstrzygnięte | Dozwolone, bo forma zachowuje cechy ludzkie | Bez zmian |
+| P19 | Czy Niziołek ma być odcięty od talentów rasowych „wszyscy”? Opis mówi, że są dla każdej rasy | Zostawić wyjątek i dopisać go w kreatorze | **W toku.** Talenty „wszyscy” mają zostać przypisane do ras. Propozycja jest niżej, w etapie 8. Do decyzji Niziołek ma tylko swoje cztery talenty |
+| P20 | Jak działają Sekwencje w częściowej formie Therianina? Opis Walki Wręcz mówi, że to nierozstrzygnięte | Dozwolone, bo forma zachowuje cechy ludzkie | **Zatwierdzone:** tak, może używać Sekwencji |
 
 ## Dla współtwórcy: tylko oznaczone, nic nie zmieniałem
 
@@ -146,13 +146,13 @@ Każde pytanie ma już działające rozwiązanie i czeka na decyzję właścicie
 | Nr | Pytanie | Co wybrałem | Jak zmienić |
 |---|---|---|---|
 | P42 (P32) | Ile sesji zwykle mija między poziomami? | **Zamknięte.** Poziom to kamień milowy zależny od postępu fabuły, więc nie ma średniej. Symulacje pokazują warianty 1, 2 i 3 sesji | `SESJE_NA_POZIOM` w `narzedzia/silnik/bohaterowie.mjs` |
-| P43 (P33) | Jaki limit złożoności czaru ma postać bez Umiejętności Magicznych albo Modlitwy? | 5, tak jak na pierwszej randze. Almanach liczy limit z rangi talentu i pomija postać bez niego | `spellCostRank` w `module/talent-eligibility.mjs` |
-| P44 (P35) | Zestaw „miecz i łuk” zostawia na starcie sam łuk, także Erusaninowi z czterema rękami. Czy o to chodziło? | Tak, zgodnie z P31. Almanach mówi jednak, że Erusanin z drugą rangą Czterech Rąk (T3) obok broni dwuręcznej może używać innych przedmiotów. O starcie gry nic nie mówi | `startingWeapons` w `module/creator.mjs` |
-| P47 (P38) | „Test Uniku” przeciw Gradowi Strzał na obszar: co się rzuca? | Zwykły test ZR, bez kosztu Reakcji. Porażka to 3k10 bez premii broni. Almanach zna Unik tylko jako Reakcję za 1–4 segmenty i nie mówi, jak się go testuje | `handleHail` w `module/wiele-celow.mjs` |
-| P48 (P39) | Grad Strzał prawie nie zmienia wyniku walki, bo Utrudnienie zjada to, co daje drugi cel. Wzmocnić? | Bez zmian. Propozycja: zdjąć Utrudnienie od T3 | `arrowHail` w `module/wiele-celow.mjs` |
+| P43 (P33) | Jaki limit złożoności czaru ma postać bez Umiejętności Magicznych albo Modlitwy? | **Rozstrzygnięte: bez talentu nie tworzy się ani nie rzuca czarów.** Można używać zwojów po udanym teście UM albo WIA. Złożoność zależy od rangi talentu, nie od Tieru postaci. Zrobione w 0.19.0-beta | `spellCostRank` w `module/talent-eligibility.mjs` |
+| P44 (P35) | Zestaw „miecz i łuk” zostawia na starcie sam łuk, także Erusaninowi z czterema rękami. Czy o to chodziło? | **Rozstrzygnięte:** do broni dwuręcznej dochodzi schowany Sztylet, do łuku 12 strzał, do kuszy 12 bełtów. Zrobione w 0.19.0-beta | `startingWeapons` w `module/creator.mjs` |
+| P47 (P38) | „Test Uniku” przeciw Gradowi Strzał na obszar: co się rzuca? | **Zatwierdzone:** zwykły test ZR, bez kosztu Reakcji. Porażka to 3k10 bez premii broni | `handleHail` w `module/wiele-celow.mjs` |
+| P48 (P39) | Grad Strzał prawie nie zmienia wyniku walki, bo Utrudnienie zjada to, co daje drugi cel. Wzmocnić? | **Zrobione w 0.19.0-beta:** od T3 bez Utrudnienia | `arrowHail` w `module/wiele-celow.mjs` |
 | P49 (P40) | Broń dwuręczna przegrywa z resztą. Czy wystarczy aspekt „Użycie obu rąk”? | Koszt broni bez zmian. Wynik 39% był zaniżony, bo boty nie znały tego aspektu; pomiar w etapie 5 | `delay` broni w `module/content.mjs` |
 | P50 (P41) | Czy skrócić walkę z Bossem na 11. poziomie? | **Tak, od 0.16.0-beta Pula Ran ×2,5 zamiast ×3.** Walka trwa średnio 16 rund zamiast 21, a w 25 rundach nie kończy się 9 z 96 walk zamiast 26. Drużyna nie przegrała żadnej | `wounds_multiplier` w `data/bestiary_tags.json` |
-| P52 | Czytanie/Pisanie wymaga nauczyciela, a nauczyciel obniża koszt o połowę, więc ten talent zawsze kosztuje połowę. Czy tak ma być? | Tak | `teacherRequirement` w `module/automation-rules.mjs` |
+| P52 | Czytanie/Pisanie wymaga nauczyciela, a nauczyciel obniża koszt o połowę, więc ten talent zawsze kosztuje połowę. Czy tak ma być? | **Zatwierdzone:** tak | `teacherRequirement` w `module/automation-rules.mjs` |
 
 ### P45 i P46: rozstrzygnięte przez zasady
 
@@ -166,7 +166,7 @@ Wpływ na siłę klas mieści się w błędzie próby: w badaniu `sila` (2880 wa
 | Nr | Nowe pytanie do właściciela | Jak jest teraz | Jak zmienić |
 |---|---|---|---|
 | P56 | Czy osobny test przeciw dodatkowemu celowi Zamaszystego daje własne Punkty Bonusowe, stany z Manewru i rzut na Pecha? | **Rozstrzygnięte:** nie, wszystko to dotyczy tylko głównego celu. Tak było i zostaje | `bonusPoints` i `failureHtml` w `rollAttack` oraz `shared` przy stanach w `module/documents.mjs` |
-| P57 | Jak zaokrąglać połowę obrażeń dodatkowego celu? Almanach pisze wprost, że to sprawa nierozstrzygnięta | W górę, jak przed zmianą | `share` w `rollDamageAgainst`, `module/documents.mjs` |
+| P57 | Jak zaokrąglać połowę obrażeń dodatkowego celu? Almanach pisze wprost, że to sprawa nierozstrzygnięta | **Zatwierdzone:** w górę | `share` w `rollDamageAgainst`, `module/documents.mjs` |
 
 ### P51: limit rozwoju jednej cechy
 
@@ -188,7 +188,7 @@ Wpływ na siłę klas mieści się w błędzie próby: w badaniu `sila` (2880 wa
 
 ## Dla współtwórcy: tylko oznaczone
 
-- **U10.** Vampirs i Therianin zaczynają grę w słabszej postaci: w dzień i w formie ludzkiej. Czy tak ma wyglądać ich pierwsza scena?
+- **U10.** **Zamknięte:** tak ma być. Vampirs i Therianin zaczynają grę w słabszej postaci: w dzień i w formie ludzkiej. Czy tak ma wyglądać ich pierwsza scena?
 - **U11.** Pionier to Krasnolud Półmag z najniższym UM ze wszystkich Ścieżek Półmaga i wygrywa 11% walk. Czy ma być świadomie „magiem bez magii”?
 
 ## Decyzje, które podjąłem
@@ -369,3 +369,39 @@ Wszystkie punkty z tej tabeli są rozstrzygnięte i działają w systemie.
 | D61 | Nowe wpisy przy awansie nazywają się „Doświadczenie z Poziomu 3 (do wpisania)” i „Cecha Specjalna z Poziomu 3 (do ustalenia z MG)”. Wpisy już zapisane na kartach nie zmieniają się | `module/development-ledger.mjs`, `module/documents.mjs` |
 | D62 | **Zatwierdzone.** Znakiem rzutu jest kość dziesięciościenna, bo k100 rzuca się dwiema k10. Inny rysunek wystarczy podmienić w jednym pliku | `assets/motyw/kosc.svg` |
 | D63 | Podpowiedzi przy cechach powtarzają opisy z samouczka. Zmiana opisu w samouczku wymaga zmiany także na karcie | `STAT_USES` w `module/sheets.mjs` |
+
+# Etap 8: odpowiedzi na piętnaście pytań o zasady
+
+## Do decyzji właściciela
+
+| Nr | Pytanie | Moja propozycja | Jak jest teraz |
+|---|---|---|---|
+| P75 (P19) | Które rasy mają mieć talenty dotąd dostępne dla wszystkich? | Tabela poniżej | Bez zmian: dostępne dla każdej rasy poza Niziołkiem |
+| P76 | Czy zwój znika po użyciu? | Tak, po udanym i nieudanym teście | Zostaje, usuwa go gracz albo MG |
+| P77 | Co daje druga ranga Kroku Widma? Opis jej nie rozróżnia | Dwa użycia na walkę zamiast jednego | Nic ponad pierwszą |
+| P55 | Obrona 0 na starcie | Zostawić | Pytanie zadane ponownie, prościej |
+
+| Rasa | Widzenie w Ciemności | Wytrzymały | Mocna Skóra | Własne talenty |
+|---|---|---|---|---|
+| Człowiek | – | tak | – | Plotkowanie, Wszechstronny |
+| Olag | – | tak | tak | Mocne Kości, Wszechstronny |
+| Tauros | – | tak | za darmo | Nadludzka Siła, Szarża Taurosa, Silnoręki |
+| Krasnolud | tak | tak | za darmo | Niezłomna Postawa, Podziemne Zmysły, Krasnoludzkie Rzemiosło |
+| Erusanin | tak | – | za darmo | Zmysł Przyrody, Cztery Ręce |
+| Kastianin | tak | – | – | Ciało Cienia |
+| Sharii | – | tak | – | Ciało Światła |
+| Vampirs | tak | tak | – | Pamięć Krwi, Krwisty Metabolizm |
+| Therianin | tak | tak | tak | Zmiennokształtny albo Bestialska Hybryda za darmo |
+| Niziołek | tak | tak | – | Niski Profil, Szczęście Niziołka, Zręczne Palce, Twardy jak Korzeń |
+
+Które rasy widzą w ciemności, to także fakt o świecie, więc tę kolumnę warto pokazać współtwórcy.
+
+## Decyzje, które podjąłem
+
+| Nr | Decyzja | Jak cofnąć lub zmienić |
+|---|---|---|
+| D64 | Test ZR przeciw Zamaszystemu ma tylko dodatkowy cel. Główny cel broni się jak przed zwykłym atakiem. Test ZR jest po wyborze Reakcji, a osobny test trafienia zostaje | `sweep` w `rollAttack`, `chooseDefense` i `sweepDodge` |
+| D65 | Zwój tworzy tylko MG. Jego Złożoność ogranicza Tier zwoju (5 za Tier), działa jak czar z księgi (+1 OP) i nie zajmuje slotu | `scroll` w `module/ability-automation.mjs`, `isScroll` w `module/splot.mjs` |
+| D66 | Półmag albo Kapłan, który na starcie wybierze dwa talenty ogólne, nie rzuca czarów, dopóki nie kupi talentu. Kreator o tym nie uprzedza, zgodnie z P35 | `buildCreation` w `module/creator.mjs` |
+| D67 | Strzały i bełty liczy gracz przyciskami − i +. Strzał sam ich nie odejmuje i nie jest blokowany przy zerze | `startingAmmo` w `module/creator.mjs` |
+| D68 | Rana nogi z wynikiem od 61 zawsze zmniejsza ruch o połowę, także gdy opis podaje tylko Ryzyko Śmierci | `data/lingering-wounds.json` |

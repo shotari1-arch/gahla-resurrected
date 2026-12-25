@@ -207,7 +207,7 @@ export const SPECIAL_TALENTS = [
   ["Runotwórstwo","Znawca Run lub nauczyciel","Test: ceil((WIA + ZR + UM + SF) / 4) + 10 × poziom Runotwórstwa + 10 za odpowiednie Rzemiosło."],
   ["Mistrz Run","Znawca Run T3","+5 do wszystkich odporności za każdy koszt runy w ciele."],
   ["Chwyt Tytana","SF 40/50/60 dla T2/T3/T4","Dwie podstawowe bronie zamiast lekkich, potem dwie ciężkie."],
-  ["Krok Widma","Półmag T1 + Łowca T1","Raz na walkę test na niewidzialność do końca tury lub do ataku."],
+  ["Krok Widma","Półmag T1 + Łowca T1","Raz na walkę wykonujesz test ZR. Sukces: jesteś niewidzialny do końca swojej tury albo do pierwszego ataku."],
   ["Przeczucie Przyszłości","Półmag czasu / Kapłan Zolana","Zapisujesz 1/2/3/4 wyniki k100. Aby użyć zapisanego wyniku dla siebie lub widzianej istoty, deklarujesz podmianę przed wykonaniem danego rzutu; zużyty wynik zostaje wykreślony."],
   ["Wybraniec Boży","Ścieżka: Święty Rycerz, 3. poziom","Własna Cecha Specjalna Świętego Rycerza: traktowany jako Kapłan o połowę słabszy."],
   ["Święty Wojownik","Ścieżka: Święty Rycerz, 6. poziom","¼ maksymalnej Aury jako stałe obrażenia od żywiołu bóstwa."],
@@ -275,8 +275,8 @@ for(const talent of ALL_TALENTS){talent.maxLevel=talentMaxLevel(talent.name,4);t
 export const WEAPONS = [
   ["Sztylet","3k10",1,4,["Lekka","Szybka"],1,"piercing"], ["Lewak","2k10",1,4,["Lekka","Szybka","Parująca"],1,"piercing"], ["Krótki Miecz","4k10",1,5,["Podstawowa"],2,"slashing"], ["Długi Miecz","5k10",1,6,["Podstawowa","Parująca"],2,"slashing"], ["Miecz Półtoraręczny","6k10",1.5,7,["1,5-ręczna","Parująca"],2,"slashing"], ["Dwuręczny Miecz","8k10",2,9,["2-ręczna","Nieporęczna"],3,"slashing"],
   ["Toporek","4k10",1,5,["Podstawowa"],2,"slashing"], ["Topór Bojowy","6k10",1,7,["Penetrująca 1","Nieporęczna"],2,"slashing"], ["Dwuręczny Topór Bojowy","9k10",2,10,["2-ręczna","Ciężka","Penetrująca 1"],3,"slashing"],
-  ["Maczuga","4k10",1,5,["Podstawowa","Nieporęczna"],2,"blunt"], ["Buzdygan","5k10",1,6,["Penetrująca 1"],2,"blunt"], ["Młot Bojowy","6k10",1,7,["Ciężka"],2,"blunt"], ["Młot Dwuręczny","8k10",2,9,["2-ręczna","Ciężka"],3,"blunt"],
-  ["Włócznia","5k10",2,6,["2-ręczna"],3,"piercing"], ["Halabarda","7k10",2,8,["2-ręczna","Penetrująca 1"],3,"slashing"],
+  ["Maczuga","4k10",1,5,["Podstawowa"],2,"blunt"], ["Buzdygan","5k10",1,6,["Penetrująca 1"],2,"blunt"], ["Młot Bojowy","6k10",1,7,["Ciężka"],2,"blunt"], ["Młot Dwuręczny","8k10",2,9,["2-ręczna","Ciężka"],3,"blunt"],
+  ["Włócznia","5k10",2,6,["2-ręczna","Zasięg +2 m"],3,"piercing"], ["Halabarda","7k10",2,8,["2-ręczna","Penetrująca 1"],3,"slashing"],
   ["Walka bez broni","1k10",1,3,[],0,"blunt"]
 ].map(([name,damage,hands,delay,traits,runes,woundProfile])=>({type:"weapon",name,system:{damage,damageType:"physical",woundProfile,hands,delay,traits,equipped:false,penetration:Number((traits.find(t=>t.startsWith("Penetrująca"))||"").match(/(\d+)/)?.[1]||0),runSlots:runes,flatDamage:0,element:"",reload:0,broken:0,damageBonusDice:0,isRanged:false,range:""}}));
 
@@ -317,7 +317,7 @@ export const MANEUVER_ASPECTS = [
   ["Ogłuszający","4*","Po nieudanym teście Odporności Fizycznej cel otrzymuje Oszołomienie."],
   ["Szybki","1k10 / -1 OP","Odejmij 1 kość obrażeń za każde -1 OP; maks. -2 OP."],
   ["Penetrujący","2* / +1 Pen.","+1 Penetracji, maks. 2."],
-  ["Zamaszysty","2* / +1 cel","+1 dodatkowy cel z osobnym testem trafienia, któremu zadajesz połowę obrażeń; maks. +3 cele."],
+  ["Zamaszysty","2* / +1 cel","+1 dodatkowy cel z osobnym testem trafienia, któremu zadajesz połowę obrażeń; maks. +3 cele. Dodatkowy cel broni się testem ZR, a Unik jako Reakcja dodaje premię do tego testu."],
   ["Kreatywny","X*","Własny efekt ustalony we współpracy z MG."],
   ["Koszt *","1*","Zapłać dowolnie: -1k10 obrażeń, +1 OP albo -10 do trafienia."]
 ].map(([name,cost,description])=>({name,cost,description}));
@@ -346,8 +346,8 @@ export const ELEMENTS = {
   earth:{label:"Ziemia",condition:"prone",resist:"physical",description:"Powalenie po nieudanym teście Odp. Fiz."},
   water:{label:"Woda",condition:"auraWeak",resist:"magical",description:"Osłabienie Aury; utrata Aury i Utrudnienie dystansu/PER."},
   wind:{label:"Wiatr",condition:"pushed",resist:"physical",description:"Pchnięcie o 2 m na poziom."},
-  light:{label:"Światło",condition:"blind",resist:"spiritual",description:"Ślepota po nieudanym teście Duchowej/Psychicznej."},
-  shadow:{label:"Cień",condition:"frightened",resist:"spiritual",description:"Przerażenie po nieudanym teście Duchowej/Psychicznej."}
+  light:{label:"Światło",condition:"blind",resist:"spiritual",description:"Ślepota po nieudanym teście Odporności Duchowej."},
+  shadow:{label:"Cień",condition:"frightened",resist:"mental",description:"Przerażenie po nieudanym teście Odporności Psychicznej."}
 };
 
 export const DEITIES = [...new Set(DEITY_TALENTS.map(t=>t.deity))].map(d=>({key:d,label:d}));

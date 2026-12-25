@@ -8,7 +8,7 @@ import { explicitTalentPrerequisites } from "./talent-tree-rules.mjs";
 import { talentRelevantToActor, minimumTalentTier, archetypeTalentTierForActor, magicAccessTierForSchool } from "./talent-eligibility.mjs";
 import { itemsOf, levelOf, NS } from "./effects-engine.mjs";
 import { RUNE_TYPES, LIFE_PATHS } from "./content.mjs";
-import { spellSlotUsers, schoolOfSpell } from "./splot.mjs";
+import { spellSlotUsers, schoolOfSpell, isScroll } from "./splot.mjs";
 export const GROWTH_STATS=["sf","zr","per","er","um","og","wia"];
 export function growthOffer(actor){
   const s=actor.system,limit=statUpgradeLimit(s.derived.tier),versatile=itemsOf(actor).some(i=>i.name==="Wszechstronny"&&i.system.learned)&&Number(s.base.versatileUsedLevel)!==Number(s.level);
@@ -85,7 +85,7 @@ export function auditBuild(actor){
     if(n>Number(limit))add("error",`Przygotowane ${school??"manewry"}: ${n}/${limit}`);
   }
   for(const item of items){
-    if(item.type==="spell"){const school=item.system.school||(item.system.rollStat==="wia"?"Kapłan":"Półmag");const maxTier=actor.type==="character"?(magicAccessTierForSchool(actor,school)||Number(s.derived.tier)):Number(s.derived.tier);if(Number(item.system.tier)>maxTier)add("error",`${item.name}: za wysoki Tier`);}
+    if(item.type==="spell"&&!isScroll(item)){const school=item.system.school||(item.system.rollStat==="wia"?"Kapłan":"Półmag");const maxTier=actor.type==="character"?(magicAccessTierForSchool(actor,school)||Number(s.derived.tier)):Number(s.derived.tier);if(Number(item.system.tier)>maxTier)add("error",`${item.name}: za wysoki Tier`);}
     if(item.system.equipped&&(item.system.traits??[]).some(t=>/Ciężka|SF 50/i.test(t))&&Number(s.stats.sf)<50)add("review",`${item.name}: SF ${Number(s.stats.sf)<40?"< 40 — pełne kary":"40–49 — połowa kar"} za ciężki ekwipunek`);
     if(item.system.runes?.length){
       const runes=item.system.runes.map(name=>RUNE_TYPES.find(r=>r.name===name));

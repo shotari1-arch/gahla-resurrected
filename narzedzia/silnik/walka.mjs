@@ -51,7 +51,7 @@ function dzialania(a,cele,druzyna,wrogowie=cele){
         const mm=m?.flags?.[NS]?.badanieMM,vm=mm?.kosci?cios*(mm.wspolny?Math.min(pp,szansa(mm.prog)):pp*szansa(mm.prog))*ubytek(cel,Math.max(0,mm.kosci+(mm.stat||0)/5.5-Math.max(0,.5*(cel.system.derived.armor?.body||0)-mm.pen))+.6,'magical'):0;
         const v0=cios*pp*ubytek(cel,Math.max(0,k-Math.max(0,pan-pen-Number(p.penetrationBonus||0)))+.6,typ),inne=Number(p.extraTargets||0)?wrogowie.filter(x=>x!==cel).slice(0,Number(p.extraTargets)):[];
         // Kolejne cele Zamaszystego: osobny test, własna obrona, zwykle połowa obrażeń.
-        const v=v0+inne.reduce((n,x,i)=>n+(1-paruje(x,a,dyst))*szansa(baza+cel.system.derived.defense-x.system.derived.defense+Number(p.modHit||0))*sweepShare(a,b,i)*ubytek(x,Math.max(0,k-Math.max(0,srPancerz(x)*(typ==='physical'?1:.5)-pen))+.6,typ),0);
+        const v=v0+inne.reduce((n,x,i)=>n+(1-paruje(x,a,dyst))*(1-szansa(x.system.stats.zr))*szansa(baza+cel.system.derived.defense-x.system.derived.defense+Number(p.modHit||0))*sweepShare(a,b,i)*ubytek(x,Math.max(0,k-Math.max(0,srPancerz(x)*(typ==='physical'?1:.5)-pen))+.6,typ),0);
         // Przycelowanie wydłuża atak, więc bot sprawdza każdą liczbę segmentów.
         for(let c=0;c<=(dyst&&tier119(a,'Przycelowanie')?tier119(a,'Celny Strzał')?6:4:0);c++){
           const p2=c?aim119(a,c):{hit:0,dice:0},v2=vm+(c?cios*szansa(baza+Number(p.modHit||0)+p2.hit)*ubytek(cel,Math.max(0,k+p2.dice-Math.max(0,pan-pen-Number(p.penetrationBonus||0)))+.6,typ):v)*strzaly;

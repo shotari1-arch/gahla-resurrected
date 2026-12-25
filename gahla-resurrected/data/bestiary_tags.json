@@ -445,7 +445,7 @@
             "id": "lowca_t3_3",
             "name": "Grad Strzał",
             "cost": 3,
-            "effect": "Akcja Specjalna (4 OP). Potwór oddaje strzał obszarowy (promień 5m). Wszyscy w zasięgu muszą wykonać test Uniku albo otrzymają 3k10 obrażeń."
+            "effect": "Akcja Specjalna (4 OP). Potwór oddaje strzał obszarowy (promień 5m). Wszyscy w zasięgu muszą wykonać test ZR albo otrzymają 3k10 obrażeń."
           },
           {
             "id": "lowca_t3_4",
@@ -571,7 +571,7 @@
             "id": "mag_t3_1",
             "name": "Eksplozja Obszarowa",
             "cost": 3,
-            "effect": "Atak promieniowy 4m (Koszt 6 OP). Gracze muszą rzucić Unik, inaczej otrzymują 4k10 magicznych obrażeń żywiołowych."
+            "effect": "Atak promieniowy 4m (Koszt 6 OP). Każdy w zasięgu wykonuje test ZR; porażka oznacza 4k10 magicznych obrażeń żywiołowych."
           },
           {
             "id": "mag_t3_2",

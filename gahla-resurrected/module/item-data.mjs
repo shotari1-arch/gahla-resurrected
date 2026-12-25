@@ -1,7 +1,7 @@
 import { maneuverOverlayFromSystem } from "./maneuver-rules.mjs";
 
 export const ITEM_ARRAY_FIELDS = ["traits", "runes", "aspects", "risks", "maneuvers", "effects", "enchantments"];
-export const ITEM_DATA_VERSION = 2;
+export const ITEM_DATA_VERSION = 3;
 
 export function parseItemList(value) {
   if (Array.isArray(value)) {
@@ -117,6 +117,11 @@ export function itemMigrationPatch(item) {
   if (type === "weapon" && !String(source?.woundProfile || "").trim()) {
     patch["system.woundProfile"] = "auto";
   }
+
+  // Broń z katalogu sprzed zmiany cech; broń z własnym zestawem cech zostaje bez zmian.
+  const traits = type === "weapon" ? parseItemList(source?.traits).join("|") : "";
+  if (item?.name === "Maczuga" && traits === "Podstawowa|Nieporęczna") patch["system.traits"] = ["Podstawowa"];
+  if (item?.name === "Włócznia" && traits === "2-ręczna") patch["system.traits"] = ["2-ręczna", "Zasięg +2 m"];
 
   if (type === "maneuver" && Number(source?.maneuverOverlayVersion || 0) < 2) {
     const overlay = maneuverOverlayFromSystem(source);

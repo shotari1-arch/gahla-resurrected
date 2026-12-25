@@ -60,12 +60,14 @@ export function calculateActorAbility(state,actor,{customRiskApproval=null}={}){
   if(!["Półmag","Kapłan"].includes(school))errors.push("Wybierz Półmaga albo Kapłana.");
   if(!Number.isInteger(Number(s.tier))||Number(s.tier)<1||Number(s.tier)>4)errors.push("Tier musi być w zakresie 1–4.");
   const schoolAccessTier=actor&&actor.type==="character"?magicAccessTierForSchool(actor,school):Number(actor?.system?.derived?.tier??s.tier);
-  if(actor){
+  const scroll=s.scroll===true;if(scroll)s.book=true;
+  if(actor&&!scroll){
     if(actor.type==="character"&&schoolAccessTier<=0)errors.push("Archetyp nie daje bezpośredniego dostępu do tej szkoły. Opisowy most wymaga rozstrzygnięcia MG.");
     else if(Number(s.tier)>Number(schoolAccessTier||actor.system.derived.tier))errors.push("Tier zdolności przekracza dostępny Tier postaci dla tej szkoły.");
   }
-  const costRank=actor?.type==="character"?spellCostRank(actor,school):null;
-  const c=calculateSpell(costRank?{...s,costLimit:costRank.limit}:s),context={school},discount=(aspect,cost,extra={})=>{
+  const costRank=actor?.type==="character"&&!scroll?spellCostRank(actor,school):null;
+  if(costRank&&!costRank.rank)errors.push(`Potrzebny talent ${costRank.talent}. Bez niego postać może tylko używać zwojów.`);
+  const c=calculateSpell(costRank?.rank?{...s,costLimit:costRank.limit}:s),context={school},discount=(aspect,cost,extra={})=>{
     const r=resolveModifiers(cost,"aspectCost",modifiers,{...context,aspect,...extra},0);trace.push(...r.trace);return r.value-cost;
   };
   let change=0,extraCost=0;
@@ -108,7 +110,8 @@ export function calculateActorAbility(state,actor,{customRiskApproval=null}={}){
   const delayResult=resolveModifiers(rawDelay,"spellDelay",modifiers,context);trace.push(...delayResult.trace);
   const minimum=Math.max(0,modified(actor,minOp,"minimumDelay",{kind:"spell"}));
   const op=Math.max(minimum,modified(actor,delayResult.value,"delay",{kind:"spell"})+customTotal125(s.gmCustom??[],"op","spell"));
-  if(complexityCost>c.maxCost)errors.push(`Złożoność przekracza ${costRank?`limit rangi talentu ${costRank.talent}`:"limit Tieru"}: ${complexityCost} / ${c.maxCost}.${costRank&&costRank.rank<4?` Wyższą złożoność daje ranga ${Math.min(4,Math.ceil(complexityCost/5))} tego talentu.`:""} Skupienie jest już odjęte; nie obniża kosztu drugi raz.`);
+  if(scroll)c.bullets.push("Zwój");
+  if(complexityCost>c.maxCost&&(!costRank||costRank.rank))errors.push(`Złożoność przekracza ${costRank?`limit rangi talentu ${costRank.talent}`:"limit Tieru"}: ${complexityCost} / ${c.maxCost}.${costRank&&costRank.rank<4?` Wyższą złożoność daje ranga ${Math.min(4,Math.ceil(complexityCost/5))} tego talentu.`:""} Skupienie jest już odjęte; nie obniża kosztu drugi raz.`);
   if(conditionKeys122(s.state).length>1)errors.push("Historyczny wspólny Stan: wybierz jeden konkretny efekt w kreatorze.");
   if(directTimedConditions122(s).length&&!(Number(s.duration)>0))errors.push("Stan bez naturalnego końca wymaga Długości co najmniej 1 rundy.");
   if(school==="Półmag"&&Number(s.risks?.r_custom_cost)>0&&customRiskApproval!==customRiskSignature122(s))warnings.push("Własne Ryzyko: WYMAGA AKCEPTACJI MG; zapis jako projekt, rzucanie zablokowane.");

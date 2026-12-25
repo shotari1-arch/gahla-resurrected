@@ -100,7 +100,7 @@ export class GahlaAbilityBuilder extends HandlebarsApplicationMixin(ApplicationV
     const spell=calculateActorAbility({...this.draft,mode:"spell"},this.actor), maneuver=calculateActorAbility({...this.draft,mode:"maneuver"},this.actor);
     const actors=Array.from(game.actors ?? []).filter(a=>a?.isOwner).map(a=>({id:a.id,name:a.name}));
     const maneuverWeapons=this.#equippedWeapons().map(w=>({id:w.id,name:w.name,damage:w.system?.damage||"—",delay:Number(w.system?.delay||0),hands:Number(w.system?.hands||1),selected:w.id===this.draft.weaponId}));
-    return {...context,state:this.draft,spell,maneuver,actors,maneuverWeapons,hasManeuverWeapons:maneuverWeapons.length>0,currentActorId:this.actor?.id||"",editing:Boolean(this.item),editingName:this.item?.name||"",note:"Kalkulator 1.5 odwzorowuje logikę dostarczonego narzędzia HTML. Pola Kreatywny/Własne Ryzyko pozostają decyzją MG i nie dostają automatycznej interpretacji."};
+    return {...context,isGM:Boolean(game.user?.isGM),state:this.draft,spell,maneuver,actors,maneuverWeapons,hasManeuverWeapons:maneuverWeapons.length>0,currentActorId:this.actor?.id||"",editing:Boolean(this.item),editingName:this.item?.name||"",note:"Kalkulator 1.5 odwzorowuje logikę dostarczonego narzędzia HTML. Pola Kreatywny/Własne Ryzyko pozostają decyzją MG i nie dostają automatycznej interpretacji."};
   }
   async _onRender(context,options){
     await super._onRender(context,options);
@@ -180,7 +180,7 @@ export class GahlaAbilityBuilder extends HandlebarsApplicationMixin(ApplicationV
     this.draft.extraStatDebuff=root.querySelector("#auto_stat_debuff")?.value??this.draft.extraStatDebuff;
     const read=(id)=>root.querySelector(`#${id}`);const val=(id)=>read(id)?.value;const chk=(id)=>Boolean(read(id)?.checked);
     if(mode==="spell"){
-      this.draft={...this.draft,name:val("s_name")||"",spellClass:val("s_class")||"Półmag",tier:i(val("s_tier"),2),desc:val("s_desc")||"",dmg:i(val("s_dmg")),pen:i(val("s_pen")),elName:val("s_el_name")||"",element:i(val("s_element")),statdmg:chk("s_statdmg"),heal:i(val("s_heal")),barrier:i(val("s_barrier")),focus:i(val("s_focus")),hitbonus:i(val("s_hitbonus")),haste:chk("s_haste"),state:val("s_state")||"0",armorminus:i(val("s_armorminus")),hitminus:i(val("s_hitminus")),odpminus:i(val("s_odpminus")),range:i(val("s_range")),aoe:chk("s_aoe"),duration:i(val("s_duration")),reaction:chk("s_reaction"),book:chk("s_book"),minusop:i(val("s_minusop")),customDesc:val("s_custom_desc")||"",customCost:i(val("s_custom_cost")),risks:{r_double:chk("r_double"),r_dmg7:chk("r_dmg7"),r_numpech:chk("r_numpech"),r_1dmg:chk("r_1dmg"),r_aura:chk("r_aura"),r_focus:chk("r_focus"),r_destab:chk("r_destab"),r_fatigue:chk("r_fatigue"),r_custom_cost:i(val("r_custom_cost")),r_custom_desc:val("r_custom_desc")||""}};
+      this.draft={...this.draft,name:val("s_name")||"",spellClass:val("s_class")||"Półmag",tier:i(val("s_tier"),2),desc:val("s_desc")||"",dmg:i(val("s_dmg")),pen:i(val("s_pen")),elName:val("s_el_name")||"",element:i(val("s_element")),statdmg:chk("s_statdmg"),heal:i(val("s_heal")),barrier:i(val("s_barrier")),focus:i(val("s_focus")),hitbonus:i(val("s_hitbonus")),haste:chk("s_haste"),state:val("s_state")||"0",armorminus:i(val("s_armorminus")),hitminus:i(val("s_hitminus")),odpminus:i(val("s_odpminus")),range:i(val("s_range")),aoe:chk("s_aoe"),duration:i(val("s_duration")),reaction:chk("s_reaction"),book:chk("s_book"),scroll:game.user?.isGM?chk("s_scroll"):Boolean(this.draft.scroll),minusop:i(val("s_minusop")),customDesc:val("s_custom_desc")||"",customCost:i(val("s_custom_cost")),risks:{r_double:chk("r_double"),r_dmg7:chk("r_dmg7"),r_numpech:chk("r_numpech"),r_1dmg:chk("r_1dmg"),r_aura:chk("r_aura"),r_focus:chk("r_focus"),r_destab:chk("r_destab"),r_fatigue:chk("r_fatigue"),r_custom_cost:i(val("r_custom_cost")),r_custom_desc:val("r_custom_desc")||""}};
     }else{
       const weaponId=val("m_weapon_id")||this.draft.weaponId||"";
       const weapon=this.#equippedWeapons().find(w=>w.id===weaponId);
@@ -247,10 +247,11 @@ export class GahlaAbilityBuilder extends HandlebarsApplicationMixin(ApplicationV
     this.#syncFromDom();const state=clone(this.draft);const currentActor=this.element.querySelector("#builder-actor")?.value;const actor=currentActor?game.actors.get(currentActor):this.actor;this.actor=actor||null;
     const validation=calculateActorAbility(state,this.actor,{customRiskApproval:this.item?.flags?.["gahla-resurrected"]?.customRiskApproval122});
     if(!validation.valid)return ui.notifications.warn(validation.errors.join("; "));
+    if(state.scroll&&!game.user?.isGM)return ui.notifications.warn("Zwój może zmieniać tylko MG.");
     if(!await confirmFavourite125(actor,this.item,state))return;
     let docData,savedItem=this.item;
     if(state.mode==="spell"){
-      const calc=calculateActorAbility(state,this.actor,{customRiskApproval:this.item?.flags?.["gahla-resurrected"]?.customRiskApproval122});if(!calc.valid)return ui.notifications.warn(`Gahla: koszt ${calc.finalCost} przekracza limit rangi talentu (${calc.maxCost}).`);docData={name:state.name||"Zaklęcie",type:"spell",system:spellItemSystem(state,calc)};
+      const calc=calculateActorAbility(state,this.actor,{customRiskApproval:this.item?.flags?.["gahla-resurrected"]?.customRiskApproval122});if(!calc.valid)return ui.notifications.warn(`Gahla: koszt ${calc.finalCost} przekracza limit rangi talentu (${calc.maxCost}).`);docData={name:state.name||"Zaklęcie",type:"spell",system:{...spellItemSystem(state,calc),...(state.scroll&&!this.item?{prepared:true}:{})}};
     }else{
       const calc=calculateActorAbility(state,this.actor,{customRiskApproval:this.item?.flags?.["gahla-resurrected"]?.customRiskApproval122});if(!calc.balanced)return ui.notifications.warn(`Gahla: manewr nie jest zbilansowany — wymagane * ${calc.stars}, opłacone ${calc.totalPaid}.`);if(!calc.hasModification)return ui.notifications.warn("Gahla: to nadal czysty atak broni. Wybierz przynajmniej jeden aspekt, Szybki albo Użycie obu rąk, aby zapisać manewr.");docData={name:state.name||"Manewr",type:"maneuver",system:maneuverItemSystem(state,calc)};
     }

@@ -38,12 +38,13 @@ import { effectiveSegments, normalizeTrackerState, applyTrackerAction, applyTrac
 import { explicitTalentPrerequisites } from "./talent-tree-rules.mjs";
 import { maneuverAttackProfile, weaponMinimumDelay } from "./maneuver-rules.mjs";
 import { spellStoredDelay } from "./item-data.mjs";
+import { isScroll, schoolOfSpell } from "./splot.mjs";
 import { dualProfile, dualLabel } from "./dwie-bronie.mjs";
 import { weaveProfile, weaveTest, weaveStep, weaveLabel } from "./magiczny-manewr.mjs";
 import { openingDelay, consumeOpening, quickOpening, spellElement, echoDice, rememberSpell, payBlood, raging, rageAfterWounds, strategySegments, talentTier } from "./talenty-walki.mjs";
 import { woundHP, absorbBarrierHP } from "./rany-hp.mjs";
 import { armorContributors, computeIgnoreLowAtLocation, shieldCovers, wearsHeavyArmor } from "./armor-rules.mjs";
-import { talentAllowedForRace, talentAllowedForArchetype, archetypeTalentTierForActor, talentAllowedForSpecial, minimumTalentTier } from "./talent-eligibility.mjs";
+import { talentAllowedForRace, talentAllowedForArchetype, archetypeTalentTierForActor, talentAllowedForSpecial, minimumTalentTier, spellCostRank } from "./talent-eligibility.mjs";
 import { weaponTrainingBonusPoints } from "./talent-balance.mjs";
 import { inferWoundProfile, profileLabel, resolveLingeringWound } from "./lingering-wounds.mjs";
 
@@ -442,7 +443,7 @@ export class GahlaActor extends Actor {
     const defense=declaredDefense??await requestDefense(this,targetActor,{ranged:isRanged});
     if(defense.cancelled)return null;
     const alsoTargeted=[];
-    for(const x of extras){const answer=x.declaredDefense??await requestDefense(this,x.actor,{ranged:isRanged});if(!answer.cancelled)alsoTargeted.push({actor:x.actor,defense:answer});}
+    for(const x of extras){const answer=x.declaredDefense??await requestDefense(this,x.actor,{ranged:isRanged,sweep:!special});if(!answer.cancelled)alsoTargeted.push({actor:x.actor,defense:answer});}
     if(payingCombatant&&!await game.combat.spendSegments(delay,payingCombatant.id,{advance:false}))return null;
     if(giantSwing)await consumeGiantSwing(this);
     if(payingCombatant)await consumeOpening(this);
@@ -477,7 +478,7 @@ export class GahlaActor extends Actor {
     const maneuverHtml=(maneuver?`<div class="gahla-note"><b>Manewr: ${foundry.utils.escapeHTML(maneuver.name)}</b> · ${overlay.damageDiceDelta>=0?"+":""}${overlay.damageDiceDelta}k10 · ${overlay.delayDelta>=0?"+":""}${overlay.delayDelta} OP · ${overlay.hitMod>=0?"+":""}${overlay.hitMod} traf. · +${overlay.penetrationBonus} Pen.${overlay.halfWeaponDice?` · +${overlay.halfBonus}k10 (½ kości broni)`:""}</div>`:"")+(dual?`<div class="gahla-note"><b>Dwie bronie</b> · ${escapeHtml(dualLabel(dual))}</div>`:"")+(weave?`<div class="gahla-note"><b>Magiczny Manewr</b> · ${escapeHtml(weaveLabel(weave))}</div>`:"");
     const damageAttrs=`data-attacker="${this.uuid}" data-target="${targetActor.uuid}" data-weapon="${weapon.uuid}" data-maneuver="${maneuverUuid}" data-roll="${r.final}" data-location="${location||"body"}" data-bonus="${Boolean(result.bonus)}" data-critical="${Boolean(result.criticalSuccess)}"`;
     const attackSource=`${special?`${escapeHtml(special.name)} · `:""}${escapeHtml(weapon.name)}${dual?` i ${escapeHtml(dual.name)}`:""}${maneuver?` + ${escapeHtml(maneuver.name)}`:""}`;
-    const status=defense.stopped?"SPAROWANO":resultLabel(result);
+    const status=defense.sweepTest?.success?"UNIK":defense.stopped?"SPAROWANO":resultLabel(result);
     const defenseStep='<section class="gahla-chat-step gahla-defense-summary"><div><b>Obrona zadeklarowana przed rzutem</b><p>'+escapeHtml(defenseLabel119(defense))+'</p></div></section>';
     const damageStep=result.success&&!defense.stopped&&shots===1?`<section class="gahla-chat-step"><span class="gahla-step-no">2</span><div><b>Obrażenia</b><small>${bonusPoints?`Najpierw rozdziel ${bonusPoints} pkt bonusu.`:"Aura obrońcy zostanie zadeklarowana defensywnie przed rzutem kości."}</small><div class="gahla-chat-actions">${bonusPoints?`<button type="button" class="gahla-chat-primary" data-action="gahla-auto-bonus" ${damageAttrs} data-points="${bonusPoints}">Rozdziel ${bonusPoints} pkt bonusu</button>`:`<button type="button" class="gahla-chat-primary" data-action="gahla-auto-damage" ${damageAttrs}>Przejdź do obrażeń</button>`}</div></div></section>`:"";
     const rollExplanation=(effectiveAdvantage||effectiveDisadvantage||r.effectiveRoll!==r.rawRoll)?'<p class="gahla-chat-explain">Rzut fizyczny: <b>'+r.rawRoll+'</b> · odwrócony: '+r.mirrorRoll+' · wynik testu: <b>'+r.effectiveRoll+'</b> · '+(calledShot?'atak celowany — '+escapeHtml(locationLabel(calledShotLocation)):'rzut lokacji: '+locationRoll+(location?' — '+escapeHtml(locationLabel(location)):''))+'.</p>':'';
@@ -843,7 +844,7 @@ export class GahlaItem extends Item {
   async roll({weapon=null,modifier=0,promptModifier=true,target=null,calledShot=false,calledShotLocation="body",asReaction=false,reroll=false,longResolution=false,longAction=false,aimSegments=0,sequence=null,offhand="",promoteSequenceBonus=false,bossPauseEligible=null,triggerCondition146="",woven=null}={}){
     if(this.type==="talent"&&activeRule(this))return game.gahla.executeTool("talent",this.parent?.uuid,this.id);
     if(this.type==="weapon") return this.parent?.rollAttack?.(target||this.parent.getTokenTargetActor?.(),this,{modifier,promptModifier});
-    if(["spell","maneuver"].includes(this.type)&&this.parent&&!this.system.prepared&&!longResolution&&!woven)return ui.notifications.warn("Zdolność nie jest przygotowana. Włącz „Przygotowany” na karcie.");
+    if(["spell","maneuver"].includes(this.type)&&this.parent&&!this.system.prepared&&!longResolution&&!woven&&!isScroll(this))return ui.notifications.warn("Zdolność nie jest przygotowana. Włącz „Przygotowany” na karcie.");
     if(['spell','maneuver'].includes(this.type)&&this.flags?.['gahla-resurrected']?.favouriteReview125)return ui.notifications.warn(this.flags['gahla-resurrected'].favouriteReview125);
     if(['spell','maneuver'].includes(this.type)&&abilityState125(this).favourite&&favouriteItems125(this.parent,this.type).length!==1)return ui.notifications.warn('Wybierz dokładnie jedną ulubioną zdolność w Kreatorze.');
     if(this.type==="maneuver") {
@@ -876,6 +877,7 @@ export class GahlaItem extends Item {
           triggerCondition146=String(answer.condition).trim();
         }
       }
+      if(!live&&actor.type==="character"&&!spellCostRank(actor,schoolOfSpell(this)).rank)return ui.notifications.warn(`Potrzebny talent ${spellCostRank(actor,schoolOfSpell(this)).talent}.`);
       if(!live){const source=powerSourceProfile(actor.powerSource,this.system.element);if(source.errors.length)return ui.notifications.warn(source.errors.join('; '));if(['light','shadow'].includes(elementKey(this.system.element))&&spellDamageType(this.system.school||actor.system.archetype)!=='spiritual')return ui.notifications.warn('Światło i Cień są wyłącznie kapłańskie.');}
       const reactionSpell=Array.isArray(this.system.aspects)&&this.system.aspects.some(x=>String(x).includes("Reakcja"));
       if(asReaction && !reactionSpell) return ui.notifications.warn("Gahla: to zaklęcie/cud nie ma aspektu Reakcja.");

@@ -10,6 +10,14 @@
 - **Walka:** jedna tabela zbiera broń w ręku, przygotowane manewry i przygotowaną magię. Każdy wiersz ma liczby i przycisk użycia. „Atak” przy broni otwiera okno ataku z tą bronią.
 - **Ekwipunek:** na górze są broń i pancerz, a Sakwa jest teraz obok pancerza na ciele.
 - **Samouczek:** zasady są opisane od nowa: definicja, sposób rozliczenia, wyjątki i przykład.
+- **Czary i cuda wymagają talentu:** Umiejętności Magicznych albo Modlitwy. Bez talentu postać może użyć zwoju po udanym teście UM albo WIA. Zwój tworzy MG w Kreatorze Zdolności, polem „Zwój”. Zwój nie zajmuje slotu.
+- **Zamaszysty:** dodatkowy cel broni się testem ZR. Udany test oznacza, że cios go nie trafia. Unik jako Reakcja dodaje swoją premię do tego testu zamiast do Obrony.
+- **Grad Strzał:** od T3 atak nie ma Utrudnienia.
+- **Krok Widma:** raz na walkę test ZR. Sukces daje niewidzialność do końca tury albo do pierwszego ataku.
+- **Start z bronią dwuręczną:** postać dostaje też schowany Sztylet. Do łuku ma 12 strzał, a do kuszy 12 bełtów. Liczbę sztuk zmienia się przyciskami − i + w Ekwipunku.
+- **Broń:** Włócznia sięga o 2 m dalej, a Maczuga nie obniża już Obrony. Dotyczy to także broni w istniejących światach.
+- **Odporność na stany:** Przerażenie zawsze testuje się Odpornością Psychiczną, Ślepotę Duchową, a Szok Magiczną.
+- **Trwałe Rany:** każda Rana nogi z wynikiem od 61 zmniejsza ruch o połowę. Pazury ranią jak broń sieczna.
 
 ---
 

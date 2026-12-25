@@ -57,10 +57,10 @@ export function inferWoundProfile(weapon){
   if (/pistolet|muszkiet|arkebuz|rewolwer|karabin|broń palna|firearm/.test(haystack)) return "firearm";
   if (weapon?.system?.isRanged || Number(weapon?.system?.reload || 0) > 0 || /łuk|kusz|strzał|bełt/.test(haystack)) return "projectile";
   if (/włócz|sztylet|lewak|rapier|pik|oszczep|kolec|kłut/.test(haystack)) return "piercing";
-  if (/pazur/.test(haystack)) return "blunt";
+  if (/pazur/.test(haystack)) return "slashing";
   if (/halabard/.test(haystack)) return "piercing";
   if (/maczug|buzdygan|młot|obuch|pałk|tarcza|bez broni|pięść|kopni/.test(haystack)) return "blunt";
-  if (/miecz|topór|siekier|ostrze|szabl|katana|pazur|sierp|siecz/.test(haystack)) return "slashing";
+  if (/miecz|topór|siekier|ostrze|szabl|katana|sierp|siecz/.test(haystack)) return "slashing";
   return "none";
 }
 

@@ -139,12 +139,12 @@ export function magicAccessTierForSchool(actor,school){
   return 0;
 }
 
-/** Najwyższa złożoność czaru: 5 za rangę talentu szkoły. Bez talentu obowiązuje limit pierwszej rangi. */
+/** Najwyższa złożoność czaru: 5 za rangę talentu szkoły. Bez talentu postać nie tworzy ani nie rzuca czarów, może tylko użyć zwoju. */
 export const SPELL_COST_TALENTS={"Półmag":"Umiejętności Magiczne","Kapłan":"Modlitwa"};
 export function spellCostRank(actor,school){
   const talent=SPELL_COST_TALENTS[school]??SPELL_COST_TALENTS["Półmag"];
   const rank=Math.min(4,Array.from(actor?.items??[]).filter(i=>i.type==="talent"&&i.name===talent&&i.system.learned).reduce((m,i)=>Math.max(m,Number(i.system.rank)||Number(i.system.level)||1),0));
-  return {talent,rank,limit:5*Math.max(1,rank)};
+  return {talent,rank,limit:5*rank};
 }
 
 export function archetypeTalentTierForActor(talent,actor){

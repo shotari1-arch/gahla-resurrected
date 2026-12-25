@@ -31,6 +31,7 @@ export function weaveSpell(actor,spell){
   const state=abilityState125(spell),c=calculateActorAbility(state,actor,{customRiskApproval:spell.flags?.[NS]?.customRiskApproval122}),errors=[...c.errors];
   // Ulubiony czar ma w splocie połowę swojego darmowego budżetu.
   const complexity=Math.max(0,c.baseAspectCost-Math.min(c.baseAspectCost,Math.ceil(c.favouriteBudget/2))-c.focusReduction);
+  if(state.scroll)errors.push('Czaru ze zwoju nie można wpleść w Manewr.');
   if(Number(state.range)>0)errors.push('Zasięg czaru to Dotyk albo Rzucający.');
   if(Number(state.duration)>0)errors.push('Czar musi być Natychmiastowy.');
   if(state.reaction||isTrigger146(state))errors.push('Czar nie może być Reakcją ani mieć Triggera.');

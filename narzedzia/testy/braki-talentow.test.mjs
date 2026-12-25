@@ -89,4 +89,4 @@ test('Szybki Refleks w walce: po Uniku okno obrony daje już tylko Parowanie, a 
     if(ma){okna({kind:'parry'});await w.update({'system.combat.currentSegments':40});await w.rollAttack(a,w.mainWeapon,{promptModifier:false});assert.deepEqual(id(),[]);assert.equal(ataki().at(-1).declaredDefense.kind,'parry');}
     await a.trackerStartRound({sync:false});assert.deepEqual(id(),['dodge','parry']);}
 });
-test('trzy zautomatyzowane talenty nie mają już dopisku „rozstrzyga MG”',()=>{for(const n of['Szybki Refleks','Mistrz Broni','Łamacz Zbroi'])assert.equal(TP.resolvedByGM(n),false,n);assert.equal(TP.resolvedByGM('Krok Widma'),true);});
+test('trzy zautomatyzowane talenty nie mają już dopisku „rozstrzyga MG”',()=>{for(const n of['Szybki Refleks','Mistrz Broni','Łamacz Zbroi'])assert.equal(TP.resolvedByGM(n),false,n);assert.equal(TP.resolvedByGM('Plotkowanie'),true);});

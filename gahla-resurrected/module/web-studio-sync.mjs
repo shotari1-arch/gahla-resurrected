@@ -320,6 +320,7 @@ export function validateStudioSubmission(sub, actorsLookup = game.actors) {
     }
     const safeState = { ...rawState, mode: "spell", gmCustom: [], customCost: 0 };
     delete safeState.calculated;
+    delete safeState.scroll; // Zwoje wydaje MG.
     const calc = calculateActorAbility(safeState, actor, { customRiskApproval: null });
     if (!calc.valid) errors.push(...calc.errors);
     warnings.push(...(calc.warnings || []));

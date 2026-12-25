@@ -74,6 +74,7 @@ export const ACTIVE_RULES={
  "Rozmach Olbrzyma":{id:"giantSwing",minLevel:4,max:1,reset:"combat",action:"giantSwing",note:"Następny atak bronią dwuręczną ma bazowy koszt 4 OP."},
  "Sanktuarium Eruela":{id:"sanctuary119",minLevel:2,action:"sanctuary119"},
  "Błyskawiczne Otwarcie":{id:"quickOpening",max:1,reset:"combat",action:"quickOpening",note:"Pierwsza runda: następny atak lub czar tańszy o 3 segmenty, minimum 2."},
+ "Krok Widma":{id:"phantomStep",max:1,reset:"combat",action:"phantomStep",label:"Test ZR",note:"Raz na walkę: test ZR. Sukces daje niewidzialność do końca tury albo do pierwszego ataku. Jej skutki ocenia MG."},
  "Zwierzęcy Szał":{id:"rage",action:"rage",note:"Włącza Szał. W trakcie Szału: test Odporności Psychicznej, żeby z niego wyjść."},
  "Strateg":{id:"strategy",minLevel:3,action:"strategy",note:"5 segmentów: wybrany sojusznik ma +1 segment w następnej rundzie."},
  "Magiczne Manewry":{id:"weave",action:"weave",label:"Połącz Manewr z czarem",note:"Z gotowego Manewru i czaru tworzy Magiczny Manewr."},

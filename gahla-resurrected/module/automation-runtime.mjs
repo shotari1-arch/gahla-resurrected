@@ -106,6 +106,9 @@ export async function activateTalent(actor,itemId,{mode="use",condition="",index
       if(rule.action==='quickOpening'){
         if(Number(game.combat.round)!==1)throw Error('Błyskawiczne Otwarcie działa tylko w pierwszej rundzie.');
         a.quickOpening={combatId:game.combat.id};content+=' — następny atak lub czar w tej rundzie kosztuje o 3 segmenty mniej, minimum 2';
+      }else if(rule.action==='phantomStep'){
+        const test=await actor.rollTest('zr',{label:'Krok Widma',promptModifier:false,movement:true});if(!test)return null;
+        content+=test.success?' — '+actor.name+' jest niewidzialny do końca tury albo do pierwszego ataku':' — test nieudany, postać pozostaje widoczna';
       }else if(rule.action==='giantSwing'){
         if(!actor.weapons.some(w=>w.system.equipped&&Number(w.system.hands)===2&&!w.system.isRanged&&!w.system.reload))throw Error('Wyposaż dwuręczną broń do walki wręcz.');
         a.giantSwing={combatId:game.combat.id};content+=' — następny atak bronią dwuręczną ma bazowy koszt 4 OP';

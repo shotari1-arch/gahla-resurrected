@@ -82,6 +82,7 @@ export function prepareAbilityImport(exported,actor,{weapon=null}={}){
   const warnings=[];
   let state={...parsed.state};
   if(type==="spell"){
+    delete state.scroll; // Zwoje wydaje MG.
     // Access Tier comes from the receiving actor, never from the external file.
     state.magicAccessTier=Number(actor.system?.derived?.tier??state.tier);
     // Existing auto-selection of equipped Power Source stays authoritative.

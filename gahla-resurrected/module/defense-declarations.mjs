@@ -12,7 +12,14 @@ export function defenseOwner(actor){
   const users=Array.from(game.users??[]).filter(u=>u.active).sort((a,b)=>String(a.id).localeCompare(String(b.id)));
   return users.find(u=>!u.isGM&&u.character?.id===actor.id&&owns(actor,u))??users.find(u=>!u.isGM&&owns(actor,u))??users.find(u=>u.isGM);
 }
-export async function chooseDefense(defender,attacker,{ranged=false,stillPending=()=>true}={}){
+/** Dodatkowy cel Zamaszystego: test ZR po wyborze Reakcji. Premia za Unik przechodzi z Obrony do tego testu. */
+export async function chooseDefense(defender,attacker,{sweep=false,...options}={}){
+  const decision=await declareDefense(defender,attacker,{sweep,...options});
+  if(!sweep||!decision||decision.cancelled||decision.stopped)return decision;
+  const {sweepDodge}=await import('./wiele-celow.mjs'),bonus=Number(decision.dodgeBonus||0),sweepTest=await sweepDodge(defender,bonus);
+  return {...decision,defenseBonus:Number(decision.defenseBonus||0)-bonus,stopped:sweepTest.success,sweepTest};
+}
+async function declareDefense(defender,attacker,{ranged=false,sweep=false,stillPending=()=>true}={}){
   requireOwner(defender);
   return serial('pre-defense:'+defender.uuid,async()=>{
     const outside=!game.combat?.started;
@@ -24,7 +31,7 @@ export async function chooseDefense(defender,attacker,{ranged=false,stillPending
     while(stillPending()){
       const reactions=availableReactions(defender,{ranged});
       const dodge=reactions.find(r=>r.id==='dodge');
-      const fd=await DialogV2.input({window:{resizable:true,title:'Reakcja przed trafieniem — '+defender.name},content:'<p>Segmenty: '+Math.max(0,Number(defender.system.combat.currentSegments)-Number(defender.system.combat.reservedSZ||0))+' · reakcje: '+Number(defender.system.combat.reactionLeft||0)+(outside?' · próba poza walką':'')+'</p><p>'+esc(attacker.name)+' atakuje '+esc(defender.name)+'. Rzut trafienia nie został jeszcze wykonany.</p><label>Reakcja<select name="kind"><option value="none">Brak reakcji</option>'+reactions.map(r=>'<option value="'+r.id+'">'+esc(r.label)+'</option>').join('')+(outside?'<option value="refresh">Odnowienie puli do kolejnej próby (poza walką)</option>':'')+'</select></label>'+(!reactions.length?'<p>Brak dostępnych reakcji: sprawdź pozostałe segmenty, reakcje, sen lub trwającą akcję długą.</p>':'')+(dodge?'<label>Segmenty Uniku (1–'+dodge.max+')<input name="segments" type="number" min="1" max="'+dodge.max+'" value="1"></label>':'')+(concentration119(defender)?'<label><input type="checkbox" name="concentration"> Osłona Koncentracji: +10 Obrony, 2 Aury (raz/turę)</label>':'')+'<p>Zamknięcie okna anuluje atak, nie oznacza zgody na brak reakcji.</p>',ok:{label:'Zatwierdź obronę'}});
+      const fd=await DialogV2.input({window:{resizable:true,title:'Reakcja przed trafieniem — '+defender.name},content:'<p>Segmenty: '+Math.max(0,Number(defender.system.combat.currentSegments)-Number(defender.system.combat.reservedSZ||0))+' · reakcje: '+Number(defender.system.combat.reactionLeft||0)+(outside?' · próba poza walką':'')+'</p><p>'+esc(attacker.name)+' atakuje '+esc(defender.name)+'. Rzut trafienia nie został jeszcze wykonany.</p>'+(sweep?'<p>To dodatkowy cel Zamaszystego: po wyborze Reakcji wykona test ZR. Unik dodaje premię do tego testu.</p>':'')+'<label>Reakcja<select name="kind"><option value="none">Brak reakcji</option>'+reactions.map(r=>'<option value="'+r.id+'">'+esc(r.label)+'</option>').join('')+(outside?'<option value="refresh">Odnowienie puli do kolejnej próby (poza walką)</option>':'')+'</select></label>'+(!reactions.length?'<p>Brak dostępnych reakcji: sprawdź pozostałe segmenty, reakcje, sen lub trwającą akcję długą.</p>':'')+(dodge?'<label>Segmenty Uniku (1–'+dodge.max+')<input name="segments" type="number" min="1" max="'+dodge.max+'" value="1"></label>':'')+(concentration119(defender)?'<label><input type="checkbox" name="concentration"> Osłona Koncentracji: +10 Obrony, 2 Aury (raz/turę)</label>':'')+'<p>Zamknięcie okna anuluje atak, nie oznacza zgody na brak reakcji.</p>',ok:{label:'Zatwierdź obronę'}});
       if(!fd||!stillPending())return {cancelled:true};
       if(fd.kind==='refresh'&&outside&&!game.combat?.started){await defender.trackerStartRound({sync:false});continue;}
       if(fd.kind==='none'){try{return await payDefense119(defender,'none',{concentration:Boolean(fd.concentration)});}catch(error){ui.notifications.warn(error.message);continue;}}
@@ -63,18 +70,18 @@ export async function receiveDefenseMessage(message){
   const defender=await fromUuid(data.defender),attacker=await fromUuid(data.attacker),initiator=game.users.get(data.initiator);
   if(!defender||!attacker||!owns(defender,game.user)||!owns(attacker,initiator))return;
   let decision;
-  try{decision=await chooseDefense(defender,attacker,{ranged:data.ranged,stillPending:()=>game.messages.get(message.id)?.flags?.[NS]?.defenseRequest?.status==='pending'});}
+  try{decision=await chooseDefense(defender,attacker,{ranged:data.ranged,sweep:Boolean(data.sweep),stillPending:()=>game.messages.get(message.id)?.flags?.[NS]?.defenseRequest?.status==='pending'});}
   catch(error){console.error('[Gahla] Defense declaration',error);ui.notifications.error(error.message);decision={cancelled:true};}
   await ChatMessage.create({whisper:[data.initiator,data.recipient],content:'<p>'+esc(defender.name)+': '+(decision.cancelled?'atak anulowany.':'zatwierdzono reakcję przed rzutem trafienia.')+'</p>',flags:{[NS]:{defenseResponse:{requestId:message.id,nonce:data.nonce,decision}}}});
 }
-export async function requestDefense(attacker,defender,{ranged=false}={}){
+export async function requestDefense(attacker,defender,{ranged=false,sweep=false}={}){
   const user=defenseOwner(defender);if(!user)throw Error('Brak aktywnego właściciela celu lub MG. Atak nie został rzucony.');
   // Local ownership follows the same pre-roll dialog and payment path.
-  if(user.id===game.user.id)return chooseDefense(defender,attacker,{ranged});
+  if(user.id===game.user.id)return chooseDefense(defender,attacker,{ranged,sweep});
   const nonce=foundry.utils.randomID();let resolve,reject;
   const result=new Promise((yes,no)=>{resolve=yes;reject=no;});waiting.set(nonce,{resolve,reject});
   try{
-    await ChatMessage.create({whisper:[game.user.id,user.id],content:'<p>'+esc(attacker.name)+' → '+esc(defender.name)+': oczekiwanie na deklarację obrony. Rzut trafienia nie został wykonany.</p>',flags:{[NS]:{defenseRequest:{nonce,initiator:game.user.id,recipient:user.id,attacker:attacker.uuid,defender:defender.uuid,ranged,status:'pending'}}}});
+    await ChatMessage.create({whisper:[game.user.id,user.id],content:'<p>'+esc(attacker.name)+' → '+esc(defender.name)+': oczekiwanie na deklarację obrony. Rzut trafienia nie został wykonany.</p>',flags:{[NS]:{defenseRequest:{nonce,initiator:game.user.id,recipient:user.id,attacker:attacker.uuid,defender:defender.uuid,ranged,sweep,status:'pending'}}}});
     ui.notifications.info('Atak czeka na deklarację obrony: '+user.name);
     return await result;
   }finally{waiting.delete(nonce);}

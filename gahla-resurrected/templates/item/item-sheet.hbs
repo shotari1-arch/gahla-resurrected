@@ -187,6 +187,7 @@
   <section class="gahla-grid">
     <div class="gahla-panel"><h2>Ekwipunek</h2>
       <label>Kategoria <input name="system.category" value="{{system.category}}" placeholder="np. narzędzie, materiał, przedmiot fabularny"></label>
+      <label>Liczba sztuk <input name="system.quantity" type="number" min="0" value="{{system.quantity}}"></label>
       <label>Tier <input name="system.tier" type="number" min="1" max="4" value="{{system.tier}}"></label>
       <label>Wymagania <input name="system.requirements" value="{{system.requirements}}"></label>
       {{#if embedded}}<label>Wyposażone / aktywne <input name="system.equipped" type="checkbox" {{checked system.equipped}}></label>{{/if}}

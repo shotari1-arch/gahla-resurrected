@@ -34,11 +34,17 @@ function phaseForSpecies(species){
  * draft: used by the local wizard and, for players without the Foundry "create actor" permission,
  * again by the GM client so the character is always checked against the same rules.
  */
-/** Broń dwuręczna zajmuje obie ręce, więc wyklucza drugi przedmiot startowy. */
+/** Broń dwuręczna zajmuje obie ręce: drugim przedmiotem jest wtedy schowany Sztylet. */
 export function startingWeapons(draft){
   const all=[...WEAPONS,...SHIELDS],first=WEAPONS.find(w=>w.name===draft.weapon1)||WEAPONS[0],second=all.find(w=>w.name===draft.weapon2)||all[0];
   const twoHanded=[first,second].find(w=>Number(w?.system?.hands)>=2);
-  return twoHanded?[twoHanded]:[first,second];
+  return twoHanded?[twoHanded,WEAPONS.find(w=>w.name==="Sztylet")]:[first,second];
+}
+/** Początkowa amunicja: 12 strzał do łuku, 12 bełtów do kuszy. */
+export const STARTING_AMMO=12;
+export function startingAmmo(weapons){
+  const kinds=new Set(weapons.filter(w=>w?.system?.isRanged).map(w=>/kusza/i.test(w.name)?"Bełty":"Strzały"));
+  return [...kinds].map(name=>({name,type:"equipment",img:"icons/svg/item-bag.svg",system:{description:name==="Bełty"?"Amunicja do kuszy.":"Amunicja do łuku.",quantity:STARTING_AMMO}}));
 }
 export function buildCreation(draft,{folderId=null}={}){
   const species=draft.species||"human", sex=draft.sex||"M", archetype=draft.archetype||"wojownik";
@@ -113,7 +119,9 @@ export function buildCreation(draft,{folderId=null}={}){
   if(arch.combat){
     if(draft.armor && !STARTING_ARMORS.some(a=>a.name===draft.armor))return {error:"Ta zbroja nie jest dostępna na start. Wybierz ubranie, lekką lub średnią zbroję."};
     const armor=STARTING_ARMORS.find(a=>a.name===draft.armor) || STARTING_ARMORS[0];
-    for(const item of startingWeapons(draft)) startItems.push({...item,system:{...item.system,equipped:true}});
+    const weapons=startingWeapons(draft),bothHands=Number(weapons[0].system.hands)>=2;
+    weapons.forEach((item,index)=>startItems.push({...item,system:{...item.system,equipped:!(bothHands&&index)}}));
+    startItems.push(...startingAmmo(weapons));
     if(armor) startItems.push({...armor,system:{...armor.system,equipped:true}});
   } else {
     const robeName=archetype==="polmag"?"Szaty Półmaga":"Szaty Kapłana";

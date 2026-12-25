@@ -377,6 +377,7 @@ function itemView(i){
     id:i.id,name:i.name,type:i.type,
     typeLabel:{weapon:"Broń",armor:"Pancerz",talent:"Talent",spell:"Zaklęcie / cud",maneuver:"Manewr",rune:"Runa",powerSource:"Źródło Mocy",equipment:"Ekwipunek"}[i.type]||i.type,
     equipped:Boolean(i.system?.equipped),prepared:Boolean(i.system?.prepared),learned:Boolean(i.system?.learned),
+    quantity:Number(i.system?.quantity??1),counted:i.type==="equipment"&&(Number(i.system?.quantity??1)!==1||["Strzały","Bełty"].includes(i.name)),
     level:Number(i.system?.level||0),tier:Number(i.system?.tier||0),damage:i.system?.damage||"",delay:i.type==="spell"?spellStoredDelay(i.system||{}):Number(i.system?.delay||0),
     description:i.system?.description||"",maneuverHitMod:Number(maneuver.hitMod||0),spellCost:Number(i.system?.spellCost||0),
     spellAspectTags,spellRiskTags,
@@ -399,7 +400,7 @@ export class GahlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2){
       editPortrait:GahlaActorSheet.#editPortrait,
       durationRound:GahlaActorSheet.#durationRound,triggerFire:GahlaActorSheet.#triggerFire,triggerCancel:GahlaActorSheet.#triggerCancel,
       effect139:GahlaActorSheet.#effect139,chooseArt:GahlaActorSheet.#chooseArt,changeLevel:GahlaActorSheet.#changeLevel,chooseMonk:GahlaActorSheet.#chooseMonk,chooseWeaponKind:GahlaActorSheet.#chooseWeaponKind,sheetTool:GahlaActorSheet.#sheetTool,useActiveTalent:GahlaActorSheet.#useActiveTalent,toggleDarkness:GahlaActorSheet.#toggleDarkness,
-      rollStat:GahlaActorSheet.#rollStat,rollDerived:GahlaActorSheet.#rollDerived,spendFate:GahlaActorSheet.#spendFate,adjustFate:GahlaActorSheet.#adjustFate,adjustResource:GahlaActorSheet.#adjustResource,
+      rollStat:GahlaActorSheet.#rollStat,rollDerived:GahlaActorSheet.#rollDerived,spendFate:GahlaActorSheet.#spendFate,adjustFate:GahlaActorSheet.#adjustFate,adjustResource:GahlaActorSheet.#adjustResource,adjustQuantity:GahlaActorSheet.#adjustQuantity,
       injury:GahlaActorSheet.#injury,reload:GahlaActorSheet.#reload,runecraft:GahlaActorSheet.#runecraft,bodyRune:GahlaActorSheet.#bodyRune,awardSessionXP:GahlaActorSheet.#awardSessionXP,undoPurchase:GahlaActorSheet.#undoPurchase,longRest:GahlaActorSheet.#longRest,levelUp:GahlaActorSheet.#levelUp,addExperience:GahlaActorSheet.#addExperience,customFeatures125:GahlaActorSheet.#customFeatures125,addFeature:GahlaActorSheet.#addFeature,
       removeExperience:GahlaActorSheet.#removeExperience,removeFeature:GahlaActorSheet.#removeFeature,
       rollExperience:GahlaActorSheet.#rollExperience,itemRoll:GahlaActorSheet.#itemRoll,spellToHotbar:GahlaActorSheet.#spellToHotbar,maneuverToHotbar:GahlaActorSheet.#maneuverToHotbar,openItem:GahlaActorSheet.#openItem,
@@ -589,6 +590,11 @@ export class GahlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2){
     const {value,max}=this.actor.system.combat[key],next=Math.max(0,Number(value||0)+delta);
     captureApplicationScroll(this);
     await this.actor.update({[`system.combat.${key}.value`]:key==="hp"?Math.min(Number(max||0),next):next});
+  }
+  /** Liczba sztuk w ekwipunku, na przykład strzał. */
+  static async #adjustQuantity(_e,t){
+    const item=this.actor.items.get(t.dataset.itemId);if(!item)return;
+    captureApplicationScroll(this);await item.update({"system.quantity":Math.max(0,Number(item.system.quantity??1)+Number(t.dataset.delta||0))});
   }
   static async #adjustFate(_e,t){
     const delta=Number(t.dataset.delta||0);if(!Number.isFinite(delta)||delta===0)return;

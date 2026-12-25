@@ -1,10 +1,10 @@
 import {DialogV2} from "./okna.mjs";
 import {NS,itemsOf,modified,resourceState} from './effects-engine.mjs';
-import {automation,requireOwner,serial,consumeStun} from './automation-runtime.mjs';
+import {automation,requireOwner,serial,consumeStun,rollWithDeclarations} from './automation-runtime.mjs';
 import {tier119,profile119} from './talent-values119.mjs';
 import {effectiveSegments} from './tracker-rules.mjs';
 import {checkRanged120} from './ranged120.mjs';
-import {pickHitLocation,randomUniform} from './rules.mjs';
+import {pickHitLocation,randomUniform,evaluateTest} from './rules.mjs';
 /** Jeden atak przeciw kilku celom, każdy broni się osobno. Zamaszysty ma osobny test trafienia na każdy cel, Grad Strzał jeden wspólny. */
 const esc=v=>foundry.utils.escapeHTML(String(v??''));
 const markedActors=()=>Array.from(game.user?.targets??[]).map(t=>t.actor).filter(Boolean);
@@ -19,6 +19,13 @@ export async function resolveExtraTargets(actor,main,given,limit,{useMarked=true
   }
   if(limit>0&&useMarked&&!list.length)ui.notifications.info(`Ten atak może trafić także ${limit===1?'jeden dodatkowy cel':`dodatkowe cele (do ${limit})`}. Zaznacz tokeny przed atakiem.`);
   return list.slice(0,limit);
+}
+/** Obrona dodatkowego celu Zamaszystego: ZR z premią za Unik. Śpiący nie broni się wcale. */
+export async function sweepDodge(target,bonus=0){
+  if(target.hasCondition?.('asleep'))return {success:false,roll:100,target:0,bonus:0};
+  const context={kind:'test',stat:'zr',movement:true},threshold=Number(target.system.stats?.zr||0)+Number(bonus||0)+modified(target,0,'test',context);
+  const r=await rollWithDeclarations(target,{advantage:modified(target,0,'advantage',context)>0,disadvantage:modified(target,0,'disadvantage',context)>0||Boolean(target.hasCondition?.('frozen'))});
+  return {success:evaluateTest(r.final,threshold).success,roll:r.final,target:threshold,bonus:Number(bonus||0)};
 }
 /** Ułamek obrażeń kolejnego celu Zamaszystego. index 0 to pierwszy cel dodatkowy. */
 export function sweepShare(actor,weapon,index){
@@ -59,14 +66,14 @@ export async function arrowHail(actor,item,{targetUuids=[],area=null}={}){
   const targets=targetUuids.length?(await Promise.all(targetUuids.map(u=>fromUuid(u)))).filter(Boolean):markedActors().filter(t=>t.uuid!==actor.uuid);
   if(!targets.length)throw Error('Zaznacz cele Gradu Strzał.');
   if(area===null&&tier>=p.areaTier){
-    const fd=await DialogV2.input({window:{resizable:true,title:'Grad Strzał'},content:`<label>Sposób<select name="mode"><option value="targets">Wybrane cele (do ${p.targets}) — ${p.segments} segmenty</option><option value="area">Obszar ${p.areaRadius} m — ${p.segments+p.areaExtraCost} segmentów, ${p.areaDice}k10 po nieudanym Uniku</option></select></label>`,ok:{label:'Strzelaj'}});
+    const fd=await DialogV2.input({window:{resizable:true,title:'Grad Strzał'},content:`<label>Sposób<select name="mode"><option value="targets">Wybrane cele (do ${p.targets}) — ${p.segments} segmenty</option><option value="area">Obszar ${p.areaRadius} m — ${p.segments+p.areaExtraCost} segmentów, ${p.areaDice}k10 po nieudanym teście ZR</option></select></label>`,ok:{label:'Strzelaj'}});
     if(!fd)return null;area=fd.mode==='area';
   }
   for(const t of targets){const r=checkRanged120(actor,t,weapon);if(r?.category&&r.category!=='bliski')throw Error(`Grad Strzał działa w bliskim zasięgu. ${t.name}: ${r.category}.`);}
   if(area){if(tier<p.areaTier)throw Error('Ostrzał obszaru daje dopiero czwarta ranga.');return hailArea(actor,weapon,targets,p);}
   if(targets.length>p.targets)throw Error(`Grad Strzał obejmuje najwyżej ${p.targets} cele.`);
   const [main,...rest]=targets;
-  return actor.rollAttack(main,weapon,{promptModifier:false,disadvantage:true,declaredShots:1,extraTargets:rest.map(t=>t.uuid),special:{name:'Grad Strzał',cost:p.segments,extraTargets:p.targets-1,diceDelta:p.dicePenalty}});
+  return actor.rollAttack(main,weapon,{promptModifier:false,disadvantage:tier<p.freeAimTier,declaredShots:1,extraTargets:rest.map(t=>t.uuid),special:{name:'Grad Strzał',cost:p.segments,extraTargets:p.targets-1,diceDelta:p.dicePenalty}});
 }
 async function hailArea(actor,weapon,targets,p){
   const s=actor.system.combat,cost=Math.max(1,modified(actor,p.segments+p.areaExtraCost,'delay',{kind:'special'}));
@@ -77,8 +84,8 @@ async function hailArea(actor,weapon,targets,p){
     const paid=await actor.trackerAction(cost,'n');if(!paid.ok)throw Error(paid.error);
   }
   await weapon.update({[`flags.${NS}.loadedShots`]:0});
-  const buttons=targets.map(t=>`<button type="button" data-action="gahla-hail-dodge" data-target="${esc(t.uuid)}">${esc(t.name)} — test Uniku (ZR)</button>`).join('');
-  await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor}),content:`<div class="gahla-chat gahla-chat-card"><header class="gahla-chat-header"><div><small>AKCJA SPECJALNA</small><h3>Grad Strzał — obszar ${p.areaRadius} m</h3><p>${esc(actor.name)} · ${esc(weapon.name)} · ${cost} OP</p></div></header><p>Każda istota w obszarze testuje Unik. Porażka: ${p.areaDice}k10 obrażeń.</p><div class="gahla-chat-actions">${buttons}</div></div>`,flags:{[NS]:{hail:{attacker:actor.uuid,weapon:weapon.uuid,targets:targets.map(t=>t.uuid),dice:p.areaDice}}}});
+  const buttons=targets.map(t=>`<button type="button" data-action="gahla-hail-dodge" data-target="${esc(t.uuid)}">${esc(t.name)} — test ZR</button>`).join('');
+  await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor}),content:`<div class="gahla-chat gahla-chat-card"><header class="gahla-chat-header"><div><small>AKCJA SPECJALNA</small><h3>Grad Strzał — obszar ${p.areaRadius} m</h3><p>${esc(actor.name)} · ${esc(weapon.name)} · ${cost} OP</p></div></header><p>Każda istota w obszarze wykonuje test ZR. Porażka: ${p.areaDice}k10 obrażeń.</p><div class="gahla-chat-actions">${buttons}</div></div>`,flags:{[NS]:{hail:{attacker:actor.uuid,weapon:weapon.uuid,targets:targets.map(t=>t.uuid),dice:p.areaDice}}}});
   return {area:true,delay:cost};
 }
 export async function handleHail(button){
@@ -88,8 +95,8 @@ export async function handleHail(button){
   const target=await fromUuid(button.dataset.target),attacker=await fromUuid(hail.attacker),weapon=await fromUuid(hail.weapon);requireOwner(target);
   if(!attacker||!weapon)throw Error('Strzelec lub broń nie jest już dostępna.');
   return serial('hail:'+target.uuid,async()=>{
-    if(target.flags?.[NS]?.spellEffects?.[message.id])throw Error('Ten Unik już rozstrzygnięto.');
-    const result=await target.rollTest('zr',{label:'Unik — Grad Strzał',promptModifier:false,movement:true});if(!result)return true;
+    if(target.flags?.[NS]?.spellEffects?.[message.id])throw Error('Ten test już wykonano.');
+    const result=await target.rollTest('zr',{label:'Grad Strzał — test ZR',promptModifier:false,movement:true});if(!result)return true;
     await target.setFlag(NS,'spellEffects',{...target.flags?.[NS]?.spellEffects,[message.id]:true});button.disabled=true;
     if(!result.success)await attacker.rollDamageAgainst(target,weapon,{success:true,location:pickHitLocation(Math.floor(randomUniform()*100)+1,true),special:{name:'Grad Strzał'}},{fixedDice:hail.dice});
     return true;
