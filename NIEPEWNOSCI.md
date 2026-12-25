@@ -33,6 +33,8 @@ Etapy 1–7. Numery K, W, S i N odsyłają do `docs/audyt/AUDYT-ETAP-1.md`. Najn
 
 ## Dla współtwórcy: tylko oznaczone, nic nie zmieniałem
 
+Aktualne pytania ze wszystkich etapów, gotowe do wysłania, są w `docs/PYTANIA-DO-WSPOLTWORCY.md`.
+
 **Nazwy zostają na razie bez zmian**, ustalimy je później. Dotyczy to także P17.
 
 - **P18.** Nazwy metali „(Rhasdar?)” i „(Adamantyt?)” mają znaki zapytania. Jakie są ostateczne?
@@ -74,8 +76,8 @@ Prototypy leżą w `docs/ui/prototypy/`. Zaczyna się od `index.html`. System w 
 
 ## Dla współtwórcy: tylko oznaczone
 
-- **U5.** Radko, Herszt i Zbój, zdania kroniki oraz zdania o feniksie na końcu walki to treści zastępcze. Nie trafią do systemu bez zgody współtwórcy.
-- **U6.** W hybrydach feniks gaśnie razem z Żywotnością, a po śmierci bohatera zostaje popiół. Czy to pasuje do znaczenia feniksa w świecie, skoro feniks zwykle się odradza?
+- **U5.** Nieaktualne, dotyczy tylko prototypów. Radko, Herszt i Zbój, zdania kroniki oraz zdania o feniksie na końcu walki to treści zastępcze. Nie trafią do systemu bez zgody współtwórcy.
+- **U6.** Nieaktualne: godło na karcie jest zawsze czarne, a krwią napełnia się papirus (D58). W hybrydach feniks gaśnie razem z Żywotnością, a po śmierci bohatera zostaje popiół. Czy to pasuje do znaczenia feniksa w świecie, skoro feniks zwykle się odradza?
 - **U7.** Nieaktualne. Samouczek ma nastrój Kroniki krwi w tekście, inicjałach i kolorze, ale nie używa jej rycin. Jedynym obrazem jest feniks.
 
 ## Decyzje, które podjąłem
@@ -217,7 +219,7 @@ Wpływ na siłę klas mieści się w błędzie próby: w badaniu `sila` (2880 wa
 
 ## Dla współtwórcy: tylko oznaczone
 
-- W samouczku występują Bram Kruk i bezimienny Zbój, a sześć rozdziałów otwierają krótkie wstępy: ucieczka przez mur, starcie, zima. Celowo nie ma w nich miejsc, rodów ani bóstw ze świata Gahli. Można je podmienić w `docs/samouczek/zrodlo/samouczek.html` (akapity z klasą `kronika`).
+- Nieaktualne: wstępy usunięte (D60). W samouczku występują Bram Kruk i bezimienny Zbój, a sześć rozdziałów otwierają krótkie wstępy: ucieczka przez mur, starcie, zima. Celowo nie ma w nich miejsc, rodów ani bóstw ze świata Gahli. Można je podmienić w `docs/samouczek/zrodlo/samouczek.html` (akapity z klasą `kronika`).
 
 ## Decyzje, które podjąłem
 
@@ -340,7 +342,7 @@ Wszystkie punkty z tej tabeli są rozstrzygnięte i działają w systemie.
 | Nr | Pytanie | Co wybrałem | Jak zmienić |
 |---|---|---|---|
 | P68 | Który kierunek stylu zostaje? | **„Smoła i ciernie”, domyślny od 0.19.0-beta.** Pięć propozycji (Łupek, Grynszpan, Witraż, Kość i rzemień, Czarne pióro) usunięte z systemu. „Pióra” usunięte po akceptacji karty, system ma jeden wygląd. Okna samego Foundry (ustawienia, menu, dymek, powiadomienia) sprawdzone tylko w podglądzie | `module/wyglad.mjs`, `styles/motyw-ciernie.css`. Do sprawdzenia w prawdziwym Foundry V14 |
-| P69 | Czy inspiracje kierunków pasują do świata? (współtwórca) | Łupek: krasnoludy i runy. Grynszpan: monety i metale. Witraż: sanktuaria. Kość: Karda i Olagowie. Pióro: feniks z logo. To tylko skojarzenia do wyglądu, nie nowe fakty o świecie | `docs/ui/kierunki/README.md` |
+| P69 | Czy inspiracje kierunków pasują do świata? (współtwórca) | **Nieaktualne:** te kierunki zostały usunięte. Łupek: krasnoludy i runy. Grynszpan: monety i metale. Witraż: sanktuaria. Kość: Karda i Olagowie. Pióro: feniks z logo. To tylko skojarzenia do wyglądu, nie nowe fakty o świecie | `docs/ui/kierunki/README.md` |
 | P70 | Magiczne Manewry (P67): czy wariant B może mieć jeden wspólny rzut? | **Tak. Zrobione w 0.18.0-beta.** Jeden rzut k100 i dwa progi: trafienie oraz UM lub WIA | `weaveTest` w `module/magiczny-manewr.mjs` |
 | P71 | Magiczne Manewry (P67): czy talent za 100 EXP ma dawać wyczuwalną siłę? | **Zniżka podniesiona do 1/2/4/6 w 0.18.0-beta.** Sama magia daje teraz +3,2 ± 3,1 punktu procentowego wygranych | `WEAVE_DISCOUNT` w `module/magiczny-manewr.mjs` |
 | P72 | Magiczne Manewry (P67): czy wymiana gwiazdek może przekroczyć limit Złożoności? | **Nieaktualne:** w wariancie B nie ma wymiany gwiazdek | — |
