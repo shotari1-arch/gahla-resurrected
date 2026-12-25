@@ -215,7 +215,7 @@ Wpływ na siłę klas mieści się w błędzie próby: w badaniu `sila` (2880 wa
 | Nr | Pytanie | Moja propozycja | Jak jest teraz |
 |---|---|---|---|
 | P54 | Gdzie gracz ma znaleźć samouczek? | Przycisk w kreatorze postaci | **Zrobione w 0.16.0-beta** |
-| P55 | Czy startowa postać może mieć Obronę 0? Kobieta Czarny Rycerz z SF poniżej 50, Młotem Dwuręcznym i Średnią Zbroją ma kary większe niż cała Obrona | Zostawić, ale opisać w Almanachu, że Obrona nie spada poniżej 0 | System zatrzymuje Obronę na 0, a kreator o tym nie mówi, zgodnie z P35 |
+| P55 | Czy startowa postać może mieć Obronę 0? Kobieta Czarny Rycerz z SF poniżej 50, Młotem Dwuręcznym i Średnią Zbroją ma kary większe niż cała Obrona | Zostawić, ale opisać w Almanachu, że Obrona nie spada poniżej 0 | **Nieaktualne.** Od 0.17.0-beta kary za broń ciężką są mniejsze i żadna zwykła Ścieżka nie zaczyna z Obroną 0. Najniższa to 2: Therianin Mieszaniec z najmniejszą SF i ZR, Młotem Dwuręcznym i Średnią Zbroją |
 
 ## Dla współtwórcy: tylko oznaczone
 
@@ -341,7 +341,7 @@ Wszystkie punkty z tej tabeli są rozstrzygnięte i działają w systemie.
 
 | Nr | Pytanie | Co wybrałem | Jak zmienić |
 |---|---|---|---|
-| P68 | Który kierunek stylu zostaje? | **„Smoła i ciernie”, domyślny od 0.19.0-beta.** Pięć propozycji (Łupek, Grynszpan, Witraż, Kość i rzemień, Czarne pióro) usunięte z systemu. „Pióra” usunięte po akceptacji karty, system ma jeden wygląd. Okna samego Foundry (ustawienia, menu, dymek, powiadomienia) sprawdzone tylko w podglądzie | `module/wyglad.mjs`, `styles/motyw-ciernie.css`. Do sprawdzenia w prawdziwym Foundry V14 |
+| P68 | Który kierunek stylu zostaje? | **„Smoła i ciernie”, domyślny od 0.19.0-beta.** Pięć propozycji (Łupek, Grynszpan, Witraż, Kość i rzemień, Czarne pióro) usunięte z systemu. „Pióra” usunięte po akceptacji karty, system ma jeden wygląd. Karta, samouczek i styl menu **zaakceptowane**. Okna samego Foundry (ustawienia, menu, dymek, powiadomienia) sprawdzone tylko w podglądzie | `module/wyglad.mjs`, `styles/motyw-ciernie.css`. Do sprawdzenia w prawdziwym Foundry V14 |
 | P69 | Czy inspiracje kierunków pasują do świata? (współtwórca) | **Nieaktualne:** te kierunki zostały usunięte. Łupek: krasnoludy i runy. Grynszpan: monety i metale. Witraż: sanktuaria. Kość: Karda i Olagowie. Pióro: feniks z logo. To tylko skojarzenia do wyglądu, nie nowe fakty o świecie | `docs/ui/kierunki/README.md` |
 | P70 | Magiczne Manewry (P67): czy wariant B może mieć jeden wspólny rzut? | **Tak. Zrobione w 0.18.0-beta.** Jeden rzut k100 i dwa progi: trafienie oraz UM lub WIA | `weaveTest` w `module/magiczny-manewr.mjs` |
 | P71 | Magiczne Manewry (P67): czy talent za 100 EXP ma dawać wyczuwalną siłę? | **Zniżka podniesiona do 1/2/4/6 w 0.18.0-beta.** Sama magia daje teraz +3,2 ± 3,1 punktu procentowego wygranych | `WEAVE_DISCOUNT` w `module/magiczny-manewr.mjs` |
@@ -379,7 +379,6 @@ Wszystkie punkty z tej tabeli są rozstrzygnięte i działają w systemie.
 | P75 (P19) | Które rasy mają mieć talenty dotąd dostępne dla wszystkich? | Tabela poniżej | Bez zmian: dostępne dla każdej rasy poza Niziołkiem |
 | P76 | Czy zwój znika po użyciu? | Tak, po udanym i nieudanym teście | Zostaje, usuwa go gracz albo MG |
 | P77 | Co daje druga ranga Kroku Widma? Opis jej nie rozróżnia | Dwa użycia na walkę zamiast jednego | Nic ponad pierwszą |
-| P55 | Obrona 0 na starcie | Zostawić | Pytanie zadane ponownie, prościej |
 
 | Rasa | Widzenie w Ciemności | Wytrzymały | Mocna Skóra | Własne talenty |
 |---|---|---|---|---|
