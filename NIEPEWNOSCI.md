@@ -426,3 +426,22 @@ Wszystkie 57 punktów z audytu wyglądu jest wdrożonych. Zasady i liczby się n
 | D73 | Przeciąganie narzędzi na pasek makr jest tylko w Narzędziach MG | `templates/apps/setup.hbs` |
 | D74 | Przyciski w tabeli walki są krótkie: „Atakuj”, „Wykonaj”, „Rzuć”. Pełną nazwę czyta czytnik ekranu | tabela `gahla-tura` w `templates/actor/character-sheet.hbs` |
 | D75 | Wielkości liter są w czterech zmiennych. Zmiana jednej zmienia całą kartę | `--pismo-male`, `--pismo`, `--pismo-duze`, `--pismo-liczba` w `styles/gahla.css`; w samouczku `--male`, `--pismo`, `--duze`, `--wielkie` |
+
+# Etap 10: dokładne prawdopodobieństwa
+
+Zasady się nie zmieniły. Wyniki i tabele są w `docs/symulacje/ICEPOOL.md`.
+
+## Do decyzji właściciela
+
+| Nr | Pytanie | Moja propozycja | Jak jest teraz |
+|---|---|---|---|
+| P78 | Czy zniżka Magicznych Manewrów na T3 i T4 nie jest za duża? Za +1 OP czar podnosi obrażenia na OP o 32% na T3 i o 60% na T4, a na T2 o 4–7% | Najpierw symulacja postaci, które naprawdę mają T3 i T4. Jeśli okażą się za silne, zniżka 1/2/3/4: +21% na T3 i +36% na T4 | 1/2/4/6 |
+| P79 | Przy Utrudnieniu nie ma krytycznych sukcesów, a krytyczny sukces nigdy nie trafia w głowę ani nogi. Czy tak ma być? | Zostawić i dopisać do podręcznika | Wynika z zamiany cyfr |
+| P80 | Grad Strzał T1 daje mniej obrażeń niż zwykły strzał, dopóki Próg nie przekroczy około 65. Przy Progu 55 to −18% | Zdjąć Utrudnienie od T1, zostawić −1k10. Dwa cele dałyby wtedy 28,4 obrażeń wobec 19,0 za strzał. T3 nadal wyróżnia trzeci cel | T1 ma −1k10 i Utrudnienie, T2 samo Utrudnienie |
+
+## Decyzje, które podjąłem
+
+| Nr | Decyzja | Jak cofnąć lub zmienić |
+|---|---|---|
+| D76 | Icepool jest przypięty do wersji 2.2.2 i działa osobno od testów w Node, więc `npm test` nie wymaga Pythona | `narzedzia/prawdopodobienstwo/requirements.txt` |
+| D77 | Zapisane badania zostają bez zmian, choć krytyczne sukcesy wypadają w nich do 5,91% zamiast 5,00%. Kolejne badania wyników bezwzględnych powinny mieć osobne ziarna dla każdej próby | `od` w zadaniach z `narzedzia/silnik/badania.mjs` |

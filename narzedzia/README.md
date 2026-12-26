@@ -60,6 +60,36 @@ Poziom i EXP są niezależne: poziom przyznaje MG, a EXP wpada po sesjach. Bohat
 
 Nie ma mapy, zasięgów, Punktów Losu, Sekwencji ani tagów przeciwników. Bohater odpada, gdy ma tyle Ran, ile Żywotności.
 
+## Dokładne prawdopodobieństwa
+
+Folder `prawdopodobienstwo/` liczy szanse bez losowania, biblioteką [icepool](https://github.com/HighDiceRoller/icepool). Potrzebny jest Python 3.12 lub nowszy. Wnioski są w `docs/symulacje/ICEPOOL.md`, a tabele w `docs/symulacje/ICEPOOL-TABELE.md`.
+
+```bash
+cd prawdopodobienstwo
+```
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+```
+
+Test zgodności z kodem systemu. Uruchom go po każdej zmianie zasad rzutu, obrażeń lub Progów:
+
+```bash
+.venv/bin/python -m unittest
+```
+
+Tabele (około 20 sekund):
+
+```bash
+.venv/bin/python policz.py
+```
+
+- `gahla.py`: zasady zapisane w icepool. Tu dopisuje się nowe mechaniki.
+- `dane.mjs`: liczby postaci i przeciwników z kodu systemu.
+- `zbierz.mjs`: zapisuje rzuty botów z 2160 walk do `docs/symulacje/wyniki/rzuty.json` (kilka minut). `policz.py` porównuje je z dokładną szansą.
+
+Do szans, Ran i porównania broni służy ten folder. Do wygranych, długości walki i wartości talentów służą symulacje.
+
 ## Podgląd okien
 
 ```bash
