@@ -5,7 +5,8 @@ Libre Caslon Text: Copyright 2012 The Libre Caslon Text Project Authors (https:/
 
 ZNAK (motyw/feniks.svg): własność Gahla Resurrected, nie jest objęty otwartą licencją.
 Tekstury (motyw/*.webp, motywy/*.webp) i znak kości (motyw/kosc.svg): materiał własny Gahla Resurrected.
-Ikony pancerza (motywy/ikona-*.svg): game-icons.net, licencja CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/).
+Ikony pancerza (motywy/ikona-*.svg): autor Delapouite (http://delapouite.com), https://game-icons.net, licencja CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/).
+  Zmiany: usunięte tło, inny kolor. Pliki źródłowe: ikona-helm = closed-barbute, ikona-tors = chest-armor, ikona-reka = gauntlet, ikona-nogi = leg-armor.
 
 -----------------------------------------------------------
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
