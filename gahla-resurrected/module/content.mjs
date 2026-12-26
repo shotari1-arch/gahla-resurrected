@@ -4,6 +4,7 @@ import {SPLIT_TALENTS,rankSteps,RANK_TIERS,TRUE_FOUR} from './talent-ranks.mjs';
 import {profileForName} from './weapon-profiles.mjs';
 import { talentMaxLevel } from "./talent-balance.mjs";
 
+/* Znaki ★1–★8 wskazują nazwy i opisy świata, które czekają na potwierdzenie. */
 export const RACES = {
   niziolek: {"key": "niziolek", "label": "Niziołek", "playable": true, "stats": {"M": {"zyw": 3, "sf": 8, "zr": 20, "sz": 7, "per": 18, "er": 18, "um": 10, "og": 20, "wia": 11}, "K": {"zyw": 3, "sf": 6, "zr": 20, "sz": 7, "per": 18, "er": 18, "um": 10, "og": 22, "wia": 11}}, "resist": {"physical": 5, "mental": 10, "magical": 5, "spiritual": 10}},
   human: { key:"human", label:"Człowiek", playable:true, stats:{M:{zyw:4,sf:18,zr:13,sz:7,per:16,er:22,um:17,og:13,wia:7},K:{zyw:4,sf:15,zr:13,sz:7,per:17,er:22,um:17,og:15,wia:7}}, resist:{physical:5,mental:5,magical:10,spiritual:5}},
@@ -13,10 +14,10 @@ export const RACES = {
   erusanin: { key:"erusanin", label:"Erusanin", playable:true, stats:{M:{zyw:3,sf:10,zr:18,sz:8,per:17,er:25,um:12,og:15,wia:13},K:{zyw:3,sf:8,zr:18,sz:8,per:17,er:25,um:12,og:17,wia:13}}, resist:{physical:5,mental:15,magical:15,spiritual:20}},
   kastianin: { key:"kastianin", label:"Kastianin", playable:true, stats:{M:{zyw:3,sf:15,zr:16,sz:8,per:17,er:27,um:13,og:17,wia:10},K:{zyw:3,sf:13,zr:17,sz:8,per:17,er:27,um:13,og:18,wia:10}}, resist:{physical:5,mental:20,magical:15,spiritual:5}},
   sharii: { key:"sharii", label:"Sharii", playable:true, stats:{M:{zyw:4,sf:12,zr:15,sz:7,per:17,er:22,um:10,og:18,wia:10},K:{zyw:4,sf:10,zr:17,sz:7,per:17,er:22,um:10,og:18,wia:10}}, resist:{physical:5,mental:15,magical:10,spiritual:15}},
-  vampir: { key:"vampir", label:"Vampir", playable:true, usesHumanBase:true, resist:{physical:15,mental:5,magical:15,spiritual:0}},
+  vampir: { key:"vampir", label:"Vampir", playable:true, usesHumanBase:true, resist:{physical:15,mental:5,magical:15,spiritual:0}}, // ★1
   therian: { key:"therian", label:"Therianin", playable:true, usesHumanBase:true, resist:{physical:20,mental:5,magical:10,spiritual:0}},
-  kevru: { key:"kevru", label:"Kevru", playable:false, wip:true },
-  steelborn: { key:"steelborn", label:"Lud Stali", playable:false, wip:true },
+  kevru: { key:"kevru", label:"Kevru", playable:false, wip:true }, // ★4
+  steelborn: { key:"steelborn", label:"Lud Stali", playable:false, wip:true }, // ★4
 
 };
 
@@ -55,7 +56,7 @@ export const LIFE_PATHS = [
   lp("tauros","kaplan","Guślarz",1,{sf:5,zr:15,per:20,er:15,um:20,og:15,wia:30},{sf:1,zr:3,per:4,er:3,um:4,og:3,wia:6}),
   lp("dwarf","wojownik","Wartownik",3,{sf:35,zr:20,per:20,er:10,um:5,og:10,wia:5},{sf:7,zr:4,per:4,er:2,um:1,og:2,wia:1}),
   lp("dwarf","wojownik","Burzyciel Spokoju",3,{sf:35,zr:20,per:15,er:5,um:5,og:10,wia:10},{sf:7,zr:4,per:3,er:1,um:1,og:2,wia:2}),
-  lp("dwarf","polmag","Pionier",1,{sf:15,zr:20,per:20,er:20,um:15,og:15,wia:15},{sf:3,zr:4,per:4,er:4,um:3,og:3,wia:3}),
+  lp("dwarf","polmag","Pionier",1,{sf:15,zr:20,per:20,er:20,um:15,og:15,wia:15},{sf:3,zr:4,per:4,er:4,um:3,og:3,wia:3}), // ★6
   lp("dwarf","polmag","Mistyk Płomieni",1,{sf:5,zr:5,per:20,er:25,um:25,og:20,wia:25},{sf:1,zr:1,per:4,er:5,um:5,og:4,wia:5}),
   lp("dwarf","polmag","Eratyk",1,{sf:15,zr:5,per:15,er:15,um:20,og:20,wia:25},{sf:3,zr:1,per:3,er:3,um:4,og:4,wia:5}),
   lp("dwarf","polmag","Magnetyk",1,{sf:10,zr:15,per:15,er:25,um:25,og:15,wia:5},{sf:2,zr:3,per:3,er:5,um:5,og:3,wia:1}),
@@ -81,14 +82,14 @@ export const RACIAL_TALENTS = [
 {"name": "Szczęście Niziołka", "category": "racial", "requirements": "Niziołek", "description": "Ranga I (T1): uczysz się Kowala Własnego Losu; jeśli już go masz, nie otrzymujesz drugiej kopii. Ranga II (T3): jego limit wynosi 2 użycia na sesję zamiast 1; wspólny licznik i reset nowej sesji.", "costBase": 50, "rankTiers": [1, 3], "maxRank": 2, "maxLevel": 3},
 {"name": "Zręczne Palce", "category": "racial", "requirements": "Niziołek", "description": "Ranga I (T1): Ułatwienie do ZR przy otwieraniu zamków, rozbrajaniu pułapek, kradzieży kieszonkowej i precyzyjnej manipulacji małymi przedmiotami. Niejasny zakres zatwierdza MG. Ranga II (T3): raz na rundę taka drobna manipulacja kosztuje o 1 segment mniej, minimum 1. Nie dotyczy ataku, przeładowania, pełnej zmiany uzbrojenia ani akcji za 0 segmentów. Przedmiot z plecaka wymaga kwalifikacji konkretnej manipulacji przez MG. Zniżkę i limit rundy rozliczaj z MG — system nie klasyfikuje tych manipulacji.", "costBase": 50, "rankTiers": [1, 3], "maxRank": 2, "maxLevel": 3},
 {"name": "Twardy jak Korzeń", "category": "racial", "requirements": "Niziołek", "description": "Ranga I (T1): +5 do Odp. Psychicznej przeciw Przerażeniu i zastraszaniu. Ranga II (T3): +10 łącznie oraz raz na walkę przerzut nieudanego testu Odp. Psychicznej przeciw Przerażeniu. Nie obejmuje innych testów psychicznych, Uśpienia ani Kontroli Umysłu bez jawnej klasyfikacji jako Przerażenie.", "costBase": 50, "rankTiers": [1, 3], "maxRank": 2, "maxLevel": 3},
-  ["Widzenie w Ciemności","Krasnoludy, Erusanie, Kastianie, Vampirsi, Therianie, Niziołki","Widzisz w ciemności."],
-  ["Wytrzymały","Ludzie, Olagowie, Taurosi, Krasnoludy, Sharii, Vampirsi, Therianie, Niziołki","+2 do Progów Obrażeń na poziom talentu."],
+  ["Widzenie w Ciemności","Krasnoludy, Erusanie, Kastianie, Vampirsi, Therianie, Niziołki","Widzisz w ciemności."], // ★1 ★7
+  ["Wytrzymały","Ludzie, Olagowie, Taurosi, Krasnoludy, Sharii, Vampirsi, Therianie, Niziołki","+2 do Progów Obrażeń na poziom talentu."], // ★1
   ["Mocna Skóra","Olagowie, Therianie; za darmo Taurosi, Krasnoludy, Erusanie","+1 do Fizycznego Progu I i II za każdy Tier postaci (T1–T4: +1/+2/+3/+4). Nie zwiększa Pancerza ani pełnej Odporności i nie odejmuje obrażeń."],
   ["Nadludzka Siła","Taurosi","Raz na walkę, akcja darmowa: na 1 rundę podwajasz SF, potem Zmęczenie — także gdy walka skończy się wcześniej."],
   ["Szarża Taurosa","Taurosi","4 segmenty i cały darmowy ruch: szarża. Bonus obrażeń licz z bazowego SF przed chwilowymi mnożnikami: +1k10 za każde 20 SF, maksymalnie Tier + 2 k10. Przy bazowym SF 60+ możliwe Powalenie."],
   ["Silnoręki","Taurosi","Ataki +1k10 obrażeń, ale +1 OP."],
-  ["Pamięć Krwi","Wampir","Talent fabularny: wspomnienia krwi. Szczegóły rozstrzyga MG."],
-  ["Krwisty Metabolizm","Vampirsi","Po wypiciu krwi zyskujesz pulę 1/2/3/4 użyć Ułatwienia do wybranych testów. Każde użycie zużywa 1 punkt puli; niewykorzystana pula znika po zakończeniu sceny albo odpoczynku."],
+  ["Pamięć Krwi","Wampir","Talent fabularny: wspomnienia krwi. Szczegóły rozstrzyga MG."], // ★1 ★5
+  ["Krwisty Metabolizm","Vampirsi","Po wypiciu krwi zyskujesz pulę 1/2/3/4 użyć Ułatwienia do wybranych testów. Każde użycie zużywa 1 punkt puli; niewykorzystana pula znika po zakończeniu sceny albo odpoczynku."], // ★1
   ["Niezłomna Postawa","Krasnoludy","Ułatwienie do testu obronnego na Powalenie."],
   ["Podziemne Zmysły","Krasnoludy","Ułatwienie do testów PER pod ziemią."],
   ["Krasnoludzkie Rzemiosło","Krasnoludy","+20/+30/+40/+50 do testu wybranego fachu."],
@@ -101,7 +102,7 @@ export const RACIAL_TALENTS = [
   ["Bestialska Hybryda","Therianie",CANON119["Bestialska Hybryda"].description],
   ["Zmiennokształtny","Therianie",CANON119["Zmiennokształtny"].description],
   ["Mocne Kości","Olagowie","T1 +1 do Progu Obrażeń, T3 łącznie +2."],
-  ["Przewodnik Mocy","Kevru","WIP – rasa jeszcze niegrywalna."]
+  ["Przewodnik Mocy","Kevru","WIP – rasa jeszcze niegrywalna."] // ★4
 ].map(entry=>{if(!Array.isArray(entry))return entry;const [name,requirements,description]=entry;return {name,category:"racial",requirements,description,costBase:50};});
 
 export const GENERAL_TALENTS = [
@@ -208,7 +209,7 @@ export const SPECIAL_TALENTS = [
   ["Mistrz Run","Znawca Run T3","+5 do wszystkich odporności za każdy koszt runy w ciele."],
   ["Chwyt Tytana","SF 40/50/60 dla T2/T3/T4","Dwie podstawowe bronie zamiast lekkich, potem dwie ciężkie."],
   ["Krok Widma","Półmag T1 + Łowca T1","Raz na walkę wykonujesz test ZR. Sukces: jesteś niewidzialny do końca swojej tury albo do pierwszego ataku. Druga ranga: dwa razy na walkę."],
-  ["Przeczucie Przyszłości","Półmag czasu / Kapłan Zolana","Zapisujesz 1/2/3/4 wyniki k100. Aby użyć zapisanego wyniku dla siebie lub widzianej istoty, deklarujesz podmianę przed wykonaniem danego rzutu; zużyty wynik zostaje wykreślony."],
+  ["Przeczucie Przyszłości","Półmag czasu / Kapłan Zolana","Zapisujesz 1/2/3/4 wyniki k100. Aby użyć zapisanego wyniku dla siebie lub widzianej istoty, deklarujesz podmianę przed wykonaniem danego rzutu; zużyty wynik zostaje wykreślony."], // ★2
   ["Wybraniec Boży","Ścieżka: Święty Rycerz, 3. poziom","Własna Cecha Specjalna Świętego Rycerza: traktowany jako Kapłan o połowę słabszy."],
   ["Święty Wojownik","Ścieżka: Święty Rycerz, 6. poziom","¼ maksymalnej Aury jako stałe obrażenia od żywiołu bóstwa."],
   ["Błogosławiony","Ścieżka: Święty Rycerz, 11. poziom","Traktowany jako Kapłan Tieru 3."],
@@ -240,9 +241,9 @@ export const DEITY_TALENTS = [
   ["Prudir","Purpurowa Maska","Ułatwienie Ogłady przy kłamstwie i wmieszaniu się w tłum."],
   ["Prudir","Kielich Rozpusty","−2 Złożoności (minimum 0) głównego efektu cudu dotyczącego emocji lub halucynacji; nie jest to bezwarunkowa zniżka na cały cud."],
   ["Prudir","Taniec Satyra","Test OG vs Odp. Psych. daje wrogowi Utrudnienie ataku."],
-  ["Zolaan","Ziarna Czasu","2 Aury: pierwsza akcja w turze −2 OP."],
-  ["Zolaan","Przyspieszony Nurt","Odjęcie OP i bonus do SZ w cudzie tańsze."],
-  ["Zolaan","Pętla Przeznaczenia","T2: raz na sesję zapisujesz krytyczny sukces, a następnie reakcją zastępujesz wynik testu sojusznika. T3: możesz zapisać także Sukces z Bonusem. T4: dwa użycia na sesję. Uzgodnienie rozstrzygnięcia testu pozostaje u MG."],
+  ["Zolaan","Ziarna Czasu","2 Aury: pierwsza akcja w turze −2 OP."], // ★2
+  ["Zolaan","Przyspieszony Nurt","Odjęcie OP i bonus do SZ w cudzie tańsze."], // ★2
+  ["Zolaan","Pętla Przeznaczenia","T2: raz na sesję zapisujesz krytyczny sukces, a następnie reakcją zastępujesz wynik testu sojusznika. T3: możesz zapisać także Sukces z Bonusem. T4: dwa użycia na sesję. Uzgodnienie rozstrzygnięcia testu pozostaje u MG."], // ★2
   ["Lavi","Spojrzenie w Przyszłość","Raz na sesję pytasz MG o skutki planowanego działania."],
   ["Lavi","Głos Wyroczni","Bonus do PER lub ER w cudzie bez kosztu."],
   ["Lavi","Nić Przeznaczenia","T1: +1 Punkt Losu na sesję. T2: możesz wydać własny Punkt Losu, by sojusznik przerzucił nieudany test. T3: łącznie +2 dodatkowe Punkty Losu na sesję. T4: przerzut sojusznika uzyskuje Ułatwienie."],
@@ -358,9 +359,9 @@ export const METALS = [
   {tier:1,name:"Metal Zbalansowany",weapon:"+10 Trafienia",armor:"+10 Obrony."},
   {tier:1,name:"Metal Ciężki / Fach krasnoludzki",weapon:"+1k10 obrażeń",armor:"+1 pancerza."},
   {tier:2,name:"Metal Ostrzejszy",weapon:"+1 Penetracji",armor:"+1 pancerza."},
-  {tier:3,name:"Metal Runiczny (Rhasdar?)",weapon:"+1 miejsce na runę",armor:"+1 miejsce na runę."},
+  {tier:3,name:"Metal Runiczny (Rhasdar?)",weapon:"+1 miejsce na runę",armor:"+1 miejsce na runę."}, // ★3
   {tier:3,name:"Fach krasnoludzkiego kowala run",weapon:"+1k10 obrażeń, +1 miejsce na runę",armor:"+1 pancerza, +1 miejsce na runę."},
-  {tier:3,name:"Metal Magiczny (Adamantyt?)",weapon:"Umagicznienie zadaje 2× obrażeń od elementu",armor:"Buffy działają dłużej na nosicielu."},
+  {tier:3,name:"Metal Magiczny (Adamantyt?)",weapon:"Umagicznienie zadaje 2× obrażeń od elementu",armor:"Buffy działają dłużej na nosicielu."}, // ★3
   {tier:4,name:"Smoczy Oddech",weapon:"+3k10 Ognia; obrażenia magiczne; Podpalenie przy sukcesie na pół",armor:"Odporność na ogień lub żywioł zależny od smoka."},
   {tier:4,name:"Metal Antymagiczny",weapon:"Przy sukcesie z bonusem może zdjąć efekt magiczny",armor:"Zdana odporność całkowicie niweluje zaklęcie albo daje Ułatwienie na odporności."}
 ];

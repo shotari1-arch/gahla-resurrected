@@ -1,6 +1,6 @@
 import {ALL_TALENTS} from './content.mjs';
 const NS='gahla-resurrected';
-export const bloodDefinition135=()=>ALL_TALENTS.find(t=>t.name==='Pamięć Krwi'&&t.category==='racial');
+export const bloodDefinition135=()=>ALL_TALENTS.find(t=>t.name==='Pamięć Krwi'&&t.category==='racial'); // ★5
 export async function reconcileBloodMemory135(items,remove){
  const list=Array.from(items??[]).filter(i=>i.type==='talent'&&i.name==='Pamięć Krwi');if(!list.length)return;
  list.sort((a,b)=>Number(Boolean(b.system.learned))-Number(Boolean(a.system.learned))||Number(b.system.category==='racial')-Number(a.system.category==='racial')||String(a.id).localeCompare(String(b.id)));

@@ -24,7 +24,7 @@ export const OLD_LIFE_PATHS134={
   "tauros|kaplan|Guślarz": 1,
   "dwarf|wojownik|Wartownik": 3,
   "dwarf|wojownik|Burzyciel Spokoju": 3,
-  "dwarf|polmag|Pionier": 2,
+  "dwarf|polmag|Pionier": 2, // ★6
   "dwarf|polmag|Mistyk Płomieni": 1,
   "dwarf|polmag|Eratyk": 2,
   "dwarf|polmag|Magnetyk": 1,

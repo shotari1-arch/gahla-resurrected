@@ -33,15 +33,15 @@ Etapy 1–7. Numery K, W, S i N odsyłają do `docs/audyt/AUDYT-ETAP-1.md`. Najn
 
 ## Dla współtwórcy: tylko oznaczone, nic nie zmieniałem
 
-Aktualne pytania ze wszystkich etapów, gotowe do wysłania, są w `docs/PYTANIA-DO-WSPOLTWORCY.md`.
+Aktualne pytania ze wszystkich etapów, gotowe do wysłania, są w `docs/PYTANIA-DO-WSPOLTWORCY.md`. Znak ★ z numerem oznacza pytanie, które czeka na odpowiedź, tutaj i w plikach systemu.
 
 **Nazwy zostają na razie bez zmian**, ustalimy je później. Dotyczy to także P17.
 
-- **P18.** Nazwy metali „(Rhasdar?)” i „(Adamantyt?)” mają znaki zapytania. Jakie są ostateczne?
-- **Rasa krwiopijców** występuje jako Vampir, Vampirsi, Vampirs i Wampir. Która forma jest właściwa?
-- **Bóstwo** zapisane jest jako Zolaan i Zolan. Która forma jest właściwa?
-- **Pamięć Krwi** ma cztery rangi, ale opis nie rozróżnia ich działania.
-- **Kevru i Lud Stali** są w danych jako rasy niegrywalne. Czy mają być widoczne dla graczy?
+- ★3 **P18.** Nazwy metali „(Rhasdar?)” i „(Adamantyt?)” mają znaki zapytania. Jakie są ostateczne?
+- ★1 **Rasa krwiopijców** występuje jako Vampir, Vampirsi, Vampirs i Wampir. Która forma jest właściwa?
+- ★2 **Bóstwo** zapisane jest jako Zolaan i Zolan. Która forma jest właściwa?
+- ★5 **Pamięć Krwi** ma cztery rangi, ale opis nie rozróżnia ich działania.
+- ★4 **Kevru i Lud Stali** są w danych jako rasy niegrywalne. Czy mają być widoczne dla graczy?
 
 ## Decyzje, które podjąłem
 
@@ -189,7 +189,7 @@ Wpływ na siłę klas mieści się w błędzie próby: w badaniu `sila` (2880 wa
 ## Dla współtwórcy: tylko oznaczone
 
 - **U10.** **Zamknięte:** tak ma być. Vampirs i Therianin zaczynają grę w słabszej postaci: w dzień i w formie ludzkiej. Czy tak ma wyglądać ich pierwsza scena?
-- **U11.** Pionier to Krasnolud Półmag z najniższym UM ze wszystkich Ścieżek Półmaga i wygrywa 11% walk. Czy ma być świadomie „magiem bez magii”?
+- ★6 **U11.** Pionier to Krasnolud Półmag z najniższym UM ze wszystkich Ścieżek Półmaga i wygrywa 11% walk. Czy ma być świadomie „magiem bez magii”?
 
 ## Decyzje, które podjąłem
 
@@ -365,7 +365,7 @@ Wszystkie punkty z tej tabeli są rozstrzygnięte i działają w systemie.
 | D57 | Przy Zamaszystym czar trafia tylko główny cel. Przy przerzucie ataku oba testy liczą się od nowa, ale nie po rozliczeniu czaru | `rollAttack` w `module/documents.mjs` |
 | D58 | **Zatwierdzone.** Godło na karcie jest zawsze czarne. Papirus pod nim napełnia się krwią od dołu: przy 0 Ran jest czysty, pierwsza Rana zostawia ślad przy dolnym brzegu, a pełna Żywotność wypełnia go cały | `.gahla-feniks::before` w `styles/motyw-ciernie.css`, obrazy z `docs/ui/karty/papirus.py` |
 | D59 | Bariera podniesiona ręcznie z 0 nie dziedziczy czasu trwania dawnego czaru. Trwa, aż ktoś ją zmieni lub zbiją ją trafienia | `manualBarrier123` w `module/barrier123.mjs` |
-| D60 | Z samouczka zniknęły krótkie scenki otwierające rozdziały. Zastąpiły je definicje i przykłady z Bramem. Teksty fabularne może w to miejsce dopisać współtwórca | `docs/samouczek/zrodlo/samouczek.html` |
+| D60 ★8 | Z samouczka zniknęły krótkie scenki otwierające rozdziały. Zastąpiły je definicje i przykłady z Bramem. Teksty fabularne może w to miejsce dopisać współtwórca | `docs/samouczek/zrodlo/samouczek.html` |
 | D61 | Nowe wpisy przy awansie nazywają się „Doświadczenie z Poziomu 3 (do wpisania)” i „Cecha Specjalna z Poziomu 3 (do ustalenia z MG)”. Wpisy już zapisane na kartach nie zmieniają się | `module/development-ledger.mjs`, `module/documents.mjs` |
 | D62 | **Zatwierdzone.** Znakiem rzutu jest kość dziesięciościenna, bo k100 rzuca się dwiema k10. Inny rysunek wystarczy podmienić w jednym pliku | `assets/motyw/kosc.svg` |
 | D63 | Podpowiedzi przy cechach powtarzają opisy z samouczka. Zmiana opisu w samouczku wymaga zmiany także na karcie | `STAT_USES` w `module/sheets.mjs` |
@@ -393,7 +393,7 @@ Wszystkie punkty z tej tabeli są rozstrzygnięte i działają w systemie.
 | Therianin | tak | tak | tak | Zmiennokształtny albo Bestialska Hybryda za darmo |
 | Niziołek | tak | tak | – | Niski Profil, Szczęście Niziołka, Zręczne Palce, Twardy jak Korzeń |
 
-Które rasy widzą w ciemności, to także fakt o świecie, więc tę kolumnę warto pokazać współtwórcy.
+★7 Które rasy widzą w ciemności, to także fakt o świecie, więc tę kolumnę warto pokazać współtwórcy.
 
 ## Decyzje, które podjąłem
 
