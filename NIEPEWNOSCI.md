@@ -460,3 +460,22 @@ P60, P61, P75–P77, P79, P80 i U2 są rozstrzygnięte i opisane w swoich tabela
 | D81 | Pytanie o usunięcie zwoju pojawia się po każdym użyciu, także nieudanym. Zamknięcie okna zostawia zwój | `askScrollRemoval` w `module/documents.mjs` |
 | D82 | Postać z talentem spoza nowej listy ras zachowuje go na obecnej randze, ale nie kupi następnej | `talentAllowedForRace` w `module/talent-eligibility.mjs` |
 | D83 | Bohaterowie w symulacjach i w samouczku mają teraz Wytrzymałego zamiast Mocnej Skóry, bo Człowiek jej nie weźmie. Starszych wyników nie przeliczałem | `rasowy` w `narzedzia/silnik/bohaterowie.mjs` |
+
+# Etap 12: klucz MG do Web Studio
+
+## Do zrobienia poza tym repozytorium
+
+- **Serwer i strona Web Studio.** Jednorazowy token logowania i wymiana klucza wymagają zmian na serwerze, którego kodu tu nie ma. Gotowy opis jest w `docs/STUDIO-LOGOWANIE-MG.md`. Do tego czasu MG loguje się na stronie ręcznie, a stary klucz odcina nowe połączenie.
+
+## Do sprawdzenia w Foundry
+
+- Czy po pierwszym starcie świata gracz nie widzi klucza: w konsoli gracza `game.settings.storage.get("world").contents.filter(s => s.key.includes("studioGmKey"))` ma zwrócić pustą listę.
+- Czy przyciski kopiowania działają, gdy Foundry jest otwarte przez zwykłe `http`.
+
+## Decyzje, które podjąłem
+
+| Nr | Decyzja | Jak cofnąć lub zmienić |
+|---|---|---|
+| D84 | Klucz ma zasięg `client`, a nie `user`. Dokumentacja Foundry nie mówi, czy ustawienia `user` są ukryte przed innymi graczami, a `client` nie opuszcza przeglądarki. Skutek: na drugim urządzeniu trzeba klucz wkleić | `scope` w `module/studio-klucz.mjs` |
+| D85 | Ustawienie nazywa się teraz `studioGmKeys` i trzyma osobny klucz dla każdego świata, bo ustawienia `client` są wspólne dla wszystkich światów w przeglądarce | `module/studio-klucz.mjs` |
+| D86 | Nowe połączenie powstaje dopiero po zgodzie MG, bo gracze dostają nowe linki, a nierozpatrzone zgłoszenia i biblioteka ze strony nie przechodzą | `offerStudioConnection` w `module/web-studio-sync.mjs` |

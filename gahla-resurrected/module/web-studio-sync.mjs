@@ -15,6 +15,7 @@ import { buildRules137, createCustom137 } from "./custom137.mjs";
 import { createGeneratedEnemyActors } from "./encounter-builder.mjs";
 import { saveEncounterTemplate } from "./session-tools.mjs";
 import { captureApplicationScroll, restoreApplicationScroll } from "./ui-state.mjs";
+import { MIN_KEY_LENGTH, registerStudioKeySetting, studioWorldId, studioKeyEntry, saveStudioKeyEntry, moveLegacyStudioKey } from "./studio-klucz.mjs";
 
 const SYSTEM_ID = "gahla-resurrected";
 export const DEFAULT_STUDIO_URL = "https://gahla-studio.gahla-resurrected.workers.dev";
@@ -55,13 +56,14 @@ export function registerWebStudioSettings() {
     type: String,
     default: ""
   });
-  game.settings.register(SYSTEM_ID, "studioGmKey", {
-    name: "Gahla Web Studio — tajny klucz MG",
-    hint: "Tajny klucz autoryzacji MG dla tego świata (generowany automatycznie; nigdy nie udostępniaj graczom).",
-    scope: "world",
-    config: true,
-    type: String,
-    default: ""
+  registerStudioKeySetting();
+  game.settings.registerMenu(SYSTEM_ID, "studioKey", {
+    name: "Gahla Web Studio — klucz MG",
+    label: "Klucz MG",
+    hint: "Klucz jest zapisany tylko w tej przeglądarce. Tutaj go skopiujesz na inne urządzenie, wkleisz albo wymienisz.",
+    icon: "fas fa-key",
+    type: StudioKeyMenu,
+    restricted: true
   });
   game.settings.register(SYSTEM_ID, "studioAutoSync", {
     name: "Gahla Web Studio — automatyczna synchronizacja postaci",
@@ -78,31 +80,40 @@ export function studioBaseUrl() {
   return raw.replace(/\/+$/, "") || DEFAULT_STUDIO_URL;
 }
 
-export async function ensureStudioCredentials() {
-  requireGM();
-  let worldId = String(game.settings.get(SYSTEM_ID, "studioWorldId") || "").trim();
-  let gmKey = String(game.settings.get(SYSTEM_ID, "studioGmKey") || "").trim();
-  if (!worldId) {
-    worldId = `world-${(game.world?.id || "gahla").replace(/[^A-Za-z0-9_-]/g, "")}-${randomHex(6)}`;
-    await game.settings.set(SYSTEM_ID, "studioWorldId", worldId);
-  }
-  if (!gmKey || gmKey.length < 16) {
-    gmKey = randomHex(32);
-    await game.settings.set(SYSTEM_ID, "studioGmKey", gmKey);
-  }
-  const initRes = await studioApi("/api/gm/world/init", {
+function newWorldId() {
+  return `world-${(game.world?.id || "gahla").replace(/[^A-Za-z0-9_-]/g, "")}-${randomHex(6)}`;
+}
+
+function initStudioWorld(worldId, gmKey) {
+  return studioApi("/api/gm/world/init", {
     method: "POST",
     body: { worldId, gmKey, worldName: game.world?.title || "Gahla Resurrected" },
     worldId,
     gmKey
   });
-  return { worldId, gmKey, inviteCode: initRes.inviteCode, baseUrl: studioBaseUrl() };
+}
+
+export async function ensureStudioCredentials() {
+  requireGM();
+  let worldId = studioWorldId();
+  let gmKey = studioKeyEntry(worldId).key;
+  if (worldId && !gmKey) {
+    throw new Error("W tej przeglądarce nie ma klucza MG do tego świata. Skopiuj go z urządzenia, na którym działa, i wklej w ustawieniach systemu pod „Klucz MG”. Możesz tam też założyć nowe połączenie.");
+  }
+  if (!worldId) {
+    worldId = newWorldId();
+    gmKey = randomHex(32);
+    await saveStudioKeyEntry(worldId, { key: gmKey });
+    await game.settings.set(SYSTEM_ID, "studioWorldId", worldId);
+  }
+  const initRes = await initStudioWorld(worldId, gmKey);
+  return { worldId, inviteCode: initRes.inviteCode, baseUrl: studioBaseUrl() };
 }
 
 async function studioApi(path, { method = "GET", body = null, worldId = null, gmKey = null } = {}) {
   const baseUrl = studioBaseUrl();
-  const wid = worldId || String(game.settings.get(SYSTEM_ID, "studioWorldId") || "").trim();
-  const key = gmKey || String(game.settings.get(SYSTEM_ID, "studioGmKey") || "").trim();
+  const wid = worldId || studioWorldId();
+  const key = gmKey || studioKeyEntry(wid).key;
   let res;
   try {
     res = await fetch(`${baseUrl}${path}`, {
@@ -118,8 +129,147 @@ async function studioApi(path, { method = "GET", body = null, worldId = null, gm
     throw new Error("Brak połączenia z Web Studio. Sprawdź internet i adres Web Studio w ustawieniach systemu, potem spróbuj ponownie.");
   }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || `Błąd Web Studio (${res.status})`);
+  if (!res.ok) throw Object.assign(new Error(data.error || `Błąd Web Studio (${res.status})`), { status: res.status });
   return data;
+}
+
+const refused = (err) => [401, 403, 404, 405].includes(err?.status);
+
+/**
+ * Wymienia klucz na serwerze. Nowy klucz jest zapisany przed wysłaniem, więc zerwane połączenie
+ * w trakcie wymiany nie odcina MG: następna próba sprawdza, czy serwer już go przyjął.
+ */
+export async function rotateStudioKey() {
+  requireGM();
+  const worldId = studioWorldId();
+  const entry = studioKeyEntry(worldId);
+  if (!entry.key) throw new Error("W tej przeglądarce nie ma klucza MG, który można wymienić.");
+  const next = entry.next || randomHex(32);
+  await saveStudioKeyEntry(worldId, { ...entry, next });
+  try {
+    await studioApi("/api/gm/key/rotate", { method: "POST", body: { newGmKey: next }, worldId, gmKey: entry.key });
+  } catch (err) {
+    if (!refused(err)) throw err;
+    try { await studioApi("/api/gm/state", { worldId, gmKey: next }); }
+    catch (check) { throw refused(check) ? err : check; }
+  }
+  await saveStudioKeyEntry(worldId, { key: next });
+}
+
+/** Nowe ID świata i nowy klucz. Stary klucz pasuje już tylko do porzuconego zapisu, z którego Foundry nie korzysta. */
+export async function createStudioConnection() {
+  requireGM();
+  const oldId = studioWorldId();
+  const worldId = newWorldId();
+  const key = randomHex(32);
+  await initStudioWorld(worldId, key);
+  await saveStudioKeyEntry(worldId, { key });
+  await game.settings.set(SYSTEM_ID, "studioWorldId", worldId);
+  if (oldId) await saveStudioKeyEntry(oldId, null);
+  const shared = Array.from(game.actors ?? []).filter((a) => a.type === "character" && a.flags?.[SYSTEM_ID]?.studioShared);
+  if (shared.length) await sendCharacters(shared, true);
+  return { count: shared.length };
+}
+
+async function offerStudioConnection(reason) {
+  const choice = await DialogV2.wait({
+    window: { title: "Web Studio: nowe połączenie", resizable: true },
+    content: `<p>${reason}</p>
+      <p>Nowe połączenie nadaje światu nowe ID i nowy klucz. Udostępnione postacie zostaną wysłane ponownie.</p>
+      <p><b>Co zrobić przed i po:</b></p>
+      <ul>
+        <li>Najpierw rozpatrz zgłoszenia w Skrzynce Web Studio. Nie przejdą do nowego połączenia.</li>
+        <li>Biblioteka zapisana na stronie w Strefie MG też nie przejdzie.</li>
+        <li>Potem wyślij graczom nowe linki do postaci. Stare pokazują tylko dawny stan.</li>
+      </ul>`,
+    buttons: [
+      { action: "create", label: "Załóż nowe połączenie", icon: "fas fa-link" },
+      { action: "later", label: "Później", default: true }
+    ],
+    rejectClose: false
+  });
+  if (choice !== "create") return false;
+  const { count } = await createStudioConnection();
+  ui.notifications.info(`Web Studio ma nowe połączenie. Stary klucz już do niego nie pasuje. Wysłano ponownie postacie: ${count}. Wyślij graczom nowe linki.`, { permanent: true });
+  return true;
+}
+
+async function rotateOrOffer() {
+  try {
+    await rotateStudioKey();
+    ui.notifications.info("Wymieniono klucz MG do Web Studio. Stary klucz przestał działać.");
+    return true;
+  } catch (err) {
+    if (!refused(err)) throw err;
+    return offerStudioConnection("Klucz MG tego świata trzeba wymienić, ale serwer Web Studio nie wykonał wymiany. Stary klucz może nadal działać.");
+  }
+}
+
+/** Przy starcie świata: klucz z ustawień świata trafia do przeglądarki MG i od razu jest wymieniany. */
+export async function secureStudioKey() {
+  if (!game.user?.isGM) return;
+  const active = game.users?.activeGM;
+  if (active && active.id !== game.user.id) return;
+  try {
+    await moveLegacyStudioKey();
+    if (!studioKeyEntry().leaked) return;
+    if (!await rotateOrOffer()) ui.notifications.warn("Klucz MG do Web Studio nie jest jeszcze wymieniony. Gracze mogli go odczytać. Przypomnienie wróci przy następnym uruchomieniu świata.", { permanent: true });
+  } catch (err) {
+    console.error("[Gahla Web Studio] wymiana klucza MG", err);
+    ui.notifications.warn(`Nie udało się zabezpieczyć klucza MG do Web Studio: ${err.message}`, { permanent: true });
+  }
+}
+
+async function copyText(text) {
+  if (game.clipboard?.copyPlainText) await game.clipboard.copyPlainText(text);
+  else await navigator.clipboard.writeText(text);
+}
+
+function bindCopyButtons(dialog, values) {
+  const root = dialog?.element ?? dialog;
+  for (const button of root?.querySelectorAll?.("[data-gahla-copy]") ?? []) button.addEventListener("click", async () => {
+    try { await copyText(values[button.dataset.gahlaCopy]); ui.notifications.info("Skopiowano do schowka."); }
+    catch { ui.notifications.warn("Przeglądarka nie pozwoliła skopiować tekstu."); }
+  });
+}
+
+const copyButton = (name, label) => `<button type="button" data-gahla-copy="${name}"><i class="fas fa-copy"></i> ${label}</button>`;
+
+export async function openStudioKeyDialog() {
+  requireGM();
+  const worldId = studioWorldId();
+  if (!worldId) return ui.notifications.info("Ten świat nie jest jeszcze połączony z Web Studio. Klucz powstanie przy pierwszym otwarciu Skrzynki Web Studio.");
+  const { key } = studioKeyEntry(worldId);
+  try {
+    const result = await DialogV2.wait({
+      window: { title: "Web Studio: klucz MG", resizable: true },
+      content: `<p>${key ? "Klucz MG jest zapisany w tej przeglądarce. Inny MG albo inne urządzenie potrzebuje jego kopii." : "W tej przeglądarce nie ma klucza MG. Wklej go z urządzenia, na którym działa, albo załóż nowe połączenie."}</p>
+        <label>Klucz MG<input type="password" name="gmKey" autocomplete="new-password" placeholder="${key ? "Zapisany. Wklej inny, żeby go zastąpić" : "Wklej klucz"}"></label>
+        ${key ? copyButton("key", "Kopiuj klucz") : ""}`,
+      render: (_event, dialog) => bindCopyButtons(dialog, { key }),
+      buttons: [
+        { action: "save", label: "Zapisz wklejony klucz", icon: "fas fa-save", default: true, callback: (_event, button) => ({ gmKey: button.form.elements.gmKey.value }) },
+        ...(key ? [{ action: "rotate", label: "Wymień klucz", icon: "fas fa-rotate" }] : []),
+        { action: "connect", label: "Nowe połączenie", icon: "fas fa-link" }
+      ],
+      rejectClose: false
+    });
+    if (result === "rotate") return await rotateOrOffer();
+    if (result === "connect") return await offerStudioConnection("Tego użyj, gdy klucz zaginął albo mógł trafić w niepowołane ręce.");
+    if (!result?.gmKey) return;
+    const gmKey = String(result.gmKey).trim();
+    if (gmKey.length < MIN_KEY_LENGTH) return ui.notifications.warn("To nie wygląda na klucz MG. Skopiuj go w całości.");
+    await studioApi("/api/gm/state", { worldId, gmKey });
+    await saveStudioKeyEntry(worldId, { key: gmKey });
+    ui.notifications.info("Zapisano klucz MG w tej przeglądarce.");
+  } catch (err) {
+    ui.notifications.error(`Gahla Web Studio: ${err.message}`);
+  }
+}
+
+/** Pozycja w ustawieniach systemu, która otwiera okno klucza. */
+class StudioKeyMenu extends foundry.applications.api.ApplicationV2 {
+  async render() { await openStudioKeyDialog(); return this; }
 }
 
 export function serializeActorSnapshot(actor) {
@@ -171,7 +321,11 @@ export async function syncAllCharactersToStudio({ createMissing = false } = {}) 
   await ensureStudioCredentials();
   const chars = Array.from(game.actors ?? []).filter((a) => a.type === "character" && (createMissing || a.flags?.[SYSTEM_ID]?.studioShared));
   if (!chars.length) return { count: 0 };
-  const res = await studioApi("/api/gm/snapshot/bulk", {
+  return sendCharacters(chars, createMissing);
+}
+
+function sendCharacters(chars, createMissing) {
+  return studioApi("/api/gm/snapshot/bulk", {
     method: "POST",
     body: {
       createMissing,
@@ -179,7 +333,6 @@ export async function syncAllCharactersToStudio({ createMissing = false } = {}) 
       characters: chars.map((a) => ({ actorId: a.id, actorName: a.name, snapshot: serializeActorSnapshot(a) }))
     }
   });
-  return res;
 }
 
 export async function syncPartyRosterToStudio() {
@@ -199,11 +352,46 @@ export async function syncPartyRosterToStudio() {
   return { ...creds, partyCount: party.length };
 }
 
+/** Jednorazowy token z serwera albo null, gdy serwer nie zna jeszcze takiego logowania. */
+async function requestLoginToken() {
+  let data;
+  try { data = await studioApi("/api/gm/login-token", { method: "POST" }); }
+  catch (err) { if ([404, 405].includes(err.status)) return null; throw err; }
+  const token = String(data.loginToken || "");
+  const { key } = studioKeyEntry();
+  if (!/^[A-Za-z0-9_-]{32,}$/.test(token) || token.includes(key)) throw new Error("Serwer Web Studio zwrócił niepoprawny token logowania.");
+  return token;
+}
+
+/** Klucz MG nigdy nie trafia do adresu. Bez tokenu MG loguje się na stronie, wklejając dane z tego okna. */
+async function openManualLogin(info) {
+  const { key } = studioKeyEntry(info.worldId);
+  let opened = false;
+  await DialogV2.wait({
+    window: { title: "Strefa MG: logowanie", resizable: true },
+    content: `<p>Jeśli ta przeglądarka jest już zalogowana do Strefy MG, wystarczy otworzyć stronę.</p>
+      <p>Przy pierwszym logowaniu rozwiń na stronie „Ręczne logowanie MG” i wklej tam oba teksty. To okno zostaje otwarte.</p>
+      <p><button type="button" data-gahla-open><i class="fas fa-arrow-up-right-from-square"></i> Otwórz Strefę MG</button></p>
+      <p>${copyButton("worldId", "Kopiuj World ID")} ${copyButton("key", "Kopiuj klucz MG")}</p>`,
+    render: (_event, dialog) => {
+      bindCopyButtons(dialog, { worldId: info.worldId, key });
+      (dialog?.element ?? dialog)?.querySelector?.("[data-gahla-open]")?.addEventListener("click", () => {
+        opened = true;
+        window.open(`${info.baseUrl}/`, "_blank", "noopener");
+      });
+    },
+    buttons: [{ action: "close", label: "Zamknij", default: true }],
+    rejectClose: false
+  });
+  return opened;
+}
+
 export async function openGmStudioWeb() {
   requireGM();
   const info = await syncPartyRosterToStudio();
-  const url = `${info.baseUrl}/#gm=${encodeURIComponent(info.worldId)}:${encodeURIComponent(info.gmKey)}`;
-  window.open(url, "_blank", "noopener");
+  const token = await requestLoginToken();
+  if (token) window.open(`${info.baseUrl}/#gm-login=${token}`, "_blank", "noopener");
+  else if (!await openManualLogin(info)) return info;
   ui.notifications.info(`Otwarto Strefę MG w przeglądarce (wysłano ${info.partyCount} postaci drużyny).`);
   return info;
 }
@@ -721,7 +909,7 @@ export class GahlaStudioInbox extends HandlebarsApplicationMixin(ApplicationV2) 
   }
   static async #openWeb() {
     try { await openGmStudioWeb(); }
-    catch { window.open(studioBaseUrl(), "_blank", "noopener"); }
+    catch (err) { ui.notifications.error(`Gahla Web Studio: ${err.message}`); }
   }
   static async #pinMacro() {
     await pinToolMacro({
@@ -794,7 +982,7 @@ function scheduleAutoSync(actor) {
   if (!actor.flags?.[SYSTEM_ID]?.studioShared) return;
   try {
     if (!game.settings.get(SYSTEM_ID, "studioAutoSync")) return;
-    if (!game.settings.get(SYSTEM_ID, "studioGmKey")) return;
+    if (!studioKeyEntry().key) return;
   } catch { return; }
   clearTimeout(syncTimers.get(actor.id));
   syncTimers.set(actor.id, setTimeout(() => {
@@ -805,10 +993,9 @@ function scheduleAutoSync(actor) {
 
 export async function checkStudioInboxOnReady() {
   if (!game.user?.isGM) return;
+  await secureStudioKey();
   try {
-    const gmKey = String(game.settings.get(SYSTEM_ID, "studioGmKey") || "").trim();
-    const worldId = String(game.settings.get(SYSTEM_ID, "studioWorldId") || "").trim();
-    if (!gmKey || !worldId) return;
+    if (!studioKeyEntry().key) return;
     const data = await studioApi("/api/gm/inbox");
     if (Number(data.totalPending || 0) > 0) {
       ui.notifications.info(`Gahla Web Studio: zgłoszenia graczy do zatwierdzenia: ${data.totalPending}. Otwórz Skrzynkę Web Studio w panelu Aktorów.`);

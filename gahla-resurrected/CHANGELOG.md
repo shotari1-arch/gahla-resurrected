@@ -9,6 +9,7 @@
 - **Krok Widma:** druga ranga daje dwa użycia na walkę.
 - **Łamacz Zbroi T4:** Ułatwienie działa przeciw średniej i ciężkiej zbroi. U przeciwnika bez zbroi w ekwipunku wystarczy Pancerz 3.
 - **Wygląd:** ramka z cierni na karcie i w oknach jest cieńsza.
+- **Bezpieczeństwo Web Studio:** klucz MG jest zapisany tylko w przeglądarce MG, a nie w ustawieniach świata, które widzą gracze. Nie pojawia się też w adresie strony. Przy pierwszym starcie świata system usuwa stary klucz i go wymienia. Jeśli serwer nie obsługuje wymiany, MG może założyć nowe połączenie. Klucz skopiujesz, wkleisz i wymienisz w ustawieniach systemu pod „Klucz MG”.
 
 ---
 
