@@ -479,3 +479,19 @@ P60, P61, P75–P77, P79, P80 i U2 są rozstrzygnięte i opisane w swoich tabela
 | D84 | Klucz ma zasięg `client`, a nie `user`. Dokumentacja Foundry nie mówi, czy ustawienia `user` są ukryte przed innymi graczami, a `client` nie opuszcza przeglądarki. Skutek: na drugim urządzeniu trzeba klucz wkleić | `scope` w `module/studio-klucz.mjs` |
 | D85 | Ustawienie nazywa się teraz `studioGmKeys` i trzyma osobny klucz dla każdego świata, bo ustawienia `client` są wspólne dla wszystkich światów w przeglądarce | `module/studio-klucz.mjs` |
 | D86 | Nowe połączenie powstaje dopiero po zgodzie MG, bo gracze dostają nowe linki, a nierozpatrzone zgłoszenia i biblioteka ze strony nie przechodzą | `offerStudioConnection` w `module/web-studio-sync.mjs` |
+
+# Etap 13: wysyłka dużych drużyn do Web Studio
+
+## Do sprawdzenia w Foundry
+
+- Czy pasek postępu przesuwa się przy ponad 15 postaciach i znika po zakończeniu.
+- Czy po odświeżeniu strony w trakcie wysyłki pojawia się ostrzeżenie, a przycisk w Skrzynce Web Studio pokazuje, ile postaci zostało.
+
+## Decyzje, które podjąłem
+
+| Nr | Decyzja | Jak cofnąć lub zmienić |
+|---|---|---|
+| D87 | Paczka ma najwyżej 15 postaci i 400 KB. Serwer przyjmuje 512 KB, a zwykła postać zajmuje około 21 KB, więc zostaje zapas na karty większe o połowę. Jeszcze większe karty dzieli limit rozmiaru | `CHUNK_CHARACTERS` i `CHUNK_BYTES` w `module/studio-wysylka.mjs` |
+| D88 | Stan przerwanej wysyłki jest zapisany w przeglądarce MG, jak klucz. Na innym urządzeniu wysyłka zaczyna się od początku, co niczego nie powiela | `scope` w `module/studio-wysylka.mjs` |
+| D89 | Po błędzie system sam nie ponawia wysyłki. Pokazuje, ile postaci doszło, i czeka na „Dokończ wysyłkę” | `sendCharactersInChunks` w `module/studio-wysylka.mjs` |
+| D90 | Postać większa niż 512 KB jest pomijana z ostrzeżeniem, a reszta drużyny się wysyła | `tooLarge` w `module/studio-wysylka.mjs` |

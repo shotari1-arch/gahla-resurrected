@@ -2,7 +2,7 @@
   <header class="gahla-inbox-toolbar">
     <div class="gahla-inbox-actions">
       <button type="button" data-action="refresh" {{#if loading}}disabled{{/if}}><i class="fas fa-rotate-right"></i> Sprawdź zgłoszenia</button>
-      <button type="button" data-action="syncAll"><i class="fas fa-cloud-arrow-up"></i> Wyślij postacie do Web Studio</button>
+      <button type="button" data-action="syncAll"><i class="fas fa-cloud-arrow-up"></i> {{#if syncLeft}}Dokończ wysyłkę (zostało {{syncLeft.left}} z {{syncLeft.total}}){{else}}Wyślij postacie do Web Studio{{/if}}</button>
       {{#if inviteCode}}<button type="button" data-action="copyInvite" title="Kod zaproszenia: {{inviteCode}}"><i class="fas fa-user-plus"></i> Kopiuj link zaproszenia</button>
       <button type="button" data-action="rotateInvite" title="Poprzedni link przestanie działać dla nowych graczy"><i class="fas fa-key"></i> Nowy link zaproszenia</button>{{/if}}
       <button type="button" data-action="openWeb"><i class="fas fa-arrow-up-right-from-square"></i> Otwórz Strefę MG w przeglądarce</button>

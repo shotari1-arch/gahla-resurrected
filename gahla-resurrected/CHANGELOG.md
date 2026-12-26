@@ -10,6 +10,7 @@
 - **Łamacz Zbroi T4:** Ułatwienie działa przeciw średniej i ciężkiej zbroi. U przeciwnika bez zbroi w ekwipunku wystarczy Pancerz 3.
 - **Wygląd:** ramka z cierni na karcie i w oknach jest cieńsza.
 - **Bezpieczeństwo Web Studio:** klucz MG jest zapisany tylko w przeglądarce MG, a nie w ustawieniach świata, które widzą gracze. Nie pojawia się też w adresie strony. Przy pierwszym starcie świata system usuwa stary klucz i go wymienia. Jeśli serwer nie obsługuje wymiany, MG może założyć nowe połączenie. Klucz skopiujesz, wkleisz i wymienisz w ustawieniach systemu pod „Klucz MG”.
+- **Duże drużyny w Web Studio:** gdy postacie nie mieszczą się w jednym zapytaniu, wysyłają się w paczkach po najwyżej 15, z paskiem postępu. Po błędzie przycisk „Dokończ wysyłkę” w Skrzynce Web Studio wysyła tylko brakujące i zmienione postacie. Mała drużyna wysyła się jak dotąd.
 
 ---
 
@@ -24,12 +25,18 @@
 - **Postać:** Odporności, Trafienie i liczba rzeczy, które można przygotować, są od razu pod cechami, a Odporność rzucasz jednym kliknięciem. Pod nimi są Doświadczenia z rzutem z Ułatwieniem, Cechy Specjalne i nowe pole Notatki.
 - **Walka:** jedna tabela zbiera broń w ręku, przygotowane manewry i przygotowaną magię. Każdy wiersz ma liczby i przycisk użycia. „Atakuj” przy broni otwiera okno ataku z tą bronią.
 - **Ekwipunek:** na górze są broń i pancerz, a Sakwa jest teraz obok pancerza na ciele.
-- **Przyciski nazywają skutek:** zamiast „Zatwierdź” i „OK” okna mają „Wybierz obronę”, „Wydaj punkty” albo „Zadaj 3 Rany”. Usunięcie i zakończenie sesji zawsze proszą o potwierdzenie.
-- **Czat:** karta ataku i obrażeń pokazuje wynik oraz przyciski. Składniki rozwija „Jak to policzono”.
-- **Klikanie wierszy:** wiersz przedmiotu na karcie otwiera jego okno, a wiersz manewru albo czaru rozwija opis.
-- **Jeden wygląd zaznaczenia:** wybrana zakładka albo filtr ma czerwony pas, a włączony stan, przedmiot lub przygotowana zdolność jasny.
-- **Pismo:** karta, okna i samouczek mają po cztery wielkości liter. Zniknęły cienie pod literami, przejścia kolorów na polach i kolorowe paski z lewej strony.
-- **Nazwy okien MG:** okno ma jedną nazwę w menu, na przycisku i na pasku tytułu. Przeciąganie narzędzi na pasek makr jest w Narzędziach MG.
+- **Przyciski nazywają skutek:** zamiast „Zatwierdź” i „OK” okna mają „Wybierz obronę”, „Wydaj punkty” albo „Zadaj 3 Rany”. Usunięcie i zakończenie sesji zawsze proszą o potwierdzenie.
+
+- **Czat:** karta ataku i obrażeń pokazuje wynik oraz przyciski. Składniki rozwija „Jak to policzono”.
+
+- **Klikanie wierszy:** wiersz przedmiotu na karcie otwiera jego okno, a wiersz manewru albo czaru rozwija opis.
+
+- **Jeden wygląd zaznaczenia:** wybrana zakładka albo filtr ma czerwony pas, a włączony stan, przedmiot lub przygotowana zdolność jasny.
+
+- **Pismo:** karta, okna i samouczek mają po cztery wielkości liter. Zniknęły cienie pod literami, przejścia kolorów na polach i kolorowe paski z lewej strony.
+
+- **Nazwy okien MG:** okno ma jedną nazwę w menu, na przycisku i na pasku tytułu. Przeciąganie narzędzi na pasek makr jest w Narzędziach MG.
+
 - **Samouczek:** zasady są opisane od nowa: definicja, sposób rozliczenia, wyjątki i przykład.
 - **Czary i cuda wymagają talentu:** Umiejętności Magicznych albo Modlitwy. Bez talentu postać może użyć zwoju po udanym teście UM albo WIA. Zwój tworzy MG w Kreatorze Zdolności, polem „Zwój”. Zwój nie zajmuje slotu.
 - **Zamaszysty:** dodatkowy cel broni się testem ZR. Udany test oznacza, że cios go nie trafia. Unik jako Reakcja dodaje swoją premię do tego testu zamiast do Obrony.

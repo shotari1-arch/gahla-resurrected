@@ -16,6 +16,7 @@ import { createGeneratedEnemyActors } from "./encounter-builder.mjs";
 import { saveEncounterTemplate } from "./session-tools.mjs";
 import { captureApplicationScroll, restoreApplicationScroll } from "./ui-state.mjs";
 import { MIN_KEY_LENGTH, registerStudioKeySetting, studioWorldId, studioKeyEntry, saveStudioKeyEntry, moveLegacyStudioKey } from "./studio-klucz.mjs";
+import { registerStudioSyncSetting, studioSyncState, saveStudioSyncState, forgetSyncedActor, assertStudioSyncIdle, sendCharactersInChunks } from "./studio-wysylka.mjs";
 
 const SYSTEM_ID = "gahla-resurrected";
 export const DEFAULT_STUDIO_URL = "https://gahla-studio.gahla-resurrected.workers.dev";
@@ -57,6 +58,7 @@ export function registerWebStudioSettings() {
     default: ""
   });
   registerStudioKeySetting();
+  registerStudioSyncSetting();
   game.settings.registerMenu(SYSTEM_ID, "studioKey", {
     name: "Gahla Web Studio — klucz MG",
     label: "Klucz MG",
@@ -110,7 +112,7 @@ export async function ensureStudioCredentials() {
   return { worldId, inviteCode: initRes.inviteCode, baseUrl: studioBaseUrl() };
 }
 
-async function studioApi(path, { method = "GET", body = null, worldId = null, gmKey = null } = {}) {
+async function studioApi(path, { method = "GET", body = null, worldId = null, gmKey = null, timeout = 0 } = {}) {
   const baseUrl = studioBaseUrl();
   const wid = worldId || studioWorldId();
   const key = gmKey || studioKeyEntry(wid).key;
@@ -123,7 +125,8 @@ async function studioApi(path, { method = "GET", body = null, worldId = null, gm
         ...(wid ? { "X-Gahla-World-Id": wid } : {}),
         ...(key ? { "X-Gahla-Gm-Key": key } : {})
       },
-      body: body ? JSON.stringify(body) : null
+      body: body ? JSON.stringify(body) : null,
+      ...(timeout ? { signal: AbortSignal.timeout(timeout) } : {})
     });
   } catch {
     throw new Error("Brak połączenia z Web Studio. Sprawdź internet i adres Web Studio w ustawieniach systemu, potem spróbuj ponownie.");
@@ -156,19 +159,23 @@ export async function rotateStudioKey() {
   await saveStudioKeyEntry(worldId, { key: next });
 }
 
-/** Nowe ID świata i nowy klucz. Stary klucz pasuje już tylko do porzuconego zapisu, z którego Foundry nie korzysta. */
+/** Nowe ID świata i nowy klucz. Gdy wysyłka postaci się nie uda, połączenie zostaje, a wynik ma pole error. Stary klucz pasuje już tylko do porzuconego zapisu, z którego Foundry nie korzysta. */
 export async function createStudioConnection() {
   requireGM();
+  assertStudioSyncIdle();
   const oldId = studioWorldId();
   const worldId = newWorldId();
   const key = randomHex(32);
   await initStudioWorld(worldId, key);
   await saveStudioKeyEntry(worldId, { key });
   await game.settings.set(SYSTEM_ID, "studioWorldId", worldId);
-  if (oldId) await saveStudioKeyEntry(oldId, null);
+  if (oldId) {
+    await saveStudioKeyEntry(oldId, null);
+    await saveStudioSyncState(oldId, null);
+  }
   const shared = Array.from(game.actors ?? []).filter((a) => a.type === "character" && a.flags?.[SYSTEM_ID]?.studioShared);
-  if (shared.length) await sendCharacters(shared, true);
-  return { count: shared.length };
+  try { return await sendCharacters(shared, true); }
+  catch (error) { return { count: error.count ?? 0, total: shared.length, tooLarge: [], error }; }
 }
 
 async function offerStudioConnection(reason) {
@@ -189,8 +196,10 @@ async function offerStudioConnection(reason) {
     rejectClose: false
   });
   if (choice !== "create") return false;
-  const { count } = await createStudioConnection();
-  ui.notifications.info(`Web Studio ma nowe połączenie. Stary klucz już do niego nie pasuje. Wysłano ponownie postacie: ${count}. Wyślij graczom nowe linki.`, { permanent: true });
+  const res = await createStudioConnection();
+  ui.notifications.info(`Web Studio ma nowe połączenie. Stary klucz już do niego nie pasuje. Wysłano ponownie postacie: ${res.count} z ${res.total}. Wyślij graczom nowe linki.`, { permanent: true });
+  if (res.error) ui.notifications.warn(`Gahla Web Studio: ${res.error.message}`, { permanent: true });
+  warnTooLarge(res);
   return true;
 }
 
@@ -312,6 +321,7 @@ export async function pushActorSnapshot(actor, { rotateToken = false, markShared
   if (markShared && !actor.flags?.[SYSTEM_ID]?.studioShared) {
     await actor.setFlag(SYSTEM_ID, "studioShared", true);
   }
+  await forgetSyncedActor(studioWorldId(), actor.id);
   const link = `${studioBaseUrl()}/#token=${res.playerToken}`;
   return { ...res, link };
 }
@@ -320,19 +330,60 @@ export async function syncAllCharactersToStudio({ createMissing = false } = {}) 
   requireGM();
   await ensureStudioCredentials();
   const chars = Array.from(game.actors ?? []).filter((a) => a.type === "character" && (createMissing || a.flags?.[SYSTEM_ID]?.studioShared));
-  if (!chars.length) return { count: 0 };
   return sendCharacters(chars, createMissing);
 }
 
-function sendCharacters(chars, createMissing) {
-  return studioApi("/api/gm/snapshot/bulk", {
-    method: "POST",
-    body: {
+/** Dokańcza przerwaną wysyłkę: te same postacie, bez tych, które serwer już potwierdził. */
+export async function resumeStudioSync() {
+  requireGM();
+  const state = studioSyncState(studioWorldId());
+  if (!state) return { count: 0, total: 0, tooLarge: [] };
+  await ensureStudioCredentials();
+  const ids = new Set(state.ids);
+  return sendCharacters(Array.from(game.actors ?? []).filter((a) => ids.has(a.id)), state.createMissing);
+}
+
+async function sendCharacters(actors, createMissing) {
+  const worldId = studioWorldId();
+  const progress = progressNotice();
+  try {
+    return await sendCharactersInChunks({
+      worldId,
+      actors,
       createMissing,
-      systemVersion: String(game.system?.version || "0.12.42-beta"),
-      characters: chars.map((a) => ({ actorId: a.id, actorName: a.name, snapshot: serializeActorSnapshot(a) }))
+      serialize: serializeActorSnapshot,
+      onProgress: progress.update,
+      send: (characters) => studioApi("/api/gm/snapshot/bulk", {
+        method: "POST",
+        worldId,
+        timeout: 60000,
+        body: { createMissing, systemVersion: String(game.system?.version || "0.12.42-beta"), characters }
+      })
+    });
+  } finally {
+    progress.close();
+  }
+}
+
+/** Pasek postępu. Błąd samego powiadomienia nie może przerwać wysyłki. */
+function progressNotice() {
+  let notice = null;
+  return {
+    update: (ready, total) => {
+      const message = `Web Studio: wysłano ${ready} z ${total} postaci. Nie zamykaj Foundry.`;
+      try {
+        notice ??= ui.notifications.info(message, { progress: true });
+        notice?.update?.({ pct: total ? ready / total : 1, message });
+      } catch (err) { console.debug("[Gahla Web Studio] pasek postępu", err.message); }
+    },
+    close: () => {
+      try { if (notice) ui.notifications.remove?.(notice); } catch { /* powiadomienie zniknęło samo */ }
     }
-  });
+  };
+}
+
+function warnTooLarge({ tooLarge }) {
+  if (tooLarge?.length) ui.notifications.warn(`Za duże, żeby wysłać do Web Studio (ponad 512 KB): ${tooLarge.join(", ")}. Skróć opisy i notatki na karcie.`, { permanent: true });
 }
 
 export async function syncPartyRosterToStudio() {
@@ -857,10 +908,12 @@ export class GahlaStudioInbox extends HandlebarsApplicationMixin(ApplicationV2) 
       active: this.activeCategory === c.key
     }));
     const validVisibleCount = visible.filter((x) => x.valid).length;
+    const sync = studioSyncState(studioWorldId());
     return {
       error: this.error,
       loading: this.loading && !this.inboxData,
       ready: Boolean(this.inboxData),
+      syncLeft: sync ? { left: sync.ids.filter((id) => !(id in sync.done)).length, total: sync.ids.length } : null,
       baseUrl: studioBaseUrl(),
       inviteCode: this.inboxData?.inviteCode || "",
       inviteUrl: this.inboxData?.inviteCode ? `${studioBaseUrl()}/?invite=${this.inboxData.inviteCode}` : "",
@@ -889,10 +942,14 @@ export class GahlaStudioInbox extends HandlebarsApplicationMixin(ApplicationV2) 
   static #refresh() { return this.#load(); }
   static async #syncAll() {
     try {
-      const res = await syncAllCharactersToStudio({ createMissing: true });
+      const res = studioSyncState(studioWorldId()) ? await resumeStudioSync() : await syncAllCharactersToStudio({ createMissing: true });
       ui.notifications.info(`Gahla Web Studio: wysłano ${res.count} postaci graczy.`);
+      warnTooLarge(res);
       await this.#load();
-    } catch (err) { ui.notifications.error(err.message); }
+    } catch (err) {
+      ui.notifications.error(err.message);
+      this.render();
+    }
   }
   static async #copyInvite() {
     if (!this.inboxData?.inviteCode) return;
@@ -996,6 +1053,7 @@ export async function checkStudioInboxOnReady() {
   await secureStudioKey();
   try {
     if (!studioKeyEntry().key) return;
+    if (studioSyncState(studioWorldId())) ui.notifications.warn("Wysyłka postaci do Web Studio została przerwana. Otwórz Skrzynkę Web Studio i kliknij „Dokończ wysyłkę”.");
     const data = await studioApi("/api/gm/inbox");
     if (Number(data.totalPending || 0) > 0) {
       ui.notifications.info(`Gahla Web Studio: zgłoszenia graczy do zatwierdzenia: ${data.totalPending}. Otwórz Skrzynkę Web Studio w panelu Aktorów.`);
