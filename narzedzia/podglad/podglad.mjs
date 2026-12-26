@@ -18,7 +18,7 @@ const P=await import('../silnik/postacie.mjs');
 czat.hidden=true;
 
 const przepisy={
-  async wojownik(){const a=await P.postac({nazwa:'Bram Kruk',sciezka:'Bojownik',rasowy:'Mocna Skóra',poziom:5,nacisk:['sf','zr','per'],bron:'Miecz Półtoraręczny',druga:'Sztylet'});
+  async wojownik(){const a=await P.postac({nazwa:'Bram Kruk',sciezka:'Bojownik',rasowy:'Wytrzymały',poziom:5,nacisk:['sf','zr','per'],bron:'Miecz Półtoraręczny',druga:'Sztylet'});
     for(const[t,r]of[['Celny Cios',3],['Mocny Cios',2],['Doświadczony Wojak',2],['Szkolenie Oręża',2]])await P.kupTalent(a,t,r);
     await P.ekwipunek(a,'Lekka Tarcza',{zaloz:false});await P.ekwipunek(a,'Krótki Łuk',{zaloz:false});
     await P.manewr(a,'Cięcie zza pleców',{strong:2,accurate:1,pay_op:2,pay_hit:1});await P.manewr(a,'Podcięcie',{knockdown:true,pay_dmg:1,pay_op:2});
@@ -30,15 +30,15 @@ const przepisy={
     for(const i of a.items.filter(i=>i.type==='maneuver').slice(0,1))await i.update({name:'Rozbrajające cięcie zza pleców przeciwnika'});
     for(const s of['stunned','poisoned','frightened','fatigued','slowed'])await a.toggleCondition(s,true);return a;},
   async probaWrog(){const a=await przepisy.zolnierz();await a.update({name:'Przeklęty Strażnik Zatopionego Królestwa','system.combat.barrier.value':35});return a;},
-  async mag(){const a=await P.postac({nazwa:'Selka z Popielisk',plec:'K',archetyp:'polmag',sciezka:'Dimidiagus',rasowy:'Mocna Skóra',poziom:5,nacisk:['um','er','per']});
+  async mag(){const a=await P.postac({nazwa:'Selka z Popielisk',plec:'K',archetyp:'polmag',sciezka:'Dimidiagus',rasowy:'Wytrzymały',poziom:5,nacisk:['um','er','per']});
     await P.kupTalent(a,'Umiejętności Magiczne',3);await P.czar(a,'Kula Żaru',{dmg:8,element:1,elName:'ogień'});await P.czar(a,'Ściana mrozu',{dmg:3,element:1,elName:'lód',state:'stunned',focus:1});await P.czar(a,'Osłona',{barrier:3,duration:3});return a;},
-  async kaplan(){const a=await P.postac({nazwa:'Ojciec Goran',archetyp:'kaplan',sciezka:'Namiestnik Światła',rasowy:'Mocna Skóra',bostwo:'Gida',poziom:3,nacisk:['wia','er','zyw'].filter(k=>k!=='zyw')});
+  async kaplan(){const a=await P.postac({nazwa:'Ojciec Goran',archetyp:'kaplan',sciezka:'Namiestnik Światła',rasowy:'Wytrzymały',bostwo:'Gida',poziom:3,nacisk:['wia','er','zyw'].filter(k=>k!=='zyw')});
     await P.kupTalent(a,'Modlitwa',2);await P.czar(a,'Dotyk łaski',{heal:3,range:0});await P.czar(a,'Święty grom',{dmg:6});return a;},
-  async lowca(){const a=await P.postac({nazwa:'Ysa Cichostopa',plec:'K',archetyp:'lowca',sciezka:'Tropiciel',rasowy:'Mocna Skóra',poziom:2,nacisk:['per','zr'],bron:'Długi Łuk',druga:'Sztylet',zbroja:'Lekka Zbroja'});return a;},
-  async miecznik(){const a=await P.postac({nazwa:'Oda Trzygłowa',plec:'K',sciezka:'Bojownik',rasowy:'Mocna Skóra',poziom:5,nacisk:['sf','zr','per'],bron:'Dwuręczny Miecz'});
+  async lowca(){const a=await P.postac({nazwa:'Ysa Cichostopa',plec:'K',archetyp:'lowca',sciezka:'Tropiciel',rasowy:'Wytrzymały',poziom:2,nacisk:['per','zr'],bron:'Długi Łuk',druga:'Sztylet',zbroja:'Lekka Zbroja'});return a;},
+  async miecznik(){const a=await P.postac({nazwa:'Oda Trzygłowa',plec:'K',sciezka:'Bojownik',rasowy:'Wytrzymały',poziom:5,nacisk:['sf','zr','per'],bron:'Dwuręczny Miecz'});
     await P.manewr(a,'Szeroki zamach',{sweep:2,pay_op:2,pay_hit:2});await a.update({'system.fate.personal':3});return a;},
-  async szermierz(){const a=await P.postac({nazwa:'Jarda z Rozdroża',plec:'K',sciezka:'Bojownik',rasowy:'Mocna Skóra',archetypowy:'Mistrz Broni',poziom:5,nacisk:['sf','zr','per'],bron:'Długi Miecz',druga:'Sztylet'});await P.kupTalent(a,'Szybki Refleks',1);return a;},
-  async runiarz(){const a=await P.postac({nazwa:'Torvin Iskra',sciezka:'Bojownik',rasowy:'Mocna Skóra',poziom:8,nacisk:['sf','um','per'],bron:'Długi Miecz'});await a.update({'system.secondaryArchetype':{archetype:'polmag',mode:'half',tier:2,note:'Uczeń runiarza'}});
+  async szermierz(){const a=await P.postac({nazwa:'Jarda z Rozdroża',plec:'K',sciezka:'Bojownik',rasowy:'Wytrzymały',archetypowy:'Mistrz Broni',poziom:5,nacisk:['sf','zr','per'],bron:'Długi Miecz',druga:'Sztylet'});await P.kupTalent(a,'Szybki Refleks',1);return a;},
+  async runiarz(){const a=await P.postac({nazwa:'Torvin Iskra',sciezka:'Bojownik',rasowy:'Wytrzymały',poziom:8,nacisk:['sf','um','per'],bron:'Długi Miecz'});await a.update({'system.secondaryArchetype':{archetype:'polmag',mode:'half',tier:2,note:'Uczeń runiarza'}});
     await P.kupTalent(a,'Umiejętności Magiczne',3);await P.kupTalent(a,'Magiczne Manewry',1);await P.manewr(a,'Mocne cięcie',{strong:1,pay_op:1});await P.manewr(a,'Podcięcie',{knockdown:true,pay_dmg:1,pay_op:2});
     const c=s=>({spellClass:'Półmag',tier:2,range:0,...s});await P.czar(a,'Iskra',c({dmg:3}));await P.czar(a,'Płonące ostrze',c({dmg:2,element:1,elName:'ogień'}));await P.czar(a,'Kula żaru',c({dmg:5,range:2}));return a;},
   async boss(){const[a]=await P.przeciwnicy({archetyp:'bestia_brutal',kategoria:'boss',poziom:5,druzyna:3,nazwa:'Matka Wilków'});return a;},
@@ -72,6 +72,8 @@ const okna={
     // Podgląd to jeden klient: bez MG nikt nie potwierdzi efektów tury.
     game.user=mg;if(q.has('licznik'))await game.gahla.openTracker();},
   refleks:async()=>{const a=await daj('szermierz'),b=await daj('zolnierz'),c=await F.utworzWalke([a,b]);await c.startCombat();const{payDefense119}=await import('/systems/gahla-resurrected/module/talent-defense119.mjs');await payDefense119(a,'dodge',{segments:2});await F.spokoj();await game.gahla.openTracker();},
+  obrona:async()=>{const a=await daj('wojownik'),b=await daj('szermierz'),c=await F.utworzWalke([a,b]);await c.startCombat();const{chooseDefense}=await import('/systems/gahla-resurrected/module/defense-declarations.mjs');void chooseDefense(b,a,{chance:a.attackPreview(b,a.mainWeapon)});},
+  punkty:async()=>{const{promptAttackBonusAllocation}=await import('/systems/gahla-resurrected/module/sheets.mjs');void promptAttackBonusAllocation(5,{location:'body'});},
   splot:async()=>{const a=await daj('runiarz');void game.gahla.executeTool('talent',a.uuid,a.items.find(i=>i.name==='Magiczne Manewry').id);},
   splotkarta:async()=>{const a=await daj('runiarz');await splec(a);await a.sheet.render({force:true});a.sheet.element.querySelector(`[data-gahla-tab="${q.get('tab')??'maneuvers'}"]`)?.click();},
   splotatak:async()=>{const a=await daj('runiarz'),m=await splec(a);cel(await daj('zolnierz'));const{openManeuverDialog}=await import('/systems/gahla-resurrected/module/sheets.mjs');void openManeuverDialog(a,m);},

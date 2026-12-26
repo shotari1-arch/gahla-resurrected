@@ -2,7 +2,7 @@
 const CECHY=['sf','zr','per','er','um','og','wia'];
 const suma=t=>t.reduce((a,b)=>a+Number(b||0),0);
 const k=(ile,scian=10)=>Array.from({length:ile},()=>Math.floor(randomUniform()*scian)+1);
-const dublet=n=>n<100&&n%11===0;
+const dublet=n=>n%11===0&&!naturalCritical(n);
 const dwieCyfry=n=>String(n%100).padStart(2,'0');
 
 /** Rodzaj wyniku: ks krytyczny sukces, b sukces z bonusem, s sukces, p porażka, kp krytyczna porażka. */

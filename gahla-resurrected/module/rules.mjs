@@ -29,11 +29,13 @@ export function tens(value){ return Math.floor(Math.abs(Number(value||0))/10); }
 export function statBonus(value){ return ceil10(value); }
 export function reverseD100(result){ const n=Number(result); if(n===100||n===0) return 100; const s=String(Math.max(1,Math.min(100,n))).padStart(2,"0"); const rev=Number(`${s[1]}${s[0]}`); return rev===0?100:rev; }
 
+/** Wyniki 01–05 i 96–100 na kościach rozstrzygają test od razu: cyfr się nie zamienia, a rzutu nie powtarza. */
+export function naturalCritical(roll){ return roll<=5||roll>=96; }
 /** One representation for physical dice and declared replacements; aliases keep old macros working. */
 export function d100Result(rawRoll,{advantage=false,disadvantage=false}={}){
   rawRoll=Number(rawRoll)===0?100:Number(rawRoll);
   const mirrorRoll=reverseD100(rawRoll);
-  const effectiveRoll=advantage===disadvantage?rawRoll:advantage?Math.min(rawRoll,mirrorRoll):Math.max(rawRoll,mirrorRoll);
+  const effectiveRoll=advantage===disadvantage||naturalCritical(rawRoll)?rawRoll:advantage?Math.min(rawRoll,mirrorRoll):Math.max(rawRoll,mirrorRoll);
   return {rawRoll,mirrorRoll,effectiveRoll,locationRoll:mirrorRoll,raw:rawRoll,final:effectiveRoll,alternate:mirrorRoll};
 }
 
@@ -42,13 +44,19 @@ export function randomUniform(){const r=globalThis.CONFIG?.Dice?.randomUniform;r
 export function rollD100({advantage=false,disadvantage=false,rng=randomUniform}={}){
   let roll=Math.floor(rng()*100)+1;
   if(advantage!==disadvantage){
-    while(roll<100&&roll%11===0)roll=Math.floor(rng()*100)+1;
+    while(roll%11===0&&!naturalCritical(roll))roll=Math.floor(rng()*100)+1;
   }
   return d100Result(roll,{advantage,disadvantage});
 }
 export function evaluateTest(roll,target){
   const r=Number(roll), t=Number(target);
   return {roll:r,target:t,criticalFailure:r>=96,criticalSuccess:r>=1&&r<=5,success:r>=1&&r<96&&(r<=5||r<=t),bonus:r>5&&r<96&&r<=Math.ceil(t/2)};
+}
+/** Szansa na sukces w procentach: przegląda wszystkie wyniki k100. */
+export function successChance(target,{advantage=false,disadvantage=false}={}){
+  let all=0,hits=0;
+  for(let n=1;n<=100;n++){if(advantage!==disadvantage&&n%11===0&&!naturalCritical(n))continue;all++;if(evaluateTest(d100Result(n,{advantage,disadvantage}).final,target).success)hits++;}
+  return Math.round(100*hits/all);
 }
 export function parseDiceFormula(formula="0"){
   const str=String(formula).trim().toLowerCase().replace(/d/g,"k");

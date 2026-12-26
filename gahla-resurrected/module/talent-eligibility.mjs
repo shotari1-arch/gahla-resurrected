@@ -10,23 +10,14 @@ const ARCH_WORDS=[
   ["półmag","polmag"],["polmag","polmag"],["mag","polmag"],["kapłan","kaplan"],["kaplan","kaplan"]
 ];
 
+const RACE_WORDS=[
+  ["niziołek","niziolek"],["niziołk","niziolek"],["tauros","tauros"],["krasnolud","dwarf"],["erus","erusanin"],["kastian","kastianin"],["sharii","sharii"],
+  ["vampir","vampir"],["wampir","vampir"],["therian","therian"],["kevru","kevru"],["olag","olag"],["ludzie","human"],["człowiek","human"]
+];
+/** Talent rasowy jest dla ras wymienionych w wymogach. Bez żadnej rasy jest dla wszystkich oprócz Niziołka, który ma własną listę. */
 export function talentAllowedForRace(talent,species){
-  const req=norm(talent?.requirements);
-  if(species==="niziolek")return req.includes("niziołek");
-  if(req.includes("niziołek"))return false;
-  if(!req || req==="wszyscy" || req==="wszyscy (rasowy)" || req==="–" || req==="-") return true;
-  if(req.includes("tauros")) return species==="tauros";
-  if(req.includes("krasnolud")) return species==="dwarf";
-  if(req.includes("erus")) return species==="erusanin";
-  if(req.includes("kastian")) return species==="kastianin";
-  if(req.includes("sharii")) return species==="sharii";
-  if(req.includes("vampir")||req.includes("wampir")) return species==="vampir";
-  if(req.includes("therian")) return species==="therian";
-  if(req.includes("kevru")) return species==="kevru";
-  if(req.includes("ludzie, olagowie") || req.includes("ludzie / olagowie")) return species==="human" || species==="olag";
-  if(req.includes("olag")) return species==="olag";
-  if(req.includes("ludzie") || req.includes("człowiek")) return species==="human";
-  return true;
+  const req=norm(talent?.requirements),races=RACE_WORDS.filter(([word])=>req.includes(word)).map(([,key])=>key);
+  return races.length?races.includes(species):species!=="niziolek";
 }
 
 function directArchetypes(requirements){

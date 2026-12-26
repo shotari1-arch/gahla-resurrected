@@ -20,7 +20,9 @@ def lustro(n):
 
 
 def _rzut(n, tryb):
-    if tryb and n < 100 and n % 11 == 0:
+    if n <= 5 or n >= 96:
+        return n, lustro(n)  # wynik krytyczny na kościach jest ostateczny
+    if tryb and n % 11 == 0:
         return Reroll  # dublet nie ma drugiego odczytu, więc rzut się powtarza
     return (n if not tryb else (min if tryb > 0 else max)(n, lustro(n))), lustro(n)
 

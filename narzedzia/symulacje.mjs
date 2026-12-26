@@ -13,7 +13,7 @@ if(process.argv[2]==='--robotnik'){
 }else{
   const op=k=>process.argv.find(a=>a.startsWith(`--${k}=`))?.split('=')[1],co=process.argv.slice(2).filter(a=>!a.startsWith('--')),n=op('walk')?Number(op('walk')):undefined,ile=Number(op('procesy')??Math.min(4,os.availableParallelism()));
   const{BADANIA}=await import('./silnik/badania.mjs');
-  const lista=!co.length||co[0]==='wszystko'?Object.keys(BADANIA).filter(b=>b!=='magiczne'):co;for(const b of lista)if(!BADANIA[b]){console.error(`Nie ma badania „${b}”. Dostępne: ${Object.keys(BADANIA).join(', ')}, wszystko.`);process.exit(1);}await mkdir(wyniki,{recursive:true});
+  const lista=!co.length||co[0]==='wszystko'?Object.keys(BADANIA).filter(b=>!['magiczne','splot'].includes(b)):co;for(const b of lista)if(!BADANIA[b]){console.error(`Nie ma badania „${b}”. Dostępne: ${Object.keys(BADANIA).join(', ')}, wszystko.`);process.exit(1);}await mkdir(wyniki,{recursive:true});
   const dzieci=Array.from({length:ile},()=>fork(tu,['--robotnik'],{stdio:['ignore','ignore','inherit','ipc']}));await Promise.all(dzieci.map(d=>new Promise(r=>d.once('message',r))));
   // Długie serie dzielimy na kawałki po 20 walk, żeby żaden proces nie kończył sam.
   const licz=zad=>!zad.length?Promise.resolve([]):new Promise(ok=>{const kaw=zad.flatMap((z,nr)=>{const l=[];for(let o=0;o<z.walk;o+=20)l.push({...z,id:nr+':'+o,od:(z.od??1)+o,walk:Math.min(20,z.walk-o)});return l;}),w=new Map(),kolej=[...kaw];let zostalo=kaw.length;

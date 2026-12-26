@@ -16,7 +16,7 @@ class Zgodnosc(unittest.TestCase):
         for tryb, wzor in zip((G.UL, G.ZW, G.UT), W['rzuty']):
             for n in range(1, 101):
                 r = G._rzut(n, tryb)
-                if tryb and n < 100 and n % 11 == 0:
+                if tryb and n < 96 and n % 11 == 0:
                     self.assertIs(r, G.Reroll)
                 else:
                     self.assertEqual(list(r), wzor[n - 1], (n, tryb))
@@ -37,7 +37,7 @@ class Zgodnosc(unittest.TestCase):
             self.assertEqual(G.obrazenia(1, 0, p).mean(), Fraction(sum(wzor), 10))
 
     def test_rozklady(self):
-        for tryb, ile in ((G.ZW, 100), (G.UL, 91), (G.UT, 91)):
+        for tryb, ile in ((G.ZW, 100), (G.UL, 92), (G.UT, 92)):
             self.assertEqual(sum(G.k100(tryb).values()), ile)
         # Jeden rzut na dwa progi: oba testy udają się dokładnie tak często, jak trudniejszy z nich.
         for t in range(-5, 121, 7):
@@ -46,7 +46,7 @@ class Zgodnosc(unittest.TestCase):
                     razem = G.splot(t, c, tryb).map(lambda a, b: a in G.SUKCES and b in G.SUKCES, star=True).probability(True)
                     self.assertEqual(razem, min(G.szansa(t, tryb), G.szansa(c, tryb)))
         self.assertEqual(G.szansa(55), Fraction(55, 100))
-        self.assertEqual(G.szansa(55, G.UL), Fraction(70, 91))
+        self.assertEqual(G.szansa(55, G.UL), Fraction(70, 92))
 
     def test_ataki_do_pokonania(self):
         u = G.atak(55, 6)

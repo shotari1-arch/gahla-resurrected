@@ -2,11 +2,11 @@ import{test}from'node:test';import assert from'node:assert/strict';
 import*as F from'../silnik/wezel.mjs';import*as W from'../silnik/walka.mjs';
 const M='../../gahla-resurrected/module/',K=F.postacie,NS='gahla-resurrected';
 const[PR,ER,DL,PG,CR,SS,PC,CT]=await Promise.all(['automation-rules','automation-runtime','development-ledger','progression118','creator','starting-stats','player-creation','content'].map(n=>import(M+n+'.mjs')));
-const wojownik=(o={})=>K.postac({archetyp:'wojownik',sciezka:'Bojownik',rasowy:'Mocna Skóra',archetypowy:'Walka Wręcz',nacisk:['sf','zr','per'],poziom:1,...o});
+const wojownik=(o={})=>K.postac({archetyp:'wojownik',sciezka:'Bojownik',rasowy:'Wytrzymały',archetypowy:'Walka Wręcz',nacisk:['sf','zr','per'],poziom:1,...o});
 const def=n=>CT.ALL_TALENTS.find(t=>t.name===n);
 const jakoGracz=async f=>{const stary=game.user,g=new Proxy(stary,{get:(t,k)=>k==='isGM'?false:Reflect.get(t,k,t)});game.user=g;try{return await f();}finally{game.user=stary;}};
 const ustaw=(k,v)=>game.settings.set(NS,k,v);
-const szkic=(o={})=>({name:'Test',species:'human',sex:'M',archetype:'wojownik',lifePath:'Bojownik',racialTalent:'Mocna Skóra',archetypeTalent:'Mocny Cios',generalTalent1:'',generalTalent2:'',weapon1:'Długi Miecz',weapon2:'Sztylet',armor:'Lekka Zbroja',statMode:'random',rolls:{zyw:2,sf:5,zr:5,per:5,er:5,um:5,og:5,wia:5},...o});
+const szkic=(o={})=>({name:'Test',species:'human',sex:'M',archetype:'wojownik',lifePath:'Bojownik',racialTalent:'Wytrzymały',archetypeTalent:'Mocny Cios',generalTalent1:'',generalTalent2:'',weapon1:'Długi Miecz',weapon2:'Sztylet',armor:'Lekka Zbroja',statMode:'random',rolls:{zyw:2,sf:5,zr:5,per:5,er:5,um:5,og:5,wia:5},...o});
 
 test('EXP nie podnosi poziomu, a poziom nie daje ani nie zabiera EXP',async()=>{
   F.wyczyscSwiat();const a=await wojownik();await a.update({'system.xp':0});
@@ -26,7 +26,7 @@ test('rozwój drużyny: EXP i awans za kamień milowy działają osobno i omijaj
   await assert.rejects(()=>DL.advanceParty([a],{label:'',xp:100}),/Podaj nazwę/);await assert.rejects(()=>DL.advanceParty([a],{label:'x'}),/Podaj EXP albo/);await assert.rejects(()=>DL.advanceParty([w],{label:'x',xp:5}),/postacie graczy/);
 });
 test('EXP można zbierać przez kilka sesji na drogi talent albo wydać od razu',async()=>{
-  F.wyczyscSwiat();const a=await K.postac({archetyp:'polmag',rasowy:'Mocna Skóra',poziom:5}),n='Umiejętności Magiczne';for(const r of[1,2])assert.ok((await K.kupTalent(a,n,r)).ok);
+  F.wyczyscSwiat();const a=await K.postac({archetyp:'polmag',rasowy:'Wytrzymały',poziom:5}),n='Umiejętności Magiczne';for(const r of[1,2])assert.ok((await K.kupTalent(a,n,r)).ok);
   await a.update({'system.xp':0});for(const s of[1,2]){await DL.awardSessionXP(a,'Sesja '+s,100);await assert.rejects(()=>ER.purchaseTalent(a,n,3),/Za mało EXP: potrzeba 300, masz /);}
   await DL.awardSessionXP(a,'Sesja 3',100);await ER.purchaseTalent(a,n,3);assert.equal(a.system.xp,0);
   await DL.awardSessionXP(a,'Sesja 4',100);await ER.buyGrowth(a,PR.growthOffer(a).choices.slice(0,3).map(c=>c.key));assert.equal(a.system.xp,50);
@@ -34,7 +34,7 @@ test('EXP można zbierać przez kilka sesji na drogi talent albo wydać od razu'
 test('każdą cechę da się rozwinąć na każdej Ścieżce Życia, bez warunku użycia',async()=>{
   for(const p of CT.LIFE_PATHS)for(const k of PR.GROWTH_STATS)assert.ok(Number(p.growth[k])>0,`${p.lifePath}: ${k}`);
   F.wyczyscSwiat();const a=await wojownik();await a.update({'system.xp':100});assert.deepEqual(PR.growthOffer(a).choices.map(c=>c.key),PR.GROWTH_STATS);
-  const k=await K.postac({archetyp:'kaplan',sciezka:'Kultysta',rasowy:'Mocna Skóra',bostwo:'Gida',poziom:1});await k.update({'system.base.growth.zr':0});assert.deepEqual(DL.missingGrowthPatch(k),{'system.base.growth.zr':1});
+  const k=await K.postac({archetyp:'kaplan',sciezka:'Kultysta',rasowy:'Wytrzymały',bostwo:'Gida',poziom:1});await k.update({'system.base.growth.zr':0});assert.deepEqual(DL.missingGrowthPatch(k),{'system.base.growth.zr':1});
 });
 test('nowa umiejętność wymaga archetypu albo nauczyciela, a „lub” dopuszcza drugą drogę',async()=>{
   F.wyczyscSwiat();const a=await wojownik();await a.update({'system.xp':1000});const b=(n,o={})=>PR.talentErrors(a,def(n),1,{purchase:true,...o}).join('; ');
@@ -86,7 +86,7 @@ test('limit rozwinięć jednej cechy zależy od Tieru: 1, 4, 7 i 11',async()=>{
 test('efekt czaru: zwykle po nieudanym teście celu, a wyjątek MG działa tylko dla wskazanego stanu',async()=>{
   for(const[regula,rzut,wchodzi]of[[null,.01,false],[null,.99,true],['stunned',.01,true],['burning',.01,false]]){
     F.wyczyscSwiat();F.ustawLos(()=>.4);F.ustawDialog((typ,c)=>(c.window?.title??'').startsWith('Obrona: ')?{kind:'none'}:typ==='confirm'?false:{choice:''});
-    const a=await K.postac({archetyp:'polmag',sciezka:'Dimidiagus',rasowy:'Mocna Skóra',poziom:11,nacisk:['um','er','per']});await K.kupTalent(a,'Umiejętności Magiczne',4);await a.update({'system.combat.aura.value':a.system.derived.auraMax});
+    const a=await K.postac({archetyp:'polmag',sciezka:'Dimidiagus',rasowy:'Wytrzymały',poziom:11,nacisk:['um','er','per']});await K.kupTalent(a,'Umiejętności Magiczne',4);await a.update({'system.combat.aura.value':a.system.derived.auraMax});
     const[w]=await K.przeciwnicy({archetyp:'bestia_brutal',poziom:5}),s=await K.czar(a,'Grom',{dmg:2,range:1,state:'stunned',duration:1});if(regula)await s.update({[`flags.${NS}.effectRules.${regula}`]:'auto'});
     const c=await F.utworzWalke([a,w]);await c.startCombat();await a.update({'system.combat.currentSegments':60});await s.roll({target:w,promptModifier:false});if(a.system.combat.longReady)await a.resolveLongAction();
     const k=[...game.messages].reverse().find(x=>W.przyciski(x).some(b=>b.action==='gahla-spell-condition'));assert.ok(k,'brak karty czaru');F.ustawLos(()=>rzut);await F.kliknij(k,W.przyciski(k).find(b=>b.action==='gahla-spell-condition'));

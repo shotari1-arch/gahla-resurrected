@@ -1,6 +1,6 @@
 # Icepool i dokładne prawdopodobieństwa w Gahli
 
-Zbadana wersja: [icepool](https://github.com/HighDiceRoller/icepool) 2.2.2 (19 lipca 2026, licencja MIT). Pełne tabele są w [ICEPOOL-TABELE.md](ICEPOOL-TABELE.md), a kod w `narzedzia/prawdopodobienstwo/`. Zasady systemu się nie zmieniły.
+Zbadana wersja: [icepool](https://github.com/HighDiceRoller/icepool) 2.2.2 (19 lipca 2026, licencja MIT). Pełne tabele są w [ICEPOOL-TABELE.md](ICEPOOL-TABELE.md), a kod w `narzedzia/prawdopodobienstwo/`. Liczby są aktualne dla wersji 0.20.0-beta. W niej wyniki 01–05 i 96–100 przestały zamieniać cyfry, a Grad Strzał stracił Utrudnienie.
 
 ## Wynik
 
@@ -8,27 +8,27 @@ Zbadana wersja: [icepool](https://github.com/HighDiceRoller/icepool) 2.2.2 (19 l
 2. **Kości w symulacjach działają poprawnie.** W 22 922 atakach z osobnymi ziarnami boty trafiały w 49,73% przypadków, dokładna wartość to 49,46%. Zgadzają się też Bonusy, Parowanie, obrażenia i Rany.
 3. **W zapisanych badaniach krytyczne sukcesy wypadają za często:** do 5,91% zamiast 5,00%. Winne są wspólne ziarna, nie zasada. Średnie obrażenia rosną przez to najwyżej o 1,4%, więc wnioski zostają.
 4. **Średnia obrażeń na segment zawyża ciężką broń.** Według średniej sztylet i topór dwuręczny pokonują cel z 30 HP w tym samym czasie. Dokładnie jest to 13,5 wobec 18,3 segmentu.
-5. **Zniżka 1/2/4/6 mocno rośnie od T3.** Czar w splocie podnosi obrażenia na OP o 4–7% na T2, o 32% na T3 i o 60% na T4. Badanie P67 nie obejmowało T4, a T3 miał w nim tylko mag bojowy, który prawie nie trafia.
+5. **Zniżka 1/2/4/6 wygląda na dużą tylko w samym rachunku.** Przy dobrym trafieniu czar podniósłby obrażenia na OP o 32% na T3 i o 60% na T4. Takiej postaci jednak nie ma: Wojownik i Łowca kończą na T2 (4–7%), a Półmag i Kapłan trafiają w 20–29% przypadków. Walki to potwierdzają, więc [zniżka zostaje](MAGICZNE-MANEWRY-ZNIZKA.md).
 
 ## 1. Test k100
 
 | Próg | Ułatwienie | Zwykły | Utrudnienie |
 |---:|---:|---:|---:|
-| 20 | 37,4% | 20% | 4,4% |
-| 30 | 52,7% | 30% | 8,8% |
-| 40 | 65,9% | 40% | 15,4% |
-| 50 | 76,9% | 50% | 24,2% |
-| 55 | 76,9% | 55% | 33,0% |
-| 60 | 85,7% | 60% | 35,2% |
-| 70 | 92,3% | 70% | 48,4% |
-| 80 | 96,7% | 80% | 63,7% |
-| 90 | 98,9% | 90% | 81,3% |
+| 20 | 37,0% | 20% | 7,6% |
+| 30 | 52,2% | 30% | 10,9% |
+| 40 | 65,2% | 40% | 16,3% |
+| 50 | 76,1% | 50% | 23,9% |
+| 55 | 76,1% | 55% | 32,6% |
+| 60 | 84,8% | 60% | 34,8% |
+| 70 | 90,2% | 70% | 47,8% |
+| 80 | 93,5% | 80% | 63,0% |
+| 90 | 94,6% | 90% | 80,4% |
 
 Z zamiany cyfr wynikają cztery rzeczy, których nie widać w opisie zasady:
 
-- **Przy Utrudnieniu nie ma krytycznych sukcesów.** Większa z dwóch liczb nigdy nie wynosi 5 lub mniej. Przy Ułatwieniu krytyczny sukces wypada w 11,0% rzutów, a krytyczna porażka w 1,1%.
-- **Są Progi, przy których dodatkowe punkty nic nie dają.** Przy Ułatwieniu Próg 49 i Próg 55 to ta sama szansa, 76,9%. Przy Utrudnieniu tak samo działają Progi od 32 do 39 (13,2%). Unik za jeden segment, który zmienia Próg z 39 na 34, nie zmienia wtedy szansy trafienia.
-- **Krytyczny sukces trafia tylko w ręce (80%) i korpus (20%).** Wyniki 01–05 po zamianie cyfr dają 10, 20, 30, 40 i 50.
+- **Ułatwienie podwaja krytyczne sukcesy, a Utrudnienie krytyczne porażki.** Przy Ułatwieniu krytyczny sukces wypada w 10,9% rzutów, a krytyczna porażka w 5,4%. Przy Utrudnieniu jest to 5,4% i 8,7%. Dodatkowe wyniki biorą się z zamiany cyfr: 10, 20, 30, 40 i 50 dają 1–5, a 69, 79 i 89 dają 96–98.
+- **Są Progi, przy których dodatkowe punkty nic nie dają.** Przy Ułatwieniu Próg 49 i Próg 55 to ta sama szansa, 76,1%. Przy Utrudnieniu tak samo działają Progi od 32 do 39 (15,2%). Unik za jeden segment, który zmienia Próg z 39 na 34, nie zmienia wtedy szansy trafienia.
+- **Krytyczny sukces sam trafia tylko w ręce (80%) i korpus (20%).** Lokacja to wynik po zamianie cyfr, więc 01–05 dają 10, 20, 30, 40 i 50. Głowę i nogi można wybrać za 2 Punkty Bonusowe.
 - **Atak z Utrudnieniem przy Progu 55 nie trafia w nogi**, a w głowę trafia w 16,7% udanych ataków zamiast w 9%.
 
 ## 2. Magiczne Manewry
@@ -73,6 +73,8 @@ Miecz Półtoraręczny, Próg trafienia 55, czar z dopłatą +1 OP, cel bez panc
 
 Liczone są same obrażenia, bez Punktów Jakości, stanów i premii z talentów. Przy zniżce 1/2/3/4 zysk wyniósłby 21% na T3 i 36% na T4.
 
+**Wiersze T3 i T4 są teoretyczne.** Próg trafienia 55 ma postać walcząca, a ona z drugiego archetypu dostaje połowę dostępu do magii, czyli najwyżej T2.
+
 ### Wobec badania P67
 
 | Szansa na cios i czar | Dokładnie, bez obrony | Dokładnie, po Uniku | Symulacja, po Uniku | Po Uniku i Parowaniu | Badanie P67 |
@@ -85,7 +87,7 @@ Liczone są same obrażenia, bez Punktów Jakości, stanów i premii z talentów
 - **28,9% z badania P67 jest poprawne, ale dotyczy przeciwnika, który się broni.** Bez obrony byłoby 37,0%. Resztę zabierają Unik i Parowanie.
 - Badanie P67 liczy użycie razem z przerzutem pudła z talentu, stąd do 4 punktów różnicy wobec nowych walk.
 - W wersji z dwoma rzutami czar po trafieniu udaje się dokładnie w 37,0% przypadków, w symulacji w 38,5%. To różnica na granicy błędu.
-- Magiczne Manewry na T2 prawie nic nie dawały w symulacji (+3,2 ± 3,1 punktu wygranych). Dokładny rachunek to potwierdza: na T2 zysk wynosi 4–7%.
+- Magiczne Manewry na T2 prawie nic nie dawały w symulacji (+3,2 ± 3,1 punktu wygranych). Dokładny rachunek to potwierdza: na T2 zysk wynosi 4–7%. Nowsze badanie na poprawionym narzędziu daje Wojownikowi +9,2 ± 4,2, a Świętemu Rycerzowi +6,3 ± 4,7.
 
 ## 3. Rany po ataku
 
@@ -93,14 +95,14 @@ Wojownik w swojej zbroi, bez Uniku i Parowania.
 
 | Atakuje | Próg | Broń | 0 Ran | 1 Rana | 2 Rany | 3 i więcej | Średnio | Ocena bota |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Brutal, poziom 1 | 59 | 4k10 | 43,4% | 42,6% | 11,3% | 2,8% | 0,73 | 0,59 (−20%) |
-| Skrytobójca, poziom 1 | 50 | 3k10 | 60,3% | 34,6% | 4,3% | 0,9% | 0,46 | 0,33 (−27%) |
-| Brutal, poziom 5 | 56 | 6k10 | 44,3% | 44,9% | 9,9% | 0,9% | 0,67 | 0,56 (−17%) |
-| Brutal, poziom 11 | 54 | 7k10 | 46,2% | 50,5% | 3,3% | 0,0% | 0,57 | 0,54 (−6%) |
-| Skrytobójca, poziom 11 | 45 | 6k10 | 55,8% | 43,1% | 1,1% | 0,0% | 0,45 | 0,45 (−1%) |
+| Brutal, poziom 1 | 59 | 4k10 | 43,4% | 44,2% | 10,1% | 2,3% | 0,71 | 0,59 (−17%) |
+| Skrytobójca, poziom 1 | 50 | 3k10 | 60,3% | 35,4% | 3,6% | 0,7% | 0,45 | 0,33 (−26%) |
+| Brutal, poziom 5 | 56 | 6k10 | 44,3% | 43,5% | 11,1% | 1,1% | 0,69 | 0,56 (−19%) |
+| Brutal, poziom 11 | 54 | 7k10 | 46,2% | 49,2% | 4,5% | 0,0% | 0,58 | 0,54 (−8%) |
+| Skrytobójca, poziom 11 | 45 | 6k10 | 55,8% | 42,6% | 1,6% | 0,0% | 0,46 | 0,45 (−2%) |
 
 - **Rany zadane w walkach zgadzają się z rachunkiem:** 1,305 wobec dokładnych 1,303 na trafienie.
-- **Boty zaniżają spodziewane Rany o 1–27%.** Używają trzech punktów rozkładu zamiast całego. Ta ocena służy tylko do wyboru działania. Może więc zmieniać ich taktykę, ale nie wynik rzutu.
+- **Boty zaniżają spodziewane Rany o 2–26%.** Używają trzech punktów rozkładu zamiast całego. Ta ocena służy tylko do wyboru działania. Może więc zmieniać ich taktykę, ale nie wynik rzutu.
 - Zwykły Żołnierz na 11. poziomie prawie nigdy nie zadaje 3 Ran jednym ciosem.
 
 ## 4. Unik i Parowanie
@@ -109,27 +111,26 @@ Wojownik na 5. poziomie, atakuje Brutal z Progiem 56.
 
 | Obrona | Segmenty | Atak trafia | Średnio Ran | Ran mniej na segment |
 |---|---:|---:|---:|---:|
-| Bez reakcji | 0 | 56,0% | 0,67 | brak |
-| Unik | 1 | 51,0% | 0,62 | 0,056 |
-| Unik | 4 | 36,0% | 0,45 | 0,057 |
-| Parowanie, Próg 48 | 4 | 29,1% | 0,35 | 0,081 |
+| Bez reakcji | 0 | 56,0% | 0,69 | brak |
+| Unik | 1 | 51,0% | 0,63 | 0,057 |
+| Unik | 4 | 36,0% | 0,46 | 0,059 |
+| Parowanie, Próg 48 | 4 | 29,1% | 0,36 | 0,083 |
 
-Parowanie Wojownika daje na segment o 42% więcej niż Unik. Unik za 4 segmenty wygrywa, gdy Próg Parowania jest niski albo atakujący i tak słabo trafia. W symulacjach Parowanie udaje się w 60,55% przypadków, dokładnie powinno w 60,58%.
+Parowanie Wojownika daje na segment o około 40% więcej niż Unik. Unik za 4 segmenty wygrywa, gdy Próg Parowania jest niski albo atakujący i tak słabo trafia. W symulacjach Parowanie udaje się w 60,55% przypadków, dokładnie powinno w 60,58%.
 
 ## 5. Grad Strzał
 
-Długi Łuk na 8. poziomie, średnie obrażenia jednego użycia.
+Długi Łuk na 8. poziomie, średnie obrażenia jednego użycia bez Utrudnienia.
 
-| Próg | Zwykły strzał | T1 | T2 | T3, 2 cele | T3, 3 cele |
-|---:|---:|---:|---:|---:|---:|
-| 35 | 12,3 | 6,2 | 7,6 | 22,1 | 31,9 |
-| 45 | 15,7 | 10,6 | 13,0 | 28,3 | 40,9 |
-| 55 | 19,0 | 15,6 | 19,2 | 34,4 | 49,8 |
-| 65 | 22,4 | 22,2 | 27,3 | 40,6 | 58,8 |
+| Próg | Zwykły strzał | T1, 2 cele | T2, 2 cele | T3, 3 cele |
+|---:|---:|---:|---:|---:|
+| 35 | 12,3 | 18,3 | 22,1 | 31,9 |
+| 45 | 15,7 | 23,3 | 28,3 | 40,9 |
+| 55 | 19,0 | 28,4 | 34,4 | 49,8 |
+| 65 | 22,4 | 33,4 | 40,6 | 58,8 |
 
-- **Raport miał rację:** przy Progu 55 i dwóch wrogach Grad z Utrudnieniem dawał 19,2 wobec 19,0 za zwykły strzał. Dlatego symulacja pokazała tylko +4 punkty, w granicach błędu.
-- **Ten wynik jest już nieaktualny.** Od wersji 0.19.0-beta T3 i T4 nie mają Utrudnienia i przy dwóch celach dają o 81% więcej obrażeń niż zwykły strzał.
-- **T1 jest gorszy od zwykłego strzału aż do Progu około 65.** Przy Progu 55 traci 18%, a kosztuje o jeden segment więcej.
+- **Każda ranga jest teraz lepsza od zwykłego strzału, gdy są dwa cele.** T1 daje o 49% więcej obrażeń, T2 o 81%, a T3 przy trzech celach o 162%.
+- **Do wersji 0.19** T1 i T2 miały Utrudnienie. T1 był przez to gorszy od zwykłego strzału aż do Progu około 65, a przy Progu 55 tracił 18%.
 
 ## 6. Ile trwa pokonanie celu
 

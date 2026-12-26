@@ -13,16 +13,16 @@ const [{calculateActorAbility,sweepTalent},{powerSourceProfile},{sweepShare}]=aw
 export const EXP_STARTOWE=100,EXP_ZA_SESJE=100,SESJE_NA_POZIOM=2;
 export const expNaPoziomie=(poziom,sesje=SESJE_NA_POZIOM)=>EXP_STARTOWE+EXP_ZA_SESJE*sesje*(poziom-1);
 export const KLASY={
-  wojownik:{nazwa:'Wojownik',baza:{archetyp:'wojownik',sciezka:'Bojownik',rasowy:'Mocna Skóra',archetypowy:'Mocny Cios',nacisk:['sf','zr','per'],bron:'Miecz Półtoraręczny',druga:'Sztylet',zbroja:'Średnia Zbroja'},
+  wojownik:{nazwa:'Wojownik',baza:{archetyp:'wojownik',sciezka:'Bojownik',rasowy:'Wytrzymały',archetypowy:'Mocny Cios',nacisk:['sf','zr','per'],bron:'Miecz Półtoraręczny',druga:'Sztylet',zbroja:'Średnia Zbroja'},
     rozwoj:['Celny Cios','Żywotny','Większa Muskulatura','Doświadczony Wojak','Garda Weterana','Mistrz Parowania','Szybki','Mocny Cios','Śmiertelny Cios','Odporny Fizycznie']},
-  lowca:{nazwa:'Łowca (łuk)',baza:{archetyp:'lowca',sciezka:'Tropiciel',rasowy:'Mocna Skóra',archetypowy:'Szybkie Przeładowanie',nacisk:['per','zr'],bron:'Długi Łuk',druga:'Sztylet',zbroja:'Lekka Zbroja'},
+  lowca:{nazwa:'Łowca (łuk)',baza:{archetyp:'lowca',sciezka:'Tropiciel',rasowy:'Wytrzymały',archetypowy:'Szybkie Przeładowanie',nacisk:['per','zr'],bron:'Długi Łuk',druga:'Sztylet',zbroja:'Lekka Zbroja'},
     rozwoj:['Precyzyjny Strzał','Doświadczenie Strzelca','Żywotny','Akrobatyczny Unik','Wielostrzał','Gibkość','Szybki','Przycelowanie','Szybkie Przeładowanie','Taktyczny Wybór']},
   bestia:{nazwa:'Bestia',baza:{rasa:'therian',archetyp:'bestia',sciezka:'Mieszaniec',rasowy:'Mocna Skóra',archetypowy:'Pazury i Kły',nacisk:['sf','zr','per'],bron:'Długi Miecz',druga:'Sztylet',zbroja:'Lekka Zbroja'},faza:'beast',
     rozwoj:['Naturalna Obrona','Żywotny','Pazury i Kły','Szybka Regeneracja','Mocny Cios','Celny Cios','Większa Muskulatura','Szybki','Śmiertelny Cios']},
   pazury:{nazwa:'Bestia (pazury)',klasa:'bestia',piesci:true},
-  polmag:{nazwa:'Półmag',baza:{archetyp:'polmag',sciezka:'Dimidiagus',rasowy:'Mocna Skóra',archetypowy:'Umiejętności Magiczne',nacisk:['um','er','per'],bron:'Sztylet',druga:'Krótki Miecz',zbroja:'Szaty Półmaga'},
+  polmag:{nazwa:'Półmag',baza:{archetyp:'polmag',sciezka:'Dimidiagus',rasowy:'Wytrzymały',archetypowy:'Umiejętności Magiczne',nacisk:['um','er','per'],bron:'Sztylet',druga:'Krótki Miecz',zbroja:'Szaty Półmaga'},
     rozwoj:['Umiejętności Magiczne:2','Uczony','Żywotny','Biegłość Magiczna','Doświadczenie Magiczne / Kapłańskie','Szybki','Osłona Koncentracji','Potencjał Magiczny','Mistrzostwo Aury']},
-  kaplan:{nazwa:'Kapłan',baza:{archetyp:'kaplan',sciezka:'Namiestnik Światła',rasowy:'Mocna Skóra',archetypowy:'Modlitwa',bostwo:'Gida',nacisk:['wia','er','per'],bron:'Krótki Miecz',druga:'Sztylet',zbroja:'Szaty Kapłana'},
+  kaplan:{nazwa:'Kapłan',baza:{archetyp:'kaplan',sciezka:'Namiestnik Światła',rasowy:'Wytrzymały',archetypowy:'Modlitwa',bostwo:'Gida',nacisk:['wia','er','per'],bron:'Krótki Miecz',druga:'Sztylet',zbroja:'Szaty Kapłana'},
     rozwoj:['Modlitwa:3','Święty Płomień','Niezłomna Wiara','Żywotny','Doświadczenie Magiczne / Kapłańskie','Święte Dłonie','Szybki','Osłona Koncentracji','Potencjał Duchowy']}
 };
 /**

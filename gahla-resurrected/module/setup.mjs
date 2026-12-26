@@ -174,6 +174,7 @@ export function registerSettings(){
   game.settings.register("gahla-resurrected","groupFatePool",{name:"Gahla — Grupowe Punkty Losu",hint:"Wspólna pula Punktów Losu dla drużyny.",scope:"world",config:true,type:Number,default:0});
   game.settings.register("gahla-resurrected","useDeadlyCrits",{name:"Archiwalne Deadly CRITS (nieaktywne)",hint:"Zastąpione punktami jakości w 0.11.",scope:"world",config:false,type:Boolean,default:false});
   game.settings.register("gahla-resurrected","lingeringWounds",{name:"Gahla — Trwałe Rany",hint:"Włącza rzut LW po przekroczeniu ŻYW. Tabele kanoniczne i zapis trwałych skutków na karcie.",scope:"world",config:true,type:Boolean,default:true});
+  game.settings.register("gahla-resurrected","showHitChance",{name:"Gahla — Szansa trafienia dla graczy",hint:"Okno ataku i okno obrony pokazują graczom Próg i szansę w procentach. MG widzi je zawsze.",scope:"world",config:true,type:Boolean,default:true});
   game.settings.register("gahla-resurrected","itemDataVersion",{name:"Gahla — wersja danych Itemów",scope:"world",config:false,type:Number,default:0});
   game.settings.registerMenu("gahla-resurrected","tools",{name:"Gahla — Narzędzia",label:"Otwórz narzędzia Gahla",hint:"Kreator postaci, biblioteka, grupowe Punkty Losu i narzędzia MG.",icon:"fas fa-toolbox",type:GahlaSetupApp,restricted:true});
 }

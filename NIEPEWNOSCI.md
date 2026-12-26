@@ -68,7 +68,7 @@ Prototypy leżą w `docs/ui/prototypy/`. Zaczyna się od `index.html`. System w 
 | Nr | Pytanie | Moja propozycja |
 |---|---|---|
 | U1 | Kształt hybrydy | Wybrane: Pióra, jako wersja robocza. Wdrożone w systemie 0.13.0-beta, dopieszczenie i tutorial w klimacie Kroniki krwi na końcu projektu |
-| U2 | Czy szansa trafienia ma być widoczna przed atakiem i przed Reakcją? Prototypy ją pokazują | Tak, z wyłącznikiem dla MG |
+| U2 | Czy szansa trafienia ma być widoczna przed atakiem i przed Reakcją? Prototypy ją pokazują | **Zrobione w 0.20.0-beta.** Okno ataku i okno obrony pokazują Próg i szansę, a MG może je ukryć graczom |
 | U3 | Czy licznik inicjatywy ma być oknem tylko dla MG? Dziś otwiera go też gracz i może rozliczać własną postać | **Zrobione w 0.17.0-beta.** Licznik jest oknem MG, a gracz ma na karcie własny panel walki. Oba pokazują ten sam stan na żywo |
 | U4 | Czy gracz ma móc wstawić na kartę własny portret? Hybrydy nie mają na niego miejsca | Nie na karcie. Portret i token zostają w ustawieniach Foundry |
 | U8 | Karta pokazuje otrzymane Rany, na przykład 3/9, tak jak obecna wersja. Czy woleć pozostałą Żywotność, na przykład 6/9? | Otrzymane Rany, jak dotąd |
@@ -276,8 +276,8 @@ Przeliczyć można poleceniem `node narzedzia/dwie-bronie.mjs`.
 | Nr | Pytanie | Co wybrałem | Jak zmienić |
 |---|---|---|---|
 | P59 | Co to jest „rodzaj broni” w Mistrzu Broni: pojedyncza broń (Długi Miecz) czy cała grupa (miecze)? | **Zatwierdzone.** Pojedyncza broń z katalogu, np. Długi Miecz albo Sztylet. Krótki Łuk i Długi Łuk to także osobne rodzaje. Tak samo wybiera się Broń Mnicha | `MASTER_KINDS` w `module/weapon-profiles.mjs` |
-| P60 | Czy Łamacz Zbroi działa też z łukiem i kuszą, które mają cechę „2-ręczna”? | Nie, tylko broń do walki wręcz. Generator przedmiotów też ma łuki osobno od broni dwuręcznej | `"Łamacz Zbroi"` w `module/effects-engine.mjs` |
-| P61 | Kto jest „w ciężkiej zbroi”, gdy przeciwnik z generatora nie ma zbroi jako przedmiotu? | Pancerz co najmniej 4, czyli tyle, ile daje Ciężka Zbroja | `wearsHeavyArmor` w `module/armor-rules.mjs` |
+| P60 | Czy Łamacz Zbroi działa też z łukiem i kuszą, które mają cechę „2-ręczna”? | **Zatwierdzone.** Nie, tylko broń do walki wręcz. Generator przedmiotów też ma łuki osobno od broni dwuręcznej | `"Łamacz Zbroi"` w `module/effects-engine.mjs` |
+| P61 | Kto jest „w ciężkiej zbroi”, gdy przeciwnik z generatora nie ma zbroi jako przedmiotu? | **Zrobione w 0.20.0-beta.** Liczy się średnia i ciężka zbroja, a u przeciwnika bez zbroi w ekwipunku Pancerz co najmniej 3 | `wearsSolidArmor` w `module/armor-rules.mjs` |
 
 ## P49: czy „Użycie obu rąk” wystarcza broni dwuręcznej
 
@@ -376,9 +376,9 @@ Wszystkie punkty z tej tabeli są rozstrzygnięte i działają w systemie.
 
 | Nr | Pytanie | Moja propozycja | Jak jest teraz |
 |---|---|---|---|
-| P75 (P19) | Które rasy mają mieć talenty dotąd dostępne dla wszystkich? | Tabela poniżej | Bez zmian: dostępne dla każdej rasy poza Niziołkiem |
-| P76 | Czy zwój znika po użyciu? | Tak, po udanym i nieudanym teście | Zostaje, usuwa go gracz albo MG |
-| P77 | Co daje druga ranga Kroku Widma? Opis jej nie rozróżnia | Dwa użycia na walkę zamiast jednego | Nic ponad pierwszą |
+| P75 (P19) | Które rasy mają mieć talenty dotąd dostępne dla wszystkich? | Tabela poniżej | **Zrobione w 0.20.0-beta** według tabeli |
+| P76 | Czy zwój znika po użyciu? | Tak, po udanym i nieudanym teście | **Zrobione w 0.20.0-beta.** Po użyciu system pyta, czy usunąć zwój |
+| P77 | Co daje druga ranga Kroku Widma? Opis jej nie rozróżnia | Dwa użycia na walkę zamiast jednego | **Zrobione w 0.20.0-beta.** Dwa użycia na walkę |
 
 | Rasa | Widzenie w Ciemności | Wytrzymały | Mocna Skóra | Własne talenty |
 |---|---|---|---|---|
@@ -435,9 +435,9 @@ Zasady się nie zmieniły. Wyniki i tabele są w `docs/symulacje/ICEPOOL.md`.
 
 | Nr | Pytanie | Moja propozycja | Jak jest teraz |
 |---|---|---|---|
-| P78 | Czy zniżka Magicznych Manewrów na T3 i T4 nie jest za duża? Za +1 OP czar podnosi obrażenia na OP o 32% na T3 i o 60% na T4, a na T2 o 4–7% | Najpierw symulacja postaci, które naprawdę mają T3 i T4. Jeśli okażą się za silne, zniżka 1/2/3/4: +21% na T3 i +36% na T4 | 1/2/4/6 |
-| P79 | Przy Utrudnieniu nie ma krytycznych sukcesów, a krytyczny sukces nigdy nie trafia w głowę ani nogi. Czy tak ma być? | Zostawić i dopisać do podręcznika | Wynika z zamiany cyfr |
-| P80 | Grad Strzał T1 daje mniej obrażeń niż zwykły strzał, dopóki Próg nie przekroczy około 65. Przy Progu 55 to −18% | Zdjąć Utrudnienie od T1, zostawić −1k10. Dwa cele dałyby wtedy 28,4 obrażeń wobec 19,0 za strzał. T3 nadal wyróżnia trzeci cel | T1 ma −1k10 i Utrudnienie, T2 samo Utrudnienie |
+| P78 | Czy zniżka Magicznych Manewrów na T3 i T4 nie jest za duża? Za +1 OP czar podnosi obrażenia na OP o 32% na T3 i o 60% na T4, a na T2 o 4–7% | Najpierw symulacja postaci, które naprawdę mają T3 i T4. Jeśli okażą się za silne, zniżka 1/2/3/4: +21% na T3 i +36% na T4 | **Zamknięte, bez zmian: 1/2/4/6.** Wojownik i Łowca mają najwyżej T2, gdzie obie zniżki są równe. Półmag i Kapłan słabo trafiają i nie stają się za silni. Szczegóły: `docs/symulacje/MAGICZNE-MANEWRY-ZNIZKA.md` |
+| P79 | Przy Utrudnieniu nie ma krytycznych sukcesów, a krytyczny sukces nigdy nie trafia w głowę ani nogi. Czy tak ma być? | Zostawić i dopisać do podręcznika | **Zrobione w 0.20.0-beta.** 01–05 i 96–100 na kościach zawsze są krytyczne, a lokację po krytycznym sukcesie można wybrać za 2 punkty |
+| P80 | Grad Strzał T1 daje mniej obrażeń niż zwykły strzał, dopóki Próg nie przekroczy około 65. Przy Progu 55 to −18% | Zdjąć Utrudnienie od T1, zostawić −1k10. Dwa cele dałyby wtedy 28,4 obrażeń wobec 19,0 za strzał. T3 nadal wyróżnia trzeci cel | **Zrobione w 0.20.0-beta.** Żadna ranga nie ma Utrudnienia, T1 ma −1k10 |
 
 ## Decyzje, które podjąłem
 
@@ -445,3 +445,18 @@ Zasady się nie zmieniły. Wyniki i tabele są w `docs/symulacje/ICEPOOL.md`.
 |---|---|---|
 | D76 | Icepool jest przypięty do wersji 2.2.2 i działa osobno od testów w Node, więc `npm test` nie wymaga Pythona | `narzedzia/prawdopodobienstwo/requirements.txt` |
 | D77 | Zapisane badania zostają bez zmian, choć krytyczne sukcesy wypadają w nich do 5,91% zamiast 5,00%. Kolejne badania wyników bezwzględnych powinny mieć osobne ziarna dla każdej próby | `od` w zadaniach z `narzedzia/silnik/badania.mjs` |
+
+# Etap 11: odpowiedzi na dziewięć pytań (0.20.0-beta)
+
+P60, P61, P75–P77, P79, P80 i U2 są rozstrzygnięte i opisane w swoich tabelach. P78 zamknęła symulacja: zniżka zostaje.
+
+## Decyzje, które podjąłem
+
+| Nr | Decyzja | Jak cofnąć lub zmienić |
+|---|---|---|
+| D78 | O wyniku krytycznym na pewno decyduje liczba na kościach. Wynik, który staje się krytyczny dopiero po zamianie cyfr, też się liczy: 10 z Ułatwieniem to krytyczny sukces, a 69, 79 i 89 z Utrudnieniem krytyczna porażka | `naturalCritical` i `d100Result` w `module/rules.mjs` |
+| D79 | Wybór lokacji kosztuje 2 punkty raz na atak i działa tylko po krytycznym sukcesie. Nie ma go w ataku celowanym, a przy kilku strzałach obejmuje całą salwę | `promptAttackBonusAllocation` w `module/sheets.mjs`, `validateSalvo146` w `module/multishot146.mjs` |
+| D80 | Obrońca widzi Próg atakującego przed wyborem Reakcji. Jedno ustawienie świata ukrywa graczom obie informacje, w ataku i w obronie | `module/szansa.mjs`, ustawienie `showHitChance` |
+| D81 | Pytanie o usunięcie zwoju pojawia się po każdym użyciu, także nieudanym. Zamknięcie okna zostawia zwój | `askScrollRemoval` w `module/documents.mjs` |
+| D82 | Postać z talentem spoza nowej listy ras zachowuje go na obecnej randze, ale nie kupi następnej | `talentAllowedForRace` w `module/talent-eligibility.mjs` |
+| D83 | Bohaterowie w symulacjach i w samouczku mają teraz Wytrzymałego zamiast Mocnej Skóry, bo Człowiek jej nie weźmie. Starszych wyników nie przeliczałem | `rasowy` w `narzedzia/silnik/bohaterowie.mjs` |

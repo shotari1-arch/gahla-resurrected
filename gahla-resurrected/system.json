@@ -2,7 +2,7 @@
   "id": "gahla-resurrected",
   "title": "Gahla Resurrected",
   "description": "Gahla Resurrected — pełny system RPG dla Foundry VTT V14: testy k100, segmentowa walka, rany, aura, talenty, magia, manewry, runy, rozwój i kreator postaci.",
-  "version": "0.19.0-beta",
+  "version": "0.20.0-beta",
   "compatibility": {
     "minimum": 14,
     "verified": 14.368
@@ -57,6 +57,6 @@
   "secondaryTokenAttribute": "system.combat.aura.value",
   "url": "https://github.com/shotari1-arch/gahla-resurrected",
   "manifest": "https://github.com/shotari1-arch/gahla-resurrected/releases/latest/download/system.json",
-  "download": "https://github.com/shotari1-arch/gahla-resurrected/releases/download/v0.19.0-beta/gahla-resurrected.zip",
+  "download": "https://github.com/shotari1-arch/gahla-resurrected/releases/download/v0.20.0-beta/gahla-resurrected.zip",
   "type": "system"
 }

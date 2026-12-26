@@ -14,6 +14,8 @@ export function availableReactions(actor,{ranged=false,success=true,resolved=fal
   }
   return [...out,...reactions119(actor,{ranged})];
 }
+/** Lokacja, którą krytyczny sukces pozwala zmienić. Atak celowany ma ją już wybraną. */
+export const freeLocation=attack=>attack.critical&&attack.locationRoll!==null?attack.location:"";
 export async function handleContextAction(button){
   const action=button.dataset.action;
   if(!action?.startsWith("gahla-auto-"))return false;
@@ -33,10 +35,10 @@ export async function handleContextAction(button){
     if(attack.shots>1){if(await resolveSalvo146(message,attack,attacker,defender,weapon))button.disabled=true;return;}
     let allocation={};
     if(action==="gahla-auto-bonus"){
-      const {promptAttackBonusAllocation}=await import("./sheets.mjs");allocation=await promptAttackBonusAllocation(attack.bonusPoints);if(!allocation)return;
+      const {promptAttackBonusAllocation}=await import("./sheets.mjs");allocation=await promptAttackBonusAllocation(attack.bonusPoints,{location:freeLocation(attack)});if(!allocation)return;
     }
     const maneuver=attack.maneuver?await fromUuid(attack.maneuver):null;
-    const result=await attacker.rollDamageAgainst(defender,weapon,{success:true,bonus:attack.bonus,criticalSuccess:attack.critical,location:attack.location,roll:attack.roll,maneuver,aiming:attack.aiming,sequenceEffect:attack.sequenceEffect,spirit:attack.spirit,infusion:attack.infusion,dual:attack.dual,special:attack.special,damageShare:attack.damageShare,shared:Boolean(attack.sharedFrom)},{maneuver,damageDice:allocation.damageDice??0,penetration:allocation.penetration??0,applyProne:allocation.prone??false});
+    const result=await attacker.rollDamageAgainst(defender,weapon,{success:true,bonus:attack.bonus,criticalSuccess:attack.critical,location:allocation.location||attack.location,roll:attack.roll,maneuver,aiming:attack.aiming,sequenceEffect:attack.sequenceEffect,spirit:attack.spirit,infusion:attack.infusion,dual:attack.dual,special:attack.special,damageShare:attack.damageShare,shared:Boolean(attack.sharedFrom)},{maneuver,damageDice:allocation.damageDice??0,penetration:allocation.penetration??0,applyProne:allocation.prone??false});
     if(result){await attacker.update({[`flags.${NS}.attacks.${message.id}`]:{damageRolled:true}});button.disabled=true;}
   });return true;
 }

@@ -12,7 +12,7 @@ async function arena(bohater,{ile=2,poziom=11,segmenty=40,los=null}={}){
   const a=await bohater(),w=await K.przeciwnicy({archetyp:'bestia_brutal',poziom,ile});
   const c=await F.utworzWalke([a,...w]);await c.startCombat();await a.update({'system.combat.currentSegments':segmenty});return{a,w,c};
 }
-const wojownik=(o={})=>()=>K.postac({archetyp:'wojownik',sciezka:'Bojownik',rasowy:'Mocna Skóra',archetypowy:'Walka Wręcz',nacisk:['sf','zr','per'],poziom:11,...o});
+const wojownik=(o={})=>()=>K.postac({archetyp:'wojownik',sciezka:'Bojownik',rasowy:'Wytrzymały',archetypowy:'Walka Wręcz',nacisk:['sf','zr','per'],poziom:11,...o});
 const z=async(f,...t)=>{const a=await f();for(const[n,r]of t){const w=await K.kupTalent(a,n,r);assert.ok(w.ok,n+': '+w.bledy?.join('; '));}return a;};
 
 test('przeciwnikom ZR rośnie o 2 za poziom, a pozostałe cechy o 5',async()=>{
@@ -34,7 +34,7 @@ test('kreator: łuk zaczyna z 12 strzałami, kusza z 12 bełtami, a broń do wal
 });
 test('złożoność czaru ogranicza ranga talentu, nie Tier',async()=>{
   for(const[archetyp,nazwa,o]of[['polmag','Umiejętności Magiczne',{}],['kaplan','Modlitwa',{bostwo:'Gida'}]])for(const ranga of[1,2,3,4]){
-    const a=await K.postac({archetyp,rasowy:'Mocna Skóra',poziom:11,...o});assert.ok((await K.kupTalent(a,nazwa,ranga)).ok);
+    const a=await K.postac({archetyp,rasowy:'Wytrzymały',poziom:11,...o});assert.ok((await K.kupTalent(a,nazwa,ranga)).ok);
     const limit=5*ranga,czar=dmg=>AA.calculateActorAbility({mode:'spell',name:'x',spellClass:archetyp==='kaplan'?'Kapłan':'Półmag',tier:4,dmg,range:1,risks:{},state:'0'},a);
     // zasięg 1 i jeden cel kosztują razem 2
     assert.equal(czar(limit-2).valid,true,nazwa+' '+ranga);assert.equal(czar(limit-2).maxCost,limit);const za=czar(limit-1);assert.equal(za.valid,false);assert.match(za.errors.join(),new RegExp('limit rangi talentu '+nazwa));}
@@ -43,7 +43,7 @@ test('złożoność czaru ogranicza ranga talentu, nie Tier',async()=>{
 test('bez talentu szkoły nie ma czarów ani cudów, ale zwój wydany przez MG działa po udanym teście',async()=>{
   const stan=(o={})=>({mode:'spell',name:'x',spellClass:'Półmag',tier:2,dmg:4,range:1,risks:{},state:'0',...o});
   for(const[archetyp,szkola,nazwa,o]of[['polmag','Półmag','Umiejętności Magiczne',{}],['kaplan','Kapłan','Modlitwa',{bostwo:'Gida'}]]){
-    F.wyczyscSwiat();const a=await K.postac({archetyp,rasowy:'Mocna Skóra',ogolne:['Szybki','Żywotny'],poziom:4,...o}),c=AA.calculateActorAbility(stan({spellClass:szkola}),a);
+    F.wyczyscSwiat();const a=await K.postac({archetyp,rasowy:'Wytrzymały',ogolne:['Szybki','Żywotny'],poziom:4,...o}),c=AA.calculateActorAbility(stan({spellClass:szkola}),a);
     assert.equal(c.valid,false);assert.deepEqual(c.errors,[`Potrzebny talent ${nazwa}. Bez niego postać może tylko używać zwojów.`]);assert.equal(AA.calculateActorAbility(stan({spellClass:szkola,scroll:true}),a).valid,true);}
   const{a}=await arena(wojownik({poziom:5})),zwykly=AA.calculateActorAbility(stan(),a),zwoj=AA.calculateActorAbility(stan({scroll:true}),a);
   assert.equal(zwykly.valid,false);assert.equal(zwoj.valid,true,zwoj.errors.join());assert.equal(zwoj.maxCost,10);assert.equal(AA.calculateActorAbility(stan({scroll:true,dmg:20}),a).valid,false,'limit z Tieru zwoju');
@@ -117,11 +117,11 @@ test('Uderzenie Tarczą: koszt 5/5/3, liczba użyć, Oszołomienie po teście, P
     const inny={attacker:a.uuid,mode:'weapon'};assert.equal(WC.controlDisadvantage(w[0],inny,'prone','physical'),ranga===3);assert.equal(WC.controlDisadvantage(w[0],inny,'prone','mental'),false);assert.equal(WC.controlDisadvantage(w[0],{attacker:'Actor.inny'},'prone','physical'),false);}
   const{a,w}=await arena(()=>z(wojownik({bron:'Długi Miecz',druga:'Sztylet'}),['Uderzenie Tarczą',1]));await assert.rejects(()=>ER.activateTalent(a,talent(a,'Uderzenie Tarczą').id,{targetUuid:w[0].uuid}),/Wyposaż tarczę/);
 });
-const lowca=()=>K.postac({archetyp:'lowca',sciezka:'Tropiciel',rasowy:'Mocna Skóra',archetypowy:'Cichy Ruch',nacisk:['per','zr'],bron:'Długi Łuk',zbroja:'Lekka Zbroja',poziom:11});
-test('Grad Strzał: 3 OP, Utrudnienie do drugiej rangi, 2 lub 3 cele, −1k10 na pierwszej randze i zużyty strzał',async()=>{
+const lowca=()=>K.postac({archetyp:'lowca',sciezka:'Tropiciel',rasowy:'Wytrzymały',archetypowy:'Cichy Ruch',nacisk:['per','zr'],bron:'Długi Łuk',zbroja:'Lekka Zbroja',poziom:11});
+test('Grad Strzał: 3 OP, bez Utrudnienia, 2 lub 3 cele, −1k10 na pierwszej randze i zużyty strzał',async()=>{
   for(const ranga of[1,2,3]){const max=ranga>=3?3:2,{a,w}=await arena(()=>z(lowca,['Grad Strzał',ranga]),{ile:4,los:()=>.11}),t=talent(a,'Grad Strzał'),b=a.items.find(i=>i.name==='Długi Łuk');
     await assert.rejects(()=>ER.activateTalent(a,t.id,{targetUuids:w.slice(0,max+1).map(x=>x.uuid)}),/najwyżej/);
-    const r=await ER.activateTalent(a,t.id,{targetUuids:w.slice(0,max).map(x=>x.uuid)});assert.equal(r.delay,Math.max(1,3+0));const l=ataki();assert.equal(l.length,max);assert.ok(l.every(x=>x.roll===l[0].roll&&x.damageShare===1));assert.equal(l[0].special.diceDelta,ranga===1?-1:0);assert.equal(l[0].effectiveRoll,ranga>=3?12:21);
+    const r=await ER.activateTalent(a,t.id,{targetUuids:w.slice(0,max).map(x=>x.uuid)});assert.equal(r.delay,Math.max(1,3+0));const l=ataki();assert.equal(l.length,max);assert.ok(l.every(x=>x.roll===l[0].roll&&x.damageShare===1));assert.equal(l[0].special.diceDelta,ranga===1?-1:0);assert.equal(l[0].effectiveRoll,12);
     assert.equal(b.flags[NS].loadedShots,0);await assert.rejects(()=>ER.activateTalent(a,t.id,{targetUuids:[w[0].uuid]}),/Przeładuj/);}
 });
 test('Grad Strzał na obszar: 5 OP, każdy testuje Unik raz, porażka to 3k10',async()=>{

@@ -40,6 +40,7 @@ import { buyGrowth } from "./automation-runtime.mjs";
 import { growthOffer } from "./automation-rules.mjs";
 import { STAT_LABELS, STAT_KEYS, ARCHETYPES, RACES, CONDITIONS } from "./rules.mjs";
 import { SPELL_ASPECTS, MANEUVER_ASPECTS, RUNE_TYPES, METALS, ELEMENTS, DEITIES } from "./content.mjs";
+import { attackChanceHtml } from "./szansa.mjs";
 import { secondaryArchetypeBridge } from "./talent-eligibility.mjs";
 import { TALENT_CATEGORY_ORDER, TALENT_CATEGORY_LABELS } from "./talent-tree-rules.mjs";
 import { GahlaCharacterCreator } from "./creator.mjs";
@@ -102,21 +103,27 @@ function safeOption(value,label,selected=false){
   return `<option value="${foundry.utils.escapeHTML(String(value))}" ${selected?"selected":""}>${foundry.utils.escapeHTML(String(label))}</option>`;
 }
 
-export async function promptAttackBonusAllocation(maxPoints){
-  const max=Math.max(0,Number(maxPoints||0));
+/** location: wylosowana lokacja krytycznego trafienia. Tylko wtedy można ją zmienić za 2 punkty. */
+export async function promptAttackBonusAllocation(maxPoints,{location=""}={}){
+  const max=Math.max(0,Number(maxPoints||0)),rolled=ARMOR_LOCATIONS.find(l=>l.key===location);
+  const read=fd=>({damageDice:Math.max(0,Math.floor(Number(fd.damageDice||0))),penetration:Math.max(0,Math.floor(Number(fd.penetration||0))),prone:Boolean(fd.prone),location:rolled?String(fd.location||""):""});
+  const priceWithoutDice=a=>2*a.penetration+(a.prone?3:0)+(a.location?2:0);
   while(true){
     const fd=await DialogV2.input({
       window:{resizable:true,title:`Rozdziel ${max} pkt bonusu`},
       position:{width:620,height:"auto"},
-      content:`<div class="gahla-roll-dialog gahla-bonus-dialog"><div class="gahla-dialog-kpis"><span><small>Punkty do wydania</small><b>${max}</b></span></div><div class="gahla-bonus-fields"><label><span>Dodatkowe kości</span><input type="number" name="damageDice" value="${max}" min="0" max="${max}"><small>1 punkt za +1k10</small></label><label><span>Dodatkowa Penetracja</span><input type="number" name="penetration" value="0" min="0" max="${Math.floor(max/2)}"><small>2 punkty za +1</small></label><label class="gahla-check-line"><span>Powalenie</span><input type="checkbox" name="prone"><small>3 punkty</small></label></div><p class="gahla-note">Niewydane punkty przepadają.</p></div>`,
+      content:`<div class="gahla-roll-dialog gahla-bonus-dialog"><div class="gahla-dialog-kpis"><span><small>Punkty do wydania</small><b>${max}</b></span></div><div class="gahla-bonus-fields"><label><span>Dodatkowe kości</span><input type="number" name="damageDice" value="${max}" min="0" max="${max}"><small>1 punkt za +1k10</small></label><label><span>Dodatkowa Penetracja</span><input type="number" name="penetration" value="0" min="0" max="${Math.floor(max/2)}"><small>2 punkty za +1</small></label><label class="gahla-check-line"><span>Powalenie</span><input type="checkbox" name="prone"><small>3 punkty</small></label>${rolled?`<label><span>Lokacja</span><select name="location"><option value="">${rolled.label} (z rzutu)</option>${ARMOR_LOCATIONS.filter(l=>l!==rolled).map(l=>safeOption(l.key,l.label)).join("")}</select><small>2 punkty za zmianę, tylko po krytycznym sukcesie</small></label>`:""}</div><p class="gahla-note">Niewydane punkty przepadają.</p></div>`,
+      render:(_event,dialog)=>{
+        const root=dialogRoot(dialog),dice=root?.querySelector?.('[name="damageDice"]');if(!dice)return;
+        const field=n=>root.querySelector(`[name="${n}"]`);
+        // Reszta punktów wraca w kości, więc zmiana innego pola nie wymaga przeliczania.
+        for(const n of ["penetration","prone","location"])field(n)?.addEventListener("input",()=>{dice.value=String(Math.max(0,max-priceWithoutDice(read({penetration:field("penetration").value,prone:field("prone").checked,location:field("location")?.value}))));});
+      },
       ok:{label:"Rzuć obrażenia"}
     });
     if(!fd)return null;
-    const damageDice=Math.max(0,Math.floor(Number(fd.damageDice||0)));
-    const penetration=Math.max(0,Math.floor(Number(fd.penetration||0)));
-    const prone=Boolean(fd.prone);
-    const spent=damageDice+2*penetration+(prone?3:0);
-    if(spent<=max)return {damageDice,penetration,prone,spent,remaining:max-spent};
+    const allocation=read(fd),spent=allocation.damageDice+priceWithoutDice(allocation);
+    if(spent<=max)return {...allocation,spent,remaining:max-spent};
     ui.notifications.warn(`Gahla: wybrano opcje za ${spent} pkt, ale dostępne jest tylko ${max}.`);
   }
 }
@@ -187,13 +194,21 @@ export async function openAttackAction(actor,weaponId=""){
       <label class="gahla-check-line"><span>Atak celowany (−30)</span><input type="checkbox" name="calledShot"></label>
       <label data-called-location>Lokacja <select name="calledShotLocation" disabled>${ARMOR_LOCATIONS.map(loc=>safeOption(loc.key,loc.label,loc.key==="body")).join("")}</select></label>
     </div>
+    <div data-chance aria-live="polite"></div>
   </div>`;
   const fd=await DialogV2.input({window:{resizable:true,title:`Atak na cel: ${target.name}`},position:{width:780,height:"auto"},content,render:(_event,dialog)=>{
     const root=dialogRoot(dialog);if(!root)return;
     const weaponSel=root.querySelector('[name="weaponId"]'),maneuverSel=root.querySelector('[name="maneuverId"]'),wp=root.querySelector('[data-preview="weapon"]'),mp=root.querySelector('[data-preview="maneuver"]'),shot=root.querySelector('[name="calledShot"]'),loc=root.querySelector('[data-called-location]');
     const update=()=>{const w=actor.items.get(String(weaponSel?.value||""));const m=actor.items.get(String(maneuverSel?.value||""));if(w&&wp)wp.innerHTML=itemChoicePreview(w,{weapon:true});if(mp)mp.innerHTML=m?itemChoicePreview(m):'<div class="gahla-choice-empty">Zwykły atak bez manewru.</div>';if(loc)loc.querySelector("select").disabled=!shot?.checked;};
+    const chance=root.querySelector("[data-chance]"),value=n=>root.querySelector(`[name="${n}"]`);
+    const updateChance=()=>{
+      const w=actor.items.get(String(weaponSel?.value||""));if(!w||!chance)return;
+      let modifier=0;try{modifier=parseRollModifier129(value("modifier")?.value);}catch{/* niedokończona liczba */}
+      chance.innerHTML=attackChanceHtml(actor.attackPreview(target,w,{modifier,maneuver:actor.items.get(String(maneuverSel?.value||""))??null,aimSegments:Number(value("aimSegments")?.value||0),calledShot:Boolean(shot?.checked),ignoreCalled:Boolean(Number(value("sequenceIndex")?.value)&&value("sequenceIgnore")?.checked),offhand:String(value("offhandId")?.value||"")}));
+    };
     bindOffhand(actor,root);
     weaponSel?.addEventListener("change",update);maneuverSel?.addEventListener("change",update);shot?.addEventListener("change",update);update();
+    for(const field of root.querySelectorAll("input,select"))for(const type of ["input","change"])field.addEventListener(type,updateChance);updateChance();
   },ok:{label:"Atakuj"}});
   if(!fd) return;
   const weapon=actor.items.get(String(fd.weaponId||""));
@@ -803,6 +818,8 @@ export function registerChatActions(){
   });
 }
 
+/** Czar zapisany na karcie czatu. Zastępuje usunięty zwój i czar z Triggera. */
+const spellSnapshot=cast=>cast?.system&&cast.name?{name:cast.name,uuid:"",system:cast.system}:null;
 async function handleGahlaChatAction(button,action){
   {
     try{if(await handleDamageCard(button))return;}catch(e){ui.notifications.warn(e.message);return;}
@@ -843,7 +860,7 @@ async function handleGahlaChatAction(button,action){
     if(action==="gahla-desperate-cast"){
       const messageId=button.closest("[data-message-id]")?.dataset.messageId;
       const origMsg=game.messages.get(messageId), origCast=origMsg?.flags?.["gahla-resurrected"]?.spellCast;
-      const actor=await fromUuid(button.dataset.actor), spell=await fromUuid(button.dataset.spell);
+      const actor=await fromUuid(button.dataset.actor), spell=await fromUuid(button.dataset.spell)??spellSnapshot(origCast);
       if(!actor||!spell||!origCast)return;
       if(!actor.isOwner&&!game.user.isGM)return;
       if(messageId&&actor.flags?.["gahla-resurrected"]?.attacks?.[messageId]?.desperateUsed)return ui.notifications.warn("Desperacka Inkantacja została już wykorzystana dla tego rzutu.");
@@ -878,13 +895,13 @@ async function handleGahlaChatAction(button,action){
       await ChatMessage.create({
         speaker:ChatMessage.getSpeaker({actor}),
         content:`<div class="gahla-chat"><h3>${foundry.utils.escapeHTML(spell.name)} — Desperacka Inkantacja (½ mocy)</h3><p>Wydano <b>1 Punkt Losu</b>. Efekt wchodzi z połową mocy (bez punktów jakości).</p>${nonNumericNote}${dmgBtn}${healBtn}${barrierBtn}</div>`,
-        flags:{"gahla-resurrected":{spellCast:{healing:halfHealing,healingTarget:origCast.healingTarget??target?.uuid,barrierTarget:origCast.barrierTarget??target?.uuid,success:true,desperate:true,effectRules:origCast.effectRules??{},system:origSys,state:halfState,qualityPoints:0,target:target?.uuid,attacker:actor.uuid}}}
+        flags:{"gahla-resurrected":{spellCast:{healing:halfHealing,healingTarget:origCast.healingTarget??target?.uuid,barrierTarget:origCast.barrierTarget??target?.uuid,name:spell.name,success:true,desperate:true,effectRules:origCast.effectRules??{},system:origSys,state:halfState,qualityPoints:0,target:target?.uuid,attacker:actor.uuid}}}
       });
       return;
     }
     if(action==="gahla-spell-damage"){
       const triggerCast146=game.messages.get(button.closest('[data-message-id]')?.dataset.messageId)?.flags?.['gahla-resurrected']?.spellCast;
-      const attacker=await fromUuid(button.dataset.attacker),target=await fromUuid(button.dataset.target),spell=await fromUuid(button.dataset.spell)??(triggerCast146?.triggerSnapshot146?{name:triggerCast146.name,system:triggerCast146.system}:null); if(attacker&&target&&spell){
+      const attacker=await fromUuid(button.dataset.attacker),target=await fromUuid(button.dataset.target),spell=await fromUuid(button.dataset.spell)??spellSnapshot(triggerCast146); if(attacker&&target&&spell){
         if(!attacker.isOwner&&!game.user.isGM)return;
         const messageId=button.closest("[data-message-id]")?.dataset.messageId;
         if(messageId&&attacker.flags?.["gahla-resurrected"]?.attacks?.[messageId]?.damageRolled)return ui.notifications.warn("Ta karta została już wykorzystana lub zastąpiona przerzutem.");
@@ -919,9 +936,9 @@ async function handleGahlaChatAction(button,action){
     }
     if(action==="gahla-bonus-dialog"){
       const attacker=await fromUuid(button.dataset.attacker),target=await fromUuid(button.dataset.target),weapon=await fromUuid(button.dataset.weapon),maneuver=button.dataset.maneuver?await fromUuid(button.dataset.maneuver):null;if(!attacker||!target||!weapon)return;
-      const allocation=await promptAttackBonusAllocation(Number(button.dataset.points||0));
+      const allocation=await promptAttackBonusAllocation(Number(button.dataset.points||0),{location:button.dataset.critical==="true"?button.dataset.location:""});
       if(!allocation)return;
-      await attacker.rollDamageAgainst(target,weapon,{criticalSuccess:button.dataset.critical==="true",bonus:button.dataset.bonus==="true",location:button.dataset.location,roll:Number(button.dataset.roll||100),maneuver},{damageDice:allocation.damageDice,penetration:allocation.penetration,applyProne:allocation.prone,maneuver});
+      await attacker.rollDamageAgainst(target,weapon,{criticalSuccess:button.dataset.critical==="true",bonus:button.dataset.bonus==="true",location:allocation.location||button.dataset.location,roll:Number(button.dataset.roll||100),maneuver},{damageDice:allocation.damageDice,penetration:allocation.penetration,applyProne:allocation.prone,maneuver});
     }
   }
 }

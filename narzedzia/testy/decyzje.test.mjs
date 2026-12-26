@@ -15,7 +15,7 @@ const dalej=async(a,c,gotowe)=>{for(let i=0;i<6&&!gotowe();i++){await c.nextRoun
 const noszona=(i,na)=>i.update({'system.equipped':na},{gahlaEquip:true});
 async function arena(o={},...talenty){
   F.wyczyscSwiat();F.ustawLos(()=>.2);okna();
-  const a=await K.postac({archetyp:'wojownik',sciezka:'Bojownik',rasowy:'Mocna Skóra',archetypowy:'Walka Wręcz',nacisk:['sf','zr','per'],poziom:11,...o});await daj(a,...talenty);
+  const a=await K.postac({archetyp:'wojownik',sciezka:'Bojownik',rasowy:'Wytrzymały',archetypowy:'Walka Wręcz',nacisk:['sf','zr','per'],poziom:11,...o});await daj(a,...talenty);
   const w=await K.przeciwnicy({archetyp:'bestia_brutal',poziom:11,ile:1,...(o.wrog??{})});const c=await F.utworzWalke([a,...w]);await c.startCombat();
   await a.update({'system.combat.currentSegments':40});return{a,w:w[0],c};
 }
@@ -126,7 +126,7 @@ test('Energia Krwi: koszt czaru −(1 + ranga), Rana przy rzuceniu',async()=>{
 });
 test('Prawdziwe czary: Powidoki dodają kości drugiemu, Energia Krwi rani raz na rzucenie, a Otwarcie skraca koszt',async()=>{
   F.wyczyscSwiat();F.ustawLos(()=>.02);okna();
-  const a=await K.postac({archetyp:'polmag',sciezka:'Dimidiagus',rasowy:'Mocna Skóra',poziom:11,nacisk:['um','er','per']});await daj(a,['Umiejętności Magiczne',4]);await wpisz(a,'Magiczne Powidoki',2);await wpisz(a,'Energia Krwi',2);await wpisz(a,'Błyskawiczne Otwarcie',2);
+  const a=await K.postac({archetyp:'polmag',sciezka:'Dimidiagus',rasowy:'Wytrzymały',poziom:11,nacisk:['um','er','per']});await daj(a,['Umiejętności Magiczne',4]);await wpisz(a,'Magiczne Powidoki',2);await wpisz(a,'Energia Krwi',2);await wpisz(a,'Błyskawiczne Otwarcie',2);
   const[w]=await K.przeciwnicy({poziom:5}),ogien={dmg:3,range:1,element:1,elName:'fire'},s=await K.czar(a,'Iskra',ogien),k=await K.czar(a,'Krew',{...ogien,bloodEnergy:true}),c=await F.utworzWalke([a,w]);await c.startCombat();
   const rzuc=async i=>{await a.update({'system.combat.currentSegments':60,'system.combat.done':false});const n=game.messages.size;assert.ok((await i.roll({target:w,promptModifier:false}))?.success);return{koszt:60-a.system.combat.currentSegments,cast:[...game.messages].slice(n).findLast(m=>m.flags?.[NS]?.spellCast).flags[NS].spellCast,rany:a.system.combat.wounds.value};};
   const r1=await rzuc(s),r2=await rzuc(s),r3=await rzuc(k);assert.equal(r2.cast.system.damageBonusDice,r1.cast.system.damageBonusDice+3);assert.equal(r2.rany,0);assert.equal(r3.rany,1);assert.ok(r3.koszt<=r2.koszt);
@@ -146,7 +146,7 @@ test('Zwierzęcy Szał: Ułatwienie w obie strony, sam rusza ponad połową Ran,
   F.ustawLos(()=>.95);await TW.toggleRage(a);assert.ok(TW.raging(a));F.ustawLos(()=>.02);await TW.toggleRage(a);assert.ok(!TW.raging(a));
 });
 test('Strateg T3: 5 segmentów, sojusznik ma +1 segment w następnej rundzie i tylko w niej',async()=>{
-  F.wyczyscSwiat();F.ustawLos(()=>.2);const o={archetyp:'wojownik',sciezka:'Bojownik',rasowy:'Mocna Skóra',archetypowy:'Walka Wręcz',poziom:5};
+  F.wyczyscSwiat();F.ustawLos(()=>.2);const o={archetyp:'wojownik',sciezka:'Bojownik',rasowy:'Wytrzymały',archetypowy:'Walka Wręcz',poziom:5};
   const a=await K.postac({nazwa:'A',...o}),b=await K.postac({nazwa:'B',...o}),c=await F.utworzWalke([a,b]);await c.startCombat();await wpisz(a,'Strateg',3);await a.update({'system.combat.currentSegments':20});okna({Strateg:{ally:b.uuid}});
   await game.gahla.executeTool('talent',a.uuid,wez(a,'Strateg').id);const r=c.round;if(r===1)await c.nextRound();
   assert.equal(b.system.combat.currentSegments,b.trackerBaseSZ+1);assert.equal(a.system.combat.currentSegments,a.trackerBaseSZ);await c.nextRound();assert.equal(b.system.combat.currentSegments,b.trackerBaseSZ);

@@ -364,12 +364,13 @@
 :is(.gahla-roll-dialog,.gahla-dialog-section)>label:not(.gahla-check-line){grid-template-columns:minmax(120px,2fr) minmax(0,5fr);gap:14px;align-items:center}
 .gahla-okno .dialog-content label:has(>input:is([type=checkbox],[type=radio])){display:flex;align-items:center;gap:9px}
 .gahla-dialog-section{display:grid;gap:10px}.gahla-dialog-section+.gahla-dialog-section{padding-top:14px;background:var(--kreska) top/100% 1px no-repeat}
+.gahla-okno .window-content .gahla-szansa{margin:0;padding:10px 20px;border-radius:var(--lisc-duzy);background:var(--dol)}.gahla-okno .window-content .gahla-szansa b{color:var(--kosc)}
 .gahla-weave{padding:12px 20px;border-radius:var(--lisc-duzy);background:var(--dol)}.gahla-choice-card .gahla-weave{padding:0;background:none}.gahla-weave p{margin:0 0 6px}.gahla-weave-outcomes{margin:0;padding-left:20px}
 :is(.gahla-talent-card,.gahla-tree-node) details p{white-space:pre-line}
 .gahla-choice-card{display:grid;gap:3px;padding:12px 20px;border-radius:var(--lisc-duzy);background:var(--dol)}.gahla-choice-card+.gahla-choice-card{margin-top:6px}.gahla-choice-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 16px}
 .gahla-okno .window-content .gahla-choice-head b{font:800 var(--pismo-duze)/1.1 var(--tytul)}.gahla-okno .window-content .gahla-choice-head span{font:800 var(--pismo-duze)/1.1 var(--tytul);color:var(--zloto)}.gahla-choice-card p{white-space:pre-line;max-height:150px;overflow:auto}.gahla-choice-empty{color:var(--slaby)}
 .gahla-dialog-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.gahla-okno .window-content .gahla-dialog-kpis b{font:800 var(--pismo-duze)/1.1 var(--tytul);color:var(--kosc)}
-.gahla-bonus-fields{display:grid;gap:10px}.gahla-okno .dialog-content .gahla-bonus-fields>label{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:0 14px;align-items:center}.gahla-bonus-fields small{grid-column:1/-1}.gahla-bonus-fields>.gahla-check-line input{justify-self:center}
+.gahla-bonus-fields{display:grid;gap:10px}.gahla-okno .dialog-content .gahla-bonus-fields>label{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:0 14px;align-items:center}.gahla-okno .dialog-content .gahla-bonus-fields>label:has(select){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.gahla-bonus-fields small{grid-column:1/-1}.gahla-bonus-fields>.gahla-check-line input{justify-self:center}
 .gahla-sequence-options{grid-column:1/-1}.gahla-sequence-options label{margin:8px 0}
 .gahla-import-preview dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px}.gahla-import-preview dd{margin:0;text-align:right}
 

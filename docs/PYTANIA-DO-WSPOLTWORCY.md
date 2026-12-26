@@ -4,7 +4,7 @@ Wiadomość do wysłania. Wystarczy krótka odpowiedź przy numerze. Do tego cza
 
 ---
 
-Cześć! Przeglądam teksty w systemie Gahla i mam siedem pytań o świat. Wystarczy odpisać krótko przy numerze.
+Cześć! Przeglądam teksty w systemie Gahla i mam osiem pytań o świat. Wystarczy odpisać krótko przy numerze.
 
 **Nazwy**
 
@@ -18,6 +18,8 @@ Cześć! Przeglądam teksty w systemie Gahla i mam siedem pytań o świat. Wysta
 5. **Pamięć Krwi**, talent krwiopijców, ma cztery rangi, a opis to tylko „wspomnienia krwi”. Co postać widzi albo pamięta na każdej randze? Jeżeli rangi niczym się nie różnią, może wystarczy jedna?
 6. **Pionier**, Ścieżka krasnoludzkiego Półmaga, ma najsłabszą magię ze wszystkich Ścieżek Półmaga i w próbnych walkach wygrywa najrzadziej. Czy to celowo ktoś, komu magia słabo wychodzi, czy lepiej go wzmocnić?
 
+7. **Kto widzi w ciemności?** W grze mogą to teraz mieć krasnoludy, Erusanie, Kastianie, krwiopijcy, Therianie i Niziołki. Nie mogą ludzie, Olagowie, Taurosi i Sharii. Czy to się zgadza ze światem?
+
 **Jeśli będzie ochota**
 
-7. **Krótkie scenki do samouczka.** Rozdziały zaczynają się teraz od suchych zasad. Pasowałyby tam 2–3 zdania ze świata Gahli na początek: test k100, Ułatwienie i Utrudnienie, walka, trafienie i Rany, tworzenie postaci, rozwój.
+8. **Krótkie scenki do samouczka.** Rozdziały zaczynają się teraz od suchych zasad. Pasowałyby tam 2–3 zdania ze świata Gahli na początek: test k100, Ułatwienie i Utrudnienie, walka, trafienie i Rany, tworzenie postaci, rozwój.

@@ -44,7 +44,7 @@ test('do wyboru są tylko talenty, które przyjmuje kreator',async()=>{
   for(const a of DANE.archetypy)for(const t of a.talenty){const s=DANE.sciezki.find(x=>x.arch===a.id),r=DANE.rasy.find(x=>x.id===s.rasa);
     await K.postac({rasa:s.rasa,archetyp:a.id,sciezka:s.nazwa,rasowy:r.talenty[0].nazwa,archetypowy:t.nazwa,...(a.id==='kaplan'?{bostwo:K.zasady.ALL_TALENTS.find(x=>x.deity).deity}:{})});}
   for(const r of DANE.rasy)for(const t of r.talenty){const s=DANE.sciezki.find(x=>x.rasa===r.id);await K.postac({rasa:r.id,archetyp:s.arch,sciezka:s.nazwa,rasowy:t.nazwa,...(s.arch==='kaplan'?{bostwo:K.zasady.ALL_TALENTS.find(x=>x.deity).deity}:{})});}
-  for(const t of DANE.ogolne)await K.postac({rasowy:'Widzenie w Ciemności',ogolne:[t.nazwa,DANE.ogolne.find(x=>x!==t).nazwa]});
+  for(const t of DANE.ogolne)await K.postac({rasowy:'Wytrzymały',ogolne:[t.nazwa,DANE.ogolne.find(x=>x!==t).nazwa]});
 });
 test('przykład z pytania: przeniesione 3 segmenty dają dwa ciosy i reakcję, Akcja Długa zabiera reakcję',()=>{
   const start=L.startTrackerRound({reactionMax:1},9),po=L.applyTrackerAction(start,6).state;
@@ -59,7 +59,7 @@ test('kolejka: więcej segmentów, przy remisie wyższa ZR',()=>{
 test('rozwój: pakiet, limity Tieru i poziomy takie jak w systemie',async()=>{
   const s=DANE.sciezki.find(x=>x.nazwa==='Bojownik'),rzut={zyw:2,sf:5,zr:5,per:5,er:5,um:5,og:5,wia:5};
   for(const poziom of[1,2,3,5,6,8,11]){
-    const a=await K.postac({sciezka:'Bojownik',rasowy:'Widzenie w Ciemności',ogolne:['Czytanie/Pisanie','Pierwsza Pomoc'],rzut,poziom});for(const t of[...a.items].filter(t=>t.type==='talent'))await t.delete();
+    const a=await K.postac({sciezka:'Bojownik',rasowy:'Wytrzymały',ogolne:['Czytanie/Pisanie','Pierwsza Pomoc'],rzut,poziom});for(const t of[...a.items].filter(t=>t.type==='talent'))await t.delete();
     await a.update({'system.xp':5000});let st={...L.NOWY_ROZWOJ,exp:5000,poziom};
     for(;;){const n=L.kupPakiet(st,s,['sf','zr','per']);let system=true;try{await a.update(Au.growthUpdate(a,['sf','zr','per']));}catch{system=false;}assert.equal(!!n,system,`poziom ${poziom}`);if(!n)break;st=n;}
     const p=L.poRozwoju(L.policzPostac({rasa:'human',sciezka:'Bojownik',rzuty:rzut,bron:'Długi Miecz'}).cechy,s,st);

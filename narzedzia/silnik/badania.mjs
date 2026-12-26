@@ -78,6 +78,8 @@ export const BADANIA={
   trudnosc:n=>[1,5,11].flatMap(poziom=>[2,3,4,5,6,8,10,12,14].map(ile=>({id:poziom+'|'+ile,typ:'druzyna',druzyna:DRUZYNA,poziom,wrogowie:ARCHETYPY.map((a,i)=>[a,'zolnierz_standard',Math.floor(ile/4)+(i<ile%4?1:0)]).filter(w=>w[2]),walk:n??24}))),
   // P67: te same ziarna co badanie „klasy” (od 1) i świeże (od 5001).
   magiczne:n=>magiczne(n??25),
+  // Zniżka 1/2/4/6 (D) wobec 1/2/3/4 (E) na ziarnach, których nie używa żadne inne badanie. M to ten sam sposób budowania Manewru, ale bez czaru. Na T2 obie zniżki są równe, więc E liczą tylko postacie z magią jako głównym archetypem. „+”: bot używa Magicznego Manewru zawsze, gdy może.
+  splot:n=>Object.keys(HYBRYDY).flatMap((hybryda,nr)=>[5,8,11].flatMap(poziom=>['','M','D','E','M+','D+','E+'].filter(w=>!w.startsWith('E')||HYBRYDY[hybryda].klasa!=='wojownik'&&HYBRYDY[hybryda].klasa!=='lowca').flatMap(w=>[2,3].map(ile=>({id:[hybryda,w||'bez',poziom,ile].join('|'),typ:'magiczne',kto:{hybryda,poziom,wariant:w.replace('+','')},ile,od:20001+1000*nr+100*poziom,walk:n??60,liczniki:['mm','mmTraf','mmWszedl'],taktyka:w.endsWith('+')?{magiczne:'chetnie',czary:'nigdy'}:undefined}))))),
   talenty:(n,etap,zywe)=>zadaniaTalentow(n,etap,zywe)
 };
 export const POZIOMY_MM=[5,8,11],ILE_MM=[2,3],ZIARNA_MM={te_same:1,swieze:5001};
@@ -94,7 +96,7 @@ function magiczne(n){
 }
 export const DRUZYNA=['wojownik','lowca','polmag','kaplan'];
 function sciezka(p){
-  const rasowy={niziolek:'Niski Profil',tauros:'Mocna Skóra',dwarf:'Mocna Skóra'}[p.species]??'Mocna Skóra',b={rasa:p.species,sciezka:p.lifePath,rasowy};
+  const rasowy={niziolek:'Niski Profil',erusanin:'Widzenie w Ciemności',kastianin:'Widzenie w Ciemności',olag:'Mocna Skóra',therian:'Mocna Skóra'}[p.species]??'Wytrzymały',b={rasa:p.species,sciezka:p.lifePath,rasowy};
   return b;
 }
 /** Wymagane talenty: dostaje je także postać porównawcza, więc mierzymy sam badany talent. */
@@ -102,12 +104,12 @@ const WYMAGA={'Medycyna Zaawansowana':'Pierwsza Pomoc:2','Kartograf':'Czytanie/P
 /** Czarujący porównywani są z rangą, od której opłaca się rzucać: bez niej każdy czar jest jednakowo słaby. */
 const CZARY={polmag:['Umiejętności Magiczne',2],kaplan:['Modlitwa',3]};
 /** Klasa i wyposażenie, na których dany talent ma szansę zadziałać. */
-const DLA={'Mistrz Tarczy':['wojownik','tarcza'],'Mistrz Bloku':['wojownik','tarcza'],'Uderzenie Tarczą':['wojownik','tarcza'],'Rozmach Olbrzyma':['wojownik','dwureczna'],'Nieustępliwe Uderzenie':['wojownik','dwureczna'],'Łamacz Zbroi':['wojownik','dwureczna'],'Mistrz Broni':['wojownik',''],'Chwyt Tytana':['wojownik','dwureczna'],'Oburęczny':['wojownik','dwie'],'Garda Weterana':['wojownik',''],
+const DLA={'Widzenie w Ciemności':['bestia',''],'Mocna Skóra':['bestia',''],'Mistrz Tarczy':['wojownik','tarcza'],'Mistrz Bloku':['wojownik','tarcza'],'Uderzenie Tarczą':['wojownik','tarcza'],'Rozmach Olbrzyma':['wojownik','dwureczna'],'Nieustępliwe Uderzenie':['wojownik','dwureczna'],'Łamacz Zbroi':['wojownik','dwureczna'],'Mistrz Broni':['wojownik',''],'Chwyt Tytana':['wojownik','dwureczna'],'Oburęczny':['wojownik','dwie'],'Garda Weterana':['wojownik',''],
   'Duchowa Pięść':['kaplan','mnich'],'Szkolenie Mnicha':['kaplan','mnich'],'Wybraniec Boży':['wojownik','rycerz'],'Święty Wojownik':['wojownik','rycerz'],'Błogosławiony':['wojownik','rycerz'],'Mistrz Run':['kaplan','runy'],
   'Szybkie Przeładowanie':['lowca',''],'Pazury i Kły':['bestia','piesci'],'Potencjał Magiczny':['polmag',''],'Potencjał Duchowy':['kaplan',''],'Uczony':['polmag',''],'Większa Ogłada':['polmag','']};
 export const POZIOM_TALENTOW=8;
 export function talentyDoBadania(){
-  return P.ALL_TALENTS.filter(t=>!['racial'].includes(t.category)||/wszyscy/.test(t.requirements)).filter(t=>t.category!=='deity'||t.deity==='Gida'||/Gida/.test(t.requirements)).map(t=>{
+  return P.ALL_TALENTS.filter(t=>!['racial'].includes(t.category)||['Widzenie w Ciemności','Wytrzymały','Mocna Skóra'].includes(t.name)).filter(t=>t.category!=='deity'||t.deity==='Gida'||/Gida/.test(t.requirements)).map(t=>{
     const w=t.requirements??'';let [klasa,zestaw]=DLA[t.name]??[];
     if(!klasa)klasa=t.category==='deity'?'kaplan':/Wojownik/.test(w)&&!/Półmag/.test(w)?'wojownik':/Łowca/.test(w)&&!/Półmag/.test(w)?'lowca':/Bestia/.test(w)?'bestia':/Półmag|Mag/.test(w)?'polmag':/Kapłan/.test(w)?'kaplan':'wojownik';
     if(/Strzał|Strzelca|Celny Strzał|Przycelowanie|Precyzyjny/.test(t.name))klasa='lowca';
@@ -118,7 +120,7 @@ export function talentyDoBadania(){
 const NEUTRALNE={wojownik:'Walka Wręcz',lowca:'Cichy Ruch',bestia:'Zwierzęcy Szał',polmag:'Magiczne Powidoki',kaplan:'Modlitwa'};
 const wymogi=z=>(z.split('+')[1]??'').split(',').filter(Boolean).map(x=>{const[n,r]=x.split(':');return[n,+r];});
 function zadaniaTalentow(n,etap='przesiew',zywe=null){
-  const l=talentyDoBadania(),wyn=[],od=etap==='przesiew'?1:17,walk=etap==='przesiew'?16:n??64,kom=(klasa,z)=>({klasa,poziom:POZIOM_TALENTOW,zestaw:z.split('+')[0],talenty:wymogi(z),exp:0,rozwoj:[],baza:{rasowy:'Widzenie w Ciemności',archetypowy:NEUTRALNE[klasa]}});
+  const l=talentyDoBadania(),wyn=[],od=etap==='przesiew'?1:17,walk=etap==='przesiew'?16:n??64,kom=(klasa,z)=>({klasa,poziom:POZIOM_TALENTOW,zestaw:z.split('+')[0],talenty:wymogi(z),exp:0,rozwoj:[],baza:{rasowy:K.rasowyDla(z.startsWith('runy')?'dwarf':klasa==='bestia'?'therian':'human'),archetypowy:NEUTRALNE[klasa]}});
   const uzyte=l.filter(x=>!zywe||zywe.includes(x.nazwa));
   for(const s of new Set(uzyte.map(x=>x.klasa+'|'+x.zestaw))){const[k,z]=s.split('|');wyn.push({id:'baza|'+s,typ:'bohater',kto:kom(k,z),od,walk});}
   for(const x of uzyte)for(const r of new Set([1,x.max]))wyn.push({id:[x.nazwa,r,x.klasa,x.zestaw].join('|'),typ:'bohater',kto:{...kom(x.klasa,x.zestaw),talenty:[...wymogi(x.zestaw),[x.nazwa,r]]},od,walk});

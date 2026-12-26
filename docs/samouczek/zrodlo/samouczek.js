@@ -135,10 +135,10 @@ $('#bram-piora').innerHTML=piora(DANE.bram.cechy);
     $('#ul-odbicie').innerHTML=strona(st.rzut,'Na kościach',surowy)+'<i class="lustro" aria-hidden="true"></i>'+strona(odb,'Po odwróceniu',!surowy);
     const r=rodzaj(w.effectiveRoll,st.cel);
     $('#ul-wynik').className='wynik '+(jeszczeRaz?'':r);
-    $('#ul-wynik').innerHTML=jeszczeRaz?`<b>${st.rzut} to dublet.</b> Rzut należy powtórzyć.`:`<b>Obowiązuje ${w.effectiveRoll}. ${NAZWA_WYNIKU[r]}</b> przy celu ${st.cel}.${s&&st.rzut===100?' Wyniku 100 się nie odwraca.':s&&rodzaj(st.rzut,st.cel)!==r?` Bez ${s>0?'Ułatwienia':'Utrudnienia'}: ${st.rzut}, ${NAZWA_WYNIKU[rodzaj(st.rzut,st.cel)].toLowerCase()}.`:''}`;
+    $('#ul-wynik').innerHTML=jeszczeRaz?`<b>${st.rzut} to dublet.</b> Rzut należy powtórzyć.`:`<b>Obowiązuje ${w.effectiveRoll}. ${NAZWA_WYNIKU[r]}</b> przy celu ${st.cel}.${s&&naturalCritical(st.rzut)?` Wyniku ${st.rzut} się nie odwraca.`:s&&rodzaj(st.rzut,st.cel)!==r?` Bez ${s>0?'Ułatwienia':'Utrudnienia'}: ${st.rzut}, ${NAZWA_WYNIKU[rodzaj(st.rzut,st.cel)].toLowerCase()}.`:''}`;
     $('#ul-szanse').innerHTML=[[-1,'Utrudnienie'],[0,'Zwykły rzut'],[1,'Ułatwienie']].map(([k,n])=>{const z=rozklad(st.cel,k);return `<div class="${k===s?'on':''}"><span>${n}</span><i><em style="width:${z.sukces}%"></em></i><b>${proc(z.sukces)}</b></div>`;}).join('')+`<p>Szansa na sukces przy celu ${st.cel}.</p>`;
   };
-  $('#ul-pokaz').innerHTML=[74,81,10,55,100].map(n=>`<button type="button" class="lisc" data-n="${n}">${n}</button>`).join('');
+  $('#ul-pokaz').innerHTML=[74,81,10,55,3,98].map(n=>`<button type="button" class="lisc" data-n="${n}">${n}</button>`).join('');
   $('#ul-pokaz').onclick=e=>{const b=e.target.closest('[data-n]');if(b){st.rzut=Number(b.dataset.n);rysuj();}};
   $('#ul-cel').oninput=e=>{st.cel=Number(e.target.value);rysuj();};
   $('#ul-rzut').onclick=()=>{const s=saldo();st.rzut=rollD100({advantage:s>0,disadvantage:s<0}).rawRoll;rysuj();tocz($('#ul-odbicie'));};
@@ -242,7 +242,7 @@ const punktyBonusowe=r=>r==='ks'?4:r==='b'?2:0;
 {
   const B=DANE.bram,Z=DANE.zbir;
   $('#c-wzor').innerHTML=`${ceil10(B.cechy.per)} + ${B.cechy.bgl}, czyli <b>${ceil10(B.cechy.per)+B.cechy.bgl}</b> przed odjęciem Obrony. Przeciwko Zbójowi o Obronie ${Z.obrona} cel wynosi <b>${celAtaku(B,Z.obrona)}</b>.`;
-  const p=B.progi;$('#c-odp').innerHTML=`Odporność Fizyczną, która daje +${p.passive-1}, oraz talent Mocna Skóra (+1). Jego progi wynoszą ${p.minimum}, ${p.baseI+p.passive} i ${p.baseII+p.passive}.`;
+  const p=B.progi;$('#c-odp').innerHTML=`Odporność Fizyczną, która daje +${p.passive-2}, oraz talent Wytrzymały (+2). Jego progi wynoszą ${p.minimum}, ${p.baseI+p.passive} i ${p.baseII+p.passive}.`;
   const zakres={};for(let n=1;n<=100;n++){const m=pickHitLocation(n,true);(zakres[m]??=[n,n])[1]=n;}
   const miejsca=on=>{$('#c-miejsca').innerHTML=Object.entries(zakres).map(([m,[a,b]])=>`<div class="${m===on?'on':''}" style="flex:${b-a+1}"><b>${DANE.miejsca[m]}</b><span>${a}–${b}</span></div>`).join('');};
   miejsca();

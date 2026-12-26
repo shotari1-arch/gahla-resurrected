@@ -2,6 +2,8 @@
 
 **W grze od 0.18.0-beta: wariant B z większą zniżką OP, 1 / 2 / 4 / 6 zamiast 0 / 1 / 2 / 3.** Czar zawsze dodaje co najmniej 1 OP. Reszta raportu opisuje porównanie sprzed tej decyzji.
 
+**Nowsze badanie samej zniżki, na poprawionym narzędziu:** [MAGICZNE-MANEWRY-ZNIZKA.md](MAGICZNE-MANEWRY-ZNIZKA.md).
+
 ## Wersja wprowadzona do gry
 
 | Miara | B ze starą zniżką | **B w grze** | Ta sama zniżka bez minimum 1 OP |

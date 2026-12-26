@@ -60,7 +60,8 @@ function dzialania(a,cele,druzyna,wrogowie=cele){
       }
       if(pusta)w.push({typ:'laduj',b,cel,wart:naj,op:cykl});
     }
-    for(const c of a.items.filter(i=>i.type==='spell'&&i.system.prepared)){
+    // Czar wpleciony w Magiczny Manewr zajmuje slot splotu, więc bot nie rzuca go osobno.
+    for(const c of a.items.filter(i=>i.type==='spell'&&i.system.prepared&&!i.name.startsWith('Część magiczna'))){
       const st=stanCzaru(c);if(!Number(st.dmg))continue;const z=calculateActorAbility(st,a);if(!z.valid)continue;const kap=st.spellClass==='Kapłan',typ=kap?'spiritual':'magical',zr=z.sourceBonus??powerSourceProfile(a.powerSource,c.system.element).test;
       const n=(kap?s.stats.wia:s.stats.um)+zr+Number(c.system.testBonus||0),v=szansa(n)*ubytek(cel,Math.max(0,Number(st.dmg)+Number(z.sourceDice||0)-Math.max(0,.5*(cel.system.derived.armor?.body||0)-Number(st.pen||0)))+.6,typ);
       if(stan.taktyka.czary!=='nigdy')w.push({typ:'czar',c,cel,op:z.op,wart:v*wazny/z.op});
@@ -82,7 +83,7 @@ function dzialania(a,cele,druzyna,wrogowie=cele){
       // Grad zużywa jeden nabój na wszystkie cele, więc porównujemy całe cykle: strzał razem z przeładowaniem.
       const lad=reloadCost(a,b,1),strzal=w.filter(x=>x.typ==='atak'&&x.b===b).sort((x,y)=>y.wart-x.wart)[0];if(!strzal)continue;
       const wart=(v,op)=>strzal.wart*(v/(op+lad))/Math.max(1e-6,strzal.wart*strzal.op/(strzal.op+lad)),dodaj=(grad,obszar,op,v)=>w.push({typ:'talent',i,cel,grad,obszar,op,wart:wart(v,op)}),g=l.slice(0,p.targets);
-      dodaj(g,false,p.segments,g.reduce((n,x)=>n+sz(x)**1.6*ubytek(x,Math.max(0,k-Math.max(0,srPancerz(x)-pen))+.6,'physical'),0));
+      dodaj(g,false,p.segments,g.reduce((n,x)=>n+sz(x)*ubytek(x,Math.max(0,k-Math.max(0,srPancerz(x)-pen))+.6,'physical'),0));
       if(p.areaTier<=tier119(a,'Grad Strzał'))dodaj(l,true,p.segments+p.areaExtraCost,l.reduce((n,x)=>n+(1-szansa(x.system.stats.zr))*ubytek(x,Math.max(0,p.areaDice-srPancerz(x)),'physical'),0));}
   }
   return w.sort((x,y)=>y.wart-x.wart);

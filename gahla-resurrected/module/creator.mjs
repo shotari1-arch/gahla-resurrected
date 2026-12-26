@@ -9,6 +9,8 @@ const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
 const creatorVersion=()=>String(globalThis.game?.system?.version??"unknown");
 
 
+/** Rasy, którym Jestestwo daje Mocną Skórę za darmo. Kreator nie proponuje im jej jako płatnego wyboru. */
+export const FREE_THICK_SKIN=["tauros","dwarf","erusanin"];
 export const STARTING_ARMORS=ARMORS.filter(a=>!a.name.startsWith("Szaty ") && a.name!=="Ciężka Zbroja");
 
 export { POINT_BUY_ZYW, POINT_BUY_POOL, POINT_BUY_MAX, STAT_KEYS as POINT_BUY_STATS };
@@ -89,7 +91,7 @@ export function buildCreation(draft,{folderId=null}={}){
   startItems.push(itemFromTalent(pickedRacial,"racial"));
   if(species==="therian" && therianFormTalent && therianFormTalent.name!==pickedRacial.name) startItems.push(itemFromTalent(therianFormTalent,"racial"));
   // Darmowe talenty wynikające wprost z Jestestwa rasy.
-  if(["tauros","dwarf","erusanin"].includes(species) && !startItems.some(i=>i.name==="Mocna Skóra")){
+  if(FREE_THICK_SKIN.includes(species) && !startItems.some(i=>i.name==="Mocna Skóra")){
     const free=RACIAL_TALENTS.find(t=>t.name==="Mocna Skóra"); if(free) startItems.push(itemFromTalent(free,"racial"));
   }
   if(species==="therian" && therianFormTalent?.name==="Bestialska Hybryda"){
@@ -308,11 +310,11 @@ export class GahlaCharacterCreator extends HandlebarsApplicationMixin(Applicatio
       raceOptions:Object.values(RACES).filter(r=>r.playable),archetypeOptions:allowedArchetypeKeys.map(key=>ARCHETYPES[key]).filter(Boolean),pathOptions:paths,
       state:this.draft,isPointBuy,isManual:statMethod==="manual",isAssign:statMethod==="assign",statMethods:methods.map(key=>({key,label:STAT_METHODS[key],selected:key===statMethod})),onlyMethod:methods.length===1?STAT_METHODS[methods[0]]:"",gmMethod:game.user?.isGM&&gmStatMethod()!=="choice"?STAT_METHODS[gmStatMethod()]:"",
       pool:pool.map((value,index)=>({value,used:Object.values(assign).includes(index)})),assignRows:STAT_KEYS.map(key=>({key,label:labels[key],options:pool.map((value,index)=>({index,text:`${value}${STAT_KEYS.some(k=>k!==key&&assign[k]===index)?" (zamień z "+labels[STAT_KEYS.find(k=>k!==key&&assign[k]===index)]+")":""}`,selected:assign[key]===index}))})),pointBuySpent,pointBuyRemaining,pointBuyPool:POINT_BUY_POOL,pointBuyMax:POINT_BUY_MAX,pointBuyZyw:POINT_BUY_ZYW,previewStats:preview,previewGrowth:{...(path?.growth||{})},raceBaseStats,pathBaseStats,path,race,archetype:ARCHETYPES[arch],raceIdentity:RACE_IDENTITY[species]||null,
-      racialTalents:RACIAL_TALENTS.filter(t=>!/WIP/i.test(t.description)&&talentAllowedForRace(t,species) && !(species==="therian"&&["Zmiennokształtny","Bestialska Hybryda"].includes(t.name))).map(mark),generalTalents:GENERAL_TALENTS.map(mark),archetypeTalents:archetypeTalents.map(mark),
+      racialTalents:RACIAL_TALENTS.filter(t=>!/WIP/i.test(t.description)&&talentAllowedForRace(t,species) && !(FREE_THICK_SKIN.includes(species)&&t.name==="Mocna Skóra") && !(species==="therian"&&["Zmiennokształtny","Bestialska Hybryda"].includes(t.name))).map(mark),generalTalents:GENERAL_TALENTS.map(mark),archetypeTalents:archetypeTalents.map(mark),
       selectedRacialTalent:mark(RACIAL_TALENTS.find(t=>t.name===this.draft.racialTalent))||null,
       isTherian:species==="therian",therianFormTalents:RACIAL_TALENTS.filter(t=>["Zmiennokształtny","Bestialska Hybryda"].includes(t.name)),
       selectedArchetypeTalent:mark(ARCHETYPE_TALENTS.find(t=>t.name===this.draft.archetypeTalent))||null,
-      racialTalentNote:species==="niziolek"?"Każdy talent Niziołka ma dwie rangi: pierwszą od T1, drugą od T3.":"Lista pokazuje talenty twojej rasy oraz te, które może wziąć każda rasa.",
+      racialTalentNote:species==="niziolek"?"Każdy talent Niziołka ma dwie rangi: pierwszą od T1, drugą od T3.":"Lista pokazuje talenty dostępne dla twojej rasy.",
       weapons:WEAPONS,startingWeapons:[...WEAPONS,...SHIELDS],armors:STARTING_ARMORS,
       deities:DEITIES,deityTalentOptions:deityTalentOptions.map(mark),powerSourcePackages:Object.entries(POWER_SOURCE_PACKAGES).map(([key,label])=>({key,label})),
       elements:Object.entries(ELEMENTS).map(([key,v])=>({key,label:v.label})),hasDeity:arch==="kaplan",isCombat:Boolean(ARCHETYPES[arch]?.combat)

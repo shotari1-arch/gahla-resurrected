@@ -16,7 +16,7 @@ export const PROFILES119={
  'Rozmach Olbrzyma':{sweepDiscount:1,sweepMinimum:1,extraTargets:[0,1,1,1],defense:[0,-10,-10,-10],fullTargets:[1,1,3,3],specialOp:[0,0,0,4],uses:[0,0,0,1]},
  'Nieustępliwe Uderzenie':{proneDice:[0,1,1,2],nextDiscount:[0,0,2,2],nextMinimum:2,defenseRecovery:[0,0,0,10]},
  'Uderzenie Tarczą':{uses:[0,1,2,2],segments:[0,5,5,3],proneTier:3,disadvantageTier:4,condition:'stunned'},
- 'Grad Strzał':{segments:3,targets:[2,2,3,3],dicePenalty:[-1,0,0,0],freeAimTier:3,areaTier:4,areaExtraCost:2,areaRadius:5,areaDice:3},
+ 'Grad Strzał':{segments:3,targets:[2,2,3,3],dicePenalty:[-1,0,0,0],areaTier:4,areaExtraCost:2,areaRadius:5,areaDice:3},
  'Taktyczny Wybór':{farHit:5,hiddenAdvantageTier:2,reactionTier:3,reactionCost:2,woundTier:4},
  'Przygotowany Atak':{penetration:1,firstAdvantageTier:2,armorBonusTier:3,armorBonusCost:1,hiddenWoundTier:4},
  'Ruch Cienia':{move:[0,2,2,2],dodgeDiscount:[0,0,1,1],dodgeMinimum:1,firstDiscount:[0,0,0,3],uses:[0,0,0,2],minimum:2},

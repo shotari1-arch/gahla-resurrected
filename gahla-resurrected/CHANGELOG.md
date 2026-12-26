@@ -1,3 +1,17 @@
+# Gahla Resurrected 0.20.0-beta — wyniki krytyczne i szansa trafienia
+
+- **Wyniki krytyczne:** 01–05 na kościach to zawsze krytyczny sukces, a 96–100 zawsze krytyczna porażka. Ułatwienie i Utrudnienie nie zamieniają cyfr takiego wyniku.
+- **Lokacja po krytycznym sukcesie:** za 2 Punkty Bonusowe wybierasz miejsce trafienia. W ataku kilkoma strzałami wybór dotyczy całej salwy. Atak celowany ma już wybrane miejsce.
+- **Szansa trafienia:** okno ataku pokazuje Próg i szansę w procentach, a okno obrony także skutek wybranego Uniku i szansę Parowania. Liczby zmieniają się razem z wyborem. MG widzi je zawsze, a graczom może je ukryć w ustawieniach świata.
+- **Zwój:** po użyciu system pyta, czy go usunąć. Karta na czacie działa dalej także po usunięciu zwoju.
+- **Talenty rasowe:** Widzenie w Ciemności, Wytrzymały i Mocna Skóra mają listy ras. Kreator pokazuje tylko talenty dostępne dla wybranej rasy. Postać, która już ma taki talent spoza swojej listy, zachowuje go na obecnej randze.
+- **Grad Strzał:** żadna ranga nie ma Utrudnienia. T1 ma −1k10, T2 pełne obrażenia, a T3 trzeci cel.
+- **Krok Widma:** druga ranga daje dwa użycia na walkę.
+- **Łamacz Zbroi T4:** Ułatwienie działa przeciw średniej i ciężkiej zbroi. U przeciwnika bez zbroi w ekwipunku wystarczy Pancerz 3.
+- **Wygląd:** ramka z cierni na karcie i w oknach jest cieńsza.
+
+---
+
 # Gahla Resurrected 0.19.0-beta — nowa karta postaci
 
 - **Nowy wygląd „Smoła i ciernie”** na karcie, w oknach systemu, na czacie i w samouczku. Zastępuje „Pióra” i jest jedynym wyglądem systemu.

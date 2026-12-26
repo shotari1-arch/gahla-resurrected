@@ -179,9 +179,9 @@ for t in (35, 45, 55, 65, 75):
     j = obr(t, k)
     # Punkty Bonusowe należą się raz, na głównym celu.
     dod = lambda t, k, tryb=ZW: float(szansa(t, tryb) * (obrazenia(k) + lo['stale']).mean())  # noqa: E731
-    w.append([t, pr(szansa(t)), *(l(100 * n * szansa(t, x), 0) + '%' for n, x in ((2, UT), (3, ZW))), l(j), l(obr(t, k - 1, UT) + dod(t, k - 1, UT)), l(obr(t, k, UT) + dod(t, k, UT)), l(obr(t, k) + dod(t, k)), l(obr(t, k) + 2 * dod(t, k))])
-tab('5. Grad Strzał wobec jednego strzału', ['Próg', 'Trafień: strzał', 'Trafień: Grad T1–T2 (2 cele, Utrudnienie)', 'Trafień: Grad T3 (3 cele)', 'Obrażenia: strzał', 'Grad T1', 'Grad T2', 'Grad T3, 2 cele', 'Grad T3, 3 cele'], w,
-    f"Długi Łuk ({lo['kosci']}k10 + {lo['stale']}), cele bez pancerza, każdy z tym samym Progiem. 66% trafień znaczy średnio 0,66 trafienia na użycie. Do wersji 0.18 także T3 i T4 miały Utrudnienie.")
+    w.append([t, pr(szansa(t)), *(l(100 * n * szansa(t, x), 0) + '%' for n, x in ((2, ZW), (3, ZW))), l(j), l(obr(t, k - 1) + dod(t, k - 1)), l(obr(t, k) + dod(t, k)), l(obr(t, k) + 2 * dod(t, k))])
+tab('5. Grad Strzał wobec jednego strzału', ['Próg', 'Trafień: strzał', 'Trafień: Grad, 2 cele', 'Trafień: Grad T3, 3 cele', 'Obrażenia: strzał', 'Grad T1', 'Grad T2', 'Grad T3, 3 cele'], w,
+    f"Długi Łuk ({lo['kosci']}k10 + {lo['stale']}), cele bez pancerza, każdy z tym samym Progiem. 110% trafień znaczy średnio 1,1 trafienia na użycie.")
 w = []
 for t, zr in ((55, 30), (55, 48), (70, 30), (70, 48), (85, 48)):
     q = szansa(t) * (1 - szansa(zr))

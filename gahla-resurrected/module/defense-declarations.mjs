@@ -1,7 +1,8 @@
 import {DialogV2} from "./okna.mjs";
-import {payDefense119,concentration119} from './talent-defense119.mjs';
+import {payDefense119,concentration119,dodgeBonus119} from './talent-defense119.mjs';
 import {NS,itemsOf} from './effects-engine.mjs';
 import {availableReactions} from './context-reactions.mjs';
+import {defenseChanceHtml} from './szansa.mjs';
 import {serial,requireOwner} from './automation-runtime.mjs';
 
 const waiting=new Map(),processing=new Set();
@@ -19,7 +20,12 @@ export async function chooseDefense(defender,attacker,{sweep=false,...options}={
   const {sweepDodge}=await import('./wiele-celow.mjs'),bonus=Number(decision.dodgeBonus||0),sweepTest=await sweepDodge(defender,bonus);
   return {...decision,defenseBonus:Number(decision.defenseBonus||0)-bonus,stopped:sweepTest.success,sweepTest};
 }
-async function declareDefense(defender,attacker,{ranged=false,sweep=false,stillPending=()=>true}={}){
+/** Szansa atakującego i Parowania dla tego, co jest teraz wybrane w oknie. */
+export function defenseChance(defender,attacker,chance,{kind='none',segments=1,concentration=false,sweep=false}={}){
+  const bonus=(concentration?10:0)+(kind==='dodge'&&!sweep?dodgeBonus119(defender,Math.max(1,Math.min(4,Math.floor(Number(segments))||1))):kind==='spiritDodge'&&!sweep||kind==='spiritParry'?5:0);
+  return defenseChanceHtml(chance,{bonus,tactical:kind==='tactical',parry:kind==='parry'&&defender.mainWeapon?defender.parryThreshold(attacker):null});
+}
+async function declareDefense(defender,attacker,{ranged=false,sweep=false,chance=null,stillPending=()=>true}={}){
   requireOwner(defender);
   return serial('pre-defense:'+defender.uuid,async()=>{
     const outside=!game.combat?.started;
@@ -31,7 +37,11 @@ async function declareDefense(defender,attacker,{ranged=false,sweep=false,stillP
     while(stillPending()){
       const reactions=availableReactions(defender,{ranged});
       const dodge=reactions.find(r=>r.id==='dodge');
-      const fd=await DialogV2.input({window:{resizable:true,title:'Obrona: '+defender.name},content:'<p>'+esc(attacker.name)+' atakuje. Rzut nastąpi po wyborze obrony.</p><p>Segmenty: '+Math.max(0,Number(defender.system.combat.currentSegments)-Number(defender.system.combat.reservedSZ||0))+', reakcje: '+Number(defender.system.combat.reactionLeft||0)+(outside?', próba poza walką':'')+'</p>'+(sweep?'<p>To dodatkowy cel Zamaszystego: broni się testem ZR, a Unik dodaje do niego premię.</p>':'')+'<label>Reakcja<select name="kind"><option value="none">Brak reakcji</option>'+reactions.map(r=>'<option value="'+r.id+'">'+esc(r.label)+'</option>').join('')+(outside?'<option value="refresh">Odnów pulę przed następną próbą</option>':'')+'</select></label>'+(!reactions.length?'<p>Postać nie może teraz użyć reakcji.</p>':'')+(dodge?'<label>Segmenty na Unik (1–'+dodge.max+')<input name="segments" type="number" min="1" max="'+dodge.max+'" value="1"></label>':'')+(concentration119(defender)?'<label><input type="checkbox" name="concentration"> Osłona Koncentracji: +10 Obrony, 2 Aury (raz na turę)</label>':'')+'<p>Zamknięcie okna anuluje atak.</p>',ok:{label:'Wybierz obronę'}});
+      const fd=await DialogV2.input({window:{resizable:true,title:'Obrona: '+defender.name},content:'<p>'+esc(attacker.name)+' atakuje. Rzut nastąpi po wyborze obrony.</p><p>Segmenty: '+Math.max(0,Number(defender.system.combat.currentSegments)-Number(defender.system.combat.reservedSZ||0))+', reakcje: '+Number(defender.system.combat.reactionLeft||0)+(outside?', próba poza walką':'')+'</p>'+(sweep?'<p>To dodatkowy cel Zamaszystego: broni się testem ZR, a Unik dodaje do niego premię.</p>':'')+'<label>Reakcja<select name="kind"><option value="none">Brak reakcji</option>'+reactions.map(r=>'<option value="'+r.id+'">'+esc(r.label)+'</option>').join('')+(outside?'<option value="refresh">Odnów pulę przed następną próbą</option>':'')+'</select></label>'+(!reactions.length?'<p>Postać nie może teraz użyć reakcji.</p>':'')+(dodge?'<label>Segmenty na Unik (1–'+dodge.max+')<input name="segments" type="number" min="1" max="'+dodge.max+'" value="1"></label>':'')+(concentration119(defender)?'<label><input type="checkbox" name="concentration"> Osłona Koncentracji: +10 Obrony, 2 Aury (raz na turę)</label>':'')+'<div data-chance aria-live="polite">'+defenseChance(defender,attacker,chance,{sweep})+'</div><p>Zamknięcie okna anuluje atak.</p>',render:(_event,dialog)=>{
+        const root=dialog?.element?.[0]??dialog?.element,box=root?.querySelector?.('[data-chance]');if(!box)return;
+        const pole=n=>root.querySelector('[name="'+n+'"]'),update=()=>{box.innerHTML=defenseChance(defender,attacker,chance,{sweep,kind:pole('kind')?.value,segments:pole('segments')?.value,concentration:pole('concentration')?.checked});};
+        for(const n of ['kind','segments','concentration'])pole(n)?.addEventListener('input',update);
+      },ok:{label:'Wybierz obronę'}});
       if(!fd||!stillPending())return {cancelled:true};
       if(fd.kind==='refresh'&&outside&&!game.combat?.started){await defender.trackerStartRound({sync:false});continue;}
       if(fd.kind==='none'){try{return await payDefense119(defender,'none',{concentration:Boolean(fd.concentration)});}catch(error){ui.notifications.warn(error.message);continue;}}
@@ -70,18 +80,18 @@ export async function receiveDefenseMessage(message){
   const defender=await fromUuid(data.defender),attacker=await fromUuid(data.attacker),initiator=game.users.get(data.initiator);
   if(!defender||!attacker||!owns(defender,game.user)||!owns(attacker,initiator))return;
   let decision;
-  try{decision=await chooseDefense(defender,attacker,{ranged:data.ranged,sweep:Boolean(data.sweep),stillPending:()=>game.messages.get(message.id)?.flags?.[NS]?.defenseRequest?.status==='pending'});}
+  try{decision=await chooseDefense(defender,attacker,{ranged:data.ranged,sweep:Boolean(data.sweep),chance:data.chance??null,stillPending:()=>game.messages.get(message.id)?.flags?.[NS]?.defenseRequest?.status==='pending'});}
   catch(error){console.error('[Gahla] Defense declaration',error);ui.notifications.error(error.message);decision={cancelled:true};}
   await ChatMessage.create({whisper:[data.initiator,data.recipient],content:'<p>'+esc(defender.name)+': '+(decision.cancelled?'atak anulowany.':'zatwierdzono reakcję przed rzutem trafienia.')+'</p>',flags:{[NS]:{defenseResponse:{requestId:message.id,nonce:data.nonce,decision}}}});
 }
-export async function requestDefense(attacker,defender,{ranged=false,sweep=false}={}){
+export async function requestDefense(attacker,defender,{ranged=false,sweep=false,chance=null}={}){
   const user=defenseOwner(defender);if(!user)throw Error('Brak aktywnego właściciela celu lub MG. Atak nie został rzucony.');
   // Local ownership follows the same pre-roll dialog and payment path.
-  if(user.id===game.user.id)return chooseDefense(defender,attacker,{ranged,sweep});
+  if(user.id===game.user.id)return chooseDefense(defender,attacker,{ranged,sweep,chance});
   const nonce=foundry.utils.randomID();let resolve,reject;
   const result=new Promise((yes,no)=>{resolve=yes;reject=no;});waiting.set(nonce,{resolve,reject});
   try{
-    await ChatMessage.create({whisper:[game.user.id,user.id],content:'<p>'+esc(attacker.name)+' atakuje: '+esc(defender.name)+'. Rzut nastąpi, gdy obrońca wybierze obronę.</p>',flags:{[NS]:{defenseRequest:{nonce,initiator:game.user.id,recipient:user.id,attacker:attacker.uuid,defender:defender.uuid,ranged,sweep,status:'pending'}}}});
+    await ChatMessage.create({whisper:[game.user.id,user.id],content:'<p>'+esc(attacker.name)+' atakuje: '+esc(defender.name)+'. Rzut nastąpi, gdy obrońca wybierze obronę.</p>',flags:{[NS]:{defenseRequest:{nonce,initiator:game.user.id,recipient:user.id,attacker:attacker.uuid,defender:defender.uuid,ranged,sweep,chance,status:'pending'}}}});
     ui.notifications.info('Atak czeka na deklarację obrony: '+user.name);
     return await result;
   }finally{waiting.delete(nonce);}

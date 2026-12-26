@@ -1,7 +1,7 @@
 import{test}from'node:test';import assert from'node:assert/strict';import{readFile}from'node:fs/promises';
 import*as F from'../silnik/wezel.mjs';
 const P=F.postacie,HBS=await readFile(new URL('../../gahla-resurrected/templates/actor/character-sheet.hbs',import.meta.url),'utf8');
-const wojownik=async()=>{F.wyczyscSwiat();const a=await P.postac({nazwa:'Bram',sciezka:'Bojownik',rasowy:'Mocna Skóra',poziom:5,nacisk:['sf','zr','per'],bron:'Miecz Półtoraręczny',druga:'Sztylet'});await P.ekwipunek(a,'Krótki Łuk',{zaloz:false});await P.manewr(a,'Podcięcie',{knockdown:true,pay_dmg:1,pay_op:2});return a;};
+const wojownik=async()=>{F.wyczyscSwiat();const a=await P.postac({nazwa:'Bram',sciezka:'Bojownik',rasowy:'Wytrzymały',poziom:5,nacisk:['sf','zr','per'],bron:'Miecz Półtoraręczny',druga:'Sztylet'});await P.ekwipunek(a,'Krótki Łuk',{zaloz:false});await P.manewr(a,'Podcięcie',{knockdown:true,pay_dmg:1,pay_op:2});return a;};
 const akcje=a=>a.sheet.constructor.DEFAULT_OPTIONS.actions,klik=(a,n,d)=>akcje(a)[n].call(a.sheet,{},{dataset:d});
 test('przyciski na szynie zmieniają Rany i HP w dozwolonych granicach',async()=>{
   const a=await wojownik(),rany=()=>a.system.combat.wounds.value;
@@ -35,7 +35,7 @@ test('każde pole zapisu jest na karcie gracza raz, a każda akcja ma obsługę'
   const znane=Object.keys(akcje([...game.actors][0]));for(const[,n]of HBS.matchAll(/data-action="([\w]+)"/g))assert.ok(znane.includes(n),n);
 });
 test('stan w czarze ma na karcie polską nazwę',async()=>{
-  F.wyczyscSwiat();const a=await P.postac({nazwa:'Selka',archetyp:'polmag',sciezka:'Dimidiagus',rasowy:'Mocna Skóra',poziom:5,nacisk:['um','er','per']});await P.kupTalent(a,'Umiejętności Magiczne',3);await P.czar(a,'Ściana mrozu',{dmg:3,state:'stunned'});
+  F.wyczyscSwiat();const a=await P.postac({nazwa:'Selka',archetyp:'polmag',sciezka:'Dimidiagus',rasowy:'Wytrzymały',poziom:5,nacisk:['um','er','per']});await P.kupTalent(a,'Umiejętności Magiczne',3);await P.czar(a,'Ściana mrozu',{dmg:3,state:'stunned'});
   const[c]=(await a.sheet._prepareContext({})).spells,n=c.spellAspectTags.map(t=>t.label).find(l=>l.startsWith('Stan: '));assert.match(n,/^Stan: Oszołomienie \(\d+\)$/);
 });
 test('Barierę zmienia się przyciskami i wpisem, także u wroga na HP',async()=>{

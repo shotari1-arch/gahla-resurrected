@@ -4,7 +4,7 @@ import{migawka,odtworz}from'../silnik/walka.mjs';
 const K=F.postacie,P=K.zasady;
 const wzor={};async function bohaterowie(){if(wzor.gotowe)return wzor.gotowe;const l=[];
   for(const p of P.LIFE_PATHS.filter(p=>!p.special&&P.RACES[p.species])){if(l.some(x=>x.rasa===p.species&&x.arch===p.archetype)&&!/Święty Rycerz|Ojczulek|Znawca Run/.test(p.lifePath))continue;
-    const a=await K.postac({nazwa:p.lifePath,rasa:p.species,archetyp:p.archetype,sciezka:p.lifePath,rasowy:p.species==='niziolek'?'Niski Profil':'Widzenie w Ciemności',...(p.archetype==='kaplan'?{bostwo:'Gida'}:{}),poziom:11,nacisk:['sf']}).catch(()=>null);if(a)l.push({rasa:p.species,arch:p.archetype,m:migawka(a)});}
+    const a=await K.postac({nazwa:p.lifePath,rasa:p.species,archetyp:p.archetype,sciezka:p.lifePath,rasowy:K.rasowyDla(p.species),...(p.archetype==='kaplan'?{bostwo:'Gida'}:{}),poziom:11,nacisk:['sf']}).catch(()=>null);if(a)l.push({rasa:p.species,arch:p.archetype,m:migawka(a)});}
   return wzor.gotowe=l;}
 test('każdy talent albo da się kupić na 11. poziomie, albo system mówi dlaczego nie',async()=>{
   const l=await bohaterowie(),nikt=[];

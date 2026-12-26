@@ -11,7 +11,7 @@ const[R,C,T,Rk,Tr,Kr,Pr,Pb,J]=await Promise.all(['rules','content','talent-eligi
 const{STARTING_ARMORS}=await modul('creator');
 
 /** Zasady przepisane do strony słowo w słowo z systemu. Kolejność nie ma znaczenia: to deklaracje funkcji. */
-export const ZASADY=[R.ceil10,R.tierFromLevel,R.reverseD100,R.d100Result,R.rollD100,R.evaluateTest,R.applyIgnoreLow,R.statUpgradeLimit,R.pickHitLocation,Kr.thresholdWounds,Pr.levelBenefits,
+export const ZASADY=[R.ceil10,R.tierFromLevel,R.reverseD100,R.naturalCritical,R.d100Result,R.rollD100,R.evaluateTest,R.applyIgnoreLow,R.statUpgradeLimit,R.pickHitLocation,Kr.thresholdWounds,Pr.levelBenefits,
   Tr.effectiveSegments,Tr.isBossCombatant,Tr.bossPauseKey,Tr.bossPauseActive,Tr.nextGahlaCombatant,Tr.trackerReactionMax,Tr.normalizeTrackerState,Tr.startTrackerRound,Tr.applyTrackerReaction,Tr.applyTrackerAction,Tr.applyTrackerPass];
 export const zrodloZasad=`const TIERS=${JSON.stringify(R.TIERS)};\nconst randomUniform=()=>Math.random();\n`+ZASADY.map(f=>f.toString()).join('\n').replaceAll('\r\n','\n');
 
@@ -31,12 +31,12 @@ const ogolne=C.GENERAL_TALENTS.filter(t=>!/WIP/i.test(t.description)&&T.minimumT
 
 /** Przykładowa postać i przeciwnik to prawdziwe dokumenty z systemu, z policzonymi wartościami. */
 F.ustawLos(F.los(17));
-const bram=await F.postacie.postac({nazwa:'Bram Kruk',archetyp:'wojownik',sciezka:'Bojownik',rasowy:'Mocna Skóra',archetypowy:'Mocny Cios',bron:'Długi Miecz',druga:'Sztylet',zbroja:'Średnia Zbroja'});
+const bram=await F.postacie.postac({nazwa:'Bram Kruk',archetyp:'wojownik',sciezka:'Bojownik',rasowy:'Wytrzymały',archetypowy:'Mocny Cios',bron:'Długi Miecz',druga:'Sztylet',zbroja:'Średnia Zbroja'});
 const[zbir]=await F.postacie.przeciwnicy({poziom:1,archetyp:'bestia_brutal',kategoria:'elita_lieutenant',nazwa:'Zbój'});
 const kosci=w=>R.parseDiceFormula(w.system.damage).count,progi=a=>{const{baseI,baseII,passive,life,minimum}=Kr.effectiveThresholds(a,'physical');return{baseI,baseII,passive,life,minimum};};
 const wzor=a=>({nazwa:a.name.replace(/ \d+$/,''),progi:progi(a),cechy:{...a.system.stats},obrona:a.system.derived.defense,op:a.mainWeapon.system.delay,bron:a.mainWeapon.name,kosci:kosci(a.mainWeapon),stale:Number(a.mainWeapon.system.flatDamage||0)+Number(a.system.derived.flatMelee||0),pancerz:Number(a.system.derived.armor.body||0),ignoruj:Math.max(0,...a.activeArmor.map(i=>Number(i.system.ignoreLow||0))),parujaca:a.mainWeapon.system.traits.includes('Parująca')?10:0});
 export const DANE={nazwy:NAZWY,rasy,archetypy,sciezki,bron,zbroje,ogolne,punkty:{zyw:Pb.POINT_BUY_ZYW,pula:Pb.POINT_BUY_POOL,max:Pb.POINT_BUY_MAX},
-  miejsca:Object.fromEntries(R.LOCATIONS),bram:{...wzor(bram),sciezka:bram.system.lifePath,rasa:'human',plec:'M',talenty:['Mocna Skóra','Mocny Cios']},zbir:wzor(zbir)};
+  miejsca:Object.fromEntries(R.LOCATIONS),bram:{...wzor(bram),sciezka:bram.system.lifePath,rasa:'human',plec:'M',talenty:['Wytrzymały','Mocny Cios']},zbir:wzor(zbir)};
 
 const data64=async(p,t)=>`data:${t};base64,${(await readFile(plik(p))).toString('base64')}`;
 export async function zloz(){

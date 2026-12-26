@@ -73,7 +73,7 @@ export async function arrowHail(actor,item,{targetUuids=[],area=null}={}){
   if(area){if(tier<p.areaTier)throw Error('Ostrzał obszaru daje dopiero czwarta ranga.');return hailArea(actor,weapon,targets,p);}
   if(targets.length>p.targets)throw Error(`Grad Strzał obejmuje najwyżej ${p.targets} cele.`);
   const [main,...rest]=targets;
-  return actor.rollAttack(main,weapon,{promptModifier:false,disadvantage:tier<p.freeAimTier,declaredShots:1,extraTargets:rest.map(t=>t.uuid),special:{name:'Grad Strzał',cost:p.segments,extraTargets:p.targets-1,diceDelta:p.dicePenalty}});
+  return actor.rollAttack(main,weapon,{promptModifier:false,declaredShots:1,extraTargets:rest.map(t=>t.uuid),special:{name:'Grad Strzał',cost:p.segments,extraTargets:p.targets-1,diceDelta:p.dicePenalty}});
 }
 async function hailArea(actor,weapon,targets,p){
   const s=actor.system.combat,cost=Math.max(1,modified(actor,p.segments+p.areaExtraCost,'delay',{kind:'special'}));

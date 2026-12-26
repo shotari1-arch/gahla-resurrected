@@ -18,6 +18,8 @@ const talent=n=>P.ALL_TALENTS.find(t=>t.name===n);
 function losuj(f){const m=Math.random;Math.random=P.randomUniform;try{return f();}finally{Math.random=m;}}
 
 /** Tworzy postać przez kreator, potem podnosi poziom. Zwraca aktora. */
+/** Talent rasowy dostępny dla rasy, możliwie obojętny w walce. */
+export const rasowyDla=rasa=>({niziolek:'Niski Profil',human:'Plotkowanie',olag:'Wszechstronny',tauros:'Silnoręki',sharii:'Ciało Światła'})[rasa]??'Widzenie w Ciemności';
 export async function postac({nazwa='Postać',rasa='human',plec='M',archetyp='wojownik',sciezka='',rasowy='',forma='',archetypowy='',ogolne=[],bostwo='',boski='',nacisk=[],rzut=null,bron='Długi Miecz',druga='Sztylet',zbroja='Średnia Zbroja',zrodlo='test5Element',zywiol='fire',poziom=1,faza='',los=2}={}){
   const sc=P.LIFE_PATHS.find(p=>p.species===rasa&&p.archetype===archetyp&&!p.special&&(!sciezka||p.lifePath===sciezka));
   if(!sc)throw Error(`Brak Ścieżki Życia: ${rasa}/${archetyp}/${sciezka}`);

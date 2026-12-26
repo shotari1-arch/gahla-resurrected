@@ -8,7 +8,7 @@ const ataki=()=>[...game.messages].filter(m=>m.flags?.[NS]?.attack).map(m=>({m,.
 const kliknij=async(m,akcja,i=0)=>{const b=W.przyciski(m).filter(x=>x.action===akcja)[i];assert.ok(b,'brak przycisku '+akcja);await F.kliknij(m,b);};
 async function arena(o={},...talenty){
   F.wyczyscSwiat();F.ustawLos(()=>.2);okna();
-  const a=await K.postac({archetyp:'wojownik',sciezka:'Bojownik',rasowy:'Mocna Skóra',archetypowy:'Walka Wręcz',nacisk:['sf','zr','per'],poziom:11,...o});
+  const a=await K.postac({archetyp:'wojownik',sciezka:'Bojownik',rasowy:'Wytrzymały',archetypowy:'Walka Wręcz',nacisk:['sf','zr','per'],poziom:11,...o});
   for(const[n,r]of talenty){const w=await K.kupTalent(a,n,r);assert.ok(w.ok,n+': '+w.bledy?.join('; '));}
   const w=await K.przeciwnicy({archetyp:'bestia_brutal',poziom:11,ile:1});const c=await F.utworzWalke([a,...w]);await c.startCombat();
   await a.update({'system.combat.currentSegments':40});return{a,w:w[0],c};
@@ -44,11 +44,12 @@ test('Łamacz Zbroi: Penetracja broni dwuręcznej 1, potem 2; innej broni nie zm
     const{a,w}=await arena({bron},...(ranga?[['Łamacz Zbroi',ranga]]:[]));await w.update({'system.npc.armor':4});const p0=Number(w.system.derived.armor.body);assert.equal(p0,4);
     const r=await cios(a,w,a.mainWeapon);assert.equal(r.pancerz,p0-ma*pen,`${bron}, ranga ${ranga}`);}
 });
-test('Łamacz Zbroi T4: Ułatwienie tylko bronią dwuręczną i tylko przeciw ciężkiej zbroi',async()=>{
-  for(const[ranga,bron,zbroja,ulatwienie]of[[3,'Dwuręczny Miecz','Ciężka Zbroja',true],[3,'Dwuręczny Miecz','Średnia Zbroja',false],[2,'Dwuręczny Miecz','Ciężka Zbroja',false],[3,'Długi Miecz','Ciężka Zbroja',false]]){
-    const{a}=await arena({bron},['Łamacz Zbroi',ranga]);const cel=await K.postac({nazwa:'Cel',archetyp:'wojownik',sciezka:'Bojownik',rasowy:'Mocna Skóra',archetypowy:'Walka Wręcz',poziom:1,zbroja:'Ubranie'});await K.ekwipunek(cel,zbroja);
+test('Łamacz Zbroi T4: Ułatwienie tylko bronią dwuręczną i tylko przeciw średniej lub ciężkiej zbroi',async()=>{
+  for(const[ranga,bron,zbroja,ulatwienie]of[[3,'Dwuręczny Miecz','Ciężka Zbroja',true],[3,'Dwuręczny Miecz','Średnia Zbroja',true],[3,'Dwuręczny Miecz','Lekka Zbroja',false],[2,'Dwuręczny Miecz','Ciężka Zbroja',false],[3,'Długi Miecz','Ciężka Zbroja',false]]){
+    const{a}=await arena({bron},['Łamacz Zbroi',ranga]);const cel=await K.postac({nazwa:'Cel',archetyp:'wojownik',sciezka:'Bojownik',rasowy:'Wytrzymały',archetypowy:'Walka Wręcz',poziom:1,zbroja:'Ubranie'});await K.ekwipunek(cel,zbroja);
     // 31: bez Ułatwienia zostaje 31, z Ułatwieniem odwrócone na 13.
     const r=await cios(a,cel,a.mainWeapon,{los:.30});assert.equal(r.at.effectiveRoll,ulatwienie?13:31,[ranga,bron,zbroja].join());}
+  for(const[pancerz,ma]of[[2,false],[3,true],[4,true]]){const{a,w}=await arena({bron:'Dwuręczny Miecz'},['Łamacz Zbroi',3]);await w.update({'system.npc.armor':pancerz});const r=await cios(a,w,a.mainWeapon,{los:.30});assert.equal(r.at.effectiveRoll,ma?13:31,'Pancerz przeciwnika '+pancerz);}
 });
 test('Mistrz Broni: +10 trafienia tylko wybranymi rodzajami, po jednym na rangę',async()=>{
   const{a,w}=await arena({bron:'Długi Miecz',druga:'Sztylet'}),prog=async b=>(await cios(a,w,b)).at.targetNumber,[m,s]=['Długi Miecz','Sztylet'].map(n=>a.items.find(i=>i.name===n));

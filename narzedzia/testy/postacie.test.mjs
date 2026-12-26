@@ -1,7 +1,7 @@
 import{test}from'node:test';import assert from'node:assert/strict';
 import*as F from'../silnik/wezel.mjs';
-const K=F.postacie,P=K.zasady,RASOWY={niziolek:'Niski Profil'};
-const BOSTWO='Gida',opcje=p=>({nazwa:p.lifePath,rasa:p.species,archetyp:p.archetype,sciezka:p.lifePath,rasowy:RASOWY[p.species]??'Mocna Skóra',...(p.archetype==='kaplan'?{bostwo:BOSTWO}:{})});
+const K=F.postacie,P=K.zasady;
+const BOSTWO='Gida',opcje=p=>({nazwa:p.lifePath,rasa:p.species,archetyp:p.archetype,sciezka:p.lifePath,rasowy:K.rasowyDla(p.species),...(p.archetype==='kaplan'?{bostwo:BOSTWO}:{})});
 const grywalne=P.LIFE_PATHS.filter(p=>!p.special&&P.RACES[p.species]);
 test(`kreator przyjmuje każdą z ${grywalne.length} Ścieżek Życia, a cechy są liczbami`,async()=>{
   for(const p of grywalne){const a=await K.postac(opcje(p)),s=a.system;
