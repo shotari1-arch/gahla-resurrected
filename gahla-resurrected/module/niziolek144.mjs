@@ -34,7 +34,8 @@ export async function testContext144(actor,stat,context){
   if(stat==='mentalResistance'&&!context.againstCondition&&has('Twardy jak Korzeń'))options=[['','Zwykła Odporność Psychiczna'],['frightened','Przerażenie'],['intimidation','Zastraszanie']];
   if(['mentalResistance','spiritualResistance'].includes(stat)&&!context.againstCondition&&has('Niosący Sprawiedliwość'))options=[...(options??[['','Zwykła Odporność']]),['darkness','Wpływ Mroku (Ułatwienie)']];
   if(!options)return context;
-  const result=await DialogV2.input({window:{resizable:true,title:'Czego dotyczy test?'},content:'<label>Rodzaj testu<select name="context">'+options.map(([key,label])=>`<option value="${key}">${label}</option>`).join('')+'</select></label>',ok:{label:'Rzuć test'}});
+  const esc=v=>foundry.utils.escapeHTML(String(v??''));
+  const result=await DialogV2.input({window:{resizable:true,title:'Czego dotyczy test?'},content:'<label>Rodzaj testu<select name="context">'+options.map(([key,label])=>`<option value="${esc(key)}">${esc(label)}</option>`).join('')+'</select></label>',ok:{label:'Rzuć test'}});
   if(!result)return null;
   if(!options.some(([key])=>key===result.context))throw Error('Nieprawidłowy kontekst testu.');
   return {...context,[stat==='zr'?'task':'againstCondition']:result.context};

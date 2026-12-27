@@ -18,21 +18,22 @@ const ZONES={
 };
 const combatantOf=actor=>Array.from(game.combat?.combatants??[]).find(c=>c.actor?.uuid===actor.uuid);
 const tokenOf=(actor,scene)=>Array.from(scene?.tokens??[]).find(t=>t.actor?.uuid===actor.uuid);
+const esc=v=>foundry.utils.escapeHTML(String(v??''));
 /** Stawia opłaconą strefę wokół obecnej pozycji rzucającego. */
 export async function placeZone119(actor,{name,tier,allies}){
  const combat=game.combat,scene=sceneFor(combat),caster=tokenOf(actor,scene);
- if(!combat?.started||!caster){await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor}),content:'<p>'+name+': opłacona, ale brakuje tokena rzucającego. Efekt rozstrzyga MG.</p>'});return false;}
+ if(!combat?.started||!caster){await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor}),content:'<p>'+esc(name)+': opłacona, ale brakuje tokena rzucającego. Efekt rozstrzyga MG.</p>'});return false;}
  const z=ZONES[name](tier),zone={id:foundry.utils.randomID(),name,combat:combat.id,scene:scene.id,...tokenCenter(caster,scene),radius:z.radius,expiresRound:Number(combat.round)+z.rounds,allies,heal:z.heal,modifiers:z.modifiers};
  await actor.setFlag(NS,'zones119',[...(actor.flags?.[NS]?.zones119??[]).filter(x=>x.combat===combat.id&&x.expiresRound>combat.round),zone]);
- await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor}),content:'<p>'+name+': promień '+z.radius+' m, rundy: '+z.rounds+'. '+z.note+'</p>'});return true;
+ await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor}),content:'<p>'+esc(name)+': promień '+Number(z.radius)+' m, rundy: '+Number(z.rounds)+'. '+esc(z.note)+'</p>'});return true;
 }
 /** Zwykła akcja, a gdy brakuje segmentów: Akcja Długa albo Przeniesienie. */
 export async function createZone119(actor,name,tier){
  const combat=game.combat,scene=sceneFor(combat),combatant=combatantOf(actor);
  if(!combat?.started||!tokenOf(actor,scene)||!combatant)throw Error(name+' wymaga tokena i aktywnego starcia na scenie.');
- const z=ZONES[name](tier),esc=foundry.utils.escapeHTML,cost=z.segments;
+ const z=ZONES[name](tier),cost=z.segments;
  const actors=[...new Map(Array.from(scene.tokens).filter(t=>t.actor).map(t=>[t.actor.uuid,t.actor])).values()];
- const fd=await DialogV2.input({window:{resizable:true,title:name+' — sojusznicy'},content:'<p>Strefa '+z.radius+' m wokół rzucającego, rundy: '+z.rounds+'. '+z.note+' Wybierz sojuszników; premia działa tylko wewnątrz strefy.</p>'+actors.map((a,i)=>'<label><input type="checkbox" name="ally'+i+'" '+(a.uuid===actor.uuid?'checked':'')+'>'+esc(a.name)+'</label>').join(''),ok:{label:'Utwórz — '+cost+' segmentów'}});
+ const fd=await DialogV2.input({window:{resizable:true,title:name+' — sojusznicy'},content:'<p>Strefa '+Number(z.radius)+' m wokół rzucającego, rundy: '+Number(z.rounds)+'. '+esc(z.note)+' Wybierz sojuszników; premia działa tylko wewnątrz strefy.</p>'+actors.map((a,i)=>'<label><input type="checkbox" name="ally'+i+'" '+(a.uuid===actor.uuid?'checked':'')+'>'+esc(a.name)+'</label>').join(''),ok:{label:'Utwórz — '+cost+' segmentów'}});
  if(!fd)return false;
  const allies=actors.filter((a,i)=>fd['ally'+i]).map(a=>a.uuid);if(!allies.length)throw Error('Wybierz co najmniej jednego sojusznika.');
  const plan={name,tier,allies},check=applyTrackerAction(actor.system.combat,cost,'n');
@@ -43,7 +44,7 @@ export async function createZone119(actor,name,tier){
   await actor.setFlag(NS,'pendingZone',plan);
   const queued=await actor.trackerAction(cost,'l');
   if(!queued.ok)await actor.setFlag(NS,'pendingZone',null);
-  else await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor}),content:'<p><b>Akcja Długa:</b> '+name+' ('+cost+' OP). Strefa powstanie po opłaceniu segmentów.</p>'});
+  else await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor}),content:'<p><b>Akcja Długa:</b> '+esc(name)+' ('+Number(cost)+' OP). Strefa powstanie po opłaceniu segmentów.</p>'});
   return {queued:Boolean(queued.ok)};
  }
  if(!await combat.spendSegments(cost,combatant.id,{advance:false}))return false;

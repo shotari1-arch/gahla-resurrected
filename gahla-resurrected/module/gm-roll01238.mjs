@@ -25,7 +25,7 @@ export function bindGmRoll01238(root,actor){
       event.preventDefault();event.stopPropagation();
       const current=automation(actor).pendingRoll;
       const fd=await DialogV2.input({window:{title:`Własny rzut MG — ${actor.name}`},position:{width:420,height:'auto'},
-        content:`<p>Następny test k100 tej postaci użyje podanego wyniku zamiast losowania (bez korekty przewagi i dubletów).</p><label>Wynik k100 (1–100) <input name="roll" type="number" min="1" max="100" step="1" value="${current??''}" autofocus></label><p class="gahla-note">Puste pole czyści zapisany wynik.</p>`,
+        content:`<p>Następny test k100 tej postaci użyje podanego wyniku zamiast losowania (bez korekty przewagi i dubletów).</p><label>Wynik k100 (1–100) <input name="roll" type="number" min="1" max="100" step="1" value="${foundry.utils.escapeHTML(String(current??''))}" autofocus></label><p class="gahla-note">Puste pole czyści zapisany wynik.</p>`,
         ok:{label:'Ustaw i rzuć'}});
       if(!fd)return;
       let value;try{value=parseGmRoll(fd.roll);}catch(error){return ui.notifications.warn(error.message);}

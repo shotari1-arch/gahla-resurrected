@@ -5,6 +5,7 @@ import {accessWeapon120,quickSwap} from './weapon-access120.mjs';
 import { NS, itemsOf } from './effects-engine.mjs';
 import { preparationErrors, powerSourceProfile, elementKey, spellDamageType } from './canonical-rules.mjs';
 const dialog=()=>DialogV2;
+const esc=v=>foundry.utils.escapeHTML(String(v??''));
 const own=doc=>{if(!doc?.isOwner&&!game.user.isGM)throw Error('Brak uprawnień.');};
 export async function togglePreparationPlan(item){
  const actor=item.parent;if(!actor||!['spell','maneuver'].includes(item.type))return;own(actor);
@@ -18,7 +19,7 @@ export async function configureSource(item){
  own(item);const tier=Math.max(1,Math.min(4,Number(item.system.sourceTier)||1));
  const capacity=tier+Math.max(0,Number(item.system.sourceExtraSlots||0));
  const choices={'':'Niewybrane',test:'+5 UM/WIA',aura:'+1 maksimum Aury',quality:'+1 pkt bonus / +2 krytyk',...Object.fromEntries(['fire','water','earth','wind','light','shadow','lightning','ice'].map(e=>['element:'+e,'+1k10: '+e]))};
- const content='<p>Baza +5 do UM/WIA. Każdy slot jest jednym wyborem.</p>'+Array.from({length:capacity},(_,i)=>'<label>Slot '+(i+1)+' <select name="slot'+i+'">'+Object.entries(choices).map(([k,v])=>'<option value="'+k+'" '+(item.system.enchantments?.[i]===k?'selected':'')+'>'+v+'</option>').join('')+'</select></label>').join('');
+ const content='<p>Baza +5 do UM/WIA. Każdy slot jest jednym wyborem.</p>'+Array.from({length:capacity},(_,i)=>'<label>Slot '+(i+1)+' <select name="slot'+i+'">'+Object.entries(choices).map(([k,v])=>'<option value="'+esc(k)+'" '+(item.system.enchantments?.[i]===k?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select></label>').join('');
  const fd=await dialog().input({window:{resizable:true,title:'Umagicznienie Źródła Mocy'},content,ok:{label:'Zapisz wybory'}});if(!fd)return;
  const slots=Array.from({length:capacity},(_,i)=>fd['slot'+i]).filter(Boolean),p=powerSourceProfile({system:{sourceTier:tier,sourceExtraSlots:item.system.sourceExtraSlots,enchantments:slots}});
  await item.update({'system.enchantments':slots,'system.sourceTestBonus':p.test,'system.sourceBonusPoints':p.bonus,[`flags.${NS}.sourceNeedsReview`]:false});
@@ -79,7 +80,7 @@ export async function migrateCanonical(){
 export async function awardOptionalFateXP(){
  if(!game.user.isGM||!game.settings.get(NS,'fateXPOptional'))return;
  const actors=Array.from(game.actors??[]).filter(a=>a.type==='character');
- const fd=await dialog().input({window:{resizable:true,title:'Opcjonalne EXP za Punkt Losu'},content:'<p>MG zatwierdza nagrodę i odbiorców. Tymczasowe Punkty Losu nie dają EXP.</p><select name="amount"><option value="10">Indywidualny — 10 EXP</option><option value="100">Grupowy — 100 EXP</option></select>'+actors.map(a=>'<label><input type="checkbox" name="actor_'+a.id+'" '+(a.hasPlayerOwner?'checked':'')+'>'+foundry.utils.escapeHTML(a.name)+'</label>').join(''),ok:{label:'Przyznaj EXP'}});
+ const fd=await dialog().input({window:{resizable:true,title:'Opcjonalne EXP za Punkt Losu'},content:'<p>MG zatwierdza nagrodę i odbiorców. Tymczasowe Punkty Losu nie dają EXP.</p><select name="amount"><option value="10">Indywidualny — 10 EXP</option><option value="100">Grupowy — 100 EXP</option></select>'+actors.map(a=>'<label><input type="checkbox" name="actor_'+esc(a.id)+'" '+(a.hasPlayerOwner?'checked':'')+'>'+esc(a.name)+'</label>').join(''),ok:{label:'Przyznaj EXP'}});
  if(!fd)return;const amount=Number(fd.amount);if(![10,100].includes(amount))return;
  for(const actor of actors)if(fd['actor_'+actor.id])await actor.update({'system.xp':Number(actor.system.xp||0)+amount});
 }

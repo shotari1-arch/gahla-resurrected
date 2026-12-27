@@ -2,26 +2,32 @@
 //
 // Foundry pozwala tworzyć Aktorów tylko użytkownikom z uprawnieniem „Tworzenie nowych aktorów”
 // (domyślnie: Asystent MG i wyżej). Gracz bez tego uprawnienia wypełnia kreator u siebie, a jego
-// wybory (draft) trafiają socketem do głównego MG. Klient MG ponownie waliduje draft tymi samymi
-// regułami (buildCreation), tworzy postać z graczem jako właścicielem i przypisuje ją graczowi.
+// wybory (draft) trafiają uwierzytelnionym zapytaniem User#query do głównego MG. Klient MG
+// ponownie waliduje draft tymi samymi regułami (buildCreation), ustala nadawcę wyłącznie z
+// kontekstu serwera (queryOptions.user), tworzy postać z graczem jako właścicielem i przypisuje ją graczowi.
 import { buildCreation, finalizeCreation, applyCraftChoice, assignCharacterIfNone, canCreateActorsLocally, CRAFT_TALENT } from "./creator.mjs";
-import { authority } from "./automation-runtime.mjs";
+import { authority, authorityUser, authenticatedSender } from "./automation-runtime.mjs";
 import { STAT_KEYS, STAT_METHODS, allowedStatMethods, assignRolls, gmStatMethod, registerStartStatSettings, statDraftError, statMethodOf } from "./starting-stats.mjs";
 
 const NS = "gahla-resurrected";
-const SOCKET = `system.${NS}`;
-const REQUEST = "gahla.createCharacter";
-const RESULT = "gahla.createCharacterResult";
+export const CREATE_CHARACTER_QUERY = `${NS}.createCharacter`;
 const TIMEOUT_MS = 30000;
-const pending = new Map();
+const HANDLED_LIMIT = 500;
 const handled = new Set();
 const LIMITS = {random:[1,10], assign:[1,10], pointbuy:[0,10], manual:[0,99]};
 
 const setting = (key, fallback) => { try { return game.settings.get(NS, key); } catch (_e) { return fallback; } };
 export const playerCreatorEnabled = () => setting("playerCharacterCreator", true) !== false;
 
+function registerQueryHandler() {
+  globalThis.CONFIG ??= {};
+  CONFIG.queries ??= {};
+  CONFIG.queries[CREATE_CHARACTER_QUERY] = handleCreateCharacterQuery;
+}
+
 export function registerPlayerCreationSettings() {
   registerStartStatSettings();
+  registerQueryHandler();
   game.settings.register(NS, "playerCharacterCreator", {
     name: "Gahla — Kreator postaci dla graczy",
     hint: "Każdy gracz może otworzyć Kreator postaci (przycisk w zakładce Aktorzy). Gracz bez uprawnienia „Tworzenie nowych aktorów” wysyła gotową postać do aktywnego MG, który tworzy ją automatycznie i oddaje graczowi.",
@@ -44,19 +50,16 @@ export function registerPlayerCreationSettings() {
   });
 }
 
-const activeGMs = () => Array.from(game.users ?? []).filter(u => u.isGM && u.active);
-
-/** Player side: send the draft to the primary GM and wait for the created Actor. */
+/** Player side: send the draft to the primary GM via User#query and wait for the created Actor. */
 export async function requestCharacterFromGM(draft, {craftChoice = null} = {}) {
   if (!playerCreatorEnabled()) throw new Error("MG wyłączył kreator postaci dla graczy.");
-  if (!activeGMs().length) throw new Error("Do utworzenia postaci potrzebny jest zalogowany MG (albo uprawnienie „Tworzenie nowych aktorów”).");
+  const gm = authorityUser();
+  if (!gm) throw new Error("Do utworzenia postaci potrzebny jest zalogowany MG (albo uprawnienie „Tworzenie nowych aktorów”).");
+  if (typeof gm.query !== "function") throw new Error("Tworzenie postaci przez MG wymaga Foundry VTT V14 (User#query).");
   const requestId = foundry.utils.randomID();
-  const result = new Promise((resolve, reject) => {
-    const timer = setTimeout(() => { pending.delete(requestId); reject(new Error("MG nie odpowiedział w ciągu 30 s. Spróbuj ponownie.")); }, TIMEOUT_MS);
-    pending.set(requestId, {resolve, reject, timer});
-  });
-  game.socket.emit(SOCKET, {type: REQUEST, requestId, userId: game.user.id, draft, craftChoice});
-  const actorId = await result;
+  const response = await gm.query(CREATE_CHARACTER_QUERY, {requestId, draft, craftChoice}, {timeout: TIMEOUT_MS});
+  if (!response?.ok || !response.actorId) throw new Error(response?.error || "MG odrzucił postać.");
+  const actorId = response.actorId;
   // The createActor broadcast normally arrives before the reply; wait briefly if it does not.
   for (let i = 0; i < 20 && !game.actors.get(actorId); i++) await new Promise(r => setTimeout(r, 100));
   const actor = game.actors.get(actorId);
@@ -129,42 +132,45 @@ export async function createCharacterForPlayer({userId, draft, craftChoice = nul
   const rolls = Object.entries(clean.rolls).map(([k, v]) => `${k.toUpperCase()} ${v}`).join(", ");
   await ChatMessage.create({
     whisper: Array.from(game.users ?? []).filter(u => u.isGM).map(u => u.id),
-    content: `<p><b>Kreator postaci:</b> ${esc(user.name)} utworzył(a) postać „${esc(actor.name)}”.</p><p><small>${esc(STAT_METHODS[clean.statMode])}: ${esc(rolls)}${clean.pool ? `. Pula: ${clean.pool.join(", ")}` : ""}${clean.rerolls ? `. Ponowne rzuty: ${clean.rerolls}` : ""}${built.drawnTalents.length ? `. Wylosowane talenty: ${esc(built.drawnTalents.join(", "))}` : ""}</small></p>`
+    content: `<p><b>Kreator postaci:</b> ${esc(user.name)} utworzył(a) postać „${esc(actor.name)}”.</p><p><small>${esc(STAT_METHODS[clean.statMode])}: ${esc(rolls)}${clean.pool ? `. Pula: ${esc(clean.pool.map(Number).join(", "))}` : ""}${clean.rerolls ? `. Ponowne rzuty: ${Number(clean.rerolls)}` : ""}${built.drawnTalents.length ? `. Wylosowane talenty: ${esc(built.drawnTalents.join(", "))}` : ""}</small></p>`
   });
   return actor;
 }
 
-async function onSocketMessage(message) {
-  if (!message || typeof message !== "object") return;
-  if (message.type === RESULT) {
-    if (message.targetUserId !== game.user?.id) return;
-    const entry = pending.get(message.requestId);
-    if (!entry) return;
-    clearTimeout(entry.timer); pending.delete(message.requestId);
-    if (message.ok) entry.resolve(message.actorId); else entry.reject(new Error(message.error || "MG odrzucił postać."));
-    return;
+/** Authenticated Foundry V14 CONFIG.queries handler. Never trusts message.userId. */
+export async function handleCreateCharacterQuery(message, queryOptions = {}) {
+  if (!authority()) return {ok: false, error: "Tworzenie postaci przez MG obsługuje wyłącznie główny MG."};
+  if (!message || typeof message !== "object" || Array.isArray(message)) return {ok: false, error: "Nieprawidłowe dane kreatora."};
+  const sender = authenticatedSender(queryOptions?.user);
+  if (!sender) return {ok: false, error: "Nieznany lub niepodłączony użytkownik."};
+  const requestId = typeof message.requestId === "string" && message.requestId.trim() ? message.requestId.trim() : null;
+  if (requestId) {
+    const key = `${sender.id}:${requestId}`;
+    if (handled.has(key)) return {ok: false, error: "To żądanie zostało już przetworzone."};
+    if (handled.size >= HANDLED_LIMIT) handled.delete(handled.values().next().value);
+    handled.add(key);
   }
-  if (message.type !== REQUEST || !authority()) return;
-  if (!message.requestId || handled.has(message.requestId)) return;
-  handled.add(message.requestId);
-  const reply = payload => game.socket.emit(SOCKET, {type: RESULT, requestId: message.requestId, targetUserId: message.userId, ...payload});
   try {
-    const actor = await createCharacterForPlayer(message);
-    reply({ok: true, actorId: actor.id});
-    ui.notifications?.info?.(`Gahla: gracz ${game.users.get(message.userId)?.name ?? ""} utworzył postać „${actor.name}”.`);
+    const actor = await createCharacterForPlayer({
+      userId: sender.id,
+      draft: message.draft,
+      craftChoice: message.craftChoice ?? null
+    });
+    ui.notifications?.info?.(`Gahla: gracz ${sender.name ?? ""} utworzył postać „${actor.name}”.`);
+    return {ok: true, actorId: actor.id};
   } catch (error) {
     console.warn("[Gahla] kreator gracza odrzucony", error);
-    reply({ok: false, error: error.message});
+    return {ok: false, error: error.message};
   }
 }
 
-/** Called once in ready: socket listener and auto-open for players without a character. */
+/** Called once in ready: query handler registration and auto-open for players without a character. */
 export function registerPlayerCreation({openCreator}) {
-  game.socket?.on(SOCKET, onSocketMessage);
+  registerQueryHandler();
   if (game.user?.isGM || !playerCreatorEnabled() || setting("playerCreatorAutoOpen", true) === false) return;
   const hasCharacter = Boolean(game.user.character) || Array.from(game.actors ?? []).some(a => a.type === "character" && a.isOwner);
   if (hasCharacter) return;
-  if (!canCreateActorsLocally() && !activeGMs().length) {
+  if (!canCreateActorsLocally() && !authorityUser()) {
     ui.notifications?.info?.("Gahla: nie masz jeszcze postaci. Kreator postaci zadziała, gdy dołączy MG.");
     return;
   }

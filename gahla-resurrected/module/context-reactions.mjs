@@ -67,7 +67,7 @@ export async function handleDamageCard(button){
     if(action!=="gahla-apply-damage"){
       const candidates=actor.activeArmor.filter(i=>data.armorIds?.includes(i.id));
       armor=candidates[0];
-      if(candidates.length>1){const fd=await DialogV2.input({window:{resizable:true,title:'Uszkodź uczestniczący pancerz'},content:'<select name="id">'+candidates.map(i=>'<option value="'+i.id+'">'+foundry.utils.escapeHTML(i.name)+'</option>').join('')+'</select>',ok:{label:'−1 pancerza / −1 Rana'}});if(!fd)return;armor=candidates.find(i=>i.id===fd.id);}
+      if(candidates.length>1){const fd=await DialogV2.input({window:{resizable:true,title:'Uszkodź uczestniczący pancerz'},content:'<select name="id">'+candidates.map(i=>'<option value="'+foundry.utils.escapeHTML(String(i.id??''))+'">'+foundry.utils.escapeHTML(String(i.name??''))+'</option>').join('')+'</select>',ok:{label:'−1 pancerza / −1 Rana'}});if(!fd)return;armor=candidates.find(i=>i.id===fd.id);}
       if(!armor||actor.usesHP)throw Error("Nie ma legalnego pancerza do poświęcenia na tej lokacji.");
       const path=armor.system.isShield?"system.armor":`system.locations.${data.location}`,old=armor.system.isShield?Number(armor.system.armor):Number(armor.system.locations[data.location]);
       if(old<=0)throw Error("Brak pancerza do uszkodzenia.");patch={[path]:Math.max(0,old-1)};restore={[path]:old};wounds=Math.max(0,wounds-1);

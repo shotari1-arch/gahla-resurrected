@@ -19,7 +19,7 @@ const TALENT='Magiczne Manewry',esc=text=>foundry.utils.escapeHTML(String(text??
 /** Według Tieru dostępu do magii: najwyższa Złożoność czaru i zniżka jego kosztu OP. Czar zawsze dodaje co najmniej 1 OP. */
 export const WEAVE_LIMIT=[0,3,5,8,10],WEAVE_DISCOUNT=[0,1,2,4,6],WEAVE_MIN_COST=1;
 /** Wyniki jednego rzutu, tak jak opisuje je zasada. */
-export const outcomeList=stat=>`<ul class="gahla-weave-outcomes"><li><b>Udane oba testy:</b> cel otrzymuje cios i czar.</li><li><b>Udany tylko test trafienia:</b> działa sam cios.</li><li><b>Udany tylko test ${stat}:</b> atak chybia, a czar przepada.</li><li><b>Oba testy nieudane:</b> atak chybia, a czar przepada.</li></ul>`;
+export const outcomeList=stat=>`<ul class="gahla-weave-outcomes"><li><b>Udane oba testy:</b> cel otrzymuje cios i czar.</li><li><b>Udany tylko test trafienia:</b> działa sam cios.</li><li><b>Udany tylko test ${esc(stat)}:</b> atak chybia, a czar przepada.</li><li><b>Oba testy nieudane:</b> atak chybia, a czar przepada.</li></ul>`;
 
 /** Dlaczego tego czaru nie da się spleść, ile dodaje OP i jaki ma próg. */
 export function weaveSpell(actor,spell){
@@ -58,7 +58,7 @@ export const weaveLabel=w=>`${w.name}: +${w.cost} OP, próg ${w.stat} ${w.thresh
 export function weaveHtml(w){
   if(!w)return '';
   if(!w.ok)return `<div class="gahla-weave gahla-weave-error"><b>Tego Magicznego Manewru nie można użyć.</b> ${esc(w.errors.join(' '))}</div>`;
-  return `<div class="gahla-weave"><p><b>${esc(w.name)}</b>: +${w.cost} OP, Złożoność ${w.complexity} z ${w.limit}</p><p>Rzuć raz k100. Porównaj wynik z progiem trafienia oraz z progiem ${w.stat} <b>${w.threshold}</b>.</p>${outcomeList(w.stat)}</div>`;
+  return `<div class="gahla-weave"><p><b>${esc(w.name)}</b>: +${Number(w.cost)} OP, Złożoność ${Number(w.complexity)} z ${Number(w.limit)}</p><p>Rzuć raz k100. Porównaj wynik z progiem trafienia oraz z progiem ${esc(w.stat)} <b>${Number(w.threshold)}</b>.</p>${outcomeList(w.stat)}</div>`;
 }
 
 /** Dane wiersza w zakładce Manewry. */
@@ -71,7 +71,7 @@ export function weaveStep(cast,{hit}){
   const works=hit&&cast.success;
   const text=works?'Oba testy udane: cel otrzymuje cios i czar.':hit?(cast.criticalFailure?'Działa sam cios, a czar kończy się Pechem.':'Test '+cast.stat+' nieudany: działa sam cios.'):'Atak chybia, a czar przepada.';
   const button=works||hit&&cast.criticalFailure?`<div class="gahla-chat-actions"><button type="button" class="gahla-chat-primary" data-action="gahla-weave-cast">${works?'Rozlicz czar':'Rozlicz Pech czaru'}</button></div>`:'';
-  return `<section class="gahla-chat-step"><div><b>Czar: ${esc(cast.name)}</b><small>Rzut ${String(cast.roll).padStart(2,'0')}, próg ${cast.stat} ${cast.threshold}. ${text}</small>${button}</div></section>`;
+  return `<section class="gahla-chat-step"><div><b>Czar: ${esc(cast.name)}</b><small>Rzut ${String(cast.roll).padStart(2,'0')}, próg ${esc(cast.stat)} ${Number(cast.threshold)}. ${esc(text)}</small>${button}</div></section>`;
 }
 export async function handleWeave(button){
   if(button.dataset.action!=='gahla-weave-cast')return false;

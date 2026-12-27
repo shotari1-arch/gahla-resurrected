@@ -192,7 +192,8 @@ class Macro extends Dokument{static documentName='Macro';get command(){return th
 class Scene extends Dokument{static documentName='Scene';constructor(d,o){super(d,o);Object.defineProperty(this,'tokens',{value:new Kolekcja(),enumerable:false});}get active(){return Boolean(this._source.active);}}
 class User extends Dokument{static documentName='User';get isGM(){return Boolean(this._source.isGM);}get active(){return this._source.active!==false;}get character(){return G.game.actors.get(this._source.character)??null;}
   constructor(d,o){super(d,o);Object.defineProperty(this,'targets',{value:Object.assign(new Set(),{first(){return this.values().next().value;}}),enumerable:false});}
-  can(){return this.isGM;} getHotbarMacros(){return[];} get hotbar(){return{};} async assignHotbarMacro(){return this;}}
+  can(){return this.isGM;} getHotbarMacros(){return[];} get hotbar(){return{};} async assignHotbarMacro(){return this;}
+  async query(name,data,options={}){const handler=G.CONFIG.queries?.[name];if(typeof handler!=='function')throw Error('Nieznane zapytanie: '+name);const caller=G.game.user;G.game.user=this;try{return await handler(kopia(data),{timeout:options.timeout,user:caller});}finally{G.game.user=caller;}}}
 class ChatMessage extends Dokument{static documentName='ChatMessage';
   get content(){return this._source.content??'';} get speaker(){return this._source.speaker??{};} get author(){return G.game.users.get(this._source.author)??G.game.user;} get isAuthor(){return true;}
   static getSpeaker({actor}={}){return{alias:actor?.name??'',actor:actor?.id};}
@@ -319,7 +320,7 @@ export function zalozSwiat({ziarno=1,cicho=true,wersja='0.0.0',mg=true}={}){
   ustawienia.cicho=cicho;
   Object.assign(G,{Hooks,Actor,Item,ActiveEffect,Folder,Macro,Scene,User,ChatMessage,Combat,Combatant,Roll,
     CONST:{DOCUMENT_OWNERSHIP_LEVELS:{NONE:0,LIMITED:1,OBSERVER:2,OWNER:3},ACTIVE_EFFECT_MODES:{CUSTOM:0,MULTIPLY:1,ADD:2,OVERRIDE:5}},
-    CONFIG:{Dice:{randomUniform:los(ziarno)},statusEffects:[],Actor:{documentClass:Actor,dataModels:{}},Item:{documentClass:Item,dataModels:{}},Combat:{documentClass:Combat},Combatant:{documentClass:Combatant},ActiveEffect:{documentClass:ActiveEffect},ChatMessage:{documentClass:ChatMessage}},
+    CONFIG:{Dice:{randomUniform:los(ziarno)},queries:{},statusEffects:[],Actor:{documentClass:Actor,dataModels:{}},Item:{documentClass:Item,dataModels:{}},Combat:{documentClass:Combat},Combatant:{documentClass:Combatant},ActiveEffect:{documentClass:ActiveEffect},ChatMessage:{documentClass:ChatMessage}},
     ui:{notifications:{info:powiadom('info'),warn:powiadom('warn'),error:powiadom('error')}},
     canvas:{ready:false,tokens:{controlled:[],placeables:[]},scene:null,grid:{}},
     fromUuid:async u=>poUuid.get(u)??null,fromUuidSync:u=>poUuid.get(u)??null});

@@ -122,9 +122,9 @@ export class GahlaAbilityBuilder extends HandlebarsApplicationMixin(ApplicationV
     append('source','<label>Źródło Mocy<select id="auto_source"><option value="">Wybierz za mnie</option>'+sources.map(i=>'<option value="'+esc(i.id)+'" '+(this.draft.sourceId===i.id?'selected':'')+'>'+esc(i.name)+'</option>').join('')+'</select></label>','gahla-builder-extras');
     append('target','<label class="gahla-check-card"><span>Cel: rzucający<small class="gahla-field-hint">Cel nic nie kosztuje, zasięg Dotyk</small></span><input id="auto_self" type="checkbox" '+(this.draft.selfTarget?'checked':'')+'></label><label>Liczba celów<small class="gahla-field-hint">1 za cel</small><input id="auto_targets" type="number" min="1" max="100" value="'+Number(this.draft.targetCount??1)+'"></label><label>Obszar, ile razy po 10 m²<small class="gahla-field-hint">3 za każde 10 m²</small><input id="auto_area" type="number" min="1" max="100" value="'+Number(this.draft.areaUnits??1)+'"></label>');
     const statLabels={sf:"SF, Siła Fizyczna",zr:"ZR, Zręczność",per:"PER, Percepcja",er:"ER, Erudycja",um:"UM, Umiejętności Magiczne",og:"OG, Ogłada",wia:"WIA, Wiara"};
-    const statOptions=selected=>Object.entries(statLabels).map(([key,label])=>'<option value="'+key+'" '+(selected===key?'selected':'')+'>'+esc(label)+'</option>').join('');
-    const conditionOptions='<option value="">Bez usuwania stanu</option>'+Object.entries(CONDITIONS).map(([key,v])=>'<option value="'+key+'" '+(this.draft.removeCondition===key?'selected':'')+'>'+esc(v.label)+'</option>').join('');
-    const aspectField=key=>{const v=EXTRA_ASPECTS[key];return '<label>'+esc(v.label)+'<small class="gahla-field-hint">'+(v.exponential?'+1 SZ za 2, +2 za 4, +3 za 8':v.cost+' za poziom')+(v.max?', najwyżej '+v.max:'')+'</small><input aria-label="'+esc(v.label)+'" data-extra-aspect="'+key+'" type="number" min="0" max="'+(v.max??100)+'" value="'+Number(this.draft.extraAspects?.[key]??0)+'"></label>';};
+    const statOptions=selected=>Object.entries(statLabels).map(([key,label])=>'<option value="'+esc(key)+'" '+(selected===key?'selected':'')+'>'+esc(label)+'</option>').join('');
+    const conditionOptions='<option value="">Bez usuwania stanu</option>'+Object.entries(CONDITIONS).map(([key,v])=>'<option value="'+esc(key)+'" '+(this.draft.removeCondition===key?'selected':'')+'>'+esc(v.label)+'</option>').join('');
+    const aspectField=key=>{const v=EXTRA_ASPECTS[key];return '<label>'+esc(v.label)+'<small class="gahla-field-hint">'+(v.exponential?'+1 SZ za 2, +2 za 4, +3 za 8':Number(v.cost)+' za poziom')+(v.max?', najwyżej '+Number(v.max):'')+'</small><input aria-label="'+esc(v.label)+'" data-extra-aspect="'+esc(key)+'" type="number" min="0" max="'+Number(v.max??100)+'" value="'+Number(this.draft.extraAspects?.[key]??0)+'"></label>';};
     append('support',
       '<label>Usunięcie / odporność na stan<small class="gahla-field-hint">2</small><select id="auto_condition">'+conditionOptions+'</select></label>'
       +'<div class="gahla-paired-field">'+aspectField('statBonus')+'<label>Cecha z premią<select id="auto_stat">'+statOptions(this.draft.extraStat||'sf')+'</select></label></div>'
@@ -208,7 +208,7 @@ export class GahlaAbilityBuilder extends HandlebarsApplicationMixin(ApplicationV
     const validation=calculateActorAbility(state,this.actor,{customRiskApproval:this.item?.flags?.["gahla-resurrected"]?.customRiskApproval122});
     const esc=v=>foundry.utils.escapeHTML(String(v??''));
     const notice=root.querySelector('[data-automation-validation]');
-    if(notice){const list=(title,entries,cls)=>entries.length?'<div class="'+cls+'"><h4>'+title+'</h4><ul>'+entries.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>':'';
+    if(notice){const list=(title,entries,cls)=>entries.length?'<div class="'+esc(cls)+'"><h4>'+esc(title)+'</h4><ul>'+entries.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>':'';
       const changes=validation.trace.map(t=>t.source+': '+t.before+' na '+t.after);
       notice.innerHTML=list('Popraw przed zapisem',validation.errors,'validation-errors')+list('Uwagi',validation.warnings,'validation-warnings')+(changes.length?'<details class="validation-trace"><summary>Co zmieniło koszt</summary><ul>'+changes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></details>':'');
       notice.hidden=!notice.innerHTML;
@@ -271,5 +271,49 @@ export class GahlaAbilityBuilder extends HandlebarsApplicationMixin(ApplicationV
     if(this.item) await this.item.sheet?.render?.({force:true});
   }
   static async #print(){
-    this.#syncFromDom();const card=this.element.querySelector("#builder-card");if(!card)return;const win=window.open("","_blank","width=500,height=750");if(!win)return;win.document.write(`<!doctype html><html lang=\"pl\"><head><meta charset=\"utf-8\"><title>Gahla — karta</title><style>body{background:#111;color:#eee;font-family:Georgia,serif;padding:20px}.card{width:360px;min-height:500px;margin:auto;background:linear-gradient(145deg,#dfd6c0,#bfb297);border:4px solid #756242;border-radius:12px;padding:20px;color:#24211c}.c-header{display:flex;justify-content:space-between;border-bottom:2px solid #756242;padding-bottom:10px}.c-title{font-size:26px;font-weight:bold}.c-type{font-size:10px;text-transform:uppercase}.c-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:15px 0}.c-stat{background:#ffffff66;padding:8px 4px;text-align:center}.c-label{font-size:10px;text-transform:uppercase}.c-val{font-size:17px;font-weight:bold}.section{margin:10px 0;border-top:1px solid #0002;padding-top:8px}.bullet{display:inline-block;background:#0001;padding:4px 7px;border-radius:4px;margin:3px;font-size:11px}</style></head><body>${card.outerHTML}</body></html>`);win.document.close();win.focus();setTimeout(()=>win.print(),100);}
+    this.#syncFromDom();const card=this.element.querySelector("#builder-card");if(!card)return;openPrintCardWindow(card);}
+}
+const PRINT_ALLOWED_TAGS=new Set(["div","span","p","header","section","article","h1","h2","h3","h4","strong","b","em","i","small","ul","ol","li","br","hr"]);
+const PRINT_VOID_TAGS=new Set(["br","hr"]);
+const PRINT_ALLOWED_ATTRS=new Set(["class","id","data-preview"]);
+const PRINT_DROP_SUBTREE=new Set(["script","style","iframe","object","embed","svg","math","template","noscript","link","meta","base"]);
+
+/** Serializuje drzewo DOM karty zdolności tylko z bezpiecznych znaczników i atrybutów. */
+export function sanitizePrintNode(node){
+  const esc=v=>foundry.utils.escapeHTML(String(v??""));
+  if(node==null)return "";
+  if(typeof node==="string")return esc(node);
+  if(node.nodeType===3)return esc(node.nodeValue??"");
+  if(node.nodeType===1){
+    const tag=String(node.tagName||"").toLowerCase();
+    if(PRINT_DROP_SUBTREE.has(tag))return "";
+    const children=node.childNodes&&node.childNodes.length
+      ? Array.from(node.childNodes).map(sanitizePrintNode).join("")
+      : (node.childNodes? "" : esc(node.textContent??""));
+    if(!PRINT_ALLOWED_TAGS.has(tag))return children;
+    const attrs=Array.from(node.attributes??[])
+      .filter(a=>PRINT_ALLOWED_ATTRS.has(String(a?.name||"").toLowerCase()))
+      .map(a=>` ${String(a.name).toLowerCase()}="${esc(a.value??"")}"`)
+      .join("");
+    return PRINT_VOID_TAGS.has(tag)?`<${tag}${attrs}>`:`<${tag}${attrs}>${children}</${tag}>`;
+  }
+  return esc(node.textContent??"");
+}
+
+/** Buduje samodzielny dokument HTML do wydruku karty zdolności bez użycia document.write. */
+export function buildPrintCardHtml(card){
+  const body=sanitizePrintNode(card);
+  return `<!doctype html><html lang="pl"><head><meta charset="utf-8"><title>Gahla — karta</title><style>body{background:#111;color:#eee;font-family:Georgia,serif;padding:20px}.hidden{display:none}.card,.gahla-card-preview{width:360px;min-height:500px;margin:auto;background:linear-gradient(145deg,#dfd6c0,#bfb297);border:4px solid #756242;border-radius:12px;padding:20px;color:#24211c}.c-header{display:flex;justify-content:space-between;border-bottom:2px solid #756242;padding-bottom:10px}.c-title{font-size:26px;font-weight:bold}.c-type{font-size:10px;text-transform:uppercase}.c-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:15px 0}.c-stat{background:#ffffff66;padding:8px 4px;text-align:center}.c-label,.c-stat-label{font-size:10px;text-transform:uppercase}.c-val,.c-stat-val{font-size:17px;font-weight:bold}.section,.c-section{margin:10px 0;border-top:1px solid #0002;padding-top:8px}.bullet,.c-bullet{display:inline-block;background:#0001;padding:4px 7px;border-radius:4px;margin:3px;font-size:11px}</style></head><body>${body}<script>window.addEventListener("load",()=>setTimeout(()=>window.print(),100));</script></body></html>`;
+}
+
+/** Otwiera podgląd wydruku przez Blob URL z flagami noopener,noreferrer (bez document.write). */
+export function openPrintCardWindow(card,{open=(...a)=>window.open(...a),createObjectURL=b=>URL.createObjectURL(b),revokeObjectURL=u=>URL.revokeObjectURL(u),BlobCtor=Blob,schedule=setTimeout}={}){
+  if(!card)return null;
+  const html=buildPrintCardHtml(card);
+  const blob=new BlobCtor([html],{type:"text/html;charset=utf-8"});
+  const url=createObjectURL(blob);
+  open(url,"_blank","noopener,noreferrer,width=500,height=750");
+  const timer=schedule(()=>revokeObjectURL(url),60_000);
+  timer?.unref?.();
+  return {url,html};
 }
