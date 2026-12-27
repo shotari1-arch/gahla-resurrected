@@ -419,6 +419,3 @@
 @media(max-width:600px){:is(.gahla-roll-dialog,.gahla-dialog-section)>label:not(.gahla-check-line){grid-template-columns:minmax(0,1fr);gap:4px}}
 @media(prefers-reduced-motion:reduce){:is(.gahla,.gahla-okno) *{animation:none!important;transition:none!important}}
 
-/* Samouczek w oknie Foundry (dialog z osadzona strona samouczka) */
-.gahla-samouczek-okno .window-content { padding: 0; }
-.gahla-samouczek-frame { display: block; width: 100%; height: 100%; min-height: 60vh; border: 0; }
