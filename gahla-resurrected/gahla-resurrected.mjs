@@ -1,4 +1,5 @@
 import {registerUI147} from './module/ui147.mjs';
+import {registerTutorialLinks} from './module/samouczek.mjs';
 import {registerTurn146} from './module/turn-effects146.mjs';
 import {registerSpellHotbar146,castEmbeddedSpell146,useEmbeddedManeuver} from './module/spell-hotbar146.mjs';
 import {registerHands136} from './module/hands-runtime136.mjs';
@@ -369,7 +370,7 @@ Hooks.once("init", () => {
   console.info("[Gahla Resurrected] Gahla sheets registered");
 
   registerHandlebarsHelpers();
-  registerViewState130();registerWindowPositions01236();registerCharacterLink01237();registerHands136();
+  registerViewState130();registerWindowPositions01236();registerCharacterLink01237();registerHands136();registerTutorialLinks();
   registerActorDirectoryCreatorButton();
 
   CONFIG.Actor.documentClass = GahlaActor;
