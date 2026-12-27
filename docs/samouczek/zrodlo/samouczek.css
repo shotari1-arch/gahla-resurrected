@@ -38,7 +38,7 @@ main{padding:56px 0 40px;min-width:0}
 .znak{display:block;flex:none}
 /* popiół od góry, żar od dołu: rośnie z każdym zaliczonym rozdziałem */
 .znak{position:relative;isolation:isolate;padding:10px 0}.znak::before{content:"";position:absolute;z-index:-1;inset:0;background:#c9ae7e;-webkit-mask:var(--plat);mask:var(--plat);--plat:url(system/motywy/pedzel-kosc.webp) 50% 0/100% 38% no-repeat,url(system/motywy/pedzel-kosc.webp) 50% 50%/95% 42% no-repeat,url(system/motywy/pedzel-kosc.webp) 50% 100%/98% 38% no-repeat,linear-gradient(#000,#000) 50% 50%/88% 84% no-repeat}
-.feniks{display:block;width:140px;height:164px;margin:0 auto;-webkit-mask:url(system/motyw/feniks.svg) center/contain no-repeat;mask:url(system/motyw/feniks.svg) center/contain no-repeat;background:#0b0705}
+.feniks{display:block;width:140px;height:164px;margin:0 auto;-webkit-mask:url(system/motywy/feniks.svg) center/contain no-repeat;mask:url(system/motywy/feniks.svg) center/contain no-repeat;background:#0b0705}
 .postep{font-size:var(--male);line-height:1.3;text-align:center;color:var(--slaby);margin:10px 10px 18px}
 .spis-przycisk{display:none}
 .spis{list-style:none;padding:0;margin:0;width:100%}
@@ -54,7 +54,7 @@ main{padding:56px 0 40px;min-width:0}
 .motto{font:400 var(--duze)/1.35 var(--proza);color:var(--zloto)}
 .ptak{position:relative;aspect-ratio:372/480;isolation:isolate}
 .ptak::before{content:"";position:absolute;inset:0;z-index:-1;border:var(--kolce) solid;background:radial-gradient(#d8c094 30%,#b09265) 50%/calc(100% - 1.9*var(--kolce)) calc(100% - 1.9*var(--kolce)) no-repeat border-box;border-image:url(system/motywy/ciernie.webp) 92/var(--kolce) round}
-.ptak::after{content:"";position:absolute;inset:17% 16%;background:#0b0705;-webkit-mask:url(system/motyw/feniks.svg) center/contain no-repeat;mask:url(system/motyw/feniks.svg) center/contain no-repeat}
+.ptak::after{content:"";position:absolute;inset:17% 16%;background:#0b0705;-webkit-mask:url(system/motywy/feniks.svg) center/contain no-repeat;mask:url(system/motywy/feniks.svg) center/contain no-repeat}
 .pret{height:5px;margin:40px 0;border:solid var(--zloto);border-width:2px 0 1px}
 
 /* kronika */

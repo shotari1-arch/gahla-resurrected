@@ -17,5 +17,5 @@ test('arkusze odwołują się tylko do plików z paczki i znanych zmiennych',asy
 });
 test('w paczce nie ma krojów ani tekstur, których nic nie używa',async()=>{
   const razem=Object.values(CSS).join('\n');
-  for(const k of['kroje','motyw','motywy'])for(const p of await readdir(new URL(`assets/${k}/`,SYS)))assert.ok(razem.includes(`assets/${k}/${p}`),`${k}/${p}`);
+  for(const k of['kroje','motywy'])for(const p of await readdir(new URL(`assets/${k}/`,SYS)))assert.ok(razem.includes(`assets/${k}/${p}`),`${k}/${p}`);
 });

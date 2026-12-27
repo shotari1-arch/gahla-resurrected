@@ -1,6 +1,7 @@
 import {ALL_TALENTS} from './content.mjs';
 import {SPLIT_TALENTS,rankSteps,rankData,currentRank} from './talent-ranks.mjs';
 import {profileForName,WEAPON_PROFILES} from './weapon-profiles.mjs';
+import {runWorldMigration} from './migration-helpers.mjs';
 const NS='gahla-resurrected',descriptions=new Set(['Szkolenie Mnicha','Naturalna Obrona','Nadludzka Siła','Bestialska Hybryda']);
 export const splitId=(id,index)=>index?String(id).slice(0,12).padEnd(12,'x')+String(index).padStart(4,'0'):id;
 export function migrateItemData118(raw){
@@ -33,11 +34,12 @@ async function migrateCollection(parent){for(const item of Array.from(parent.ite
  }
  if(parent.flags?.[NS]?.development&&!parent.flags?.[NS]?.ledger118)await parent.update({['flags.'+NS+'.development']:migrateLedger118(parent.flags[NS].development),['flags.'+NS+'.ledger118']:true});
 }
-export async function migrate118(){if(!game.user.isGM||Array.from(game.users??[]).filter(u=>u.isGM&&u.active).sort((a,b)=>a.id.localeCompare(b.id))[0]?.id!==game.user.id)return;
- const actors=new Map(Array.from(game.actors??[]).map(a=>[a.uuid,a]));for(const scene of game.scenes??[])for(const t of scene.tokens??[])if(t.actor&&!t.actorLink)actors.set(t.actor.uuid,t.actor);for(const actor of actors.values())await migrateCollection(actor);
+export async function migrate118(){
  const migrateWorld=async(collection,create)=>{for(const item of Array.from(collection)){const source=snapshot(item),parts=migrateItemData118(source);for(const extra of parts.slice(1)){const existing=Array.from(collection).find(i=>i.id===extra._id);if(existing&&existing.flags?.[NS]?.splitOrigin118!==source._id)throw Error('Kolizja ID migracji '+extra.name);if(!existing)await create({...item.toObject?.(),...extra});}if(JSON.stringify(source)!==JSON.stringify(parts[0])){const {_id,...patch}=parts[0];await item.update(patch,{gahlaMigration118:true});}}};
- await migrateWorld(game.items??[],data=>Item.create(data,{keepId:true,gahlaMigration118:true}));
- for(const pack of game.packs??[]){if(!['Item','Actor'].includes(pack.documentName)||!['world','gahla-resurrected'].includes(pack.metadata?.packageName))continue;const locked=pack.locked;try{const docs=await pack.getDocuments();if(locked)await pack.configure({locked:false});if(pack.documentName==='Actor')for(const actor of docs)await migrateCollection(actor);else await migrateWorld(docs,data=>Item.create(data,{pack:pack.collection,keepId:true,gahlaMigration118:true}));}finally{if(locked)await pack.configure({locked:true});}}
+ await runWorldMigration({
+  actor:migrateCollection,
+  items:(collection,pack)=>migrateWorld(collection,data=>Item.create(data,{...(pack?{pack:pack.collection}:{}),keepId:true,gahlaMigration118:true}))
+ });
 }
 export function register118(){
  Hooks.on('preUpdateActor',(actor,changes)=>{const phase=changes['system.phase']??changes.system?.phase;if(phase===undefined)return;const automation=structuredClone(actor.flags?.[NS]?.automation??{});if((automation.temporary??[]).some(e=>e.requiresPhase&&e.requiresPhase!==phase)){automation.temporary=automation.temporary.filter(e=>!e.requiresPhase||e.requiresPhase===phase);changes['flags.'+NS+'.automation']=automation;}});

@@ -1,5 +1,6 @@
 import {canonicalTalentName,normalizeCanonText} from './canon-names.mjs';
 import {ALL_TALENTS,WEAPONS} from './content.mjs';
+import {runWorldMigration} from './migration-helpers.mjs';
 const NS='gahla-resurrected';
 const changedRules=new Set(['Kontrolowana Sekwencja','Mistrz Tarczy','Runotwórstwo','Mistrz Run','Bestialska Hybryda','Zmiennokształtny','Sokole Oko','Wielostrzał','Śmiertelny Cios']);
 function migrateSnapshot(snapshot){
@@ -29,14 +30,15 @@ export function canonItemPatch(item){
  return patch;
 }
 export async function migrateCanon115(){
- if(!game.user.isGM||Array.from(game.users??[]).filter(u=>u.isGM&&u.active).sort((a,b)=>String(a.id).localeCompare(String(b.id)))[0]?.id!==game.user.id)return;
- const actors=new Map(Array.from(game.actors??[]).map(a=>[a.uuid,a]));
- for(const scene of game.scenes??[])for(const token of scene.tokens??[])if(token.actor&&!token.actorLink)actors.set(token.actor.uuid,token.actor);
- for(const item of game.items??[]){const p=canonItemPatch(item);if(p)await item.update(p,{gahlaCanonicalMigration:true});}
- for(const actor of actors.values()){
-  for(const item of actor.items??[]){const p=canonItemPatch(item);if(p)await item.update(p,{gahlaCanonicalMigration:true});}
-  if(actor.flags?.[NS]?.development&&!actor.flags?.[NS]?.ledgerCanon115)await actor.update({['flags.'+NS+'.development']:migrateCanonLedger(actor.flags[NS].development),['flags.'+NS+'.ledgerCanon115']:true});
-  if(['lotr','łotr'].includes(String(actor.system.archetype).toLowerCase()))await actor.update({'system.archetype':'lowca',['flags.'+NS+'.legacyArchetype']:actor.system.archetype});
- }
+ const migrateItem=async item=>{const p=canonItemPatch(item);if(p)await item.update(p,{gahlaCanonicalMigration:true});};
+ await runWorldMigration({
+  actor:async actor=>{
+   for(const item of actor.items??[])await migrateItem(item);
+   if(actor.flags?.[NS]?.development&&!actor.flags?.[NS]?.ledgerCanon115)await actor.update({['flags.'+NS+'.development']:migrateCanonLedger(actor.flags[NS].development),['flags.'+NS+'.ledgerCanon115']:true});
+   if(['lotr','łotr'].includes(String(actor.system.archetype).toLowerCase()))await actor.update({'system.archetype':'lowca',['flags.'+NS+'.legacyArchetype']:actor.system.archetype});
+  },
+  item:migrateItem,
+  packs:false
+ });
 }
 export function registerCanon115(){Hooks.on('preCreateItem',(item)=>{const p=canonItemPatch(item);if(p)item.updateSource(p);});}

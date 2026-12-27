@@ -22,6 +22,7 @@ export function requireCharacter(actor){requireOwner(actor);if(actor.type!=="cha
 export function requireGM(){if(!game.user?.isGM)throw Error("To narzędzie jest dostępne tylko dla MG.");}
 export function authorityUser(){const gms=Array.from(game.users??[]).filter(u=>u.active&&u.isGM).sort((a,b)=>String(a.id).localeCompare(String(b.id)));return gms[0]??null;}
 export function authority(){const gm=authorityUser();return Boolean(game.user?.isGM&&(!gm||gm.id===game.user.id));}
+export function collectWorldActors(){const actors=new Map(Array.from(game.actors??[]).map(a=>[a.uuid,a]));for(const scene of game.scenes??[])for(const token of scene.tokens??[])if(token.actor&&!token.actorLink)actors.set(token.actor.uuid,token.actor);return Array.from(actors.values());}
 export function authenticatedSender(queryUser){const id=typeof queryUser==='object'&&queryUser?queryUser.id:null;if(typeof id!=='string'||!id)return null;const user=game.users?.get?.(id);return user&&user===queryUser&&user.active?user:null;}
 export function automation(actor){return structuredClone(actor.flags?.[NS]?.automation??{schema:1,resources:{},temporary:[]});}
 export async function buyGrowth(actor,selected){requireCharacter(actor);return serial(actor.uuid,()=>{const update=growthUpdate(actor,selected),before={},after={};for(const [key,value]of Object.entries(update))if(key!=='system.xp'){before[key]=getPath(actor,key);after[key]=value;}return actor.update({...update,...ledgerPatch(actor,'purchase','Przyrost: '+selected.map(k=>k.toUpperCase()).join(', '),-50,{undo:{before,after,items:[]}})});});}
@@ -184,10 +185,8 @@ export async function recordEvent(combat,event){
 }
 export async function migrateAutomation(){
   if(!authority())return {actors:0};
-  const actors=new Map(Array.from(game.actors??[]).map(a=>[a.uuid,a]));
-  for(const scene of game.scenes??[])for(const token of scene.tokens??[])if(token.actor&&!token.actorLink)actors.set(token.actor.uuid,token.actor);
   let count=0;
-  for(const actor of actors.values())if(Number(actor.flags?.[NS]?.automation?.schema??0)<1){
+  for(const actor of collectWorldActors())if(Number(actor.flags?.[NS]?.automation?.schema??0)<1){
     // Preserve custom flags, spent resources, descriptions, XP and purchased ranks.
     await actor.update({[`flags.${NS}.automation`]:{resources:{},temporary:[],...automation(actor),schema:1}});count++;
   }

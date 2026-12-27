@@ -507,7 +507,7 @@ export function validateStudioSubmission(sub, actorsLookup = game.actors) {
       if (!allowedStatMethods({ isGM: false }).includes(statMethodOf(d))) warnings.push(`Dla graczy obowiązuje inny sposób ustalania cech: ${STAT_METHODS[gmStatMethod()]}.`);
       details.push(`Przedmioty startowe: ${built.startItems.length}`);
     }
-    return { ok: errors.length === 0, errors, warnings, details, built: errors.length ? null : buildCreation(payload.draft || {}) };
+    return { ok: errors.length === 0, errors, warnings, details, built: errors.length ? null : built };
   }
 
   if (category === "gm_tool") {
@@ -772,7 +772,7 @@ export async function applyStudioSubmission(sub) {
         if (Boolean(item.system?.equipped) !== want) updates.push({ _id: item.id, "system.equipped": want });
       }
     }
-    if (updates.length) await actor.updateEmbeddedDocuments("Item", updates);
+    if (updates.length) await actor.updateEmbeddedDocuments("Item", updates, { gahlaEquip: true, gahlaPreparation: true });
     const toCreate = [];
     const catalogGear = [...WEAPONS, ...ARMORS, ...SHIELDS];
     for (const req of v.newItems) {

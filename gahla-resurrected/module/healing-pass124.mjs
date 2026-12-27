@@ -2,6 +2,7 @@ import {ALL_TALENTS} from './content.mjs';
 import {healPatch} from './rany-hp.mjs';
 import {rankData,currentRank} from './talent-ranks.mjs';
 import {serial,requireOwner,authority} from './automation-runtime.mjs';
+import {runWorldMigration} from './migration-helpers.mjs';
 import {applyTrackerPass,nextGahlaCombatant} from './tracker-rules.mjs';
 const NS='gahla-resurrected';
 export function holyHandsRank124(actor){
@@ -56,12 +57,9 @@ export function registerHealingPass124(){
  Hooks.on('preUpdateItem',(item,changes)=>{if(item.name!=='Święte Dłonie'||!item.parent)return;const rank=changes['system.rank']??changes.system?.rank??changes['system.level']??changes.system?.level??changes['system.effectTier']??changes.system?.effectTier;if(rank!==undefined&&Number(rank)>Math.min(4,Number(item.parent.system.derived?.tier||1))){ui.notifications.warn('Ranga Świętych Dłoni nie może przekroczyć Tieru postaci.');return false;}});
 }
 export async function migrate124(){
- if(!authority())return;
  const item=async i=>{if(i.type!=='talent'||!['Święte Dłonie','Dotyk Litości'].includes(i.name)||i.flags?.[NS]?.healing124)return;const def=ALL_TALENTS.find(d=>d.name===i.name);await i.update({'system.description':def.description,['flags.'+NS+'.healing124']:true,['flags.'+NS+'.legacyHealingDescription124']:i.system.description});};
  const actor=async a=>{if(a.system.combat.passedThisRound===undefined)await a.update({'system.combat.passedThisRound':false});for(const i of Array.from(a.items??[]))await item(i);await ensureHolyHands124(a);};
- const actors=new Map(Array.from(game.actors??[]).map(a=>[a.uuid,a]));for(const scene of game.scenes??[])for(const t of scene.tokens??[])if(t.actor&&!t.actorLink)actors.set(t.actor.uuid,t.actor);
- for(const a of actors.values())await actor(a);for(const i of game.items??[])await item(i);
- for(const p of game.packs??[]){if(!['Actor','Item'].includes(p.documentName)||!['world',NS].includes(p.metadata?.packageName))continue;const locked=p.locked;try{if(locked)await p.configure({locked:false});for(const d of await p.getDocuments())await(p.documentName==='Actor'?actor(d):item(d));}finally{if(locked)await p.configure({locked:true});}}
+ await runWorldMigration({actor,item});
 }
 
 export function passedInCombat124(actor){return Boolean(actor?.system?.combat?.passedThisRound&&game.combat?.started&&Array.from(game.combat.combatants?.contents??game.combat.combatants??[]).some(c=>c.actor?.uuid===actor.uuid));}

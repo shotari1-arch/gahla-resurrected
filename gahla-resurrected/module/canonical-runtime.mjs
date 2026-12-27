@@ -4,6 +4,7 @@ import {handsDialog136} from './hands-runtime136.mjs';
 import {accessWeapon120,quickSwap} from './weapon-access120.mjs';
 import { NS, itemsOf } from './effects-engine.mjs';
 import { preparationErrors, powerSourceProfile, elementKey, spellDamageType } from './canonical-rules.mjs';
+import { runWorldMigration } from './migration-helpers.mjs';
 const dialog=()=>DialogV2;
 const esc=v=>foundry.utils.escapeHTML(String(v??''));
 const own=doc=>{if(!doc?.isOwner&&!game.user.isGM)throw Error('Brak uprawnień.');};
@@ -62,20 +63,20 @@ export function effectCanonicalPatch(effect){
  return null;
 }
 export async function migrateCanonical(){
- if(!game.user.isGM||Array.from(game.users??[]).filter(u=>u.isGM&&u.active).sort((a,b)=>String(a.id).localeCompare(String(b.id)))[0]?.id!==game.user.id)return;
- const actors=new Map(Array.from(game.actors??[]).map(a=>[a.uuid,a]));
- for(const scene of game.scenes??[])for(const token of scene.tokens??[])if(token.actor&&!token.actorLink)actors.set(token.actor.uuid,token.actor);
  const migrateItem=async(item,actor)=>{const patch=itemCanonicalPatch(item,actor);if(patch)await item.update(patch,{gahlaCanonicalMigration:true});};
- for(const item of game.items??[])await migrateItem(item);
- for(const actor of actors.values()){
-  for(const item of itemsOf(actor))await migrateItem(item,actor);
-  for(const effect of actor.effects??[]){if(effect.flags?.[NS]?.legacyDuration)continue;const patch=effectCanonicalPatch(effect);if(patch)await effect.update(patch);}
-  if(Number(actor.flags?.[NS]?.canonicalVersion)>=11)continue;
-  const c=actor.system.combat??{},patch={[`flags.${NS}.canonicalVersion`]:11,[`flags.${NS}.legacyTracker`]:JSON.parse(JSON.stringify(c)),'system.combat.normalDebt':0,'system.combat.reactionPenalty':0,'system.combat.longReady':false,[`flags.${NS}.preparationPlan`]:itemsOf(actor).filter(i=>i.system.prepared).map(i=>i.id)};
-  // Old long actions already rolled their effects. Do not replay them as new casts.
-  if(c.longDebt>0||c.normalDebt>0){patch[`flags.${NS}.trackerNeedsReview`]=true;patch['system.combat.longDebt']=0;patch['system.combat.done']=true;}
-  await actor.update(patch,{gahlaCanonicalMigration:true});
- }
+ await runWorldMigration({
+  actor:async actor=>{
+   for(const item of itemsOf(actor))await migrateItem(item,actor);
+   for(const effect of actor.effects??[]){if(effect.flags?.[NS]?.legacyDuration)continue;const patch=effectCanonicalPatch(effect);if(patch)await effect.update(patch);}
+   if(Number(actor.flags?.[NS]?.canonicalVersion)>=11)return;
+   const c=actor.system.combat??{},patch={[`flags.${NS}.canonicalVersion`]:11,[`flags.${NS}.legacyTracker`]:JSON.parse(JSON.stringify(c)),'system.combat.normalDebt':0,'system.combat.reactionPenalty':0,'system.combat.longReady':false,[`flags.${NS}.preparationPlan`]:itemsOf(actor).filter(i=>i.system.prepared).map(i=>i.id)};
+   // Old long actions already rolled their effects. Do not replay them as new casts.
+   if(c.longDebt>0||c.normalDebt>0){patch[`flags.${NS}.trackerNeedsReview`]=true;patch['system.combat.longDebt']=0;patch['system.combat.done']=true;}
+   await actor.update(patch,{gahlaCanonicalMigration:true});
+  },
+  item:item=>migrateItem(item),
+  packs:false
+ });
 }
 export async function awardOptionalFateXP(){
  if(!game.user.isGM||!game.settings.get(NS,'fateXPOptional'))return;

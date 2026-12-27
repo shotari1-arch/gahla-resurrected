@@ -94,10 +94,7 @@ export async function beginTurn146(combat,actor){
   return serial('turn-cursor146:'+combat.id,async()=>{
     let cursor=combat.flags?.[NS]?.turnCursor146;
     if(cursor?.actor!==actor.uuid||cursor?.round!==combat.round||cursor?.closed){
-      if(cursor&&!cursor.closed){
-        const previous=await fromUuid(cursor.actor);
-        // Periodic effects are resolved by the single shared round hook, not turns.
-      }
+      // Periodic effects are resolved by the single shared round hook, not turns.
       cursor={actor:actor.uuid,round:Number(combat.round),turn:Number(cursor?.turn||0)+1,closed:false};
       await combat.setFlag(NS,'turnCursor146',cursor);
     }

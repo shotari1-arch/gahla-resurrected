@@ -1,6 +1,7 @@
 import {ALL_TALENTS} from './content.mjs';
 import {rankSteps,rankData,currentRank} from './talent-ranks.mjs';
 import {CANON119,CANON_SPLITS119} from './talent-canon119.mjs';
+import {runWorldMigration} from './migration-helpers.mjs';
 
 const NS='gahla-resurrected',descriptions=new Set(['Szkolenie Mnicha','Naturalna Obrona','Nadludzka Siła','Bestialska Hybryda']);
 export const splitId=(id,index)=>index?String(id).slice(0,12).padEnd(12,'x')+String(index).padStart(4,'0'):id;
@@ -27,10 +28,11 @@ async function migrateCollection(parent){for(const item of Array.from(parent.ite
  if(removed.length){const automation=structuredClone(parent.flags[NS].automation);automation.temporary=temporary.filter(e=>!removed.includes(e));await parent.update({['flags.'+NS+'.automation']:automation,['flags.'+NS+'.legacyHybridT4Review119']:{removed:structuredClone(removed),resources:structuredClone(automation.resources??{})}});}
  if(parent.flags?.[NS]?.development&&(!parent.flags?.[NS]?.ledger119||JSON.stringify(parent.flags[NS].development)!==JSON.stringify(migrateLedger119(parent.flags[NS].development))))await parent.update({['flags.'+NS+'.development']:migrateLedger119(parent.flags[NS].development),['flags.'+NS+'.ledger119']:true});
 }
-export async function migrate119(){if(!game.user.isGM||Array.from(game.users??[]).filter(u=>u.isGM&&u.active).sort((a,b)=>a.id.localeCompare(b.id))[0]?.id!==game.user.id)return;
- const actors=new Map(Array.from(game.actors??[]).map(a=>[a.uuid,a]));for(const scene of game.scenes??[])for(const t of scene.tokens??[])if(t.actor&&!t.actorLink)actors.set(t.actor.uuid,t.actor);for(const actor of actors.values())await migrateCollection(actor);
+export async function migrate119(){
  const migrateWorld=async(collection,create)=>{for(const item of Array.from(collection)){const source=snapshot(item),parts=migrateItemData119(source);for(const extra of parts.slice(1)){const existing=Array.from(collection).find(i=>i.id===extra._id);if(existing&&existing.flags?.[NS]?.splitOrigin119!==source._id)throw Error('Kolizja ID migracji '+extra.name);if(!existing)await create({...item.toObject?.(),...extra});}if(JSON.stringify(source)!==JSON.stringify(parts[0])){const {_id,...patch}=parts[0];await item.update(patch,{gahlaMigration119:true});}}};
- await migrateWorld(game.items??[],data=>Item.create(data,{keepId:true,gahlaMigration119:true}));
- for(const pack of game.packs??[]){if(!['Item','Actor'].includes(pack.documentName)||!['world','gahla-resurrected'].includes(pack.metadata?.packageName))continue;const locked=pack.locked;try{const docs=await pack.getDocuments();if(locked)await pack.configure({locked:false});if(pack.documentName==='Actor')for(const actor of docs)await migrateCollection(actor);else await migrateWorld(docs,data=>Item.create(data,{pack:pack.collection,keepId:true,gahlaMigration119:true}));}finally{if(locked)await pack.configure({locked:true});}}
+ await runWorldMigration({
+  actor:migrateCollection,
+  items:(collection,pack)=>migrateWorld(collection,data=>Item.create(data,{...(pack?{pack:pack.collection}:{}),keepId:true,gahlaMigration119:true}))
+ });
 }
 export function register119(){Hooks.on('preCreateItem',(item,_data,options)=>{if(options?.gahlaMigration119)return;const parts=migrateItemData119(snapshot(item));if(parts.length===1){const {_id,...patch}=parts[0];item.updateSource(patch);}else ui.notifications.warn('Stary Mistrz Ukrywania / Cichy Ruch zostanie rozdzielony przy ponownym uruchomieniu świata przez MG.');});}

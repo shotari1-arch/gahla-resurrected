@@ -78,7 +78,7 @@
   .gahla-zywot .gahla-plus-minus button{margin-bottom:15px}.gahla-bariera .gahla-plus-minus button{margin-bottom:5px}
   .gahla .window-content .gahla-fate-adjust button{width:18px;height:18px;background-size:8px 1.5px,1.5px 8px}.gahla-fate-adjust{grid-template-columns:18px auto 18px;gap:4px}
   /* kość: znak, że pole wykonuje rzut */
-  .gahla-kosc{display:inline-block;flex:none;width:1em;height:1em;background:currentcolor;mask:url(../assets/motyw/kosc.svg) 50%/contain no-repeat}
+  .gahla-kosc{display:inline-block;flex:none;width:1em;height:1em;background:currentcolor;mask:url(../assets/motywy/kosc.svg) 50%/contain no-repeat}
   .gahla-stat>.gahla-kosc{width:30px;height:30px;margin-top:3px;color:var(--zloto);opacity:.9}.gahla-stat:is(.zyw,.sz,.bgl){grid-template-columns:auto auto auto}.gahla-stat:is(.zyw,.sz,.bgl)>.gahla-kosc{order:1;width:24px;height:24px;margin:0}.gahla-stat:has(.gahla-stat-test:is(:hover,:focus-visible))>.gahla-kosc{opacity:1;color:#fbecca;rotate:20deg}.gahla-stat>.gahla-kosc{transition:rotate .15s}
   .gahla .window-content .gahla-stat:has(.gahla-stat-test:is(:hover,:focus-visible)){background:var(--krew);filter:none}.gahla .window-content .gahla-stat button.gahla-stat-test:hover{background:none;box-shadow:none}.gahla-stat:has(.gahla-stat-test:is(:hover,:focus-visible)) abbr{color:#fbecca}
   .gahla-derived-grid button .gahla-kosc{width:22px;height:22px;margin-left:4px;vertical-align:-1px;color:var(--zloto);opacity:.9}.gahla-derived-grid button:is(:hover,:focus-visible) .gahla-kosc{opacity:1;color:var(--zar)}

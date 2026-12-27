@@ -1,6 +1,7 @@
 import {DialogV2} from "./okna.mjs";
 import {calculateActorAbility} from './ability-automation.mjs';
 import {customRiskSignature122} from './spell-costs122.mjs';
+import {runWorldMigration} from './migration-helpers.mjs';
 const NS='gahla-resurrected';
 export function readSpellState122(item){try{const s=JSON.parse(item.system?.builderState||'null');return s&&s.mode==='spell'?s:null;}catch{return null;}}
 export function spellPatch122(item,{migration=false}={}){
@@ -31,9 +32,7 @@ export function registerSpell122(){
  });
 }
 export async function migrateSpells122(){
- if(!game.user.isGM||Array.from(game.users??[]).filter(u=>u.isGM&&u.active).sort((a,b)=>a.id.localeCompare(b.id))[0]?.id!==game.user.id)return;
- const item=async i=>{if(i.type==='spell'&&!i.flags?.[NS]?.migration122)await i.update(spellPatch122(i,{migration:true}));};
- const actors=new Map(Array.from(game.actors??[]).map(a=>[a.uuid,a]));for(const scene of game.scenes??[])for(const t of scene.tokens??[])if(t.actor&&!t.actorLink)actors.set(t.actor.uuid,t.actor);
- for(const a of actors.values())for(const i of a.items??[])await item(i);for(const i of game.items??[])await item(i);
- for(const pack of game.packs??[]){if(!['Actor','Item'].includes(pack.documentName)||!['world','gahla-resurrected'].includes(pack.metadata?.packageName))continue;const locked=pack.locked;try{if(locked)await pack.configure({locked:false});for(const d of await pack.getDocuments())if(pack.documentName==='Actor'){for(const i of d.items??[])await item(i);}else await item(d);}finally{if(locked)await pack.configure({locked:true});}}
+ await runWorldMigration({
+  item:async i=>{if(i.type==='spell'&&!i.flags?.[NS]?.migration122)await i.update(spellPatch122(i,{migration:true}));}
+ });
 }

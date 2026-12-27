@@ -1,6 +1,6 @@
 import {NS} from './effects-engine.mjs';
 import {LIFE_PATHS} from './content.mjs';
-import {serial,requireCharacter,requireGM} from './automation-runtime.mjs';
+import {serial,requireCharacter,requireGM,authority} from './automation-runtime.mjs';
 /** Przeciętna nagroda za sesję: podpowiedź w oknach, MG wpisuje dowolną liczbę. */
 export const SESSION_XP=100;
 const copy=v=>structuredClone(v);
@@ -85,8 +85,6 @@ export function registerDevelopmentHooks(){
  });
 }
 export async function migrateDevelopment(){
- if(!game.user?.isGM)return;
- const gm=Array.from(game.users??[]).filter(u=>u.active&&u.isGM).sort((a,b)=>String(a.id).localeCompare(String(b.id)))[0];
- if(gm&&gm.id!==game.user.id)return;
+ if(!authority())return;
  for(const actor of game.actors??[]){if(actor.type!=='character')continue;const patch={...levelProgressionPatch(actor,actor.system.level),...missingGrowthPatch(actor)};if(!actor.flags?.[NS]?.development)patch['flags.'+NS+'.development']=ledgerState(actor);if(Object.keys(patch).length)await actor.update(patch);}
 }

@@ -367,7 +367,7 @@ Wszystkie punkty z tej tabeli są rozstrzygnięte i działają w systemie.
 | D59 | Bariera podniesiona ręcznie z 0 nie dziedziczy czasu trwania dawnego czaru. Trwa, aż ktoś ją zmieni lub zbiją ją trafienia | `manualBarrier123` w `module/barrier123.mjs` |
 | D60 ★8 | Z samouczka zniknęły krótkie scenki otwierające rozdziały. Zastąpiły je definicje i przykłady z Bramem. Teksty fabularne może w to miejsce dopisać współtwórca | `docs/samouczek/zrodlo/samouczek.html` |
 | D61 | Nowe wpisy przy awansie nazywają się „Doświadczenie z Poziomu 3 (do wpisania)” i „Cecha Specjalna z Poziomu 3 (do ustalenia z MG)”. Wpisy już zapisane na kartach nie zmieniają się | `module/development-ledger.mjs`, `module/documents.mjs` |
-| D62 | **Zatwierdzone.** Znakiem rzutu jest kość dziesięciościenna, bo k100 rzuca się dwiema k10. Inny rysunek wystarczy podmienić w jednym pliku | `assets/motyw/kosc.svg` |
+| D62 | **Zatwierdzone.** Znakiem rzutu jest kość dziesięciościenna, bo k100 rzuca się dwiema k10. Inny rysunek wystarczy podmienić w jednym pliku | `assets/motywy/kosc.svg` |
 | D63 | Podpowiedzi przy cechach powtarzają opisy z samouczka. Zmiana opisu w samouczku wymaga zmiany także na karcie | `STAT_USES` w `module/sheets.mjs` |
 
 # Etap 8: odpowiedzi na piętnaście pytań o zasady

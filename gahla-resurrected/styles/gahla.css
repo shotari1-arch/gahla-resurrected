@@ -11,7 +11,7 @@
   --lisc:0 14px 0 14px;--lisc-duzy:0 28px 0 28px;--lisc-okna:0 26px 0 26px;--lisc-maly:0 9px 0 9px;
   --obrys:#83796e;--fokus:#ffd58a;--na-zlocie:#1b120a;--pole:#0a0706;--panel:#0a070680;--linia:#6b5a4555;--linia-panelu:#6b5a4566;--kreska:linear-gradient(90deg,#6b5a45,#6b5a4500);--rant-zaru:#e0785c;--rant-krwi:#d0644a;--jasnosc:#fff6e4;
   --rama:0 0 0 1px #83796e,0 0 0 4px #0b0807,0 18px 50px #000c;
-  --zelazo:linear-gradient(#100c0a66,#100c0a99),url(../assets/motyw/zelazo.webp);--farba:url(../assets/motyw/krew-farba.webp);--grunt:url(../assets/motyw/grunt.webp);
+  --zelazo:linear-gradient(#100c0a66,#100c0a99),url(../assets/motywy/zelazo.webp);--farba:url(../assets/motywy/krew-farba.webp);--grunt:url(../assets/motywy/grunt.webp);
   --tlo:var(--grunt) #17110e;--tlo-okna:var(--grunt) #17110e;--tlo-naglowka:var(--grunt) #17110e;
   --rant:inset 0 0 0 1px #83796e,inset 0 0 0 3px #0b0807;
   --ostrze:polygon(0 50%,8% 30%,30% 8%,50% 0,70% 8%,92% 30%,100% 50%,92% 64%,70% 78%,50% 82%,30% 78%,8% 64%);
@@ -111,7 +111,7 @@
 .gahla-szyna::after{content:"";position:absolute;right:4px;top:20px;bottom:14px;width:12px;background:linear-gradient(90deg,#c9bfb2,#7d746a 45%,#2b2623 50%,#15110f);clip-path:polygon(50% 0,78% 10%,100% 45%,90% 75%,50% 100%,12% 75%,0 45%,24% 10%)}
 .gahla-feniks{--spalone:calc(var(--ile)/max(var(--pula),1)*100%);width:186px;height:270px;margin:0 auto -6px;filter:drop-shadow(0 0 16px #e2562c4d)}
 .gahla-feniks.z-hp{--spalone:calc(100% - var(--ile)/max(var(--pula),1)*100%)}
-.gahla-feniks i{display:block;height:100%;mask:url(../assets/motyw/feniks.svg) center/contain no-repeat;background:linear-gradient(#51463b,#3a3029 calc(var(--spalone) - 1.4%),#ffd98a calc(var(--spalone) - 1.2%),#ffd98a00 calc(var(--spalone) + 1.6%)),url(../assets/motyw/zar.webp) center/106% 112%}
+.gahla-feniks i{display:block;height:100%;mask:url(../assets/motywy/feniks.svg) center/contain no-repeat;background:linear-gradient(#51463b,#3a3029 calc(var(--spalone) - 1.4%),#ffd98a calc(var(--spalone) - 1.2%),#ffd98a00 calc(var(--spalone) + 1.6%)),url(../assets/motywy/zar.webp) center/106% 112%}
 .gahla-bariera{margin-top:8px}.gahla-bariera,.gahla-zywot{display:flex;justify-content:space-between;align-items:center;gap:10px}.gahla-szyna label{display:grid;grid-template-columns:auto 1fr;align-items:baseline;min-width:0}.gahla-szyna label span{grid-column:1/-1}
 .gahla .window-content .gahla-szyna input[type=number]{field-sizing:content;width:auto;min-width:1ch;max-width:3.2ch;min-height:0;height:auto;padding:0;border-radius:0;background:none;box-shadow:0 1px 0 var(--rysa);text-align:left;color:inherit}
 @supports not (field-sizing:content){.gahla .window-content .gahla-szyna input[type=number]{width:2.3ch}}

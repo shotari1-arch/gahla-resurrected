@@ -1,4 +1,5 @@
 import {ALL_TALENTS} from './content.mjs';
+import {runWorldMigration} from './migration-helpers.mjs';
 const NS='gahla-resurrected';
 const names=new Set(['Mocna Skóra','Naturalna Obrona','Bestialska Hybryda','Święty Płomień']);
 export function talent117Patch(item){
@@ -16,24 +17,16 @@ export function talent117Ledger(ledger){
  return next;
 }
 export async function migrateTalents117(){
- if(!game.user.isGM||Array.from(game.users??[]).filter(u=>u.isGM&&u.active).sort((a,b)=>String(a.id).localeCompare(String(b.id)))[0]?.id!==game.user.id)return;
- const actors=new Map(Array.from(game.actors??[]).map(a=>[a.uuid,a]));
- for(const scene of game.scenes??[])for(const token of scene.tokens??[])if(token.actor&&!token.actorLink)actors.set(token.actor.uuid,token.actor);
  const migrateItem=async item=>{const p=talent117Patch(item);if(p)await item.update(p,{gahlaCanonicalMigration:true});};
  const migrateActor=async actor=>{
   for(const item of actor.items??[])await migrateItem(item);
   if(actor.flags?.[NS]?.development&&!actor.flags?.[NS]?.ledger117)await actor.update({['flags.'+NS+'.development']:talent117Ledger(actor.flags[NS].development),['flags.'+NS+'.ledger117']:true});
  };
- for(const item of game.items??[])await migrateItem(item);
- for(const actor of actors.values())await migrateActor(actor);
  // World/system-owned Gahla packs, preserving their original lock setting even on failure.
- for(const pack of game.packs??[]){
-  if(!['Item','Actor'].includes(pack.documentName)||!['world','gahla-resurrected'].includes(pack.metadata?.packageName))continue;
-  const docs=await pack.getDocuments();
-  if(!docs.some(d=>pack.documentName==='Item'?talent117Patch(d):Array.from(d.items??[]).some(talent117Patch)))continue;
-  const locked=pack.locked;
-  try{if(locked)await pack.configure({locked:false});for(const doc of docs)await (pack.documentName==='Item'?migrateItem(doc):migrateActor(doc));}
-  finally{if(locked)await pack.configure({locked:true});}
- }
+ await runWorldMigration({
+  actor:migrateActor,
+  item:migrateItem,
+  shouldMigratePack:(docs,pack)=>docs.some(d=>pack.documentName==='Item'?talent117Patch(d):Array.from(d.items??[]).some(talent117Patch))
+ });
 }
 export function registerTalents117(){Hooks.on('preCreateItem',item=>{const p=talent117Patch(item);if(p)item.updateSource(p);});}

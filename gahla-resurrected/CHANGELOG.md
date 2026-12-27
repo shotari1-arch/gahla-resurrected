@@ -1,4 +1,6 @@
-# Gahla Resurrected 0.20.0-beta — wyniki krytyczne i szansa trafienia
+# Historia zmian — Gahla Resurrected
+
+## 0.20.0-beta — wyniki krytyczne i szansa trafienia
 
 - **Wyniki krytyczne:** 01–05 na kościach to zawsze krytyczny sukces, a 96–100 zawsze krytyczna porażka. Ułatwienie i Utrudnienie nie zamieniają cyfr takiego wyniku.
 - **Lokacja po krytycznym sukcesie:** za 2 Punkty Bonusowe wybierasz miejsce trafienia. W ataku kilkoma strzałami wybór dotyczy całej salwy. Atak celowany ma już wybrane miejsce.
@@ -14,7 +16,7 @@
 
 ---
 
-# Gahla Resurrected 0.19.0-beta — nowa karta postaci
+## 0.19.0-beta — nowa karta postaci
 
 - **Nowy wygląd „Smoła i ciernie”** na karcie, w oknach systemu, na czacie i w samouczku. Zastępuje „Pióra” i jest jedynym wyglądem systemu.
 - **Godło:** na karcie i w samouczku jest czarny feniks z logo. Papirus pod godłem na karcie napełnia się krwią, gdy przybywa Ran albo ubywa HP.
@@ -26,17 +28,11 @@
 - **Walka:** jedna tabela zbiera broń w ręku, przygotowane manewry i przygotowaną magię. Każdy wiersz ma liczby i przycisk użycia. „Atakuj” przy broni otwiera okno ataku z tą bronią.
 - **Ekwipunek:** na górze są broń i pancerz, a Sakwa jest teraz obok pancerza na ciele.
 - **Przyciski nazywają skutek:** zamiast „Zatwierdź” i „OK” okna mają „Wybierz obronę”, „Wydaj punkty” albo „Zadaj 3 Rany”. Usunięcie i zakończenie sesji zawsze proszą o potwierdzenie.
-
 - **Czat:** karta ataku i obrażeń pokazuje wynik oraz przyciski. Składniki rozwija „Jak to policzono”.
-
 - **Klikanie wierszy:** wiersz przedmiotu na karcie otwiera jego okno, a wiersz manewru albo czaru rozwija opis.
-
 - **Jeden wygląd zaznaczenia:** wybrana zakładka albo filtr ma czerwony pas, a włączony stan, przedmiot lub przygotowana zdolność jasny.
-
 - **Pismo:** karta, okna i samouczek mają po cztery wielkości liter. Zniknęły cienie pod literami, przejścia kolorów na polach i kolorowe paski z lewej strony.
-
 - **Nazwy okien MG:** okno ma jedną nazwę w menu, na przycisku i na pasku tytułu. Przeciąganie narzędzi na pasek makr jest w Narzędziach MG.
-
 - **Samouczek:** zasady są opisane od nowa: definicja, sposób rozliczenia, wyjątki i przykład.
 - **Czary i cuda wymagają talentu:** Umiejętności Magicznych albo Modlitwy. Bez talentu postać może użyć zwoju po udanym teście UM albo WIA. Zwój tworzy MG w Kreatorze Zdolności, polem „Zwój”. Zwój nie zajmuje slotu.
 - **Zamaszysty:** dodatkowy cel broni się testem ZR. Udany test oznacza, że cios go nie trafia. Unik jako Reakcja dodaje swoją premię do tego testu zamiast do Obrony.
@@ -49,7 +45,7 @@
 
 ---
 
-# Gahla Resurrected 0.18.0-beta — Magiczne Manewry
+## 0.18.0-beta — Magiczne Manewry
 
 - **Magiczne Manewry:** talent ma przycisk „Połącz Manewr z czarem”. Wybierasz Manewr oraz zaklęcie lub cud, a system tworzy z nich gotowy Magiczny Manewr. Znajdziesz go w zakładce Manewry i w oknie ataku.
 - **Jeden rzut k100, dwa progi:** wynik porównujesz z progiem trafienia oraz z progiem UM (Kapłan: WIA). Gdy oba testy są udane, cel otrzymuje cios i czar. Gdy udany jest tylko test trafienia, działa sam cios. Gdy atak chybi, czar przepada.
@@ -59,7 +55,7 @@
 
 ---
 
-# Gahla Resurrected 0.17.0-beta — dwie bronie, panel walki gracza i jedenaście talentów
+## 0.17.0-beta — dwie bronie, panel walki gracza i jedenaście talentów
 
 - **Atak dwiema brońmi:** w oknie ataku i Manewru jest pole „Druga broń”. To jeden test trafienia: dochodzi połowa kości i połowa kosztu drugiej broni. Bez Oburęcznego masz −20 do trafienia. Oburęczny i Chwyt Tytana działają na każdej randze.
 - **Panel walki na karcie:** w zakładce „Walka” gracz widzi na żywo swoje segmenty, Reakcje i to, czy jest jego kolej. Rozlicza tam inną akcję, Akcję Długą, Reakcję, Przeniesienie, Akcję Specjalną i PAS, a ostatnie rozliczenie może cofnąć.
@@ -75,7 +71,7 @@
 
 ---
 
-# Gahla Resurrected 0.16.0-beta — runy, trzy talenty i krótszy Boss
+## 0.16.0-beta — runy, trzy talenty i krótszy Boss
 
 - **Runa Obrażeń i Runa Elementu** naprawdę dodają po 1k10 do obrażeń broni. Po trafieniu z Bonusem broń z Runą Elementu każe też celowi testować Odporność na stan żywiołu, na przykład Podpalenie.
 - **Mistrz Broni:** wybierasz rodzaj broni przy zakupie każdej rangi i masz +10 do trafienia każdym wybranym. Postacie, które mają już ten talent, wybierają na karcie, w części „Wybory / konfiguracja postaci”. Zmienić wybór może tylko MG.
@@ -86,7 +82,7 @@
 
 ---
 
-# Gahla Resurrected 0.15.1-beta — osobne testy Zamaszystego
+## 0.15.1-beta — osobne testy Zamaszystego
 
 - **Zamaszysty:** każdy dodatkowy cel ma teraz osobny test trafienia i osobną lokację, zgodnie z Almanachem. Wcześniej jeden rzut rozstrzygał o wszystkich celach naraz. Koszt ataku i połowa obrażeń dla dodatkowych celów się nie zmieniły.
 - **Utrudnienie i Ułatwienie** wynikające ze stanu albo reakcji celu działają tylko w teście przeciw temu celowi.
@@ -95,7 +91,7 @@
 
 ---
 
-# Gahla Resurrected 0.15.0-beta — rozwój postaci i kreator
+## 0.15.0-beta — rozwój postaci i kreator
 
 - **Poziom przyznaje MG** za kamień milowy. Gracz nie podniesie go sam, a EXP nie ma na niego wpływu. W panelu sesji MG przyznaje EXP, awans albo jedno i drugie wybranym postaciom naraz. Historia rozwoju zapisuje także awanse.
 - **EXP nie przepada:** można je wydać od razu albo zbierać na droższy talent. Podpowiadana nagroda za sesję to 100 EXP.
@@ -108,7 +104,7 @@
 
 ---
 
-# Gahla Resurrected 0.14.0-beta — balans po symulacjach
+## 0.14.0-beta — balans po symulacjach
 
 - **Przeciwnicy z Generatora Starć:** ZR rośnie o 2 za poziom zamiast o 5. Pozostałe cechy rosną jak dotąd. Przeciwnicy utworzeni wcześniej zachowują swoje liczby.
 - **Skala trudności:** Boss liczy się ×7 zamiast ×4, a „Śmiertelne” zaczyna się od stosunku 2,5 zamiast 1,6.
@@ -122,7 +118,7 @@
 
 ---
 
-# Gahla Resurrected 0.13.0-beta — nowy wygląd „Pióra”
+## 0.13.0-beta — nowy wygląd „Pióra”
 
 - Nowy wygląd wszystkich okien: karta postaci, przedmioty, kreatory, drzewko talentów, tracker, generatory, okna dialogowe i karty na czacie.
 - Karta postaci: feniks wypala się od skrzydeł w dół wraz z Ranami (albo utratą HP), Rany, Bariera, Obrona, Szybkość, Biegłość, Aura i Los są zawsze widoczne z boku. Układ zakładek bez zmian.
@@ -133,7 +129,7 @@
 
 ---
 
-# Gahla Resurrected 0.12.44-beta — Strefa MG w Gahla Web Studio (Etap 2)
+## 0.12.44-beta — Strefa MG w Gahla Web Studio (Etap 2)
 
 - Dodano przycisk „Otwórz Strefę MG (WWW)” w Narzędziach MG i Skrzynce Web Studio (auto-synchronizacja składu drużyny graczy do chmury).
 - Dodano pełną obsługę importu pakietów `gm_tool` w Skrzynce MG: `gm_encounter` (tworzy Aktorów + Szablon Starcia), `gm_item` (Biblioteka MG lub bezpośrednio na wybranego gracza) oraz `gm_talent` (Talent Specjalny / Przedmiot fabularny / ActiveEffect + opcjonalny Drugi Archetyp).
@@ -141,7 +137,7 @@
 
 ---
 
-# Gahla Resurrected 0.12.43-beta — Skrzynka Web Studio w Narzędziach MG, makra i sprawdzanie aktualizacji
+## 0.12.43-beta — Skrzynka Web Studio w Narzędziach MG, makra i sprawdzanie aktualizacji
 
 - Dodano pasek Gahla Web Studio w oknie **Narzędzia MG** (`setup.hbs`): Skrzynka Web Studio z licznikiem, „Sprawdź zmiany” (na żywo bez restartu) oraz „Na pasek makr”.
 - Dodano przycisk „Narzędzia na pasek makr” oraz „Sprawdź aktualizację systemu” (GitHub Releases) w nagłówku Narzędzi MG i przycisk „Na pasek makr” w samej Skrzynce Web Studio.
@@ -149,7 +145,7 @@
 
 ---
 
-# Gahla Resurrected 0.12.42-beta — Gahla Web Studio & Skrzynka zatwierdzeń MG
+## 0.12.42-beta — Gahla Web Studio & Skrzynka zatwierdzeń MG
 
 - Dodano `module/web-studio-sync.mjs` oraz szablon `templates/apps/studio-inbox.hbs` łączące Foundry z **Gahla Web Studio** (`https://gahla-studio.gahla-resurrected.workers.dev`).
 - Dodano przyciski `🌐 Link Web Studio` i `📬 Skrzynka Web Studio` w `Narzędzia GM` oraz przycisk `Web Studio` w panelu Aktorów.
@@ -158,7 +154,7 @@
 
 ---
 
-# Gahla Resurrected 0.12.41-beta — balans zasad, wariant punktowy i GitHub Releases
+## 0.12.41-beta — balans zasad, wariant punktowy i GitHub Releases
 
 - Podniesiono bazową Szybkość (`SZ`) Taurosa (`4 → 5`) i Krasnoluda (`5 → 6`).
 - Wyrównano Ścieżki Życia Wojownika (10 ścieżek), Łowcy (`Ręka Boga`, `Oprawca`, `Śpiewak`) i `Taurosa Dzikiego Czarownika` (`Rozwój = Cecha / 5`).
@@ -170,7 +166,7 @@
 
 ---
 
-# Gahla Resurrected 0.12.40-beta — audyt stabilności, tracker, akcje długie, makra i porządki
+## 0.12.40-beta — audyt stabilności, tracker, akcje długie, makra i porządki
 
 - Stabilność przewijania i optymalizacja `ui-state.mjs` oraz `ui147.mjs` we wszystkich oknach.
 - Znaczniki `Rany X/Y` i `HP X/Y` w prawym Combat Trackerze Foundry i poprawka prywatności w Trackerze Gahla (MG widzi wszystko, gracz tylko Rany własnych postaci).
@@ -182,7 +178,7 @@
 
 ---
 
-# Gahla Resurrected 0.12.39-beta — Akcja Długa dla ataku
+## 0.12.39-beta — Akcja Długa dla ataku
 
 - Naprawa: atak/manewr droższy niż dostępne segmenty (np. 9 OP przy 2 SZ) proponował tylko Przeniesienie, a po odmowie nic się nie działo. Zgodnie z zasadą „Długie akcje” okno daje teraz wybór: Akcja Długa / Przeniesienie / Anuluj.
 - Akcja Długa ataku: dostępne segmenty są wydawane od razu, reszta jako dług w kolejnych rundach (bez Reakcji). Po pełnej opłacie atak na zapisany cel rozstrzyga się automatycznie, bez drugiej opłaty; obrona celu jest deklarowana w chwili rozstrzygnięcia.
@@ -191,7 +187,7 @@
 
 ---
 
-# Gahla Resurrected 0.12.38-beta — własny rzut MG
+## 0.12.38-beta — własny rzut MG
 
 - MG: prawy przycisk myszy na przycisku rzutu na karcie (test cechy, Atak, Rzuć zaklęcie/manewr) otwiera okno „Własny rzut MG”. Podany wynik k100 (1–100) zastępuje losowanie w następnym teście tej postaci, po czym akcja wykonuje się normalnie.
 - Puste pole czyści zapisany wynik. Gracze nie widzą tej opcji.
@@ -199,7 +195,7 @@
 
 ---
 
-# Gahla Resurrected 0.12.37-beta — atak gracza a segmenty
+## 0.12.37-beta — atak gracza a segmenty
 
 - Naprawa: gracz nie mógł zaatakować („Brak segmentów…”), choć MG mógł. Przyczyna: token postaci gracza był niepowiązany z aktorem (actorLink: false) — walka liczyła segmenty na kopii w tokenie, a gracz działał z karty aktora bazowego.
 - Kontrola segmentów przed atakiem/zaklęciem liczy z tego samego stanu, z którego są pobierane (uczestnik walki).
@@ -208,7 +204,7 @@
 
 ---
 
-# Gahla Resurrected 0.12.36-beta — osobne makra zaklęć i pozycje okien
+## 0.12.36-beta — osobne makra zaklęć i pozycje okien
 
 - Każde zaklęcie/cud można dodać jako osobne makro na pasku: przycisk ⚡ „Dodaj do paska makr” w wierszu albo przeciągnięcie całego wiersza.
 - Okna Gahla (karty postaci/przedmiotów, narzędzia MG, kreatory) zapamiętują pozycję i rozmiar; po ponownym otwarciu lub F5 wracają w to samo miejsce, a odświeżenie treści ich nie przestawia. Pamięć per przeglądarka gracza; pozycja poza ekranem jest dociągana do widoku.
@@ -217,9 +213,9 @@
 
 ---
 
-# Gahla Resurrected 0.12.35-beta
+## 0.12.35-beta
 
-## Pełne nazwy statystyk i Sakwa (23.11.2026)
+### Pełne nazwy statystyk i Sakwa (23.11.2026)
 - Zmieniono nagłówek Pieniądze na Sakwa.
 - Wszystkie 10 statystyk pokazują kanoniczne pełne nazwy ze skrótami w nawiasie.
 - Zmieniono odpowiednie etykiety pól NPC i opisy testów.
@@ -227,9 +223,9 @@
 
 ---
 
-# Gahla Resurrected 0.12.34-beta
+## 0.12.34-beta
 
-## Przelicznik monet (23.11.2026)
+### Przelicznik monet (23.11.2026)
 - Kursy miedź:srebro = 100:1, pozostałe sąsiednie nominały = 10:1.
 - Na karcie obliczana na żywo wartość łączna w formie uporządkowanych nominałów oraz równoważnik w miedzianych.
 - Bez zmiany wpisanych monet i bez konwersji danych historycznych.
@@ -237,9 +233,9 @@
 
 ---
 
-# Gahla Resurrected 0.12.33-beta
+## 0.12.33-beta
 
-## Sześć nominałów monet (23.11.2026)
+### Sześć nominałów monet (23.11.2026)
 - Rozdzielono sakiewkę na sześć niezależnych liczników miedzi, srebra, złota, platyny, adamantytu i mythrilu.
 - Dodano persisted system.wallet z sześcioma nieujemnymi liczbami całkowitymi.
 - Zachowano poprzednie pole system.money (także na karcie, jeśli niepuste) bez automatycznej konwersji.
@@ -247,9 +243,9 @@
 
 ---
 
-# Gahla Resurrected 0.12.32-beta
+## 0.12.32-beta
 
-## Czytelność Ryzyk, pieniądze i etykieta SF (23.11.2026)
+### Czytelność Ryzyk, pieniądze i etykieta SF (23.11.2026)
 - Wyeliminowano opis sprzeczny z aktualnym kanonem: Ryzyka Półmaga obniżają koszt konstrukcji / Złożoność przed kontrolą Tieru.
 - Podgląd rozkłada obliczenie na koszt aspektów, Ulubione, Skupienie, Ryzyka, Złożoność, koszt rzucenia i OP.
 - Nowe pole system.money z ręczną edycją w sekcji „Pieniądze” na karcie postaci.
@@ -258,9 +254,9 @@
 
 ---
 
-# Gahla Resurrected 0.12.31-beta
+## 0.12.31-beta
 
-## Ability Import — 17.11.2026
+### Ability Import — 17.11.2026
 - Bezpieczny importer JSON z zewnętrznego Kreatora Zdolności dla spell i maneuver.
 - Pełne przeliczenie kosztów i walidacja aktualnego kanonu dla wybranej postaci; podgląd przed utworzeniem.
 - Dopasowanie realnie wyposażonej broni, istniejąca rezerwacja Aury; żadne zgody MG nie są kopiowane z pliku.
@@ -270,9 +266,9 @@
 
 ---
 
-# Gahla Resurrected 0.12.30-beta
+## 0.12.30-beta
 
-## Skupienie — korekta zasad, 2026-11-17
+### Skupienie — korekta zasad, 2026-11-17
 - Skupienie ma maksymalnie tyle poziomów, ile wynosi Tier **postaci**: T1 = 1, T2 = 2, T3 = 3, T4 = 4.
 - 1 poziom pokrywa 1 punkt Base Aspect Cost **przed** sprawdzeniem Complexity/Tieru i dodaje +3 OP.
 - Zaklęcie o bazowym koszcie 11 na T2 staje się legalne ze Skupieniem 1 (Complexity 10); przy koszcie 12 potrzebuje Skupienia 2 (Complexity 10).
@@ -281,7 +277,7 @@
 - Rozbudowano regresje o granice T1–T4 i kombinację z Ryzykami; przygotowano poprawiony, osobny Almanach HTML.
 - Ujednolicono opisy Complexity/Skupienia w kreatorze, karcie zaklęcia i komunikatach czatu.
 
-## Poprzednia wersja
+### Poprzednia wersja
 0.12.29-beta: potwierdzenia operacji MG, zabezpieczenie dwukliku, role przycisków i diagnostyka UI. Wszystkie te funkcje zachowano.
 
 Szczegóły: `docs/REPORT-0.12.30.md`.
