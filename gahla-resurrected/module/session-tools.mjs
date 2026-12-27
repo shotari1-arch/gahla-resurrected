@@ -189,6 +189,11 @@ export async function guarded(fn){try{return await fn();}catch(e){console.error(
 export function registerSessionTools(){
   for(const [key,type,initial]of [["encounterTemplates",Array,[]],["combatReports",Array,[]]])game.settings.register(NS,key,{scope:"world",config:false,type,default:initial});
   game.gahla.executeTool=executeTool;
+  Hooks.on("getSceneControlButtons",(controls)=>{
+    if(!game.user.isGM)return;
+    const tokens=controls?.tokens;if(!tokens?.tools)return;
+    tokens.tools["gahla-session-panel"]={name:"gahla-session-panel",title:"Gahla — Panel sesji MG",icon:"fas fa-scroll",order:Object.keys(tokens.tools).length,button:true,visible:true,onChange:()=>{void guarded(()=>executeTool("session"));}};
+  });
   Hooks.on("hotbarDrop",(_bar,data,slot)=>{
     if(data?.type!=="GahlaTool")return;
     void guarded(async()=>{
