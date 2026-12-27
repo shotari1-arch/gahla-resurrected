@@ -43,7 +43,7 @@
       <div class="gahla-subtitle">{{#if isNPC}}{{npcTypeLabel}}{{#if system.npc.archetypeName}}, {{system.npc.archetypeName}}{{/if}}, Tier {{system.npc.tier}}, poziom bojowy {{system.npc.combatLevel}}{{else}}{{speciesLabel}}, {{archetypeLabel}}, {{system.lifePath}}. Poziom&nbsp;{{system.level}}, Tier&nbsp;{{system.derived.tier}}{{/if}}</div>
     </div>
     <div class="gahla-sheet-menus">
-      {{#unless isNPC}}<a class="gahla-toolbar-secondary gahla-tutorial-link" href="systems/gahla-resurrected/samouczek/gahla-samouczek.html" target="_blank" rel="noopener" data-tooltip="Podstawowe zasady gry krok po kroku">Samouczek</a>{{/unless}}
+      {{#unless isNPC}}<a class="gahla-toolbar-secondary gahla-tutorial-link" href="https://gahlaspeedtracker.neocities.org/samouczek" target="_blank" rel="noopener" data-tooltip="Podstawowe zasady gry krok po kroku">Samouczek</a>{{/unless}}
       <details class="gahla-tools-menu"><summary>Narzędzia</summary><div class="gahla-tool-menu-items">
         {{#if editable}}<button type="button" class="gahla-toolbar-secondary" data-action="editPortrait" >Zmień portret</button>{{/if}}
         {{#if isGM}}<button class="gahla-toolbar-secondary" type="button" data-action="openTracker">Tracker inicjatywy</button>{{/if}}
