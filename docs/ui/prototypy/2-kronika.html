@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gahla: Kronika krwi</title>
+<link rel="icon" href="obrazy/feniks-zloto.svg" type="image/svg+xml">
+<link rel="stylesheet" href="lib/font-kronika.css"><link rel="stylesheet" href="lib/wspolne.css">
+<style>
+:root{color-scheme:light;--atr:#14100d;--linia:#8b8171;--pole:#ffffff4d;--krew:#9c0f12;--krew2:#74090b;--slaby:#544b3f;--wybor:#14100d;--nawyborze:#ece5d5;--seg:#14100d;--naseg:#ece5d5;--kosc:#14100d;--nakosci:#ece5d5;--dobrze:#14100d;--zle:#9c0f12;--fokus:#9c0f12}
+body{background:#191412;color:var(--atr);font:17.5px/1.45 Vollkorn,serif}
+h1,h2,h3,legend{font-family:'Pirata One',serif;font-weight:400;line-height:1}
+.ks{max-width:1320px;margin:0 auto;padding:0 16px 34px}
+nav{color:#d8ccb6;font:23px 'Pirata One';padding:6px 26px 0;gap:4px}nav [aria-current]{background:var(--krew);color:#fff}nav button:hover:not([aria-current]){background:#ffffff1a}nav a{font-size:19px}
+.roz{display:grid;grid-template-columns:1fr 1fr;box-shadow:0 0 0 9px #3a0c0c,0 0 0 11px #0b0605,0 24px 44px #000;margin:0 11px;background:url(obrazy/papier.webp),linear-gradient(90deg,#b9ae97,#ddd4c0 5%,#e4dccb 36%,#cfc5ae 47%,#8f846d 50%,#cfc5ae 53%,#e4dccb 64%,#ddd4c0 95%,#b9ae97)}
+.str{position:relative;padding:38px 46px 54px 84px;min-height:760px;overflow:hidden}.str+.str{padding:38px 84px 54px 46px}
+.ryc{mix-blend-mode:multiply}
+.tyt{font-size:clamp(64px,8vw,112px);line-height:.82}.kr{height:9px;background:var(--atr);margin:16px 0 14px;border-bottom:3px solid #0000;background-clip:padding-box;box-shadow:0 5px 0 -3.5px var(--atr)}
+h2{font-size:33px;margin:0 0 8px}h2:not(:first-child){margin-top:22px}h3{font-size:27px}legend{font-size:27px;margin-bottom:6px}
+.wst:first-letter{font:400 92px/.74 'Pirata One';float:left;color:var(--krew);padding:9px 11px 0 0}
+/* dopiski na marginesie */
+.marg{position:absolute;width:62px;left:12px;font-style:italic;font-size:14px;line-height:1.22;color:var(--krew)}.str+.str .marg{left:auto;right:12px}
+.cecha{border-bottom:1px solid var(--linia);grid-template-columns:2.6em 1fr auto;padding-inline:0}.cecha abbr{color:var(--krew);font-weight:700;font-size:15px}.cecha b{font:400 33px/1 'Pirata One'}.cecha:hover{background:#9c0f1220}
+.czarn{background:var(--atr);color:#ece5d5;padding:14px 18px;margin-top:20px;--linia:#8b8171;--pole:#ffffff14;--slaby:#c9beaa}.czarn h2{color:#e8b7a0;font-size:28px}.czarn .progi td,.czarn .progi th{padding:3px 0;border-bottom:1px solid #ffffff2b}
+.liczby{border-block:3px solid var(--atr);padding:9px 0 5px;margin-top:18px}.liczby b{font:400 46px/1 'Pirata One'}.liczby span{font-size:16px}
+.panc{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}.czarn td+td,.czarn th+th{padding-left:14px!important}.odp div,.panc div{display:flex;justify-content:space-between;border-bottom:1px solid var(--linia)}.odp dd,.panc dd{font-weight:800}
+.bron th{color:var(--krew);font-weight:700;font-size:15px}.bron td,.bron th{padding:3px 12px 3px 0;border-bottom:1px solid var(--linia)}
+.post{height:520px;margin:10px -14px -54px -50px;object-fit:cover;object-position:0 0;width:calc(100% + 64px);max-width:none;-webkit-mask-image:linear-gradient(#000 78%,#0000);mask-image:linear-gradient(#000 78%,#0000)}
+.dwa{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.obr{margin:-38px -46px 0 -84px;width:calc(100% + 130px);max-width:none;height:270px;object-fit:cover;object-position:50% 40%;-webkit-mask-image:linear-gradient(#000 74%,#0000);mask-image:linear-gradient(#000 74%,#0000)}.obr+.tyt{margin-top:-46px;position:relative;font-size:78px}
+.k100 b{font-family:'Pirata One';font-weight:400;font-size:58px}.k100 div{border-width:0 0 4px}.wynik{border-block:3px solid var(--atr);padding:12px 0;margin:0 0 16px}
+.osoba{border-bottom:1px solid var(--linia)}.kto strong{font:400 25px/1 'Pirata One'}.rany i{border-radius:50%}.osoba .rany i{width:15px;height:15px}
+.ruch strong{font:400 23px/1.1 'Pirata One'}.ruch b{font:400 23px/1 'Pirata One'}
+.kron{margin-top:18px}.kron .now{font-size:21px;line-height:1.35;display:flow-root}.kron .now:first-letter{font:400 70px/.74 'Pirata One';float:left;color:var(--krew);padding:7px 8px 0 0}.kron .krew{color:var(--krew)}.kron h3{color:var(--krew)}
+.zrod td{border-bottom:1px solid var(--linia)}.zrod thead{color:var(--krew);font-weight:700;font-size:15px}.zrod b{font:400 25px/1 'Pirata One'}.zrod+.ruchy{margin-top:16px}
+.krw{position:absolute;right:-60px;bottom:-190px;width:330px;mix-blend-mode:multiply;pointer-events:none;opacity:.85}
+.fen{width:132px;margin:34px auto 0}.zam{height:210px;object-fit:cover;object-position:50% 20%;width:calc(100% + 130px);max-width:none;margin:-38px -84px 14px -46px;-webkit-mask-image:linear-gradient(#000 74%,#0000);mask-image:linear-gradient(#000 74%,#0000)}
+@media(max-width:940px){.ks{padding:0}nav{padding:4px 8px 0}.roz{grid-template-columns:minmax(0,1fr);margin:0;box-shadow:none;background:url(obrazy/papier.webp),#e0d7c4}.str,.str+.str{padding:26px 20px 30px;min-height:0}.marg{display:none}.str+.str{border-top:6px solid var(--atr)}.obr{margin:-26px -20px 0;width:calc(100% + 40px);height:200px}.zam{margin:-26px -20px 12px;width:calc(100% + 40px)}.post{height:380px;margin:8px auto 0;width:min(300px,100%)}}
+@media(max-width:560px){.dwa{grid-template-columns:1fr;gap:0}}
+</style></head><body><div id="app"></div>
+<script src="lib/dane.js"></script><script src="lib/silnik.js"></script><script src="lib/widok.js"></script>
+<script>{
+const m=(y,t)=>`<p class="marg" style="top:${y}px">${t}</p>`,op=h=>html(DANE.rasy.find(r=>r.label===h.rasa)?.opis||'');
+const E={
+postac(){const h=G.hero;return `<section class="str"><h1 class="tyt">${html(h.name)}</h1><div class="kr"></div>${m(62,h.arch+', poziom '+h.poziom)}${m(236,'wynik do wartości cechy to sukces')}${W.wynik()}<div class="dwa"><div><p class="wst">${h.rasa}, ${h.arch}. Ścieżka Życia: ${h.sciezka}. ${op(h)}</p>${W.ryc('lancknecht','Zbrojny z halabardą','post')}</div><div>${W.cechy(h)}<div style="margin-top:12px">${W.tryb()}</div></div></div></section>
+<section class="str"><img class="krw" src="obrazy/krew2.webp" alt="">${m(52,'każde kółko to jedna Rana')}${m(330,'lekka zbroja zdejmuje kość z ciosu')}<h2>Żywotność</h2>${W.zycie(h)}${W.liczby(h)}<div class="dwa"><div><div class="czarn"><h2>Ile boli cios</h2>${W.progi(h)}</div></div><div><h2 style="margin-top:20px">Pancerz</h2>${W.pancerz(h)}<h2>Odporności</h2>${W.odp(h)}</div></div><h2>Oręż</h2>${W.bron(h)}<img class="fen" src="obrazy/feniks.svg" alt="Feniks, znak Gahli"></section>`;},
+walka(){return `<section class="str">${W.ryc('smierc','Śmierć na koniu nad polem bitwy','obr')}<h1 class="tyt">Runda ${G.runda}</h1><div class="kr"></div>${G.mojaTura()?m(330,'czerwone segmenty zabierze ten ruch'):''}${W.ruch()}</section><section class="str"><img class="krw" src="obrazy/krew2.webp" alt="">${W.wynik()}<h2>Kto kiedy działa</h2>${m(80,'działa ten, kto ma najwięcej wolnych')}${W.sklad()}${W.kronika()}</section>`;},
+kreator(){return `<section class="str"><h1 class="tyt" style="font-size:78px">Nowa krew</h1><div class="kr"></div>${W.kreator()}</section><section class="str">${W.ryc('zamek','Zamek na skale','zam')}<h2>Co z tego wynika</h2>${W.zrodla()}</section>`;}};
+rysujW(()=>`<div class="ks">${W.nawig()}<main class="roz">${E[G.ekran]()}</main></div>`);
+}</script></body></html>

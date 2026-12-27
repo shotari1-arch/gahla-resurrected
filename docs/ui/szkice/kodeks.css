@@ -1,0 +1,36 @@
+/* Czarny kodeks: barwiony na czarno pergamin, złoto i srebro, karmin i lazur */
+body.kodeks{background:#040406}
+.kodeks{--zl:#e2b354;--sr:#d9d8d2;--ci:#a3a2a6;--kr:#d5523f;--la:#7ba3dc}
+.kodeks #karta article{position:relative;display:grid;grid-template-columns:150px minmax(0,1fr) 138px;max-width:1240px;margin:0 auto;min-height:calc(100vh - 56px);background:linear-gradient(90deg,#000 0,#0000 7%,#0000 88%,#0009),url(obrazy/pergamin.webp);color:var(--sr);font:18px/1.45 Caudex,serif}
+.brzeg{position:relative;overflow:hidden;margin:26px 0 26px 26px;border-right:1px solid #e2b35455}.margines{position:absolute;inset:0;width:100%;height:100%}
+.margines .lod{fill:none;stroke:#a87a2c;stroke-width:1.3;stroke-linecap:round}.margines .gl{stroke-width:3}.margines .wlos{fill:none;stroke:#c8953a;stroke-width:.6}
+.margines .nieb{fill:#17243b;stroke:#8d6a2d;stroke-width:.8}.margines .krew{fill:#5f1310;stroke:#8d6a2d;stroke-width:.8}.margines .zlo{fill:#8f6726}.margines .zyla{fill:none;stroke:#e8cd8e;stroke-width:.6;opacity:.55}.margines .kr circle{fill:#d9a94a}
+.strona{padding:38px 44px 60px}
+.kodeks header{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:end}
+.inicjal{width:178px;height:206px;display:grid;place-items:center;background:radial-gradient(#0000 1.3px,#0000 0),repeating-linear-gradient(45deg,#ffffff14 0 1px,#0000 1px 11px),repeating-linear-gradient(-45deg,#ffffff14 0 1px,#0000 1px 11px),linear-gradient(#182f59,#0f1f40);border:7px solid;border-image:linear-gradient(135deg,#fbe29a,#b57d28 32%,#f3cd72 55%,#91601a 78%,#eabf5f) 1;outline:1px solid #7b241c;outline-offset:5px}
+.kodeks .feniks{width:142px;height:186px;background:linear-gradient(150deg,#fff0b8,#e0aa45 40%,#b67b25 62%,#f7d885);-webkit-mask:url(obrazy/feniks.svg) center/contain no-repeat;mask:url(obrazy/feniks.svg) center/contain no-repeat}
+.kodeks h1{font:clamp(56px,7.6vw,104px)/.95 "Manufacturing Consent",serif;background:linear-gradient(170deg,#ffeeb4,#dda643 45%,#a8701f 62%,#f4d27c);-webkit-background-clip:text;background-clip:text;color:#0000;padding:.08em 0 .1em}
+.kodeks header p{color:var(--ci)}
+.kodeks .stan{margin:26px 0 10px;padding:16px 0 14px;border-block:1px solid #7b2f3d99}
+.kodeks .ile b{font:46px/1 "Manufacturing Consent",serif;color:var(--kr)}
+.kodeks .stan{display:grid;grid-template-columns:auto 1fr;gap:8px 24px;align-items:center}
+.kodeks .rany{display:flex;gap:3px}.kodeks .rany button{flex:0 1 27px;height:44px;background:#3b3a46;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 30'%3E%3Cpath d='M10 1C11 9 18 14 18 20.500A8 8 0 0 1 2 20.500C2 14 9 9 10 1Z'/%3E%3C/svg%3E") center/76% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 30'%3E%3Cpath d='M10 1C11 9 18 14 18 20.500A8 8 0 0 1 2 20.500C2 14 9 9 10 1Z'/%3E%3C/svg%3E") center/76% no-repeat}.kodeks .rany .jest{background:linear-gradient(#f07a5e,#a51f17)}
+.kodeks .drobna{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:2px 34px}
+.kodeks .lista i,.kodeks .wiersz i{flex:1;align-self:center;height:9px;opacity:.75;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 9'%3E%3Cpath fill='none' stroke='%23b98b3a' stroke-width='1' d='M0 4.500C4-1 8-1 12 4.500S20 10 24 4.500M12 4.500h.01'/%3E%3Ccircle cx='6' cy='6.500' r='1.300' fill='%23a5382b'/%3E%3Ccircle cx='18' cy='2.500' r='1.300' fill='%234a78bd'/%3E%3C/svg%3E") 0/24px 9px repeat-x}
+.kodeks .rz>dt,.kodeks .rz>span:first-child{flex:none}.kodeks .lista dt{color:var(--ci)}.kodeks .lista dd{font-weight:700;font-size:20px;color:var(--sr)}
+.kodeks .tresc{display:grid;grid-template-columns:1fr 1fr;gap:26px 48px;padding-top:12px}.kodeks .szeroka{grid-column:1/-1}
+.wiersze{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:row;column-gap:48px}
+.wiersz{display:flex;align-items:center;gap:12px;min-height:62px;text-align:left;border-bottom:1px solid #7b2f3d73}
+.wiersz abbr{flex:0 0 58px;font:29px/1 "Manufacturing Consent",serif;color:var(--la)}.wiersz:nth-child(4n+1) abbr,.wiersz:nth-child(4n) abbr{color:var(--kr)}
+.wiersz span{font-size:19px}.wiersz b{min-width:62px;text-align:right;font:700 45px/1 Caudex,serif;background:linear-gradient(170deg,#ffeeb4,#dda643 48%,#b27a28 66%,#f4d27c);-webkit-background-clip:text;background-clip:text;color:#0000}
+.wiersz:hover{background:linear-gradient(90deg,#e2b35400,#e2b35426,#e2b35400)}
+.kodeks h2{font:36px/1.1 "Manufacturing Consent",serif;color:var(--zl);margin-bottom:6px}
+.zakladnice{display:grid;align-content:start;gap:9px;padding-top:64px;margin-right:-34px}
+.zakladnice button{height:50px;padding:0 26px 0 16px;text-align:left;font:700 17px Caudex,serif;color:#cfc9bd;background:linear-gradient(90deg,#0009,#0000 14%),linear-gradient(#2b2430,#1c1721);clip-path:polygon(0 0,100% 0,calc(100% - 15px) 50%,100% 100%,0 100%);transition:margin .15s}
+.zakladnice button:hover{color:#fff}.zakladnice [aria-current]{margin-left:-22px;padding-left:22px;color:#fff1cd;background:linear-gradient(90deg,#0008,#0000 12%),linear-gradient(#a02c22,#6f1712)}
+.kodeks .oreze li{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid #7b2f3d73}.kodeks h3{font:700 20px/1.2 Caudex}.kodeks .oreze p{color:var(--ci)}
+.kodeks .atak{flex:none;min-height:46px;padding:0 22px;font:700 18px Caudex;color:#1a0f02;background:linear-gradient(165deg,#ffe9a6,#dba544 50%,#b27a28 70%,#efca70);box-shadow:0 0 0 1px #050507,0 0 0 2px #a5782f}.kodeks .atak:hover{filter:brightness(1.12)}
+.kodeks .progi th,.kodeks .progi td{padding:8px 0;border-bottom:1px solid #7b2f3d73}.kodeks .progi thead{color:var(--ci)}.kodeks .progi td{font-weight:700;font-size:22px;color:var(--zl)}
+.kodeks #wynik{padding:14px 30px 16px;background:url(obrazy/pergamin.webp);border:5px solid;border-image:linear-gradient(135deg,#fbe29a,#b57d28 32%,#f3cd72 55%,#91601a 78%,#eabf5f) 1;font:19px/1.35 Caudex}.kodeks #wynik b{font:700 60px/1 Caudex;color:var(--zl)}.kodeks #wynik small{color:var(--ci);font-size:16px}
+@media(max-width:900px){.kodeks #karta article{grid-template-columns:52px minmax(0,1fr)}.brzeg{margin:10px 0 10px 6px}.strona{padding:16px 16px 40px;order:3}.kodeks .zakladnice{grid-column:1/-1;grid-row:1;display:flex;overflow-x:auto;margin:0;padding:8px 8px 0;gap:5px}.zakladnice button,.zakladnice [aria-current]{flex:none;margin:0;height:46px;padding:0 15px 5px;clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 9px),0 100%)}.brzeg{grid-row:2}.strona{grid-row:2}}
+@media(max-width:640px){.kodeks header{gap:16px;align-items:center}.inicjal{width:92px;height:112px;border-width:5px}.kodeks .feniks{width:74px;height:98px}.kodeks h1{font-size:50px}.kodeks header p{font-size:16px;line-height:1.3}.wiersze,.kodeks .tresc{grid-template-columns:minmax(0,1fr)}.kodeks .stan{grid-template-columns:1fr}.kodeks .drobna{grid-template-columns:1fr 1fr;gap:2px 18px}.wiersz{min-height:54px}.wiersz b{font-size:38px}.wiersz abbr{flex-basis:50px;font-size:25px}.wiersz:nth-child(n) abbr{color:var(--la)}.wiersz:nth-child(odd) abbr{color:var(--kr)}.wiersz span{font-size:17px;line-height:1.15}}

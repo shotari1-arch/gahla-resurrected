@@ -1,0 +1,189 @@
+<div class="gahla-creator-form" data-gahla-scroll="creator-main">
+  <header class="gahla-tool-header gahla-creator-header">
+    <nav class="gahla-creator-progress" aria-label="Części formularza">
+      <button type="button" data-creator-step="identity">1. Tożsamość</button><button type="button" data-creator-step="stats">2. Statystyki</button><button type="button" data-creator-step="talents">3. Talenty</button><button type="button" data-creator-step="gear">4. Ekwipunek</button>
+    </nav>
+    <a class="gahla-toolbar-secondary gahla-tutorial-link" href="systems/gahla-resurrected/samouczek/gahla-samouczek.html" target="_blank" rel="noopener"><i class="fa-solid fa-book-open"></i> Samouczek</a>
+  </header>
+  <div class="gahla-creator-grid">
+    <section class="gahla-panel gahla-creator-step-panel" data-creator-section="identity">
+      <h2>1. Tożsamość</h2>
+      <label>Imię <input name="name" value="{{state.name}}" placeholder="Nowa Postać"></label>
+      <label>Rasa
+        <select name="species">
+          {{#each raceOptions}}<option value="{{key}}" {{#if (eq ../state.species key)}}selected{{/if}}>{{label}}{{#if wip}} (w przygotowaniu){{/if}}</option>{{/each}}
+        </select>
+      </label>
+      <label>Płeć
+        <select name="sex">
+          <option value="M" {{#if (eq state.sex "M")}}selected{{/if}}>Mężczyzna</option>
+          <option value="K" {{#if (eq state.sex "K")}}selected{{/if}}>Kobieta</option>
+        </select>
+      </label>
+      <div class="gahla-creator-info" data-gahla-scroll="creator-race" tabindex="0" role="region" aria-label="Opis rasy">
+        {{#if raceIdentity}}<p><b>{{raceIdentity.name}}.</b> {{raceIdentity.description}}</p>{{/if}}
+        <div class="gahla-creator-base-summary"><small>Statystyki bazowe</small><div class="gahla-creator-base-chips">{{#each raceBaseStats}}<span><em>{{label}}</em><b>{{value}}</b></span>{{/each}}</div></div>
+        <div class="gahla-creator-base-summary"><small>Odporności</small><div class="gahla-creator-base-chips"><span>Fizyczna <b>{{race.resist.physical}}</b></span><span>Psychiczna <b>{{race.resist.mental}}</b></span><span>Magiczna <b>{{race.resist.magical}}</b></span><span>Duchowa <b>{{race.resist.spiritual}}</b></span></div></div>
+      </div>
+      <label>Archetyp
+        <select name="archetype">
+          {{#each archetypeOptions}}<option value="{{key}}" {{#if (eq ../state.archetype key)}}selected{{/if}}>{{label}}</option>{{/each}}
+        </select>
+      </label>
+      <label>Ścieżka Życia
+        <select name="lifePath">
+          {{#each pathOptions}}<option value="{{lifePath}}" {{#if (eq ../state.lifePath lifePath)}}selected{{/if}}>{{lifePath}}{{#if special}} (specjalna, wymaga rytuału){{/if}}</option>{{/each}}
+        </select>
+      </label>
+      <div class="gahla-creator-base-summary"><small>Premie Ścieżki Życia</small><div class="gahla-creator-base-chips">{{#each pathBaseStats}}<span><em>{{label}}</em><b>{{value}}</b></span>{{/each}}</div></div>
+      {{#if hasDeity}}
+      <label>Bóstwo
+        <select name="deity">
+          <option value="">Wybierz bóstwo</option>
+          {{#each deities}}<option value="{{key}}" {{#if (eq ../state.deity key)}}selected{{/if}}>{{label}}</option>{{/each}}
+        </select>
+      </label>
+      <label>Darmowy talent bóstwa
+        <select name="deityTalent">
+          <option value="">Wybierz talent</option>
+          {{#each deityTalentOptions}}<option value="{{name}}" {{#if (eq ../state.deityTalent name)}}selected{{/if}}>{{name}}{{#if byGM}} (rozstrzyga MG){{/if}}</option>{{/each}}
+        </select>
+      </label>
+      {{/if}}
+      {{#if (eq state.species "therian")}}<label>Wyzwalacz Jaźni <textarea name="selfTrigger" placeholder="Co wywołuje przemianę? Ustal z MG">{{state.selfTrigger}}</textarea></label>{{/if}}
+      <label>Doświadczenie <input name="experience" value="{{state.experience}}" placeholder="np. żeglarz"></label>
+      {{#if (or (eq state.archetype "polmag") (eq state.archetype "kaplan"))}}
+      <label>Pakiet Źródła Mocy
+        <select name="powerSourcePackage">
+          {{#each powerSourcePackages}}<option value="{{key}}" {{#if (eq ../state.powerSourcePackage key)}}selected{{/if}}>{{label}}</option>{{/each}}
+        </select>
+      </label>
+      <label>Żywioł dla pakietu +5
+        <select name="powerElement">
+          {{#each elements}}<option value="{{key}}" {{#if (eq ../state.powerElement key)}}selected{{/if}}>{{label}}</option>{{/each}}
+        </select>
+      </label>
+      {{/if}}
+    </section>
+
+    <section class="gahla-panel gahla-creator-step-panel" data-creator-section="stats">
+      <h2>2. Statystyki</h2>
+      {{#if onlyMethod}}
+      <input type="hidden" name="statMode" value="{{#each statMethods}}{{key}}{{/each}}">
+      <p>Sposób wybrany przez MG: <b>{{onlyMethod}}</b></p>
+      {{else}}
+      <label>Jak ustalasz cechy
+        <select name="statMode">{{#each statMethods}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+      </label>
+      {{#if gmMethod}}<p class="gahla-note">Gracze korzystają ze sposobu: {{gmMethod}}. Zmienisz to w ustawieniach świata.</p>{{/if}}
+      {{/if}}
+      {{#if isPointBuy}}
+      <div class="gahla-creator-roll-tools">
+        <button type="button" data-action="pointbuyEven">Rozdziel po równo</button>
+        <span>Do rozdania: <b>{{pointBuyRemaining}}</b> z {{pointBuyPool}}</span>
+      </div>
+      <div class="gahla-roll-grid editable">
+        <label><span>ŻYW</span><input type="number" name="roll_zyw" value="{{pointBuyZyw}}" readonly></label>
+        <label><span>SF</span><input type="number" name="roll_sf" min="0" max="{{pointBuyMax}}" value="{{state.rolls.sf}}"></label>
+        <label><span>ZR</span><input type="number" name="roll_zr" min="0" max="{{pointBuyMax}}" value="{{state.rolls.zr}}"></label>
+        <label><span>PER</span><input type="number" name="roll_per" min="0" max="{{pointBuyMax}}" value="{{state.rolls.per}}"></label>
+        <label><span>ER</span><input type="number" name="roll_er" min="0" max="{{pointBuyMax}}" value="{{state.rolls.er}}"></label>
+        <label><span>UM</span><input type="number" name="roll_um" min="0" max="{{pointBuyMax}}" value="{{state.rolls.um}}"></label>
+        <label><span>OG</span><input type="number" name="roll_og" min="0" max="{{pointBuyMax}}" value="{{state.rolls.og}}"></label>
+        <label><span>WIA</span><input type="number" name="roll_wia" min="0" max="{{pointBuyMax}}" value="{{state.rolls.wia}}"></label>
+      </div>
+      <p class="gahla-note">Dostajesz +{{pointBuyZyw}} ŻYW i {{pointBuyPool}} punktów na 7 cech, najwyżej {{pointBuyMax}} na jedną. SZ się nie zmienia.</p>
+      {{else if isAssign}}
+      <div class="gahla-creator-roll-tools">
+        <button type="button" data-action="randomize">Rzuć nowe wyniki</button>
+        {{#each pool}}<span class="gahla-count-badge{{#if used}} used{{/if}}">{{value}}</span>{{/each}}
+      </div>
+      <div class="gahla-roll-grid editable">
+        <div><span>ŻYW</span><b>{{state.rolls.zyw}}</b></div>
+        {{#each assignRows}}<label><span>{{label}}</span><select name="assign_{{key}}"><option value="">—</option>{{#each options}}<option value="{{index}}" {{#if selected}}selected{{/if}}>{{text}}</option>{{/each}}</select></label>{{/each}}
+      </div>
+      <p class="gahla-note">Każdy wynik trafia do jednej cechy. Wybranie zajętego wyniku zamienia cechy miejscami. Wyniki, których nie użyjesz, przepadają. ŻYW ma osobny rzut 1k3.</p>
+      {{else if isManual}}
+      <div class="gahla-roll-grid editable">
+        <label><span>ŻYW</span><input type="number" name="roll_zyw" min="0" max="99" value="{{state.rolls.zyw}}"></label>
+        <label><span>SF</span><input type="number" name="roll_sf" min="0" max="99" value="{{state.rolls.sf}}"></label>
+        <label><span>ZR</span><input type="number" name="roll_zr" min="0" max="99" value="{{state.rolls.zr}}"></label>
+        <label><span>PER</span><input type="number" name="roll_per" min="0" max="99" value="{{state.rolls.per}}"></label>
+        <label><span>ER</span><input type="number" name="roll_er" min="0" max="99" value="{{state.rolls.er}}"></label>
+        <label><span>UM</span><input type="number" name="roll_um" min="0" max="99" value="{{state.rolls.um}}"></label>
+        <label><span>OG</span><input type="number" name="roll_og" min="0" max="99" value="{{state.rolls.og}}"></label>
+        <label><span>WIA</span><input type="number" name="roll_wia" min="0" max="99" value="{{state.rolls.wia}}"></label>
+      </div>
+      <p class="gahla-note">Wpisz wartości ustalone z MG, na przykład wyniki kości rzuconych przy stole. MG zobaczy, że wpisano je ręcznie.</p>
+      {{else}}
+      <div class="gahla-creator-roll-tools"><button type="button" data-action="randomize">Rzuć kości na cechy</button></div>
+      <div class="gahla-roll-grid">
+        {{#each state.rolls}}<div><span>{{@key}}</span><b>{{this}}</b></div>{{/each}}
+      </div>
+      <p class="gahla-note">Na ŻYW rzucasz 1k3, na pozostałe cechy 1k10. Na SZ się nie rzuca.</p>
+      {{/if}}
+      <h3>Statystyki postaci</h3>
+      <div class="gahla-preview">
+        <span>ŻYW <b>{{previewStats.zyw}}</b></span><span>SF <b>{{previewStats.sf}}</b></span><span>ZR <b>{{previewStats.zr}}</b></span><span>SZ <b>{{previewStats.sz}}</b></span><span>PER <b>{{previewStats.per}}</b></span><span>ER <b>{{previewStats.er}}</b></span><span>UM <b>{{previewStats.um}}</b></span><span>OG <b>{{previewStats.og}}</b></span><span>WIA <b>{{previewStats.wia}}</b></span><span>BGŁ <b>{{previewStats.bgl}}</b></span>
+      </div>
+      <h3>O ile rosną cechy przy zakupie za EXP</h3>
+      <div class="gahla-preview gahla-growth-preview">
+        <span>SF <b>+{{previewGrowth.sf}}</b></span><span>ZR <b>+{{previewGrowth.zr}}</b></span><span>PER <b>+{{previewGrowth.per}}</b></span><span>ER <b>+{{previewGrowth.er}}</b></span><span>UM <b>+{{previewGrowth.um}}</b></span><span>OG <b>+{{previewGrowth.og}}</b></span><span>WIA <b>+{{previewGrowth.wia}}</b></span>
+      </div>
+    </section>
+
+    <section class="gahla-panel gahla-creator-step-panel" data-creator-section="talents">
+      <h2>3. Talenty</h2>
+      <label>Talent rasowy
+        <select name="racialTalent">
+          <option value="">Wybierz talent</option>
+          {{#each racialTalents}}<option value="{{name}}" {{#if (eq ../state.racialTalent name)}}selected{{/if}}>{{name}}{{#if byGM}} (rozstrzyga MG){{/if}}</option>{{/each}}
+        </select>
+      </label>
+      <p class="gahla-note">{{racialTalentNote}}</p>
+      <div class="gahla-creator-info small" data-gahla-scroll="creator-racial" tabindex="0" role="region" aria-label="Opis wybranego talentu">{{#if selectedRacialTalent}}<p>{{selectedRacialTalent.description}}</p>{{#if selectedRacialTalent.byGM}}<p class="gahla-by-gm-note">{{gmNote}}</p>{{/if}}{{else}}<p class="gahla-note">Tu pojawi się opis wybranego talentu.</p>{{/if}}</div>
+      {{#if isTherian}}
+      <label>Darmowy talent przemiany
+        <select name="therianFormTalent">
+          <option value="">Wybierz talent</option>
+          {{#each therianFormTalents}}<option value="{{name}}" {{#if (eq ../state.therianFormTalent name)}}selected{{/if}}>{{name}}</option>{{/each}}
+        </select>
+      </label>
+      <p class="gahla-note">Każdy Therianin dostaje go oprócz talentu rasowego.</p>
+      {{/if}}
+      <label>Talent archetypowy albo 2 ogólne
+        <select name="archetypeTalent">
+          <option value="">Bez archetypowego, biorę 2 ogólne</option>
+          {{#each archetypeTalents}}<option value="{{name}}" {{#if (eq ../state.archetypeTalent name)}}selected{{/if}}>{{name}}{{#if byGM}} (rozstrzyga MG){{/if}}</option>{{/each}}
+        </select>
+      </label>
+      <div class="gahla-creator-info small" data-gahla-scroll="creator-archetype" tabindex="0" role="region" aria-label="Opis wybranego talentu">{{#if selectedArchetypeTalent}}<p>{{selectedArchetypeTalent.description}}</p>{{#if selectedArchetypeTalent.byGM}}<p class="gahla-by-gm-note">{{gmNote}}</p>{{/if}}{{else}}<p class="gahla-note">Tu pojawi się opis wybranego talentu.</p>{{/if}}</div>
+      <label>Pierwszy talent ogólny
+        <select id="creator-general-1" name="generalTalent"><option value="">Wybierz talent</option>{{#each generalTalents}}<option value="{{name}}" {{#if (eq ../state.generalTalent1 name)}}selected{{/if}}>{{name}}{{#if byGM}} (rozstrzyga MG){{/if}}</option>{{/each}}</select>
+      </label>
+      <label>Drugi talent ogólny
+        <select id="creator-general-2" name="generalTalent"><option value="">Wybierz talent</option>{{#each generalTalents}}<option value="{{name}}" {{#if (eq ../state.generalTalent2 name)}}selected{{/if}}>{{name}}{{#if byGM}} (rozstrzyga MG){{/if}}</option>{{/each}}</select>
+      </label>
+      <p class="gahla-note">Człowiek dostaje jeszcze 2 losowe talenty ogólne, Olag 1. Kapłan wybiera talent bóstwa w części 1.</p>
+    </section>
+
+    <section class="gahla-panel gahla-creator-step-panel" data-creator-section="gear">
+      <h2>4. Ekwipunek</h2>
+      {{#if isCombat}}
+      <label>Pierwsza broń
+        <select name="weapon1">{{#each weapons}}<option value="{{name}}" {{#if (eq ../state.weapon1 name)}}selected{{/if}}>{{name}}, {{system.damage}}{{#if system.traits.length}} ({{join system.traits ", "}}){{/if}}</option>{{/each}}</select>
+      </label>
+      <label>Druga broń albo tarcza
+        <select name="weapon2">{{#each startingWeapons}}<option value="{{name}}" {{#if (eq ../state.weapon2 name)}}selected{{/if}}>{{name}}{{#if system.damage}}, {{system.damage}}{{/if}}{{#if system.traits.length}} ({{join system.traits ", "}}){{/if}}</option>{{/each}}</select>
+      </label>
+      <label>Zbroja
+        <select name="armor">{{#each armors}}<option value="{{name}}" {{#if (eq ../state.armor name)}}selected{{/if}}>{{name}}</option>{{/each}}</select>
+      </label>
+      {{else}}
+      <p>Półmag i Kapłan zaczynają w szatach i ze Źródłem Mocy T1. Źródło wybierasz w części 1.</p>
+      {{/if}}
+    </section>
+  </div>
+
+  <div class="gahla-creator-finish"><button type="button" data-action="create" class="gahla-primary">Utwórz postać</button></div>
+</div>

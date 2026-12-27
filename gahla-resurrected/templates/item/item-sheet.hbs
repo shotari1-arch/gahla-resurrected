@@ -1,0 +1,188 @@
+<div class="gahla-item-sheet" data-gahla-scroll="item-sheet">
+  <header class="gahla-header gahla-item-header">
+    <div class="gahla-item-title-block">
+      <input class="gahla-name" name="name" value="{{item.name}}" {{#unless isEditable}}disabled{{/unless}}>
+      <div class="gahla-note">{{typeLabel}}{{#if owner}}, {{owner}}{{/if}}</div>
+    </div>
+    <div class="gahla-action-row">
+      {{#if canEquip}}<button type="button" data-action="equip">{{#if system.equipped}}Zdejmij{{else}}Wyposaż{{/if}}</button>{{/if}}
+      {{#if canPrepare}}<button type="button" data-action="prepare">{{#if system.prepared}}Odznacz przygotowanie{{else}}Przygotuj{{/if}}</button>{{/if}}
+      {{#if canUse}}<button type="button" class="gahla-primary" data-action="roll">{{useLabel}}</button>{{/if}}
+      {{#if (or (eq type "spell") (eq type "maneuver"))}}<button type="button" data-action="openBuilder"><i class="fas fa-wand-magic-sparkles"></i> Edytuj w kreatorze</button>{{/if}}
+      {{#if isEditable}}<button type="button" class="gahla-danger" data-action="deleteItem"><i class="fas fa-trash"></i> {{#if embedded}}Usuń z karty{{else}}Usuń z biblioteki{{/if}}</button>{{/if}}
+    </div>
+  </header>
+
+  {{#if magic120}}<section class="gahla-panel"><h2>Magiczne właściwości</h2><p>Tier {{magic120.tier}}{{#if system.metal}}, {{system.metal}}{{/if}}</p>{{#each magicAspects}}<p><b>{{label}}</b>{{#if details}}: {{details}}{{/if}}{{#if proposal}}. {{proposal}}{{/if}}</p>{{/each}}{{#if magic120.cursed}}<p><b>Klątwa: {{magic120.curse.name}}.</b> {{magic120.curse.description}}</p>{{/if}}</section>{{/if}}
+  {{#unless embedded}}
+    <div class="gahla-item-world-note">To wzór z biblioteki. Przeciągnij go na kartę postaci, aby postać mogła go używać.</div>
+  {{/unless}}
+
+  <section class="gahla-panel">
+    <h2>Opis</h2>{{#if monkItem}}<p>Broń Mnicha: <b>{{monkWeaponLabel}}</b>. Zmienisz ją na karcie postaci.</p>{{/if}}
+    <textarea name="system.description" rows="5" aria-label="Opis">{{system.description}}</textarea>
+  </section>
+
+  {{#if craftItem}}<section class="gahla-panel"><h2>Rzemieślnik{{#if craftView.craft}}: {{craftView.craft}}{{/if}}</h2><p>Premia do testu +{{craftView.bonus}}. Zużywasz {{craftView.percent}}% materiałów, zaokrąglone w górę, najmniej 1.</p><button type="button" data-action="chooseCraft">{{#if craftView.craft}}Zmień fach{{else}}Wybierz fach{{/if}}</button><button type="button" data-action="craftTest">Rzuć test fachu</button></section>{{/if}}
+  {{#if (eq type "weapon")}}
+  <section class="gahla-grid">
+    <div class="gahla-panel"><h2>Parametry broni</h2>{{#if isGM}}<label>Profil broni <select name="system.profileId"><option value="">Własny</option><option value="unarmed" {{#if (eq system.profileId "unarmed")}}selected{{/if}}>Walka bez broni</option><option value="claws" {{#if (eq system.profileId "claws")}}selected{{/if}}>Pazury</option><option value="fangs" {{#if (eq system.profileId "fangs")}}selected{{/if}}>Kły</option>{{#each weaponProfiles}}<option value="{{id}}" {{#if (eq ../system.profileId id)}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{/if}}
+      {{#if isGM}}<label>Dostępność<select name="system.accessibility"><option value="quick" {{#if (eq system.accessibility "quick")}}selected{{/if}}>Łatwo dostępna</option><option value="packed" {{#if (eq system.accessibility "packed")}}selected{{/if}}>Schowana w bagażu</option></select></label><label>Największy zasięg w metrach (0: ocenia MG)<input name="system.maxRangeMeters" type="number" min="0" value="{{system.maxRangeMeters}}"></label>{{/if}}<label>Obrażenia <input name="system.damage" value="{{system.damage}}" placeholder="np. 4k10"></label>
+      <label>Typ obrażeń <select name="system.damageType">{{#each choices.damageType}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+      <label>Element <select name="system.element">{{#each choices.element}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+      <label>Tabela Trwałej Rany <select name="system.woundProfile">{{#each woundProfiles}}<option value="{{key}}" {{#if (eq ../system.woundProfile key)}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+      <p class="gahla-note">„Automatycznie” dobiera tabelę po nazwie i cechach broni.</p>
+      <label>Opóźnienie (OP) <input name="system.delay" type="number" min="0" value="{{system.delay}}"></label>
+      <label>Ręce <input name="system.hands" type="number" min="0" step="0.5" value="{{system.hands}}"></label>
+      <label>Penetracja <input name="system.penetration" type="number" min="0" value="{{system.penetration}}"></label>
+      <label>Uszkodzenia <input name="system.broken" type="number" min="0" value="{{system.broken}}"></label>
+      <label>Broń dystansowa <input name="system.isRanged" type="checkbox" {{checked system.isRanged}}></label>
+      <label>Przeładowanie <input name="system.reload" type="number" min="0" value="{{system.reload}}"></label>
+      <label>Zasięg <input name="system.range" value="{{system.range}}"></label>
+    </div>
+    <div class="gahla-panel"><h2>Cechy, metal i runy</h2>
+      <label>Cechy <textarea name="system.traits" rows="4" placeholder="Oddziel przecinkami">{{traitsText}}</textarea></label>
+      <label>Metal <input name="system.metal" value="{{system.metal}}"></label>
+      <label>Miejsca na runy <input name="system.runSlots" type="number" min="0" value="{{system.runSlots}}"></label>
+      <label>Runy <textarea name="system.runes" rows="4" placeholder="Oddziel przecinkami">{{runesText}}</textarea></label>
+      <label>Statystyka runy <select name="system.runeStat">{{#each choices.runeStat}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+      <label>Żywioł runy <select name="system.runeElement">{{#each choices.runeElement}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+    </div>
+  </section>
+  {{/if}}
+
+  {{#if (eq type "armor")}}
+  <section class="gahla-grid">
+    <div class="gahla-panel"><h2>Zbroja / tarcza</h2>
+      {{#if system.isShield}}
+        <label>Bonus pancerza tarczy <input name="system.armor" type="number" min="0" value="{{system.armor}}"></label>
+        <p class="gahla-note">Działa tylko na lokacje, które osłania tarcza.</p>
+      {{else}}
+        <label>Pancerz w opisie <input name="system.armor" type="number" min="0" value="{{system.armor}}"></label>
+        <p class="gahla-note">W walce liczy się pancerz na lokacjach.</p>
+      {{/if}}
+      <label>Modyfikator Obrony <input name="system.defenseMod" type="number" value="{{system.defenseMod}}"></label>
+      <label>Magiczna <input name="system.magical" type="checkbox" {{checked system.magical}}></label>
+      <label>Odporność na żywioł <select name="system.armorElementResistance">{{#each choices.armorElementResistance}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+      <label>Ignoruje wyniki k10 nie wyższe niż <input name="system.ignoreLow" type="number" min="0" value="{{system.ignoreLow}}"></label>
+      <label>Kara do skradania <input name="system.stealthPenalty" type="number" value="{{system.stealthPenalty}}"></label>
+      <label>Pozwala używać Aury <input name="system.auraCompatible" type="checkbox" {{checked system.auraCompatible}}></label>
+      <label>Bonus Aury <input name="system.auraBonus" type="number" value="{{system.auraBonus}}"></label>
+      <label>Uszkodzenia <input name="system.broken" type="number" min="0" value="{{system.broken}}"></label>
+      {{#if system.isShield}}
+        <button type="button" data-action="setShieldLocation">Wybierz osłaniane lokacje</button>
+      {{/if}}
+    </div>
+    <div class="gahla-panel"><h2>Pancerz na lokacjach</h2>
+      {{#if system.isShield}}<p class="gahla-note">Tarcza korzysta z pola „Bonus pancerza tarczy”.</p>{{/if}}
+      {{#each locations}}<label>{{label}} <input name="system.locations.{{key}}" type="number" min="0" value="{{lookup ../system.locations key}}" {{#if ../system.isShield}}disabled{{/if}}></label>{{/each}}
+      <hr>
+      <label>Cechy <textarea name="system.traits" rows="3" placeholder="Oddziel przecinkami">{{traitsText}}</textarea></label>
+      <label>Metal <input name="system.metal" value="{{system.metal}}"></label>
+      <label>Miejsca na runy <input name="system.runSlots" type="number" min="0" value="{{system.runSlots}}"></label>
+      <label>Runy <textarea name="system.runes" rows="3" placeholder="Oddziel przecinkami">{{runesText}}</textarea></label>
+      <label>Lokacja Runy Pancerza <select name="system.runeArmorLocation">{{#each locations}}<option value="{{key}}" {{#if (eq ../system.runeArmorLocation key)}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+      <label>Odporność runy <select name="system.runeResistance">{{#each choices.runeResistance}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+      <label>Żywioł runy <select name="system.runeElement">{{#each choices.runeElement}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+    </div>
+  </section>
+  {{/if}}
+
+  {{#if (eq type "rune")}}<section class="gahla-panel"><h2>Parametry runy</h2><p>Runę wszczepisz i usuniesz przyciskiem przy niej, w Ekwipunku postaci.</p><label>Cecha <select name="system.runeStat">{{#each choices.runeStat}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label><label>Odporność <select name="system.runeResistance">{{#each choices.runeResistance}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label><p>{{#if system.bodyRune}}W ciele, koszt {{system.bodyRuneCost}}{{else}}Niewszczepiona{{/if}}</p></section>{{/if}}
+  {{#if fourHands.isTalent}}<section class="gahla-panel"><h2>Cztery Ręce, ranga {{fourHands.rank}}</h2><p>Daje <b>+{{fourHands.bonus}} Obrony</b>. Co trzyma postać, ustawiasz w zakładce Ekwipunek. Raz na swoją aktywację możesz zmienić przedmioty za darmo. Broń dwuręczna dalej zajmuje dwie ręce.</p></section>{{/if}}
+  {{#if (eq type "talent")}}
+  <section class="gahla-grid">
+    <div class="gahla-panel"><h2>Talent</h2>
+      <label>Kategoria <select name="system.category">{{#each choices.category}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+      <label>Tier <input name="system.tier" type="number" min="1" max="4" value="{{system.tier}}"></label>
+      {{#if system.maxRank}}<p>Ranga {{system.rank}} z {{system.maxRank}}, działa jak Tier {{system.effectTier}}.{{#if system.requiredTier}} Wymaga Tieru {{system.requiredTier}}.{{/if}}</p>{{/if}}
+      <label>Koszt bazowy EXP <input name="system.costXP" type="number" min="0" value="{{system.costXP}}"></label>
+      <label>Wymóg <input name="system.requirements" value="{{system.requirements}}"></label>
+      <label>Wyuczony <input name="system.learned" type="checkbox" {{checked system.learned}}></label>
+      <label>Bóstwo <input name="system.deity" value="{{system.deity}}"></label>
+    </div>
+  </section>
+  {{/if}}
+
+  {{#if (eq type "spell")}}
+  <section class="gahla-grid">
+    <div class="gahla-panel"><h2>Zaklęcie / Cud</h2>
+      <label>Test <select name="system.rollStat"><option value="um" {{#if (eq system.rollStat "um")}}selected{{/if}}>UM</option><option value="wia" {{#if (eq system.rollStat "wia")}}selected{{/if}}>WIA</option></select></label>
+      {{#if item.flags.gahla-resurrected.costReview122.length}}<p class="gahla-note"><b>Zapisano według starszych zasad. Popraw w kreatorze:</b> {{join item.flags.gahla-resurrected.costReview122 "; "}}</p>{{/if}}<p>Złożoność <b>{{system.complexityCost}}</b> z {{system.maxCost}}{{#if system.focusReduction}}, w tym Skupienie: {{system.focusReduction}}{{/if}}{{#if system.riskReduction}}, obniżka z Ryzyk: {{system.riskReduction}}{{/if}}.</p>{{#if isGM}}{{#if customRisk}}<button type="button" data-action="approveRisk" title="Zmiana kwoty albo opisu cofa zgodę">Zgódź się na własne Ryzyko</button>{{/if}}{{/if}}
+      <label>Koszt rzucenia <input name="system.spellCost" type="number" min="0" value="{{system.spellCost}}"></label>
+      <label>Limit Złożoności <input name="system.maxCost" type="number" min="0" value="{{system.maxCost}}"></label>
+      <label>Końcowe OP <input name="system.delay" type="number" min="0" value="{{system.delay}}"></label>
+      <label>Minimalne OP <input name="system.minDelay" type="number" min="4" value="{{system.minDelay}}"></label>
+      <label>Bonus testu <input name="system.testBonus" type="number" value="{{system.testBonus}}"></label>
+      <label>Obrażenia <input name="system.damage" value="{{system.damage}}" placeholder="np. 4k10"></label>
+      <label>Penetracja <input name="system.penetration" type="number" min="0" value="{{system.penetration}}"></label>
+      <label>Stałe obrażenia <input name="system.flatDamage" type="number" value="{{system.flatDamage}}"></label>
+      <label>Element <select name="system.element">{{#each choices.element}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+      <label>Szkoła <input name="system.school" value="{{system.school}}"></label>
+      <label>Rzucane z księgi albo zwoju <input name="system.fromBook" type="checkbox" {{checked system.fromBook}}></label>
+      <label>Cel <input name="system.target" value="{{system.target}}"></label>
+      <label>Zasięg <input name="system.range" value="{{system.range}}"></label>
+      <label>Długość <input name="system.duration" value="{{system.duration}}"></label>
+      {{#each effectRules}}{{#if ../isGM}}<label>Efekt: {{label}} <select name="flags.gahla-resurrected.effectRules.{{key}}"><option value="test">Po nieudanym teście</option><option value="auto" {{#if auto}}selected{{/if}}>Od razu, bez testu</option></select></label>{{else}}<p class="gahla-note">{{label}}: {{#if auto}}od razu, bez testu{{else}}po nieudanym teście odporności celu{{/if}}.</p>{{/if}}{{/each}}
+      <button type="button" data-action="recalculate">Przelicz koszt i OP</button>
+    </div>
+    <div class="gahla-panel"><h2>Aspekty</h2>
+      {{#each spellAspects}}
+        <label class="gahla-checkbox-row"><input type="checkbox" data-action="toggleAspect" data-aspect="{{name}}" {{checked selected}}> <span><b>{{name}}</b>, {{cost}}</span></label>
+        <small class="gahla-note">{{description}}</small>
+      {{/each}}
+      {{#if system.risks.length}}<h3>Ryzyka</h3>{{#each system.risks}}<span class="gahla-tag">{{this}}</span>{{/each}}{{/if}}
+    </div>
+  </section>
+  {{/if}}
+
+  {{#if (eq type "maneuver")}}
+  <section class="gahla-grid">
+    <div class="gahla-panel"><h2>Zmiany w ataku</h2>
+      {{#if maneuverView.changes.length}}<div class="gahla-derived-grid">{{#each maneuverView.changes}}<div><small>{{label}}</small><b>{{text}}</b></div>{{/each}}</div>{{else}}<p>Manewr nie zmienia liczb ataku.</p>{{/if}}
+      {{#if maneuverView.halfWeaponDice}}<p><b>Użycie obu rąk:</b> połowa kości broni więcej, zaokrąglone w górę.</p>{{/if}}
+      {{#if maneuverView.extraTargets}}<p><b>Zamaszysty:</b> dodatkowe cele: {{maneuverView.extraTargets}}.</p>{{/if}}
+    </div>
+    <div class="gahla-panel"><h2>Efekty</h2>
+      {{#each system.effects}}<span class="gahla-tag">{{this}}</span>{{else}}<p class="gahla-note">Manewr nie ma efektów specjalnych.</p>{{/each}}
+    </div>
+  </section>
+  {{/if}}
+
+  {{#if (eq type "powerSource")}}
+  <section class="gahla-grid">
+    <div class="gahla-panel"><h2>Źródło Mocy</h2>
+      <label>Tier <input name="system.sourceTier" type="number" min="1" max="4" value="{{system.sourceTier}}"></label>
+      <p>Daje +5 do testu UM albo WIA. Każdy Tier pozwala wybrać jedno umagicznienie{{#if system.sourceExtraSlots}}, a dodatkowych jest {{system.sourceExtraSlots}}{{/if}}.</p>{{#if system.enchantments.length}}<p>Umagicznienia: {{join system.enchantments ", "}}</p>{{/if}}<button type="button" data-action="configureSource">Wybierz umagicznienie</button><button type="button" data-action="processSource">Rzuć test tworzenia</button>
+      {{#if embedded}}<label>Aktywne <input name="system.equipped" type="checkbox" {{checked system.equipped}}></label>{{/if}}
+    </div>
+  </section>
+  {{/if}}
+
+  {{#if (eq type "rune")}}
+  <section class="gahla-grid">
+    <div class="gahla-panel"><h2>Runa</h2>
+      <label>Tier <input name="system.tier" type="number" min="1" max="4" value="{{system.tier}}"></label>
+      <label>Koszt <input name="system.costXP" type="number" min="0" value="{{system.costXP}}"></label>
+      <label>Wymóg <input name="system.requirements" value="{{system.requirements}}"></label>
+    </div>
+    <div class="gahla-panel"><p class="gahla-note">Runa działa dopiero po umieszczeniu w przedmiocie, który ma na nią miejsce.</p></div>
+  </section>
+  {{/if}}
+
+  {{#if (eq type "equipment")}}
+  <section class="gahla-grid">
+    <div class="gahla-panel"><h2>Ekwipunek</h2>
+      <label>Kategoria <input name="system.category" value="{{system.category}}" placeholder="np. narzędzie, materiał, przedmiot fabularny"></label>
+      <label>Liczba sztuk <input name="system.quantity" type="number" min="0" value="{{system.quantity}}"></label>
+      <label>Tier <input name="system.tier" type="number" min="1" max="4" value="{{system.tier}}"></label>
+      <label>Wymagania <input name="system.requirements" value="{{system.requirements}}"></label>
+      {{#if embedded}}<label>Wyposażone <input name="system.equipped" type="checkbox" {{checked system.equipped}}></label>{{/if}}
+    </div>
+    <div class="gahla-panel"><h2>Cechy</h2>
+      <label>Cechy <textarea name="system.traits" rows="5" placeholder="Oddziel przecinkami">{{traitsText}}</textarea></label>
+    </div>
+  </section>
+  {{/if}}
+</div>
+

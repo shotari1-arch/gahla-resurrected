@@ -1,0 +1,486 @@
+<div class="gahla-sheet gahla-character-sheet" data-gahla-scroll="actor-sheet">
+  <aside class="gahla-szyna" aria-label="Stan postaci">
+    <div class="gahla-feniks{{#if usesHP}} z-hp{{/if}}" role="img" aria-label="Godło Gahli" style="--ile:{{#if usesHP}}{{system.combat.hp.value}};--pula:{{system.combat.hp.max}}{{else}}{{system.combat.wounds.value}};--pula:{{#if isNPC}}{{system.combat.wounds.max}}{{else}}{{system.stats.zyw}}{{/if}}{{/if}}"><i></i></div>
+    {{#if usesHP}}
+    <div class="gahla-zywot" data-tooltip="Punkty życia przeciwnika. Obrażenia zmniejszają tę wartość.">
+      <label><span>HP</span><input name="system.combat.hp.value" type="number" min="0" max="{{system.combat.hp.max}}" value="{{system.combat.hp.value}}"><small>/{{system.combat.hp.max}}</small></label>
+      <div class="gahla-plus-minus"><button aria-label="Odejmij 1 HP" data-tooltip="Odejmij 1 HP" type="button" data-action="adjustResource" data-resource="hp" data-delta="-1"></button><button aria-label="Dodaj 1 HP" data-tooltip="Dodaj 1 HP" type="button" data-action="adjustResource" data-resource="hp" data-delta="1"></button></div>
+    </div>
+    {{else}}
+    <div class="gahla-zywot" data-tooltip="{{#if isNPC}}Otrzymane Rany i największa liczba Ran przeciwnika.{{else}}Otrzymane Rany i Żywotność. Postać, która ma tyle Ran, ile wynosi jej Żywotność, jest w stanie śmiertelnym.{{/if}}">
+      <label><span>Rany</span><input name="system.combat.wounds.value" type="number" min="0" value="{{system.combat.wounds.value}}"><small>/{{#if isNPC}}{{system.combat.wounds.max}}{{else}}{{system.stats.zyw}}{{/if}}</small></label>
+      <div class="gahla-plus-minus"><button aria-label="Zdejmij Ranę" data-tooltip="Zdejmij Ranę" type="button" data-action="adjustResource" data-resource="wounds" data-delta="-1"></button><button aria-label="Dodaj Ranę" data-tooltip="Dodaj Ranę" type="button" data-action="adjustResource" data-resource="wounds" data-delta="1"></button></div>
+    </div>
+    {{/if}}
+    <div class="gahla-bariera" data-tooltip="Bariera pochłania Rany, zanim otrzyma je postać. Nie zwiększa Żywotności ani progów obrażeń.">
+      <label><span>Bariera</span><input name="system.combat.barrier.value" type="number" min="0" value="{{system.combat.barrier.value}}"></label>
+      <div class="gahla-plus-minus"><button aria-label="Odejmij 1 od Bariery" data-tooltip="Odejmij 1 od Bariery" type="button" data-action="adjustResource" data-resource="barrier" data-delta="-1"></button><button aria-label="Dodaj 1 do Bariery" data-tooltip="Dodaj 1 do Bariery" type="button" data-action="adjustResource" data-resource="barrier" data-delta="1"></button></div>
+    </div>
+    {{#unless usesHP}}
+    <table class="gahla-progi gahla-progi-szyna"><caption><b>Progi obrażeń</b> Obrażenia, od których trafienie zadaje:</caption><thead><tr><th scope="col">Rany</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th></tr></thead><tbody>
+    {{#each woundBands}}<tr class="{{key}}"><th scope="row">{{label}}</th><td>{{minimum}}</td><td>{{one}}</td><td>{{two}}</td><td>{{four}}</td></tr>{{/each}}
+    </tbody></table>
+    {{/unless}}
+    <div class="gahla-trzy">
+      <div data-tooltip="Obrona obniża szansę trafienia tej postaci.{{#unless isNPC}} Unik zwiększa ją o 5 za każdy wydany segment.{{/unless}}"><b>{{system.derived.defense}}</b><span>Obrona</span></div>
+      {{#if isNPC}}<div data-tooltip="Szybkość określa liczbę segmentów na rundę walki."><b>{{system.derived.speedBase}}</b><span>Szybkość</span></div>
+      <div data-tooltip="Biegłość zwiększa szansę trafienia i parowania."><b>{{system.stats.bgl}}</b><span>Biegłość</span></div>{{else}}<button type="button" class="gahla-test-szyny" data-action="rollStat" data-stat="sz" aria-label="Test: Szybkość {{system.derived.speedBase}}" data-tooltip="Szybkość określa liczbę segmentów na rundę walki. Kliknij, aby rzucić test."><b>{{system.derived.speedBase}}</b><span>Szybkość <i class="gahla-kosc" aria-hidden="true"></i></span></button>
+      <button type="button" class="gahla-test-szyny" data-action="rollStat" data-stat="bgl" aria-label="Test: Biegłość {{system.stats.bgl}}" data-tooltip="Biegłość zwiększa szansę trafienia i parowania. Kliknij, aby rzucić test."><b>{{system.stats.bgl}}</b><span>Biegłość <i class="gahla-kosc" aria-hidden="true"></i></span></button>{{/if}}
+    </div>
+    <div class="gahla-trzy">
+      <label data-tooltip="{{#if auraAccess.allowed}}Punkty Aury odejmują kości obrażeń przed rzutem.{{else}}{{auraAccess.reason}}{{/if}}"><input name="system.combat.aura.value" type="number" min="0" max="{{system.combat.aura.max}}" value="{{system.combat.aura.value}}"><small>/{{system.combat.aura.max}}</small><span>Aura</span></label>
+      <div class="gahla-fate-resource" data-tooltip="Za 1 Punkt Losu można powtórzyć test albo rzut na obrażenia lub usunąć Stan."><div class="gahla-fate-adjust"><button aria-label="Odejmij osobisty Punkt Losu" type="button" data-action="adjustFate" data-delta="-1" data-tooltip="Odejmij Punkt Losu"></button><b>{{system.fate.personal}}</b><button aria-label="Dodaj osobisty Punkt Losu" type="button" data-action="adjustFate" data-delta="1" data-tooltip="Dodaj Punkt Losu"></button></div><span>Los</span></div>
+      <div data-tooltip="Punkty Losu wspólne dla całej drużyny."><b>{{groupFate}}</b><span>Los grupy</span></div>
+    </div>
+    {{#if (or mortal activeConditions.length injuries.length)}}<div class="gahla-szyna-stany" aria-label="Aktywne stany">{{#if mortal}}<span class="gahla-smiertelny" data-tooltip="Każde kolejne trafienie grozi Trwałą Raną lub śmiercią.">Stan śmiertelny</span>{{/if}}{{#each activeConditions}}<span data-tooltip="{{description}}">{{label}}</span>{{/each}}{{#if injuries.length}}<span data-tooltip="Szczegóły w zakładce Efekty">Trwałe Rany: {{injuries.length}}</span>{{/if}}</div>{{/if}}
+    {{#unless auraAccess.allowed}}<p class="gahla-note">{{auraAccess.reason}}</p>{{/unless}}
+  </aside>
+  <div class="gahla-karta">
+  <div class="gahla-gora">
+  <header class="gahla-character-header{{#if longName}} gahla-dlugie{{/if}}">
+    <div class="gahla-title-block" style="--znaki:{{nameLength}}">
+      <input class="gahla-name" name="name" aria-label="Imię" value="{{actor.name}}" />
+      <div class="gahla-subtitle">{{#if isNPC}}{{npcTypeLabel}}{{#if system.npc.archetypeName}}, {{system.npc.archetypeName}}{{/if}}, Tier {{system.npc.tier}}, poziom bojowy {{system.npc.combatLevel}}{{else}}{{speciesLabel}}, {{archetypeLabel}}, {{system.lifePath}}. Poziom&nbsp;{{system.level}}, Tier&nbsp;{{system.derived.tier}}{{/if}}</div>
+    </div>
+    <div class="gahla-sheet-menus">
+      {{#unless isNPC}}<a class="gahla-toolbar-secondary gahla-tutorial-link" href="systems/gahla-resurrected/samouczek/gahla-samouczek.html" target="_blank" rel="noopener" data-tooltip="Podstawowe zasady gry krok po kroku">Samouczek</a>{{/unless}}
+      <details class="gahla-tools-menu"><summary>Narzędzia</summary><div class="gahla-tool-menu-items">
+        {{#if editable}}<button type="button" class="gahla-toolbar-secondary" data-action="editPortrait" >Zmień portret</button>{{/if}}
+        {{#if isGM}}<button class="gahla-toolbar-secondary" type="button" data-action="openTracker">Tracker inicjatywy</button>{{/if}}
+        {{#if hasActiveTalents}}<button class="gahla-toolbar-secondary" type="button" data-action="sheetTool" data-sheet-tool="active">Aktywne talenty</button>{{/if}}
+      </div></details>
+      {{#if isGM}}<details class="gahla-tools-menu gm"><summary>Narzędzia MG</summary><div class="gahla-tool-menu-items">{{#unless isNPC}}<button class="gahla-toolbar-secondary" type="button" data-action="studioShare">Link postaci do Web Studio</button>{{/unless}}<button class="gahla-toolbar-secondary" type="button" data-action="studioInbox">Skrzynka Web Studio</button><button class="gahla-toolbar-secondary" type="button" data-action="sheetTool" data-sheet-tool="custom137">Własne przedmioty i efekty</button>
+        <button class="gahla-toolbar-secondary" type="button" data-action="sheetTool" data-sheet-tool="audit">Kontrola postaci</button><button class="gahla-toolbar-secondary" type="button" data-action="sheetTool" data-sheet-tool="session">Panel sesji MG</button><button class="gahla-toolbar-secondary" type="button" data-action="sheetTool" data-sheet-tool="boss">Bossowie</button><button class="gahla-toolbar-secondary" type="button" data-action="sheetTool" data-sheet-tool="library">Narzędzia MG</button>
+        <button class="gahla-toolbar-secondary" type="button" aria-pressed="{{#if creatureOfDarkness}}true{{else}}false{{/if}}" data-action="toggleDarkness">Istota Mroku</button>
+      </div></details>{{/if}}
+    </div>
+  </header>
+
+<nav class="gahla-tabs gahla-main-tabs">
+    <button type="button" data-gahla-tab="character">{{#if isNPC}}NPC{{else}}Postać{{/if}}</button>
+    <button type="button" data-gahla-tab="combat">Walka</button>
+    <button type="button" data-gahla-tab="equipment">Ekwipunek</button>
+    <button type="button" data-gahla-tab="maneuvers">Manewry</button>
+    <button type="button" data-gahla-tab="talents">Talenty</button>
+    <button type="button" data-gahla-tab="magic">{{#if isCleric}}Cuda{{else}}Magia{{/if}}</button>
+    {{#unless isNPC}}<button type="button" data-gahla-tab="development">Rozwój</button>{{/unless}}
+    <button type="button" data-gahla-tab="effects139" >Efekty</button>
+    {{#if isNPC}}<button type="button" data-gahla-tab="npcEdit">Edycja NPC</button>{{/if}}
+  </nav>
+  </div>
+
+  {{#unless isNPC}}
+    {{#unless creationComplete}}
+    <section class="gahla-panel gahla-warning-panel">
+      <h2>Postać nie została utworzona kreatorem</h2>
+      <p>Statystyki wynikają z rasy, Ścieżki Życia, rzutów i rozwoju, dlatego postać trzeba zacząć w kreatorze.</p>
+      <button type="button" data-action="openCreator" class="gahla-primary gahla-toolbar-primary">Otwórz kreator postaci</button>
+    </section>
+    {{/unless}}
+  {{/unless}}
+
+
+
+  <section class="gahla-tab-content" data-tab="character">
+    <div class="gahla-character-layout">
+      <div class="gahla-panel gahla-stats-panel">
+        <div class="gahla-section-heading"><h2>Statystyki</h2><p class="gahla-note gahla-legenda"><i class="gahla-kosc" aria-hidden="true"></i><span>Pole z kością rzuca test k100. Udany jest wynik nie wyższy niż wartość.</span></p></div>
+        <div class="gahla-stat-grid">
+          {{#each statTiles}}
+            <article class="gahla-stat {{key}}">
+              <abbr>{{label}}</abbr><b>{{value}}</b><span>{{fullName}}</span><i class="gahla-kosc" aria-hidden="true"></i>
+              <button class="gahla-stat-test" aria-label="Test: {{displayLabel}}" type="button" data-action="rollStat" data-stat="{{key}}" data-tooltip="Test: {{displayLabel}}. {{use}}"></button>
+            </article>
+          {{/each}}
+        </div>
+        <div class="gahla-derived-sections">
+          <section><h3>Odporności</h3><div class="gahla-derived-grid">
+            {{#each resistances}}<button type="button" data-action="rollDerived" data-stat="{{stat}}" aria-label="Test: Odporność {{label}} {{value}}" data-tooltip="Test: Odporność {{label}}"><small>{{label}}</small><b>{{value}}<i class="gahla-kosc" aria-hidden="true"></i></b></button>{{/each}}
+          </div></section>
+          <section><h3>Trafienie</h3><div class="gahla-derived-grid">
+            <div data-tooltip="Podstawa testu ataku wręcz. Odejmuje się od niej Obronę celu."><small>Wręcz</small><b>{{system.derived.hitMelee}}</b></div>
+            <div data-tooltip="Podstawa testu ataku dystansowego. Odejmuje się od niej Obronę celu."><small>Dystans</small><b>{{system.derived.hitRanged}}</b></div>
+          </div></section>
+          <section><h3>Ile można przygotować</h3><div class="gahla-derived-grid">
+            <div data-tooltip="Tyle manewrów postać może mieć przygotowanych."><small>Manewry</small><b>{{system.derived.maneuverSlots}}</b></div>
+            <div data-tooltip="Tyle czarów postać może mieć przygotowanych."><small>Czary</small><b>{{system.derived.spellSlotsMage}}</b></div>
+            <div data-tooltip="Tyle cudów postać może mieć przygotowanych."><small>Cuda</small><b>{{system.derived.spellSlotsCleric}}</b></div>
+          </div></section>
+        </div>
+        {{#unless isNPC}}
+        <details class="gahla-stat-breakdown"><summary>Skąd te wartości</summary>
+          <table><thead><tr><th>Cecha</th><th>Rasa</th><th>Ścieżka</th><th>Rzut</th><th>Rozwój</th><th>Razem</th></tr></thead><tbody>
+          {{#each stats}}<tr><th>{{displayLabel}}</th><td>{{race}}</td><td>{{path}}</td><td>{{roll}}</td><td>{{#if upgrades}}{{upgrades}}×{{growth}}{{else}}0{{/if}}</td><td>{{value}}</td></tr>{{/each}}
+          </tbody></table>
+        </details>
+        {{/unless}}
+      </div>
+
+      <aside class="gahla-character-side">
+        {{#unless isNPC}}
+        <div class="gahla-panel gahla-atuty">
+          <h2>Doświadczenia</h2>
+          {{#each system.experiences}}{{#if this}}<button type="button" class="gahla-atut" data-action="rollExperience" data-index="{{@index}}" data-tooltip="Wykonaj test z Ułatwieniem"><span>{{this}}</span><small><i class="gahla-kosc" aria-hidden="true"></i> z Ułatwieniem</small></button>{{/if}}{{else}}<p class="gahla-note">Brak Doświadczeń. Dopiszesz je w zakładce Rozwój.</p>{{/each}}
+          <h3>Cechy Specjalne</h3>
+          {{#each classFeatures}}<p class="gahla-cecha-specjalna">{{this}}</p>{{else}}<p class="gahla-note">Brak Cech Specjalnych. Dopiszesz je w zakładce Rozwój.</p>{{/each}}
+        </div>
+        {{/unless}}
+        <div class="gahla-panel">
+          <h2>O postaci</h2>
+          <dl class="gahla-data-list">
+            {{#if isNPC}}<dt>Rasa</dt><dd>{{speciesLabel}}</dd><dt>Archetyp</dt><dd>{{archetypeLabel}}</dd>{{/if}}
+            <dt>Płeć</dt><dd>{{system.sex}}</dd>
+            {{#if secondaryArchetypeView.active}}
+            <dt>Drugi archetyp</dt><dd>{{secondaryArchetypeView.label}}, Tier {{secondaryArchetypeView.tier}}{{#if secondaryArchetypeView.note}} ({{secondaryArchetypeView.note}}){{/if}}</dd>
+            {{/if}}
+            {{#if isNPC}}{{#if system.lifePath}}<dt>Ścieżka Życia</dt><dd>{{system.lifePath}}</dd>{{/if}}{{/if}}
+            {{#if system.deity}}<dt>Bóstwo</dt><dd>{{system.deity}}</dd>{{/if}}
+          </dl>
+          <label class="gahla-field-line">Notatki<textarea name="system.notes" rows="5" placeholder="Cele, znajomi, długi, tajemnice">{{system.notes}}</textarea></label>
+          {{#if (and isGM (not isNPC))}}
+          <details class="gahla-secondary-archetype-gm">
+            <summary>Drugi archetyp (MG)</summary>
+            <div class="gahla-secondary-archetype-fields">
+              <label><span>Drugi archetyp</span>
+                <select name="system.secondaryArchetype.archetype">
+                  <option value="">Brak</option>
+                  {{#each secondaryArchetypeOptions}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+                </select>
+              </label>
+              <label><span>Tier drugiego archetypu</span>
+                <select name="system.secondaryArchetype.mode">
+                  <option value="half" {{#if (eq secondaryArchetypeView.mode "half")}}selected{{/if}}>Połowa Tieru postaci, w górę</option>
+                  <option value="full" {{#if (eq secondaryArchetypeView.mode "full")}}selected{{/if}}>Tier postaci</option>
+                  <option value="fixed" {{#if (eq secondaryArchetypeView.mode "fixed")}}selected{{/if}}>Stały Tier</option>
+                </select>
+              </label>
+              {{#if secondaryArchetypeView.isFixed}}
+              <label><span>Stały Tier (1–4)</span>
+                <input name="system.secondaryArchetype.tier" type="number" min="1" max="4" step="1" value="{{secondaryArchetypeView.fixedTier}}">
+              </label>
+              {{/if}}
+              <label><span>Skąd go ma</span>
+                <input name="system.secondaryArchetype.note" type="text" value="{{secondaryArchetypeView.note}}" placeholder="np. Święty Rycerz, Most Druida">
+              </label>
+              {{#if secondaryArchetypeView.isClericBridge}}
+              <label><span>Bóstwo (dla talentów Kapłana)</span>
+                <select name="system.deity">
+                  <option value="">Brak</option>
+                  {{#each deityOptions}}<option value="{{key}}" {{#if (eq ../system.deity key)}}selected{{/if}}>{{label}}</option>{{/each}}
+                </select>
+              </label>
+              {{/if}}
+              <p class="gahla-note">Postać może kupować talenty drugiego archetypu do tego Tieru. Półmag i Kapłan dają też Aurę oraz przygotowywanie magii.</p>
+            </div>
+          </details>
+          {{/if}}
+          {{#if (eq system.species "vampir")}}
+          <label class="gahla-field-line">Faza <select name="system.phase"><option value="day" {{#if (eq system.phase "day")}}selected{{/if}}>Dzień</option><option value="night" {{#if (eq system.phase "night")}}selected{{/if}}>Noc</option></select></label>
+          {{else}}{{#if (eq system.species "therian")}}
+          <label class="gahla-field-line">Wyzwalacz Jaźni<textarea name="flags.gahla-resurrected.selfTrigger" placeholder="Co wywołuje przemianę? Ustal z MG">{{actor.flags.gahla-resurrected.selfTrigger}}</textarea></label><p class="gahla-note">Bestialska Hybryda i Zmiennokształtny działają dopiero, gdy Wyzwalacz się spełni.</p>
+          <label class="gahla-field-line">Jaźń <select name="system.phase"><option value="human" {{#if (eq system.phase "human")}}selected{{/if}}>Ludzka</option><option value="beast" {{#if (eq system.phase "beast")}}selected{{/if}}>Bestia</option></select></label>
+          {{/if}}{{/if}}
+        </div>
+      </aside>
+    </div>
+
+    {{#if hasCharacterChoices140}}<section class="gahla-panel gahla-character-choices">
+      <h2>Wybory z talentów</h2>
+      {{#if monk.has}}<div class="gahla-choice-row {{#if monk.missing}}gahla-choice-warning{{/if}}"><strong>Broń Mnicha</strong><div>{{#if monk.missing}}<b>Wymagany wybór</b><p>Bez tego talent nie działa.</p>{{else}}{{monk.name}}{{/if}}</div>{{#if monk.canChoose}}<button class="gahla-toolbar-secondary" type="button" data-action="chooseMonk">{{#if monk.missing}}Wybierz broń{{else}}Zmień broń{{/if}}</button>{{/if}}</div>{{/if}}
+      {{#if weaponMaster.has}}<div class="gahla-choice-row {{#if weaponMaster.missing}}gahla-choice-warning{{/if}}"><strong>Mistrz Broni</strong><div>{{#if weaponMaster.missing}}<b>Wymagany wybór</b><p>Wybierz rodzaj broni: +10 do trafienia każdym wybranym. Zostało wyborów: {{weaponMaster.missing}}.{{#if weaponMaster.label}} Masz już: {{weaponMaster.label}}.{{/if}}</p>{{else}}{{weaponMaster.label}}{{/if}}</div>{{#if weaponMaster.canChoose}}<button class="gahla-toolbar-secondary" type="button" data-action="chooseWeaponKind">{{#if weaponMaster.missing}}Wybierz rodzaj{{else}}Zmień rodzaj{{/if}}</button>{{/if}}</div>{{/if}}
+      {{#if art.has}}<div class="gahla-choice-row {{#if art.missing}}gahla-choice-warning{{/if}}"><strong>Uzdolnienie Artystyczne</strong><div>{{#if art.missing}}<b>Wymagany wybór</b><p>Wybierz Śpiew albo Taniec. Bez tego premia T3 się nie liczy.</p>{{else}}{{art.label}}{{/if}}</div>{{#if art.canChoose}}<button class="gahla-toolbar-secondary" type="button" data-action="chooseArt">{{#if art.missing}}Wybierz sztukę{{else}}Zmień sztukę{{/if}}</button>{{/if}}</div>{{/if}}
+    </section>{{/if}}
+    <section class="gahla-panel"><div class="gahla-section-heading"><h2>Odpoczynek</h2><button class="gahla-toolbar-secondary" type="button" data-action="longRest">Rozpocznij długi odpoczynek</button></div></section>
+  </section>
+
+  <section class="gahla-tab-content" data-tab="combat">
+    <div data-gahla-walka>{{{walkaHTML}}}</div>
+
+    <div class="gahla-panel gahla-combat-primary">
+      <h2>Ataki</h2>
+      <div class="gahla-combat-action-grid">
+        <button type="button" class="gahla-primary gahla-big-action gahla-toolbar-primary" data-action="attack" data-gahla-macro-action="attack" data-gahla-macro-label="{{actor.name}}: atak" title="Przeciągnij na pasek makr, aby mieć atak pod ręką"><i class="gahla-kosc" aria-hidden="true"></i><b>Atakuj</b></button>
+        {{#if hasMagicAction}}<button type="button" class="gahla-big-action gahla-magic-action gahla-toolbar-primary" data-action="castSpell" data-gahla-macro-action="spell" data-gahla-macro-label="{{actor.name}}: magia" title="Przeciągnij na pasek makr, aby mieć magię pod ręką"><i class="gahla-kosc" aria-hidden="true"></i><b>{{#if isCleric}}Rzuć cud{{else}}Rzuć zaklęcie{{/if}}</b></button>{{/if}}
+      </div>
+      <table class="gahla-tura">
+        <thead><tr><th scope="col">Broń w ręku</th><th scope="col">Trafienie</th><th scope="col">Obrażenia</th><th scope="col">Penetracja</th><th scope="col">OP</th><td></td></tr></thead>
+        <tbody>
+        {{#each equippedWeapons}}<tr><th scope="row">{{name}}</th><td data-l="Trafienie">{{hit}}</td><td data-l="Obrażenia">{{damage}}</td><td data-l="Penetracja">{{penetration}}</td><td data-l="OP">{{delay}}</td><td><button type="button" class="gahla-toolbar-secondary" data-action="attack" data-item-id="{{id}}" aria-label="Atakuj: {{name}}"><i class="gahla-kosc" aria-hidden="true"></i> Atakuj</button></td></tr>
+        {{else}}<tr><td class="gahla-tura-pusto" colspan="6">Brak broni w ręku. Wyposażysz ją w zakładce Ekwipunek.</td></tr>{{/each}}
+        </tbody>
+        <tbody>
+        <tr class="gahla-tura-dzial"><th scope="rowgroup" colspan="6">Przygotowane manewry</th></tr>
+        {{#each preparedManeuvers}}<tr><th scope="row">{{name}}</th><td data-l="Trafienie">{{hitSigned}}</td><td data-l="Obrażenia">{{maneuverDamageText}}</td><td data-l="Penetracja">{{penSigned}}</td><td data-l="OP">{{delaySigned}}</td><td><button type="button" class="gahla-toolbar-secondary" data-action="useManeuver" data-item-id="{{id}}" aria-label="Wykonaj manewr: {{name}}"><i class="gahla-kosc" aria-hidden="true"></i> Wykonaj</button></td></tr>
+        {{else}}<tr><td class="gahla-tura-pusto" colspan="6">Brak przygotowanych manewrów.</td></tr>{{/each}}
+        </tbody>
+        {{#if hasMagicAction}}<tbody>
+        <tr class="gahla-tura-dzial"><th scope="rowgroup" colspan="6">{{#if isCleric}}Przygotowane cuda{{else}}{{#if isMage}}Przygotowane zaklęcia{{else}}Przygotowana magia{{/if}}{{/if}}</th></tr>
+        {{#each preparedMagic}}<tr><th scope="row">{{name}}</th><td class="gahla-tura-opis" colspan="3">{{#each spellAspectTags}}{{label}}{{#unless @last}}, {{/unless}}{{/each}}</td><td data-l="OP">{{delay}}</td><td><button type="button" class="gahla-toolbar-secondary" data-action="itemRoll" data-item-id="{{id}}" aria-label="Rzuć {{#if @root.isCleric}}cud{{else}}zaklęcie{{/if}}: {{name}}"><i class="gahla-kosc" aria-hidden="true"></i> Rzuć</button></td></tr>
+        {{else}}<tr><td class="gahla-tura-pusto" colspan="6">Brak przygotowanej magii.</td></tr>{{/each}}
+        </tbody>{{/if}}
+      </table>
+      <p class="gahla-note">Trafienie jest podane bez premii broni, celu i Stanów, które dolicza okno ataku. Liczby manewru dodajesz do liczb broni.</p>
+      <div class="gahla-tura-dol">
+        <label>Przeniesione segmenty<input name="system.combat.transferSegments" type="number" min="0" value="{{system.combat.transferSegments}}"></label>
+        <button class="gahla-toolbar-secondary" type="button" data-action="spendFate">Wydaj Punkt Losu</button>
+      </div>
+    </div>
+    <div class="gahla-panel">
+      <h2>Stany</h2>
+      <div class="gahla-condition-grid">
+        {{#each conditions}}<button aria-pressed="{{#if active}}true{{else}}false{{/if}}" type="button" class="{{#if active}}active{{/if}} gahla-toolbar-secondary" data-action="toggleCondition" data-condition="{{key}}" title="{{description}}">{{label}}</button>{{/each}}
+      </div>
+    </div>
+    {{#if status147.rows.length}}<section class="gahla-panel"><h3>Jak długo trwają</h3><div class="gahla-status147">{{#each status147.rows}}<article><strong>{{name}}</strong><p>Źródło: {{source}}{{#if level}}, poziom {{level}}{{/if}}</p><p>{{time}}, {{timing}}</p></article>{{/each}}</div>{{#if status147.manual}}<button type="button" data-action="durationRound" data-actor="{{actor.uuid}}">Upływa 1 runda poza walką</button>{{/if}}</section>{{/if}}
+
+  {{#unless usesHP}}
+  <section class="gahla-wound-strip gahla-threshold-cards gahla-threshold-ladder gahla-threshold-panel" aria-label="Progi obrażeń">
+    <h2>Jak liczy się Progi obrażeń</h2>
+    {{#each woundBands}}<article class="gahla-threshold-card {{key}}">
+      <details data-gahla-scroll="threshold-{{key}}"><summary>{{label}}</summary>
+        <div class="gahla-threshold-breakdown"><div><h4>Wzory</h4><p>1 Rana: {{life}} / 2 w górę = <strong>{{minimum}}</strong></p><p>Próg I: 2 × {{life}} + {{bonus}} + {{resistanceBonus}} = <strong>{{one}}</strong><br>Próg II: 3 × {{life}} + {{bonus}} + {{resistanceBonus}} = <strong>{{two}}</strong></p><p>Odporność {{resistance}} dodaje do progów {{resistanceBonus}}.</p>
+        <table><thead><tr><th>Źródło</th><th>I</th><th>II</th></tr></thead><tbody>{{#each sources}}<tr><th>{{label}}</th><td>{{one}}</td><td>{{two}}</td></tr>{{/each}}</tbody></table></div>
+        <div><h4>Dalsze progi</h4><table><thead><tr><th>Rany</th><th>Obrażenia od</th><th>Wzór</th></tr></thead><tbody><tr><th>4 Rany</th><td>{{four}}</td><td>2 × II</td></tr><tr><th>5 Ran</th><td>{{five}}</td><td>3 × II</td></tr><tr><th>6 Ran</th><td>{{six}}</td><td>4 × II</td></tr><tr><th>7 Ran</th><td>{{seven}}</td><td>5 × II</td></tr></tbody></table><p>Każda następna wielokrotność Progu II to jeszcze jedna Rana.</p></div></div>
+      </details>
+    </article>{{/each}}
+  </section>
+  {{/unless}}
+
+
+  </section>
+
+  <section class="gahla-tab-content" data-tab="equipment">
+    {{#if hands136.has}}<section class="gahla-panel"><div class="gahla-section-heading"><h2>Cztery Ręce: zajęte {{hands136.used}} z 4</h2><button class="gahla-toolbar-secondary" type="button" data-action="hands136">Zmień przedmioty w rękach</button></div><p>Atakujesz tylko przedmiotami z aktywnego zestawu. {{#if hands136.freeAvailable}}W tej aktywacji możesz jeszcze raz zmienić przedmioty za darmo.{{else}}Darmowa zmiana w tej aktywacji jest już zużyta.{{/if}}</p><table><thead><tr><th>Przedmiot</th><th>Ręce</th><th>Stan</th></tr></thead><tbody>{{#each hands136.items}}<tr><td>{{name}}</td><td>{{hands}}</td><td>{{status}}</td></tr>{{/each}}</tbody></table>{{#each hands136.errors}}<p class="gahla-note">{{this}}</p>{{/each}}</section>{{/if}}
+
+    <div class="gahla-inventory-grid">
+      <div class="gahla-panel"><h2>Broń</h2>
+        {{#each weapons}}<article data-row-item="{{id}}" class="gahla-inventory-row {{#if equipped}}equipped{{/if}}"><div><b>{{name}}</b><small>{{damage}}{{#if delay}}, {{delay}} OP{{/if}}</small></div><div class="gahla-row-actions"><button aria-pressed="{{#if equipped}}true{{else}}false{{/if}}" class="gahla-toolbar-secondary" type="button" data-action="toggleEquip" data-item-id="{{id}}">{{#if equipped}}Zdejmij{{else}}Wyposaż{{/if}}</button><button type="button" data-action="itemRoll" data-item-id="{{id}}">Atakuj</button>{{#if isRanged}}<button class="gahla-toolbar-secondary" type="button" data-action="reload" data-item-id="{{id}}">Przeładuj</button>{{/if}}<button class="gahla-toolbar-secondary gahla-icon-action" aria-label="Edytuj: {{name}}" type="button" data-action="openItem" data-item-id="{{id}}" title="Edytuj"><i class="fas fa-pen"></i></button><button class="gahla-toolbar-secondary gahla-danger-action gahla-icon-action" aria-label="Usuń: {{name}}" type="button" data-action="removeItem" data-item-id="{{id}}" title="Usuń"><i class="fas fa-trash"></i></button></div></article>{{else}}<p>Brak broni.</p>{{/each}}
+      </div>
+      <div class="gahla-panel"><h2>Pancerz i tarcze</h2>
+        {{#each armors}}
+          <article data-row-item="{{id}}" class="gahla-inventory-row armor-row {{#if equipped}}equipped{{/if}}">
+            <div><b>{{name}}</b><div class="gahla-location-badges">{{#each armorLocations}}<span>{{label}} {{value}}</span>{{/each}}{{#if ignoreLow}}<span class="gahla-ignore-badge">kości do {{ignoreLow}} liczą się jako 0</span>{{/if}}</div></div>
+            <div class="gahla-row-actions"><button aria-pressed="{{#if equipped}}true{{else}}false{{/if}}" class="gahla-toolbar-secondary" type="button" data-action="toggleEquip" data-item-id="{{id}}">{{#if equipped}}Zdejmij{{else}}Wyposaż{{/if}}</button>{{#if isShield}}<button class="gahla-toolbar-secondary" type="button" data-action="moveShield" data-item-id="{{id}}">Zmień lokacje</button>{{/if}}<button class="gahla-toolbar-secondary gahla-icon-action" aria-label="Edytuj: {{name}}" type="button" data-action="openItem" data-item-id="{{id}}" title="Edytuj"><i class="fas fa-pen"></i></button><button class="gahla-toolbar-secondary gahla-danger-action gahla-icon-action" aria-label="Usuń: {{name}}" type="button" data-action="removeItem" data-item-id="{{id}}" title="Usuń"><i class="fas fa-trash"></i></button></div>
+          </article>
+        {{else}}<p>Brak pancerza.</p>{{/each}}
+      </div>
+      <div class="gahla-panel"><h2>Źródła Mocy</h2>
+        {{#each powerSources}}<article data-row-item="{{id}}" class="gahla-inventory-row {{#if equipped}}equipped{{/if}}"><div><b>{{name}}</b><small>{{#if element}}{{element}}{{/if}}</small></div><div class="gahla-row-actions"><button aria-pressed="{{#if equipped}}true{{else}}false{{/if}}" class="gahla-toolbar-secondary" type="button" data-action="toggleEquip" data-item-id="{{id}}">{{#if equipped}}Zdejmij{{else}}Wyposaż{{/if}}</button><button class="gahla-toolbar-secondary gahla-icon-action" aria-label="Edytuj: {{name}}" type="button" data-action="openItem" data-item-id="{{id}}" title="Edytuj"><i class="fas fa-pen"></i></button><button class="gahla-toolbar-secondary gahla-danger-action gahla-icon-action" aria-label="Usuń: {{name}}" type="button" data-action="removeItem" data-item-id="{{id}}" title="Usuń"><i class="fas fa-trash"></i></button></div></article>{{else}}<p>Brak źródeł mocy.</p>{{/each}}
+      </div>
+      <div class="gahla-panel"><h2>Pozostałe</h2>
+        {{#each otherEquipment}}<article data-row-item="{{id}}" class="gahla-inventory-row {{#if equipped}}equipped{{/if}}"><div><b>{{name}}</b><small>{{typeLabel}}{{#if counted}}, {{quantity}} szt.{{/if}}</small></div><div class="gahla-row-actions">{{#if counted}}<div class="gahla-plus-minus"><button aria-label="Odejmij 1: {{name}}" data-tooltip="Odejmij 1" type="button" data-action="adjustQuantity" data-item-id="{{id}}" data-delta="-1"></button><button aria-label="Dodaj 1: {{name}}" data-tooltip="Dodaj 1" type="button" data-action="adjustQuantity" data-item-id="{{id}}" data-delta="1"></button></div>{{else if (eq type "equipment")}}<button aria-pressed="{{#if equipped}}true{{else}}false{{/if}}" class="gahla-toolbar-secondary" type="button" data-action="toggleEquip" data-item-id="{{id}}">{{#if equipped}}Zdejmij{{else}}Wyposaż{{/if}}</button>{{/if}}<button class="gahla-toolbar-secondary gahla-icon-action" aria-label="Edytuj: {{name}}" title="Edytuj" type="button" data-action="openItem" data-item-id="{{id}}"><i class="fas fa-pen"></i></button><button class="gahla-toolbar-secondary gahla-danger-action gahla-icon-action" aria-label="Usuń: {{name}}" title="Usuń" type="button" data-action="removeItem" data-item-id="{{id}}"><i class="fas fa-trash"></i></button></div></article>{{else}}<p>Brak pozostałego ekwipunku.</p>{{/each}}
+      </div>
+    </div>
+    <div class="gahla-eq-gora">
+    <div class="gahla-panel gahla-armor-overview">
+      <div class="gahla-section-heading"><h2>Pancerz na ciele</h2><span>Obrona z pancerza <b>{{armorDefenseText}}</b></span></div>
+      <div class="gahla-body-armor-grid">
+        {{#each armorLocations}}<div class="gahla-body-location {{key}}"><small>{{label}}</small><b>{{value}}</b></div>{{/each}}
+      </div>
+    </div>
+    {{#unless isNPC}}
+    <section class="gahla-panel gahla-money-panel" aria-label="Sakwa postaci">
+      <h2>Sakwa</h2>
+      <div class="gahla-wallet-grid">
+        <label><span>Miedziana</span><input name="system.wallet.copper" type="number" min="0" max="999999999" step="1" inputmode="numeric" value="{{system.wallet.copper}}"></label>
+        <label><span>Srebrna</span><input name="system.wallet.silver" type="number" min="0" max="999999999" step="1" inputmode="numeric" value="{{system.wallet.silver}}"></label>
+        <label><span>Złota</span><input name="system.wallet.gold" type="number" min="0" max="999999999" step="1" inputmode="numeric" value="{{system.wallet.gold}}"></label>
+        <label><span>Platynowa</span><input name="system.wallet.platinum" type="number" min="0" max="999999999" step="1" inputmode="numeric" value="{{system.wallet.platinum}}"></label>
+        <label><span>Adamantytowa</span><input name="system.wallet.adamantite" type="number" min="0" max="999999999" step="1" inputmode="numeric" value="{{system.wallet.adamantite}}"></label> {{!-- ★3 --}}
+        <label><span>Mythrilowa</span><input name="system.wallet.mythril" type="number" min="0" max="999999999" step="1" inputmode="numeric" value="{{system.wallet.mythril}}"></label>
+      </div>
+      <div class="gahla-wallet-value" aria-live="polite" aria-label="Wartość całej sakwy">
+        <span>Wartość całej sakwy</span>
+        <strong data-wallet-summary>{{walletSummary.breakdown}} (łącznie {{walletSummary.copperText}} miedzianych)</strong>
+      </div>
+      <details class="gahla-wallet-rates">
+        <summary>Kurs wymiany monet</summary>
+        <p>100 miedzianych = 1 srebrna</p>
+        <p>10 srebrnych = 1 złota</p>
+        <p>10 złotych = 1 platynowa</p>
+        <p>10 platynowych = 1 adamantytowa</p>
+        <p>10 adamantytowych = 1 mythrilowa</p>
+      </details>
+      {{#if system.money}}
+      <details class="gahla-wallet-legacy">
+        <summary>Dawny zapis sakwy</summary>
+        <p class="gahla-note">Przepisz kwoty do pól powyżej i wyczyść to pole.</p>
+        <label class="gahla-field-line">
+          Dawny zapis
+          <input name="system.money" type="text" maxlength="240" value="{{system.money}}" autocomplete="off">
+        </label>
+      </details>
+      {{/if}}
+    </section>
+    {{/unless}}
+    </div>
+    <section class="gahla-panel gahla-runes-panel"><div class="gahla-section-heading"><h2>Runy</h2><button class="gahla-toolbar-secondary" type="button" data-action="runecraft">Rzuć test Runotwórstwa</button></div>
+      {{#each runeItems140}}<article data-row-item="{{id}}" class="gahla-inventory-row"><div><b>{{name}}</b><small>{{typeLabel}}</small></div><div class="gahla-row-actions"><button class="gahla-toolbar-secondary" type="button" data-action="bodyRune" data-item-id="{{id}}">Wszczep w ciało</button><button class="gahla-toolbar-secondary gahla-icon-action" aria-label="Edytuj: {{name}}" type="button" data-action="openItem" data-item-id="{{id}}" title="Edytuj"><i class="fas fa-pen"></i></button><button class="gahla-toolbar-secondary gahla-danger-action gahla-icon-action" aria-label="Usuń: {{name}}" type="button" data-action="removeItem" data-item-id="{{id}}" title="Usuń"><i class="fas fa-trash"></i></button></div></article>{{else}}<p>Brak run w ekwipunku.</p>{{/each}}
+    </section>
+  </section>
+
+  <section class="gahla-tab-content" data-tab="maneuvers">
+    <div class="gahla-panel gahla-magic-toolbar gahla-tab-toolbar">
+      <h2>Manewry</h2>
+      <div class="gahla-toolbar-actions"><button type="button" class="gahla-primary gahla-toolbar-primary" data-action="attack">Atakuj</button><button class="gahla-toolbar-primary" type="button" data-action="openAbilityBuilder" data-mode="maneuver">Nowy manewr</button><button class="gahla-toolbar-secondary" type="button" data-action="importAbility" title="Wczytaj czar albo manewr z pliku kreatora HTML">Wczytaj z pliku</button></div>
+    </div>
+    <div class="gahla-panel">
+      <p class="gahla-przygotowane">Przygotowane: <b>{{preparedManeuvers.length}} / {{system.derived.maneuverSlots}}</b></p>
+      <div class="gahla-maneuver-list">
+        {{#each maneuvers}}
+          <article data-row-expand class="gahla-ability-row gahla-maneuver-row {{#if prepared}}prepared{{/if}}">
+            <div>
+              <div class="gahla-maneuver-title"><b>{{name}}</b>{{#if weave}}<span class="gahla-category-badge">Magiczny</span>{{/if}}</div>
+              <div class="gahla-maneuver-mods">{{#each maneuverChanges}}<span>{{label}} {{text}}</span>{{/each}}{{#if maneuverHalfWeaponDice}}<span>połowa kości broni więcej</span>{{/if}}{{#if maneuverExtraTargets}}<span>dodatkowe cele: {{maneuverExtraTargets}}</span>{{/if}}{{#if weave.cost}}<span>{{weave.name}} +{{weave.cost}} OP</span><span>próg {{weave.stat}} {{weave.threshold}}</span>{{/if}}</div>
+              {{#if weave.error}}<small class="gahla-requirement">{{weave.error}}</small>{{/if}}
+            <details class="gahla-inline-description"><summary>Opis</summary><p>{{description}}</p>{{#if weave}}{{{weave.html}}}{{/if}}</details>
+            </div>
+            <div class="gahla-row-actions"><button aria-pressed="{{#if prepared}}true{{else}}false{{/if}}" class="gahla-toolbar-secondary" type="button" data-action="togglePrepared" data-item-id="{{id}}">{{#if prepared}}Odznacz przygotowanie{{else}}Przygotuj{{/if}}</button><button type="button" class="gahla-primary" data-action="useManeuver" data-item-id="{{id}}">Wykonaj manewr</button><button class="gahla-toolbar-secondary gahla-icon-action" aria-label="Dodaj do paska makr" title="Dodaj do paska makr (albo przeciągnij wiersz)" type="button" data-action="maneuverToHotbar" data-item-id="{{id}}"><i class="fas fa-bolt"></i></button><button class="gahla-toolbar-secondary gahla-icon-action" aria-label="Edytuj: {{name}}" title="Edytuj" type="button" data-action="editAbility" data-item-id="{{id}}"><i class="fas fa-pen"></i></button><button class="gahla-toolbar-secondary gahla-danger-action gahla-icon-action" aria-label="Usuń: {{name}}" type="button" data-action="removeItem" data-item-id="{{id}}" title="Usuń"><i class="fas fa-trash"></i></button></div>
+          </article>
+        {{else}}<p>Postać nie zna jeszcze manewrów. Dodasz je przyciskiem „Nowy manewr”.</p>{{/each}}
+      </div>
+    </div>
+  </section>
+
+  <section class="gahla-tab-content" data-tab="talents">
+    <div class="gahla-panel gahla-talent-summary">
+      <div class="gahla-section-heading">
+        <h2>Talenty</h2>
+        {{#unless isNPC}}<button type="button" class="gahla-primary gahla-toolbar-primary" data-action="openTalentTree">Otwórz drzewko talentów</button>{{/unless}}
+      </div>
+      <div class="gahla-talent-filters gahla-filter-strip" aria-label="Filtry talentów"><button aria-pressed="true" type="button" data-talent-filter="all">Wszystkie</button><button aria-pressed="false" type="button" data-talent-filter="active">Aktywne</button><button aria-pressed="false" type="button" data-talent-filter="passive">Pasywne</button><button aria-pressed="false" type="button" data-talent-filter="racial">Rasowe</button><button aria-pressed="false" type="button" data-talent-filter="general">Ogólne</button><button aria-pressed="false" type="button" data-talent-filter="archetype">Archetypowe</button><button aria-pressed="false" type="button" data-talent-filter="special">Specjalne</button><button aria-pressed="false" type="button" data-talent-filter="deity">Boskie</button></div><div class="gahla-talent-groups compact">
+        {{#each talentGroups}}
+          <section class="gahla-talent-group">
+            <header><h3>{{label}}</h3></header>
+            <div class="gahla-talent-cards">
+              {{#each talents}}
+                <article class="gahla-talent-card" data-sheet-talent data-category="{{category}}" data-active-talent="{{active}}">
+                  <div class="gahla-talent-card-head"><div><b>{{name}}</b><span>ranga {{rank}}, efekt T{{effectTier}}</span></div></div>
+                  {{#if deity}}<small class="gahla-requirement">Bóstwo: {{deity}}</small>{{/if}}
+                  {{#if requirements}}<small class="gahla-requirement">Wymóg: {{requirements}}</small>{{/if}}
+                  <p class="gahla-talent-effect">{{shortEffect}}</p><p class="gahla-talent-status">{{statusLabel}}{{#if usesLabel}}. {{usesLabel}}{{/if}}</p>{{#if canActivate}}<button class="gahla-toolbar-secondary" type="button" data-action="useActiveTalent" data-item-id="{{id}}">{{useLabel}}</button>{{/if}}<details><summary>Pełny opis</summary><p>{{description}}</p></details>
+                </article>
+              {{/each}}
+            </div>
+          </section>
+        {{else}}<p>Postać nie ma jeszcze talentów.</p>{{/each}}
+      </div>
+    </div>
+  </section>
+
+  <section class="gahla-tab-content" data-tab="magic">
+    {{#if status147.casting}}<section class="gahla-panel gahla-casting147" aria-live="polite"><h3>Rzucanie: {{status147.casting.name}}</h3><p>Zapłacono {{status147.casting.spent}} z {{status147.casting.total}} OP, zostało {{status147.casting.remaining}}.</p><progress max="{{status147.casting.total}}" value="{{status147.casting.spent}}" aria-label="Opłacone segmenty rzucania"></progress><p>Rzut następuje po zapłaceniu ostatniego segmentu.</p></section>{{/if}}
+    {{#if status147.trigger}}<section class="gahla-panel"><h3>Czeka na Wyzwalacz: {{status147.trigger.name}}</h3><p>{{status147.trigger.condition}}</p><p>Rzuca: {{status147.trigger.owner}}. Źródło: {{status147.trigger.source}}. {{status147.trigger.time}}</p><div class="gahla-toolbar-actions"><button type="button" data-action="triggerFire" data-actor="{{actor.uuid}}">Wyzwól czar</button><button type="button" class="gahla-danger-action" data-action="triggerCancel" data-actor="{{actor.uuid}}">Zrezygnuj z czaru</button>{{#if status147.manual}}<button type="button" data-action="durationRound" data-actor="{{actor.uuid}}">Upłynęła runda</button>{{/if}}</div></section>{{/if}}
+
+    <div class="gahla-panel gahla-magic-toolbar gahla-tab-toolbar">
+      <h2>{{#if isCleric}}Cuda{{else}}Magia{{/if}}</h2>
+      <div class="gahla-toolbar-actions"><button type="button" class="gahla-primary gahla-toolbar-primary" data-action="castSpell" data-gahla-macro-action="spell" data-gahla-macro-label="{{actor.name}} — Zaklęcie / cud" draggable="true" title="Kliknij: rzuć. Przeciągnij na pasek makr: utwórz makro.">{{#if isCleric}}Rzuć cud{{else}}Rzuć zaklęcie{{/if}}</button><button class="gahla-toolbar-primary" type="button" data-action="openAbilityBuilder" data-mode="spell">{{#if isCleric}}Nowy cud{{else}}Nowe zaklęcie{{/if}}</button><button class="gahla-toolbar-secondary" type="button" data-action="importAbility" title="Wczytaj czar albo manewr z pliku kreatora HTML">Wczytaj z pliku</button></div>
+    </div>
+    <div class="gahla-panel">
+      <p class="gahla-przygotowane">{{#if isDualCaster}}Przygotowane zaklęcia: <b>{{preparedSpells.length}} / {{system.derived.spellSlotsMage}}</b>, cuda: <b>{{preparedMiracles.length}} / {{system.derived.spellSlotsCleric}}</b>{{else if isCleric}}Przygotowane: <b>{{preparedMiracles.length}} / {{system.derived.spellSlotsCleric}}</b>{{else}}Przygotowane: <b>{{preparedSpells.length}} / {{system.derived.spellSlotsMage}}</b>{{/if}}</p>
+      {{#each spells}}
+        <article data-row-expand class="gahla-ability-row gahla-spell-row {{#if prepared}}prepared{{/if}}">
+          <div><div class="gahla-maneuver-title"><b>{{name}}</b></div><small>koszt {{spellCost}}{{#if delay}}, {{delay}} OP{{/if}}</small>{{#if (or spellAspectTags.length spellRiskTags.length)}}<div class="gahla-spell-tags">{{#each spellAspectTags}}<span class="gahla-tag gahla-spell-tag" data-tooltip="{{description}}" title="{{description}}">{{label}}</span>{{/each}}{{#each spellRiskTags}}<span class="gahla-tag gahla-spell-tag gahla-spell-tag--risk" data-tooltip="{{description}}" title="{{description}}">{{label}}</span>{{/each}}</div>{{/if}}<details class="gahla-inline-description"><summary>Opis</summary><p>{{description}}</p></details></div>
+          <div class="gahla-row-actions"><button aria-pressed="{{#if prepared}}true{{else}}false{{/if}}" class="gahla-toolbar-secondary" type="button" data-action="togglePrepared" data-item-id="{{id}}">{{#if prepared}}Odznacz przygotowanie{{else}}Przygotuj{{/if}}</button><button type="button" class="gahla-primary" data-action="itemRoll" data-item-id="{{id}}">Rzuć {{#if @root.isCleric}}cud{{else}}zaklęcie{{/if}}</button><button class="gahla-toolbar-secondary gahla-icon-action" aria-label="Dodaj do paska makr" title="Dodaj do paska makr (albo przeciągnij wiersz)" type="button" data-action="spellToHotbar" data-item-id="{{id}}"><i class="fas fa-bolt"></i></button><button class="gahla-toolbar-secondary gahla-icon-action" aria-label="Edytuj: {{name}}" title="Edytuj" type="button" data-action="editAbility" data-item-id="{{id}}"><i class="fas fa-pen"></i></button><button class="gahla-toolbar-secondary gahla-danger-action gahla-icon-action" aria-label="Usuń: {{name}}" type="button" data-action="removeItem" data-item-id="{{id}}" title="Usuń"><i class="fas fa-trash"></i></button></div>
+        </article>
+      {{else}}<p>Brak zapisanych {{#if isCleric}}cudów{{else}}zaklęć{{/if}}.</p>{{/each}}
+    </div>
+  </section>
+
+  <section class="gahla-tab-content" data-tab="development">
+    <section class="gahla-panel gahla-level-progression"><h2>Poziom</h2>
+      <div class="gahla-level-controls"><strong>Poziom {{levelProgress.level}} z 11, Tier {{levelProgress.tier}}</strong><div class="gahla-plus-minus"><button aria-label="Obniż poziom" data-tooltip="Obniż poziom" type="button" data-action="changeLevel" data-delta="-1" {{#unless levelProgress.canLower}}disabled{{/unless}}></button><button aria-label="Podnieś poziom" data-tooltip="Podnieś poziom" type="button" data-action="changeLevel" data-delta="1" {{#unless levelProgress.canRaise}}disabled{{/unless}}></button></div></div>
+      {{#if levelProgress.hasNext}}<p>Poziom {{levelProgress.next}} daje: Żywotność +{{levelProgress.zyw}}, Biegłość +{{levelProgress.bgl}}, Obrona +{{levelProgress.defense}}{{#if levelProgress.speed}}, Szybkość +{{levelProgress.speed}}{{/if}}{{#if levelProgress.milestone}}, nowe Doświadczenie i nowa Cecha Specjalna{{/if}}.</p>{{else}}<p>To najwyższy poziom.</p>{{/if}}
+      <p class="gahla-note">Poziom przyznaje MG za kamień milowy.</p>
+    </section>
+    <div class="gahla-development-top">
+      <div class="gahla-panel">
+        <h2>Punkty doświadczenia</h2>
+        <p class="gahla-development-xp"><b>{{system.xp}}</b> <span>EXP do wydania</span></p>
+        <p>Między sesjami kupisz za nie przyrost cech i talenty.</p>
+      </div>
+      <div class="gahla-panel">
+        <div class="gahla-section-heading"><h2>Rozwój cech</h2><button class="gahla-toolbar-primary" type="button" data-action="spendXp">Kup przyrost cech za 50 EXP</button></div>
+        <p>Wybierasz trzy różne cechy. Każda rośnie o wartość ze Ścieżki Życia:</p>
+        <div class="gahla-growth-preview">
+          {{#each stats}}{{#if growth}}<span class="gahla-tag">{{label}} +{{growth}}{{#if upgrades}} (kupione: {{upgrades}}){{/if}}</span>{{/if}}{{/each}}
+        </div>
+      </div>
+    </div>
+
+    <section class="gahla-panel gahla-xp-ledger">
+      <h2>Historia EXP</h2>
+      <p>Na początku {{developmentLedger.opening}} EXP, za sesje {{developmentLedger.earned}} EXP.</p>
+      <div class="gahla-xp-award"><label>Za co<input data-session-name type="text" placeholder="Sesja 12: powrót do miasta"></label><label>EXP<input data-session-xp type="number" min="1" step="1" value="{{sessionXP}}"></label><button class="gahla-toolbar-primary" type="button" data-action="awardSessionXP">Dodaj EXP za sesję</button></div>
+      <p class="gahla-note">Zakupy cofa się od najnowszego. Cofnięcie zwraca EXP.</p>
+      <div class="gahla-xp-table-scroll"><table><thead><tr><th>Data</th><th>Operacja</th><th>EXP</th><th></th></tr></thead><tbody>
+        {{#each developmentLedger.rows}}<tr><td>{{dateLabel}}</td><td>{{label}}{{#if reverted}} <small>(cofnięty)</small>{{/if}}</td><td>{{amount}}</td><td>{{#if canUndo}}<button class="gahla-toolbar-secondary" type="button" data-action="undoPurchase" data-id="{{id}}">Cofnij zakup</button>{{/if}}</td></tr>{{else}}<tr><td colspan="4">Brak wpisów.</td></tr>{{/each}}
+      </tbody></table></div>
+    </section>
+    <div class="gahla-panel gahla-development-editor">
+      <div class="gahla-section-heading"><div><h2>Doświadczenia</h2><p class="gahla-note">Test związany z Doświadczeniem wykonujesz z Ułatwieniem.</p></div><button class="gahla-toolbar-primary" type="button" data-action="addExperience">Dodaj Doświadczenie</button></div>
+      <div class="gahla-editable-list">
+        {{#each system.experiences}}
+          <div class="gahla-editable-row"><input type="text" data-edit-array="experiences" data-index="{{@index}}" value="{{this}}" aria-label="Doświadczenie" placeholder="Wpisz Doświadczenie"><button class="gahla-toolbar-secondary gahla-icon-action" aria-label="Test z Ułatwieniem" type="button" data-action="rollExperience" data-index="{{@index}}" title="Test z Ułatwieniem"><i class="fas fa-dice"></i></button><button class="gahla-toolbar-secondary gahla-danger-action gahla-icon-action" aria-label="Usuń: {{this}}" type="button" data-action="removeExperience" data-index="{{@index}}" title="Usuń"><i class="fas fa-trash"></i></button></div>
+        {{else}}<p>Brak Doświadczeń.</p>{{/each}}
+      </div>
+      <div class="gahla-section-heading gahla-development-subheading"><div><h2>Cechy Specjalne</h2><p class="gahla-note">Proponuje gracz, zatwierdza MG.</p></div><div class="gahla-toolbar-actions"><button class="gahla-toolbar-secondary" type="button" data-action="customFeatures125">Ustal cechy z MG</button><button class="gahla-toolbar-primary" type="button" data-action="addFeature">Dodaj Cechę Specjalną</button></div></div>
+      <div class="gahla-editable-list">
+        {{#each classFeatures}}
+          <div class="gahla-editable-row feature"><textarea rows="2" data-edit-array="classFeatures" data-index="{{@index}}" placeholder="Opisz Cechę Specjalną">{{this}}</textarea><button class="gahla-toolbar-secondary gahla-danger-action gahla-icon-action" aria-label="Usuń Cechę Specjalną" type="button" data-action="removeFeature" data-index="{{@index}}" title="Usuń"><i class="fas fa-trash"></i></button></div>
+        {{else}}<p>Brak Cech Specjalnych.</p>{{/each}}
+      </div>
+    </div>
+  </section>
+  <section class="gahla-tab-content" data-tab="effects139">
+<section class="gahla-panel gahla-injuries-panel"><h2>Trwałe Rany</h2>{{#if dead}}<p><strong>Postać nie żyje.</strong></p>{{/if}}{{#if injuries.length}}<p>Mnożnik ruchu postaci: {{movementFactor}}.</p>{{/if}}{{#if isGM}}<div class="gahla-toolbar-actions"><button class="gahla-toolbar-secondary" type="button" data-action="injury" data-kind="stabilize">Ustabilizuj postać</button><button class="gahla-toolbar-secondary" type="button" data-action="injury" data-kind="round">Minęła pełna runda</button></div>{{/if}}{{#each injuries}}<article class="gahla-injury"><h3>{{title}}, {{locationLabel}} (wynik {{score}})</h3><p>{{effect}}</p><p>{{#if active}}Skutek działa.{{else}}Skutek czeka na zastosowanie.{{/if}}{{#if deathRisk}}{{#if stabilized}} Postać jest ustabilizowana.{{else}} Ryzyko Śmierci, pełne rundy do śmierci: {{remaining}}.{{/if}}{{/if}}{{#if terminal}} Śmierć.{{/if}}</p><div class="gahla-row-actions">{{#unless active}}<button class="gahla-toolbar-secondary" type="button" data-action="injury" data-kind="apply" data-id="{{id}}">Zastosuj skutek</button>{{/unless}}{{#if ../isGM}}<button class="gahla-toolbar-secondary" type="button" data-action="injury" data-kind="edit" data-id="{{id}}">Zmień Ranę</button><button class="gahla-toolbar-secondary gahla-danger-action" type="button" data-action="injury" data-kind="remove" data-id="{{id}}">Usuń wyleczoną</button>{{/if}}</div></article>{{else}}<p>Brak Trwałych Ran.</p>{{/each}}</section>
+    <div class="gahla-panel"><div class="gahla-section-heading"><h2>Efekty</h2>{{#if isGM}}<button class="gahla-toolbar-secondary" type="button" data-action="sheetTool" data-sheet-tool="custom137">Dodaj własny przedmiot lub efekt</button>{{/if}}</div>
+    {{#each effects139.rows}}<article data-row-expand class="gahla-effect139"><div><strong>{{name}}</strong><small>{{type}}, {{#if active}}włączony{{else}}wyłączony{{/if}}</small><p>{{rules}}</p>{{#if description}}<details class="gahla-inline-description"><summary>Opis</summary><p>{{description}}</p></details>{{/if}}</div>{{#if ../isGM}}<div class="gahla-effect139-actions gahla-row-actions">{{#if editable}}<button class="gahla-toolbar-secondary gahla-icon-action" aria-label="Edytuj: {{name}}" type="button" data-action="effect139" data-kind="{{kind}}" data-id="{{id}}" data-operation="edit" title="Edytuj"><i class="fas fa-pen"></i></button><button class="gahla-toolbar-secondary" type="button" data-action="effect139" data-kind="{{kind}}" data-id="{{id}}" aria-pressed="{{#if active}}true{{else}}false{{/if}}" data-operation="toggle">{{#if active}}Wyłącz{{else}}Włącz{{/if}}</button>{{/if}}<button class="gahla-toolbar-secondary gahla-danger-action gahla-icon-action" aria-label="Usuń: {{name}}" title="Usuń" type="button" data-action="effect139" data-kind="{{kind}}" data-id="{{id}}" data-operation="delete"><i class="fas fa-trash"></i></button></div>{{/if}}</article>{{else}}<p>Brak efektów.</p>{{/each}}
+    <details><summary>Co wpływa na liczby postaci</summary>{{#each effects139.sources}}<p><strong>{{source}}:</strong> {{rule}}</p>{{else}}<p>Brak modyfikatorów.</p>{{/each}}</details>
+    </div>
+  </section>
+  {{#if isNPC}}
+  <section class="gahla-tab-content" data-tab="npcEdit">
+    <div class="gahla-panel gahla-npc-editor">
+    <div class="gahla-section-heading">
+      <div><h2>Liczby NPC</h2><p class="gahla-note">Generator starć ustawia je sam. Zmień je, jeśli ten przeciwnik ma być inny niż reszta.</p></div>
+      <button class="gahla-toolbar-primary" type="button" data-action="npcBasicAttack">Przelicz podstawowy atak</button>
+    </div>
+    <div class="gahla-npc-stat-grid">
+      <label><span>Tier tagów</span><input name="system.npc.tier" type="number" min="1" max="4" value="{{system.npc.tier}}"></label>
+      <label><span>Poziom bojowy</span><input name="system.npc.combatLevel" type="number" min="1" max="11" value="{{system.npc.combatLevel}}"><small>tylko informacja</small></label>
+      <label><span>Biegłość (BGŁ)</span><input name="system.stats.bgl" type="number" min="0" value="{{system.stats.bgl}}"></label>
+      <label><span>Szybkość (SZ)</span><input name="system.stats.sz" type="number" min="1" value="{{system.stats.sz}}"></label>
+      <label><span>Obrona</span><input name="system.npc.defense" type="number" value="{{system.npc.defense}}"></label>
+      <label><span>Kości ataku</span><input name="system.npc.damageDice" type="number" min="1" value="{{system.npc.damageDice}}"><small>k10</small></label>
+      <label><span>Żywotność (ŻYW)</span><input name="system.stats.zyw" type="number" min="1" value="{{system.stats.zyw}}"></label>
+      <label><span>Siła Fizyczna (SF)</span><input name="system.stats.sf" type="number" min="0" value="{{system.stats.sf}}"></label>
+      <label><span>Zręczność (ZR)</span><input name="system.stats.zr" type="number" min="0" value="{{system.stats.zr}}"></label>
+      <label><span>Percepcja (PER)</span><input name="system.stats.per" type="number" min="0" value="{{system.stats.per}}"></label>
+      <label><span>Erudycja (ER)</span><input name="system.stats.er" type="number" min="0" value="{{system.stats.er}}"></label>
+      <label><span>Umiejętności Magiczne (UM)</span><input name="system.stats.um" type="number" min="0" value="{{system.stats.um}}"></label>
+      <label><span>Ogłada (OG)</span><input name="system.stats.og" type="number" min="0" value="{{system.stats.og}}"></label>
+      <label><span>Wiara (WIA)</span><input name="system.stats.wia" type="number" min="0" value="{{system.stats.wia}}"></label>
+      {{#if usesHP}}<label><span>Największe HP</span><input name="system.npc.hpMax" type="number" min="1" value="{{system.npc.hpMax}}"></label>{{else}}<label><span>Pula Ran</span><input name="system.npc.woundMax" type="number" min="1" value="{{system.npc.woundMax}}"></label>{{/if}}
+      <label><span>Premia do Progów</span><input name="system.npc.thresholdBonus" type="number" value="{{system.npc.thresholdBonus}}"></label>
+      {{#if isGM}}<label><span>Najwięcej Ran z trafienia</span><input name="system.npc.singleHitWoundCap" type="number" min="0" value="{{system.npc.singleHitWoundCap}}"><small>0: bez limitu, Boss ma 3</small></label>{{/if}}
+      <label><span>Największa Aura</span><input name="system.npc.auraMax" type="number" min="0" value="{{system.npc.auraMax}}"></label>
+      <label><span>Naturalny pancerz</span><input name="system.npc.armor" type="number" min="0" value="{{system.npc.armor}}"></label>
+      <label><span>Reakcje</span><input name="system.combat.reactionMax" type="number" min="0" max="3" value="{{system.combat.reactionMax}}"></label>
+    </div>
+    <div class="gahla-npc-resist-grid">
+      <label>Odporność fizyczna <input name="system.resistanceBases.physical" type="number" value="{{system.resistanceBases.physical}}"></label>
+      <label>Odporność psychiczna <input name="system.resistanceBases.mental" type="number" value="{{system.resistanceBases.mental}}"></label>
+      <label>Odporność magiczna <input name="system.resistanceBases.magical" type="number" value="{{system.resistanceBases.magical}}"></label>
+      <label>Odporność duchowa <input name="system.resistanceBases.spiritual" type="number" value="{{system.resistanceBases.spiritual}}"></label>
+    </div>
+    {{#if system.npc.generated}}
+      <p class="gahla-note"><b>Z generatora:</b> {{system.npc.category}}, {{system.npc.archetypeName}}, punkty cech {{system.npc.tagSpent}} z {{system.npc.tagBudget}}</p>
+    {{/if}}
+    </div>
+  </section>
+  {{/if}}
+
+</div>
+</div>
+

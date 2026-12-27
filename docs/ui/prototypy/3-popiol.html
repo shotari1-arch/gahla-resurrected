@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gahla: Popiół i olej</title>
+<link rel="icon" href="obrazy/feniks-zloto.svg" type="image/svg+xml">
+<link rel="stylesheet" href="lib/font-popiol.css"><link rel="stylesheet" href="lib/wspolne.css">
+<style>
+:root{color-scheme:dark;--atr:#e6d9c0;--linia:#8a7350;--pole:#d8b98414;--krew:#9a1f16;--krew2:#bb2a1d;--slaby:#bba98a;--wybor:#cdb37f;--nawyborze:#1b130c;--seg:#cdb37f;--naseg:#1b130c;--kosc:#e6d9c0;--nakosci:#1b130c;--dobrze:#dcc48e;--zle:#f08a70;--fokus:#f0cf8a}
+body{position:relative;background:url(obrazy/papier.webp) #120d09;color:var(--atr);font:18.5px/1.42 Alegreya,serif}
+.tlo,.zas{position:absolute;inset:0 0 auto;width:100%;height:560px;z-index:-2}.tlo{object-fit:cover;object-position:50% var(--y)}.zas{z-index:-1;background:linear-gradient(#120d0988,#120d0900 22%,#120d0900 45%,#120d09)}
+h1,h2,h3,legend,nav,.kto strong,.ruch strong{font-family:'Bona Nova SC',serif;font-weight:700}
+nav{max-width:1240px;margin:0 auto;padding:10px 20px 0;font-size:20px;text-shadow:0 1px 5px #000}nav [aria-current]{color:#f3d596;box-shadow:inset 0 -2px #cdb37f}nav button:hover{color:#fff}
+main{max-width:1240px;margin:0 auto;padding:12px 20px 40px}
+h1{font-size:clamp(46px,6vw,84px);line-height:1;text-shadow:0 2px 16px #000,0 0 3px #000}h2{font-size:24px;color:#dcc48e;margin-bottom:9px;padding-bottom:5px;border-bottom:1px solid var(--linia)}h2:not(:first-child){margin-top:20px}h3{font-size:23px}legend{color:#dcc48e;font-size:20px;margin-bottom:5px}
+.pan{background:linear-gradient(#1a120cf0,#120c08f5);border:1px solid #6d5836;outline:1px solid #6d583677;outline-offset:-6px;padding:20px 24px 22px;box-shadow:0 12px 34px #000b}
+.fen{position:absolute;top:62px;left:50%;width:128px;transform:translateX(-50%);filter:drop-shadow(0 3px 10px #000)}.gl0{padding:128px 4px 18px;text-shadow:0 1px 6px #000,0 0 2px #000}.pola{display:flex;flex-wrap:wrap;gap:2px 26px;font-size:20px}.pola div{display:flex;gap:8px}.pola dt{color:#d2bf9b}.pola dd{font-weight:700}
+.sia{display:grid;grid-template-columns:270px minmax(0,1.05fr) minmax(0,1fr);gap:18px;align-items:start}
+/* rycina odwrócona: jasna kreska na ciemnym gruncie */
+.ryc{filter:invert(1) sepia(.75) saturate(1.3) brightness(.9);background:#fff}.por{border:1px solid #6d5836;background:#120c08;padding:8px;margin-bottom:16px}.por .ryc{width:100%}
+.cecha{border-bottom:1px solid #8a735055}.cecha abbr{color:#cdb37f;font-weight:700;font-size:16px}.cecha b{font-size:28px;font-weight:700}.cecha:hover{background:linear-gradient(90deg,#9a1f1677,#9a1f1600)}
+.liczby b{font-size:40px;font-weight:700}.liczby span{color:var(--slaby);font-size:16px}.liczby div+div{border-left:1px solid #8a735077}
+.rany i{width:22px;height:26px;clip-path:polygon(50% 0,100% 62%,78% 100%,22% 100%,0 62%);border:0;background:#8a735066}.rany i.r{background:#c22b1c}.osoba .rany i{width:15px;height:18px}
+.odp,.panc{display:grid;grid-template-columns:1fr 1fr;gap:2px 22px}.odp div,.panc div{display:flex;justify-content:space-between}.odp dd,.panc dd{font-weight:700}.odp dt,.panc dt{color:var(--slaby)}
+td,th{border-bottom:1px solid #8a735055;padding:4px 10px 4px 0}th{color:#cdb37f;font-size:16px}.zrod b{font-size:22px}.zrod+.ruchy{margin-top:16px}
+.wyn{margin-bottom:18px}.k100 b{font-weight:700}
+.wal{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:18px;align-items:start}.osoba .ryc{border:1px solid #6d5836}
+.kron{font-style:italic}.kron h3{font-style:normal;font-size:18px;color:#dcc48e}.kron .now{font-size:21px}.kron .krew{color:#f08a70}
+.kre{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
+.wyb button,.ruch{border-color:#8a735099}
+@media(max-width:960px){main{padding:6px 10px 24px}.sia,.wal,.kre{grid-template-columns:minmax(0,1fr)}.por{display:none}.pan{padding:18px 16px}nav{padding:4px 6px 0;font-size:18px}.gl0{padding:110px 8px 14px}.tlo,.zas{height:400px}.fen{width:70px;top:96px;left:auto;right:16px;transform:none}}
+</style></head><body><div id="app"></div>
+<script src="lib/dane.js"></script><script src="lib/silnik.js"></script><script src="lib/widok.js"></script>
+<script>{
+const wyn=()=>G.wynik?`<div class="pan wyn">${W.wynik()}</div>`:'';
+const T={postac:['zmierzch',42],walka:['wiedzmy',72],kreator:['pozoga',94]};
+const E={
+postac(){const h=G.hero;return `<header class="gl0"><h1>${html(h.name)}</h1>${W.pola(h)}</header>${wyn()}<div class="sia"><div><div class="por">${W.ryc('portret','Zbrojny w kapeluszu z piórami')}</div><section class="pan"><h2>Żywotność</h2>${W.zycie(h)}<h2>Ile boli cios</h2>${W.progi(h)}</section></div><section class="pan"><h2>Cechy</h2>${W.cechy(h)}<p style="margin:12px 0 7px">Dotknij cechy, by rzucić k100.</p>${W.tryb()}</section><section class="pan">${W.liczby(h)}<h2>Oręż</h2>${W.bron(h)}<h2>Pancerz: ${h.zbroja}</h2>${W.pancerz(h)}<h2>Odporności</h2>${W.odp(h)}</section></div>`;},
+walka(){return `<header class="gl0"><h1>Runda ${G.runda}</h1></header>${wyn()}<div class="wal"><section class="pan">${W.ruch()}</section><section class="pan"><h2>Kolejność</h2>${W.sklad()}<h2>Kronika</h2>${W.kronika(5)}</section></div>`;},
+kreator(){return `<header class="gl0"><h1>Kim jesteś</h1></header><div class="kre"><section class="pan">${W.kreator()}</section><section class="pan"><h2>Twoje cechy</h2>${W.zrodla()}</section></div>`;}};
+rysujW(()=>`<img class="tlo" style="--y:${T[G.ekran][1]}%" src="obrazy/${T[G.ekran][0]}.webp" alt=""><div class="zas"></div><img class="fen" src="obrazy/feniks-zloto.svg" alt="Feniks, znak Gahli">${W.nawig()}<main>${E[G.ekran]()}</main>`);
+}</script></body></html>

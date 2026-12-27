@@ -1,0 +1,4 @@
+Kroje pisma, wszystkie na licencji SIL Open Font License 1.1 (https://openfontlicense.org), z pakietów @fontsource:
+Alegreya Sans, Asar, Caudex, Forum, Kings, Kotta One, Manufacturing Consent, Pirata One.
+
+Feniks: logo systemu. Tekstury: wygenerowane skryptem tekstury.py.

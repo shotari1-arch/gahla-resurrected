@@ -1,0 +1,32 @@
+/* Ochra i tusz: brudna ochra, czarne kleksy, jedna czerwień. Im wyższa cecha, tym większa plama. */
+body.tusz{background:#1c0f06}
+.tusz{--tu:#150b04;--kr:#8f160b;--oc:#e6c58d}
+.tusz #karta article{position:relative;isolation:isolate;overflow:hidden;max-width:1300px;margin:0 auto;min-height:calc(100vh - 56px);padding:30px 64px 70px;background:url(obrazy/ochra.webp) center/cover;color:var(--tu);font:20px/1.4 "Kotta One",serif}
+.tusz article>.feniks{position:absolute;z-index:-1;right:-70px;top:-60px;width:470px;height:660px;rotate:14deg;background:var(--tu);opacity:.92;-webkit-mask:url(obrazy/feniks.svg) center/contain no-repeat;mask:url(obrazy/feniks.svg) center/contain no-repeat}
+.tusz header{position:relative;rotate:-2.500deg;margin-bottom:30px}.tusz h1{font:clamp(74px,11.500vw,158px)/.86 Kings,serif;letter-spacing:-.01em;padding:.12em 0 .10em;-webkit-text-stroke:.018em var(--tu)}
+.tusz header::before{content:"";position:absolute;z-index:-1;left:-30px;bottom:28px;width:min(660px,92%);height:62px;background:var(--kr);-webkit-mask:url(obrazy/kreska1.webp) center/100% 100%;mask:url(obrazy/kreska1.webp) center/100% 100%}
+.tusz header p{padding-left:8px;font-size:21px}
+.tusz .zakladki{display:flex;flex-wrap:wrap;gap:0 4px;max-width:960px;margin:6px 0 18px -12px}
+.tusz .zakladki button{position:relative;isolation:isolate;min-height:50px;padding:0 10px;font:30px/1 Kings,serif;-webkit-text-stroke:.012em}
+.tusz .zakladki button:hover{color:var(--kr)}.tusz .zakladki [aria-current],.tusz .zakladki [aria-current]:hover{color:var(--oc)}
+.tusz .zakladki [aria-current]::before,.tusz .atak::before{content:"";position:absolute;z-index:-1;inset:0 -14px 0 -10px;background:var(--tu);-webkit-mask:url(obrazy/kreska2.webp) center/118% 128%;mask:url(obrazy/kreska2.webp) center/118% 128%}
+.tusz .stan{display:grid;grid-template-columns:auto auto 1fr;gap:14px 34px;align-items:center;max-width:920px}
+.tusz .ile{position:relative;display:grid;place-items:center;width:166px;height:150px;isolation:isolate}.tusz .ile::before{content:"";position:absolute;inset:-14px -8px -12px;z-index:-1;background:var(--kr);-webkit-mask:url(obrazy/krag.webp) center/100% 100%;mask:url(obrazy/krag.webp) center/100% 100%}
+.tusz .ile b{font:106px/.74 Kings,serif;-webkit-text-stroke:.02em}.tusz .ile span{margin-top:-20px;font-size:19px}
+.kreski{display:flex;flex-wrap:wrap;max-width:300px;gap:8px 0}.kreski button{width:19px;height:58px;position:relative}.kreski button:nth-child(5n){width:36px}
+.kreski button::before{content:"";position:absolute;left:7px;top:3px;bottom:3px;width:5px;background:#150b0457;clip-path:polygon(30% 0,90% 4%,70% 50%,100% 100%,20% 96%,40% 45%);rotate:calc(5deg - 1deg*var(--r,0))}.kreski button:nth-child(3n)::before{rotate:-3deg}.kreski button:nth-child(5n)::before{left:-32px;top:26px;width:92px;bottom:auto;height:6px;rotate:-24deg;clip-path:polygon(0 40%,50% 0,100% 30%,96% 90%,50% 70%,3% 100%)}
+.kreski .jest::before{background:var(--kr);width:8px}.kreski .jest:nth-child(5n)::before{width:92px;height:8px}
+.tusz .drobna{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}.tusz .lista .rz{align-items:center;border-bottom:2px solid #150b0438}.tusz .lista i{display:none}.tusz .lista dt{flex:1;font-size:18px}.tusz .lista dd{font:33px/1.15 Kings,serif;-webkit-text-stroke:.015em}
+.tusz .tresc{display:grid;grid-template-columns:1fr 1fr;gap:20px 70px;margin-top:10px}.tusz .szeroka{grid-column:1/-1}
+.plamy{display:grid;grid-template-columns:repeat(5,1fr);justify-items:center;align-items:end;gap:44px 0;margin:0 -30px;padding-bottom:56px}
+.plama{--s:calc(122px + var(--w)*1.550px);position:relative;isolation:isolate;display:grid;place-content:center;justify-items:center;width:var(--s);height:var(--s);translate:0 var(--y);color:var(--oc)}
+.plama::before{content:"";position:absolute;z-index:-1;inset:-10%;rotate:var(--o);background:var(--tu);-webkit-mask:var(--m) center/100% 100%;mask:var(--m) center/100% 100%}.p1{--m:url(obrazy/plama1.webp)}.p2{--m:url(obrazy/plama2.webp)}.p3{--m:url(obrazy/plama3.webp)}.p4{--m:url(obrazy/plama4.webp)}
+.plama:hover::before,.plama:focus-visible::before{background:var(--kr)}.plama:focus-visible{outline:0}
+.plama b{font:400 calc(var(--s)*.36)/.8 Kings,serif}.plama span{position:absolute;top:calc(100% + 2px);width:150px;text-align:center;color:var(--tu);font-size:20px;line-height:1.05}
+.tusz h2{font:52px/1 Kings,serif;-webkit-text-stroke:.012em;margin-bottom:4px}
+.tusz .oreze li{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:12px 0;border-bottom:2px solid #150b0438}.tusz h3{font:33px/1 Kings,serif;-webkit-text-stroke:.012em}
+.tusz .atak{position:relative;isolation:isolate;flex:none;min-height:54px;padding:0 24px;font:30px/1 Kings,serif;color:var(--oc)}.tusz .atak::before{background:var(--kr)}.tusz .atak:hover::before{background:var(--tu)}
+.tusz .progi th,.tusz .progi td{padding:6px 0;border-bottom:2px solid #150b0438}.tusz .progi td{font:34px/1 Kings,serif;-webkit-text-stroke:.015em}
+.tusz #wynik{isolation:isolate;padding:34px 60px 40px;color:var(--oc);font:20px/1.25 "Kotta One"}.tusz #wynik::before{content:"";position:absolute;z-index:-1;inset:-70px -50px;background:var(--tu);-webkit-mask:url(obrazy/plama1.webp) center/100% 100%;mask:url(obrazy/plama1.webp) center/100% 100%}.tusz #wynik b{font:92px/.9 Kings}.tusz #wynik small{font-size:16px}
+@media(max-width:900px){.tusz #karta article{padding:18px 22px 60px;background-size:auto 100%}.tusz article>.feniks{width:214px;height:300px;right:-50px;top:-46px}.tusz .stan{grid-template-columns:auto 1fr;gap:12px 20px}.tusz .drobna{grid-column:1/-1}.tusz .zakladki{flex-wrap:nowrap;overflow-x:auto;margin-inline:-22px;padding-inline:14px}.tusz .zakladki button{flex:none;font-size:29px;padding:0 13px}}
+@media(max-width:640px){.tusz .tresc{grid-template-columns:minmax(0,1fr)}.tusz h1{font-size:84px;max-width:3.200em}.tusz header::before{height:44px;bottom:50px}.tusz header p{max-width:15em;font-size:18px}.plama{--s:calc(94px + var(--w)*.700px)}.plama span{font-size:17px;width:118px}.plamy{grid-template-columns:repeat(3,minmax(0,1fr));gap:46px 0;margin:0 -10px}.plama:last-child{grid-column:2}.tusz .ile{width:128px;height:124px}.tusz .ile b{font-size:82px}.kreski button{width:15px;height:46px}.kreski button:nth-child(5n){width:29px}.kreski button:nth-child(5n)::before,.kreski .jest:nth-child(5n)::before{left:-26px;width:74px;top:20px}.tusz .drobna{gap:0 18px}.tusz .lista dt{font-size:17px}.tusz .lista dd{font-size:28px}}
