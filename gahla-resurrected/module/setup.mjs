@@ -11,7 +11,7 @@ import { openStudioInbox, openGmStudioWeb, checkStudioPending, checkSystemUpdate
 const { ApplicationV2, HandlebarsApplicationMixin} = foundry.applications.api;
 
 export class GahlaSetupApp extends HandlebarsApplicationMixin(ApplicationV2){
-  static DEFAULT_OPTIONS={classes:["gahla","gahla-tool120","gahla-setup"],tag:"form",form:{handler:GahlaSetupApp.#submit,closeOnSubmit:false},position:{width:820,height:700},window:{resizable:true,title:"Narzędzia MG",icon:"fas fa-toolbox"},actions:{exportPlayerCore:GahlaSetupApp.#exportPlayerCore,custom137:GahlaSetupApp.#custom137,magicItems:GahlaSetupApp.#magicItems,creator:GahlaSetupApp.#creator,tracker:GahlaSetupApp.#tracker,builder:GahlaSetupApp.#builder,encounter:GahlaSetupApp.#encounter,seed:GahlaSetupApp.#seed,updateFate:GahlaSetupApp.#updateFate,studioInbox:GahlaSetupApp.#studioInbox,openGmStudio:GahlaSetupApp.#openGmStudio,checkStudioUpdates:GahlaSetupApp.#checkStudioUpdates,checkSystemUpdate:GahlaSetupApp.#checkSystemUpdate,inboxToHotbar:GahlaSetupApp.#inboxToHotbar,setupToHotbar:GahlaSetupApp.#setupToHotbar}};
+  static DEFAULT_OPTIONS={classes:["gahla","gahla-tool120","gahla-setup"],tag:"form",form:{handler:GahlaSetupApp.#submit,closeOnSubmit:false},position:{width:820,height:700},window:{resizable:true,title:"Narzędzia MG",icon:"fas fa-toolbox"},actions:{exportPlayerCore:GahlaSetupApp.#exportPlayerCore,custom137:GahlaSetupApp.#custom137,sessionPanel:GahlaSetupApp.#sessionPanel,magicItems:GahlaSetupApp.#magicItems,creator:GahlaSetupApp.#creator,tracker:GahlaSetupApp.#tracker,builder:GahlaSetupApp.#builder,encounter:GahlaSetupApp.#encounter,seed:GahlaSetupApp.#seed,updateFate:GahlaSetupApp.#updateFate,studioInbox:GahlaSetupApp.#studioInbox,openGmStudio:GahlaSetupApp.#openGmStudio,checkStudioUpdates:GahlaSetupApp.#checkStudioUpdates,checkSystemUpdate:GahlaSetupApp.#checkSystemUpdate,inboxToHotbar:GahlaSetupApp.#inboxToHotbar,setupToHotbar:GahlaSetupApp.#setupToHotbar}};
   static PARTS={form:{template:"systems/gahla-resurrected/templates/apps/setup.hbs",scrollable:[""]}};
   async _onRender(context,options){ await super._onRender(context,options); restoreApplicationScroll(this); makeToolsDraggable(this.element); }
     static async #submit(){ /* Tools are action-driven. */ }
@@ -56,6 +56,7 @@ export class GahlaSetupApp extends HandlebarsApplicationMixin(ApplicationV2){
   }
   static async #exportPlayerCore(){try{await exportPlayerCore147();}catch(error){ui.notifications.error(error.message);}}
   static async #custom137(){if(!game.user.isGM)return;return game.gahla.executeTool("custom137");}
+  static async #sessionPanel(){if(!game.user.isGM)return;return game.gahla.executeTool("session");}
   static async #magicItems(){if(!game.user.isGM)return;const {GahlaMagicItemGenerator}=await import('./magic-item-app120.mjs');new GahlaMagicItemGenerator().render({force:true});}
   static async #creator(){new GahlaCharacterCreator().render({force:true});}
   static async #tracker(){if(!(await import("./karta-walki.mjs")).trackerForGM())return;const {GahlaInitiativeTracker}=await import("./tracker.mjs");new GahlaInitiativeTracker().render({force:true});}
