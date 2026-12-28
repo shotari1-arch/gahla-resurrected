@@ -1,6 +1,7 @@
 import {requireOwner,serial} from './automation-runtime.mjs';
 import {NS} from './effects-engine.mjs';
 import {spellConditions,spellConditionDefinition} from './spell-quality.mjs';
+import {combatOf} from './starcie.mjs';
 const esc=s=>foundry.utils.escapeHTML(String(s??''));
 export const isTrigger146=state=>Number(state?.extraAspects?.trigger||0)>0;
 export function armedTrigger146(actor){const t=actor.flags?.[NS]?.trigger146;return t&&['armed','firing'].includes(t.status)?t:null;}
@@ -9,7 +10,7 @@ export async function armTrigger146(actor,snapshot){
   return serial('trigger146:'+actor.uuid,async()=>{
     if(armedTrigger146(actor))throw Error('Masz już uzbrojony Trigger. Najpierw uruchom go lub anuluj.');
     if(!snapshot.cast?.success||!isTrigger146(snapshot.cast.state))throw Error('Trigger wymaga udanego rzucenia odpowiedniej konstrukcji.');
-    const rounds=Number(snapshot.cast.state.duration||0),combat=game.combat?.started?game.combat:null;
+    const rounds=Number(snapshot.cast.state.duration||0),combat=combatOf(actor)?.started?combatOf(actor):null;
     const trigger={...structuredClone(snapshot),id:foundry.utils.randomID(),status:'armed',actor:actor.uuid,createdAt:Date.now(),combatId:combat?.id??null,round:combat?.round??null,turn:combat?.turn??null,expiresRound:combat&&rounds?Number(combat.round)+rounds:null,remainingRounds:rounds||null,manualOutsideCombat:!combat};
     await actor.setFlag(NS,'trigger146',trigger);return trigger;
   });

@@ -7,6 +7,7 @@ import { CONDITIONS, ELEMENTS, evaluateTest, rollD100, parseDiceFormula } from '
 import { elementKey } from './canonical-rules.mjs';
 import { resistanceAdvantage } from './talenty-walki.mjs';
 import { controlDisadvantage, holdControl } from './wiele-celow.mjs';
+import {combatOf} from './starcie.mjs';
 export function qualityChoices(state,actor,remaining){
  state={...state,...(!state.selfTarget&&!state.aoe?{targetCount:Number(state.targetCount)||1}:{}),...(state.aoe?{areaUnits:Number(state.areaUnits)||1}:{})};
  const base=calculateActorAbility(state,actor),choices=[];
@@ -66,7 +67,7 @@ export async function handleSpellCondition(button){
  const def=spellConditionDefinition(key);
  const resist=element?.condition===key?element.resist:def.resist,threshold=Number(target.system.derived[resist+'Resistance']||0);
  const natural=itemsOf(target).find(i=>i.name==='Naturalna Obrona'&&i.system.learned&&Number(i.system.level)>=4);
- const eligible=natural&&resist==='physical'&&game.combat?.started&&(cast.mode==='weapon'||parseDiceFormula(cast.system?.damage).count>0)&&resourceState(target,natural)?.remaining>0;
+ const eligible=natural&&resist==='physical'&&combatOf(target)?.started&&(cast.mode==='weapon'||parseDiceFormula(cast.system?.damage).count>0)&&resourceState(target,natural)?.remaining>0;
  const disadvantage=controlDisadvantage(target,cast,key,resist);
  const advantage=resistanceAdvantage(target,{key,resist,attacker,element:cast.state?.elName});
  let roll,result;
@@ -92,7 +93,7 @@ export async function handleSpellCondition(button){
   }
   else if(!rounds){ui.notifications.warn('Stan ma długość 0 — brak określonego czasu utrzymania. MG rozstrzyga efekt natychmiastowy.');}
   else{
-   await target.createEmbeddedDocuments('ActiveEffect',[{name:def.label,statuses:['gahla-'+key],changes:[],duration:{units:"rounds",value:rounds,expiry:"roundStart"},start:{combat:game.combat?.id??null,round:Number(game.combat?.round)||0,turn:game.combat?.turn??null,time:game.time?.worldTime??0},flags:{[NS]:{spellDuration:{combatId:game.combat?.started?game.combat.id:null,expiresRound:game.combat?.started?Number(game.combat.round)+rounds:null,remainingRounds:rounds,manualOutsideCombat:!game.combat?.started,source:cast.attacker??null,key},conditionLevel:element?.condition===key?Math.max(1,Number(cast.state.element)||1):1}}}]);
+   await target.createEmbeddedDocuments('ActiveEffect',[{name:def.label,statuses:['gahla-'+key],changes:[],duration:{units:"rounds",value:rounds,expiry:"roundStart"},start:{combat:combatOf(target)?.id??null,round:Number(combatOf(target)?.round)||0,turn:combatOf(target)?.turn??null,time:game.time?.worldTime??0},flags:{[NS]:{spellDuration:{combatId:combatOf(target)?.started?combatOf(target).id:null,expiresRound:combatOf(target)?.started?Number(combatOf(target).round)+rounds:null,remainingRounds:rounds,manualOutsideCombat:!combatOf(target)?.started,source:cast.attacker??null,key},conditionLevel:element?.condition===key?Math.max(1,Number(cast.state.element)||1):1}}}]);
    if(key==='shocked'&&(target.system.combat.longDebt||target.system.combat.longReady))await target.trackerCancelLong();
   }
  }

@@ -71,6 +71,18 @@ const okna={
   walkakarta:async()=>{const a=await daj('szermierz'),c=await F.utworzWalke([a,await daj('zolnierz')]);await c.startCombat();await a.update({'system.combat.currentSegments':14});const mg=game.user;if(q.has('gracz'))game.user=new Proxy(mg,{get:(t,k)=>k==='isGM'?false:Reflect.get(t,k,t)});await a.sheet.render({force:true});a.sheet.element.querySelector('[data-gahla-tab="combat"]').click();
     // Podgląd to jeden klient: bez MG nikt nie potwierdzi efektów tury.
     game.user=mg;if(q.has('licznik'))await game.gahla.openTracker();},
+  // Uproszczona zakładka walki Foundry: lista uczestników, nad którą system wstawia swój pasek.
+  zakladka:async()=>{
+    foundry.applications.sidebar.tabs.CombatTracker=class extends foundry.applications.api.ApplicationV2{
+      get viewed(){return game.combat;}
+      async _renderHTML(){const o=document.createElement('ol');o.className='combat-tracker directory-list';o.style.cssText='list-style:none;margin:0;padding:0 8px';o.innerHTML=game.combat.turns.map(c=>`<li class="combatant" data-combatant-id="${c.id}" style="display:flex;gap:8px;padding:6px 0"><strong class="token-name" style="flex:1">${c.name}</strong><span class="token-initiative">${c.initiative}</span></li>`).join('');return o;}
+      _replaceHTML(t,cel){cel.replaceChildren(t);}
+    };
+    const a=await daj('szermierz'),c=await F.utworzWalke([a,await daj('zolnierz')]);await c.startCombat();await a.update({'system.combat.currentSegments':14});
+    await a.update({'ownership.default':3});
+    await a.setFlag('gahla-resurrected','specialAction125',{name:'Skok na żyrandol',approved:true,description:'',action:{stat:''},modifiers:[{target:'op',value:2}]});
+    const mg=game.user;if(q.has('gracz'))game.user=new Proxy(mg,{get:(t,k)=>k==='isGM'?false:Reflect.get(t,k,t)});
+    await new foundry.applications.sidebar.tabs.CombatTracker({id:'combat',window:{title:'Zakładka walki'},position:{width:320}}).render({force:true});},
   refleks:async()=>{const a=await daj('szermierz'),b=await daj('zolnierz'),c=await F.utworzWalke([a,b]);await c.startCombat();const{payDefense119}=await import('/systems/gahla-resurrected/module/talent-defense119.mjs');await payDefense119(a,'dodge',{segments:2});await F.spokoj();await game.gahla.openTracker();},
   obrona:async()=>{const a=await daj('wojownik'),b=await daj('szermierz'),c=await F.utworzWalke([a,b]);await c.startCombat();const{chooseDefense}=await import('/systems/gahla-resurrected/module/defense-declarations.mjs');void chooseDefense(b,a,{chance:a.attackPreview(b,a.mainWeapon)});},
   punkty:async()=>{const{promptAttackBonusAllocation}=await import('/systems/gahla-resurrected/module/sheets.mjs');void promptAttackBonusAllocation(5,{location:'body'});},

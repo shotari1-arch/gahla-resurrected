@@ -2,13 +2,14 @@ import {DialogV2} from "./okna.mjs";
 import {handsTier136,handItem136,handsRequired136,held136,validateHands136,activationKey136,freeSwitch136,handsView136} from './hands136.mjs';
 import {requireOwner,serial} from './automation-runtime.mjs';
 import {weaponAccessCost120} from './weapon-access120.mjs';
+import {combatOf} from './starcie.mjs';
 const NS='gahla-resurrected',items=a=>Array.from(a.items??[]);
 export async function changeHands136(a,{mode,itemId,activeIds=[]}){
  requireOwner(a);return serial('weapon:'+a.uuid,async()=>{
  if(!handsTier136(a))throw Error('Wymagany talent Cztery Ręce Erusanina.');
  if(!['hold','draw','switch','drop','pickup'].includes(mode))throw Error('Nieznana czynność rąk; przeładowanie jest osobną akcją.');
  if(mode==='switch')itemId=undefined;
- const all=items(a),item=all.find(i=>i.id===itemId),combat=game.combat,c=combat?.started&&Array.from(combat.combatants??[]).find(c=>c.actor?.uuid===a.uuid);
+ const all=items(a),item=all.find(i=>i.id===itemId),combat=combatOf(a),c=combat?.started&&Array.from(combat.combatants??[]).find(c=>c.actor?.uuid===a.uuid);
  if(combat?.started&&(!c||combat.combatant?.id!==c.id))throw Error('Zmiany zestawu wykonujesz podczas swojej aktywacji.');
  if(c&&(a.system.combat.done||a.system.combat.passedThisRound||a.system.combat.longDebt||a.system.combat.longReady))throw Error('Postać nie może teraz zmieniać zestawu.');
  const heldIds=all.filter(held136).map(i=>i.id);let nextHeld=[...heldIds],nextActive=all.filter(i=>handItem136(i)&&i.system.equipped).map(i=>i.id),cost=0,free=false;

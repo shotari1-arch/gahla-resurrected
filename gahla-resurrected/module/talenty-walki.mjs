@@ -3,8 +3,9 @@ import {NS,itemsOf,levelOf} from './effects-engine.mjs';
 import {talentUsable119} from './talent-eligibility.mjs';
 import {elementKey} from './canonical-rules.mjs';
 import {woundHP} from './rany-hp.mjs';
+import {combatOf} from './starcie.mjs';
 
-const combatId=()=>globalThis.game?.combat?.started?game.combat.id:'';
+const combatId=actor=>{const combat=combatOf(actor);return combat?.started?combat.id:'';};
 const say=(actor,text)=>ChatMessage.create({speaker:ChatMessage.getSpeaker({actor}),content:'<p>'+foundry.utils.escapeHTML(text)+'</p>'});
 /** Skutek talentu (1–4) albo 0, gdy postać go nie ma lub nie może używać. */
 export function talentTier(actor,name){
@@ -13,7 +14,7 @@ export function talentTier(actor,name){
 }
 
 /* Błyskawiczne Otwarcie: w pierwszej rundzie jedna akcja −3 segmenty, minimum 2. */
-export const quickOpening=actor=>Boolean(combatId())&&Number(game.combat.round)===1&&actor?.flags?.[NS]?.automation?.quickOpening?.combatId===combatId();
+export const quickOpening=actor=>Boolean(combatId(actor))&&Number(combatOf(actor).round)===1&&actor?.flags?.[NS]?.automation?.quickOpening?.combatId===combatId(actor);
 export const openingDelay=(actor,delay)=>quickOpening(actor)?Math.max(Math.min(delay,2),delay-3):delay;
 export async function consumeOpening(actor){if(quickOpening(actor))await actor.setFlag(NS,'automation',{...structuredClone(actor.flags[NS].automation),quickOpening:null});}
 
@@ -21,14 +22,14 @@ export async function consumeOpening(actor){if(quickOpening(actor))await actor.s
 export const spellElement=(state,system)=>elementKey(state?.mode==='spell'?(Number(state.element)>0?state.elName:''):system?.element);
 export function echoDice(actor,element,castId){
   const tier=talentTier(actor,'Magiczne Powidoki'),echo=actor?.flags?.[NS]?.spellEcho;
-  if(!tier||!element||!combatId()||echo?.combatId!==combatId())return 0;
+  if(!tier||!element||!combatId(actor)||echo?.combatId!==combatId(actor))return 0;
   return (echo.castId===castId?echo.previous:echo.element)===element?1+tier:0;
 }
 export async function rememberSpell(actor,element,castId){
-  if(!combatId()||!talentTier(actor,'Magiczne Powidoki'))return;
-  const echo=actor.flags?.[NS]?.spellEcho,current=echo?.combatId===combatId()?echo:null;
+  if(!combatId(actor)||!talentTier(actor,'Magiczne Powidoki'))return;
+  const echo=actor.flags?.[NS]?.spellEcho,current=echo?.combatId===combatId(actor)?echo:null;
   // Przerzut tego samego czaru nie jest własnym powidokiem.
-  await actor.setFlag(NS,'spellEcho',{combatId:combatId(),castId,element,previous:current?.castId===castId?current.previous:current?.element??''});
+  await actor.setFlag(NS,'spellEcho',{combatId:combatId(actor),castId,element,previous:current?.castId===castId?current.previous:current?.element??''});
 }
 
 /* Energia Krwi: Rana w zamian za 2–5 punktów kosztu aspektów. */
@@ -41,9 +42,9 @@ export async function payBlood(actor){
 }
 
 /* Zwierzęcy Szał: ataki postaci i ataki na nią mają Ułatwienie. */
-export const raging=actor=>{const r=actor?.flags?.[NS]?.rage;return Boolean(r?.active&&r.combatId===combatId()&&talentTier(actor,'Zwierzęcy Szał'));};
+export const raging=actor=>{const r=actor?.flags?.[NS]?.rage;return Boolean(r?.active&&r.combatId===combatId(actor)&&talentTier(actor,'Zwierzęcy Szał'));};
 export async function startRage(actor,{forced=false,reason=''}={}){
-  await actor.setFlag(NS,'rage',{active:true,forced,combatId:combatId()});
+  await actor.setFlag(NS,'rage',{active:true,forced,combatId:combatId(actor)});
   await say(actor,actor.name+' wpada w Zwierzęcy Szał'+(reason?' ('+reason+')':'')+'. Ataki postaci i ataki na nią mają Ułatwienie.'+(forced?' Następna akcja to atak na najbliższą postać.':''));
 }
 export async function toggleRage(actor){
@@ -65,9 +66,9 @@ export async function rageAfterWounds(actor,before,after){
 /* Strateg T3: 5 segmentów daje sojusznikowi +1 segment w następnej rundzie. */
 const plans=(actor,combat)=>(actor?.flags?.[NS]?.strategy??[]).filter(p=>p.combat===combat.id&&p.round>=Number(combat.round));
 /** Zapis jest u Stratega, więc gracz nie musi edytować cudzej postaci. Segmenty kilku planów się nie sumują. */
-export const strategySegments=(actor,combat=globalThis.game?.combat)=>combat?.started&&Array.from(combat.combatants??[]).some(c=>plans(c.actor,combat).some(p=>p.round===Number(combat.round)&&p.ally===actor.uuid))?1:0;
+export const strategySegments=(actor,combat=combatOf(actor))=>combat?.started&&Array.from(combat.combatants??[]).some(c=>plans(c.actor,combat).some(p=>p.round===Number(combat.round)&&p.ally===actor.uuid))?1:0;
 export async function strategyAction(actor,dialog){
-  const combat=game.combat,combatant=Array.from(combat?.combatants??[]).find(c=>c.actor?.uuid===actor.uuid);
+  const combat=combatOf(actor),combatant=Array.from(combat?.combatants??[]).find(c=>c.actor?.uuid===actor.uuid);
   if(!combat?.started||!combatant)throw Error('Strateg wymaga aktywnego starcia.');
   const next=Number(combat.round)+1,taken=new Set(Array.from(combat.combatants).flatMap(c=>plans(c.actor,combat)).filter(p=>p.round===next).map(p=>p.ally));
   const allies=Array.from(combat.combatants).map(c=>c.actor).filter(a=>a&&a.uuid!==actor.uuid&&!taken.has(a.uuid));
@@ -84,6 +85,6 @@ export async function strategyAction(actor,dialog){
 /* Odporności: Żelazne Natarcie i Niosący Sprawiedliwość. */
 export function resistanceAdvantage(target,{key='',resist='',attacker=null,element=''}={}){
   const flags=target?.flags?.[NS]??{},s=flags.sequence;
-  if(['prone','pushed'].includes(key)&&s&&!s.complete&&combatId()&&talentTier(target,'Żelazne Natarcie'))return true;
+  if(['prone','pushed'].includes(key)&&s&&!s.complete&&combatId(target)&&talentTier(target,'Żelazne Natarcie'))return true;
   return ['mental','spiritual'].includes(resist)&&(attacker?.flags?.[NS]?.creatureOfDarkness===true||elementKey(element)==='shadow')&&talentTier(target,'Niosący Sprawiedliwość')>0;
 }

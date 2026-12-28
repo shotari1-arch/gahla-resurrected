@@ -1,4 +1,5 @@
 import {serial,requireOwner} from './automation-runtime.mjs';
+import {combatOf} from './starcie.mjs';
 const NS='gahla-resurrected';
 export function absorbBarrier123(incoming,current){const wounds=Math.max(0,Math.floor(Number(incoming)||0)),barrier=Math.max(0,Math.floor(Number(current)||0)),absorbed=Math.min(wounds,barrier);return {absorbed,barrier:barrier-absorbed,wounds:wounds-absorbed};}
 export function barrierReplacement123(current,incoming){return Number(incoming)>=Number(current);}
@@ -6,9 +7,9 @@ export async function grantBarrier123(actor,value,rounds,{source='',manualDurati
  requireOwner(actor);
  value=Number(value);rounds=Number(rounds);if(!Number.isInteger(value)||value<1||!manualDuration&&(!Number.isInteger(rounds)||rounds<1))throw Error('Bariera wymaga dodatniej wartości i wykupionej Długości.');
  return serial('barrier123:'+actor.uuid,async()=>{
-  await expireBarrier123(actor,game.combat);
+  await expireBarrier123(actor,combatOf(actor));
   const current=Number(actor.system.combat.barrier?.value||0);if(!barrierReplacement123(current,value))return {replaced:false,value:current};
-  const combat=game.combat?.started?game.combat:null;
+  const combat=combatOf(actor)?.started?combatOf(actor):null;
   const duration=manualDuration?{source,rounds:null,manualOutsideCombat:true,manualDuration:true,combatId:null,expiresRound:null,expiresTime:null}:{source,rounds,combatId:combat?.id??null,expiresRound:combat?Number(combat.round)+rounds:null,manualOutsideCombat:!combat,remainingRounds:rounds,expiresTime:null};
   await actor.update({'system.combat.barrier':{value,max:value},['flags.'+NS+'.barrier123']:duration});
   if(!combat&&!duration.expiresTime)ui.notifications.warn('Bariera: poza walką odmierz Długość ręcznie w rundach.');
@@ -38,4 +39,4 @@ export function manualBarrier123(actor,changes){
  const next=foundry.utils.getProperty(changes,'system.combat.barrier.value'),flag='flags.'+NS+'.barrier123';
  if(Number(next)>0&&!(Number(actor.system.combat.barrier?.value)>0)&&actor.flags?.[NS]?.barrier123&&!foundry.utils.hasProperty(changes,flag))foundry.utils.setProperty(changes,flag,null);
 }
-export function registerBarrier123(){Hooks.on('preUpdateActor',manualBarrier123);Hooks.on('updateWorldTime',async()=>{const gm=Array.from(game.users??[]).filter(u=>u.isGM&&u.active).sort((a,b)=>a.id.localeCompare(b.id))[0];if(gm?.id!==game.user.id)return;const actors=new Map(Array.from(game.actors??[]).map(a=>[a.uuid,a]));for(const scene of game.scenes??[])for(const token of scene.tokens??[])if(token.actor&&!token.actorLink)actors.set(token.actor.uuid,token.actor);for(const a of actors.values())if(a.flags?.[NS]?.barrier123)await expireBarrier123(a,game.combat);});}
+export function registerBarrier123(){Hooks.on('preUpdateActor',manualBarrier123);Hooks.on('updateWorldTime',async()=>{const gm=Array.from(game.users??[]).filter(u=>u.isGM&&u.active).sort((a,b)=>a.id.localeCompare(b.id))[0];if(gm?.id!==game.user.id)return;const actors=new Map(Array.from(game.actors??[]).map(a=>[a.uuid,a]));for(const scene of game.scenes??[])for(const token of scene.tokens??[])if(token.actor&&!token.actorLink)actors.set(token.actor.uuid,token.actor);for(const a of actors.values())if(a.flags?.[NS]?.barrier123)await expireBarrier123(a,combatOf(a));});}

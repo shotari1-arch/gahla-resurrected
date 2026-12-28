@@ -4,6 +4,7 @@ import {talentUsable119} from './talent-eligibility.mjs';
 import {fullForm119,formEffectActive119} from './form-canon119.mjs';
 import {zoneModifiers119} from './talent-zones119.mjs';
 import {masterRules} from './weapon-profiles.mjs';
+import {combatOf} from './starcie.mjs';
 /** Data-only modifiers. No eval, expressions, arbitrary paths, or persisted derived values. */
 export const NS="gahla-resurrected";
 export const itemsOf=a=>Array.from(a?.items?.contents??a?.items??[]);
@@ -161,8 +162,8 @@ export function resourceMaximum(actor,item,rule=activeRule(item)){
 export function resourceState(actor,item){
   const rule=activeRule(item);if(!rule)return null;
   let saved=actor.flags?.[NS]?.automation?.resources?.[item.flags?.[NS]?.resourcePool118??item.id]??{};
-  if(rule.reset==='round'&&(saved.combatId!==globalThis.game?.combat?.id||saved.round!==Number(globalThis.game?.combat?.round)))saved={};
-  if(rule.reset==='combat'&&saved.combatId&&saved.combatId!==globalThis.game?.combat?.id)saved={};
+  if(rule.reset==='round'&&(saved.combatId!==combatOf(actor)?.id||saved.round!==Number(combatOf(actor)?.round)))saved={};
+  if(rule.reset==='combat'&&saved.combatId&&saved.combatId!==combatOf(actor)?.id)saved={};
   const max=resourceMaximum(actor,item,rule);
   return {...saved,max,remaining:max===null?null:Math.max(0,Math.min(max,Number(saved.remaining??rule.initial??max)+(rule.id==="fateReroll"&&saved.remaining!==undefined?max-Number(saved.max??1):0))),rule};
 }

@@ -4,6 +4,8 @@ Pomoc dla autorów systemu. Nic z tego folderu nie trafia do paczki dla Foundry.
 
 Foundry nie jest potrzebne: `silnik/atrapa-foundry.mjs` udaje jego dokumenty, haki, czat i okna, a reszta to prawdziwy kod z `gahla-resurrected/`. Zmiana zasady w systemie od razu zmienia wynik testów i symulacji.
 
+Atrapa ma jednego użytkownika naraz. Błędy widoczne tylko u gracza sprawdza `silnik/dwaj-klienci.mjs`: MG i gracz działają w osobnych wątkach, z własną kopią świata i uprawnieniami, a zmiany krążą między nimi jak przez serwer. Korzysta z niego `testy/gracz-w-walce.test.mjs`.
+
 ## Przygotowanie
 
 Potrzebny jest Node 22 lub nowszy.
@@ -102,7 +104,7 @@ npm run podglad
 
 `node podglad/zamach.mjs` sprawdza atak w kilka celów na komputerze i telefonie: osobne testy, przerzut jednego z nich i układ kart. Zrzuty trafiają do `docs/ui/zamach/`.
 
-`node podglad/nowosci.mjs` sprawdza najnowsze okna na komputerze i telefonie: samouczek z kreatora, wybór broni, drugą reakcję, drugą broń w oknie ataku, panel walki gracza i jego zgodność z licznikiem MG. Zrzuty trafiają do `docs/ui/nowosci/`.
+`node podglad/nowosci.mjs` sprawdza najnowsze okna na komputerze i telefonie: samouczek z kreatora, wybór broni, drugą reakcję, drugą broń w oknie ataku, panel walki gracza i jego zgodność z licznikiem MG oraz pasek gracza w zakładce walki. Zrzuty trafiają do `docs/ui/nowosci/`.
 
 `node podglad/pokaz.mjs <katalog>` składa stronę pokazową motywu „Smoła i ciernie”: karta, czat, ustawienia i pozostałe okna jako zwykły HTML, bez Foundry. Ustawienia, menu, dymek i powiadomienia należą do Foundry, więc są tam odtworzone z grubsza.
 

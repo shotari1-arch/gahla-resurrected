@@ -1,6 +1,7 @@
 import {serial,requireOwner,authority,authorityUser,authenticatedSender,automation} from './automation-runtime.mjs';
 import {conditionLevel,NS} from './effects-engine.mjs';
 import {expireBarrier123} from './barrier123.mjs';
+import {combatOf} from './starcie.mjs';
 
 export const TURN146_QUERY='gahla-resurrected.turn146';
 
@@ -47,7 +48,7 @@ export async function processTurnEffects146(actor,{combatId,round,turn,timing}={
 
 export async function manualDurationRound146(actor){
   requireOwner(actor);
-  if(game.combat?.started&&game.combat.combatants?.some(c=>c.actor?.uuid===actor.uuid))throw Error('W walce czas odmierza Tracker.');
+  if(combatOf(actor)?.started&&combatOf(actor).combatants?.some(c=>c.actor?.uuid===actor.uuid))throw Error('W walce czas odmierza Tracker.');
   return serial('duration146:'+actor.uuid,async()=>{
     for(const e of Array.from(actor.effects??[])){
       const d=e.flags?.[NS]?.spellDuration;if(!d?.manualOutsideCombat||!d.remainingRounds)continue;

@@ -2,6 +2,8 @@
 
 - **Tworzenie postaci i tury graczy:** prośby graczy trafiają do MG przez wbudowane zapytania Foundry, a nadawcę podaje serwer. Gracz potrzebuje w Foundry uprawnienia do wysyłania zapytań do innych użytkowników (Query User). Domyślnie mają je wszyscy gracze.
 - **Okna, karty na czacie i wydruk zdolności:** nazwy i opisy są zawsze pokazywane jako zwykły tekst.
+- **Koszt akcji gracza:** atak, czar i każda inna akcja gracza odejmują segmenty tak samo jak u MG, także wtedy, gdy gracz nie otworzył jeszcze zakładki walki albo ma w niej inne starcie. Wcześniej taka akcja była bez kosztu, a obrona mogła odnowić segmenty.
+- **PAS w zakładce walki:** nad listą uczestników gracz widzi, czy jest jego kolej, i ma przycisk PAS dla własnej postaci. Jeśli MG zapisał jej Akcję Specjalną, przycisk tej akcji jest obok. Pełny licznik nadal ma tylko MG.
 - **Samouczek i opisy:** numer wersji zgadza się z systemem.
 
 ---

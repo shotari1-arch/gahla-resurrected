@@ -1,6 +1,7 @@
 import {DialogV2} from "./okna.mjs";
 import {NS} from './effects-engine.mjs';
 import {requireOwner,requireGM,serial} from './automation-runtime.mjs';
+import {combatOf} from './starcie.mjs';
 export const injuriesOf=actor=>structuredClone(actor.flags?.[NS]?.injuries??[]);
 export const movementFactor=actor=>injuriesOf(actor).some(i=>i.active&&i.halfMovement)?0.5:1;
 export const disabledLocations=actor=>new Set(injuriesOf(actor).filter(i=>i.active&&i.disabledLocation).map(i=>i.location));
@@ -21,7 +22,7 @@ export async function recordInjury(actor,resolved,context={}){
 }
 export async function applyInjury(actor,id){requireOwner(actor);return serial('injury:'+actor.uuid,async()=>{
  const list=injuriesOf(actor),entry=list.find(i=>i.id===id);if(!entry||entry.active)return false;
- entry.active=true;entry.clock=game.combat?.started?{combat:game.combat.id,round:Number(game.combat.round),firstBoundary:true}:null;
+ entry.active=true;entry.clock=combatOf(actor)?.started?{combat:combatOf(actor).id,round:Number(combatOf(actor).round),firstBoundary:true}:null;
  const patch={['flags.'+NS+'.injuries']:list};if(entry.terminal){patch['flags.'+NS+'.dead']=true;patch['system.combat.deadly']=true;}
  if(entry.conditions?.stunned)patch['flags.'+NS+'.stunConsumed']=false;
  await actor.update(patch);return true;
@@ -41,7 +42,7 @@ export async function tickInjuries(actor,combat,{fullRound=false}={}){
 }
 export async function injuryAction(actor,id,action){
  if(action==='apply')return applyInjury(actor,id);
- requireGM();if(action==='stabilize')return stabilizeInjuries(actor);if(action==='round'){if(game.combat?.started&&game.combat.combatants?.some(c=>c.actor?.uuid===actor.uuid))throw Error('W Trackerze odliczanie odbywa się automatycznie.');return tickInjuries(actor,null,{fullRound:true});}
+ requireGM();if(action==='stabilize')return stabilizeInjuries(actor);if(action==='round'){if(combatOf(actor)?.started&&combatOf(actor).combatants?.some(c=>c.actor?.uuid===actor.uuid))throw Error('W Trackerze odliczanie odbywa się automatycznie.');return tickInjuries(actor,null,{fullRound:true});}
  const list=injuriesOf(actor),entry=list.find(i=>i.id===id);if(!entry)return;
  if(action==='remove'){const kept=list.filter(i=>i.id!==id);await actor.update({['flags.'+NS+'.injuries']:kept,['flags.'+NS+'.dead']:kept.some(i=>i.active&&(i.terminal||i.death))});return;}
  if(action==='edit'){
@@ -54,7 +55,7 @@ export async function injuryAction(actor,id,action){
   entry.conditions??={};for(const k of ['bleeding','fatigued','stunned']){const n=Number(fd['state_'+k]);if(!Number.isInteger(n)||n<0)throw Error('Niepoprawny poziom stanu.');entry.conditions[k]=n;}
   const restarting=!entry.active||entry.remaining!==remaining;
   Object.assign(entry,{effect:String(fd.effect),active:Boolean(fd.active),stabilized:Boolean(fd.stabilized),disabledLocation:Boolean(fd.disabledLocation),halfMovement:Boolean(fd.halfMovement),terminal:Boolean(fd.death),death:Boolean(fd.death),remaining});
-  if(restarting)entry.clock=game.combat?.started?{combat:game.combat.id,round:Number(game.combat.round),firstBoundary:true}:null;
+  if(restarting)entry.clock=combatOf(actor)?.started?{combat:combatOf(actor).id,round:Number(combatOf(actor).round),firstBoundary:true}:null;
   await actor.update({['flags.'+NS+'.injuries']:list,['flags.'+NS+'.dead']:list.some(i=>i.active&&(i.terminal||i.death))});
  }
 }

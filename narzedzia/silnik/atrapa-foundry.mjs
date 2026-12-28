@@ -90,6 +90,9 @@ function zglos(e,gdzie=''){bledy.push({gdzie,error:e});if(!ustawienia.cicho)cons
 // ───────────────────────────── dokumenty ─────────────────────────────
 const ustawienia={cicho:false,czat:200};
 const poUuid=new Map();
+/** Bez sieci zmiana działa od razu. Z siecią (dwaj-klienci.mjs) idzie do serwera i wraca do każdego klienta. */
+let siec=null;
+export const podlaczSiec=f=>{siec=f;};
 
 class Dokument{
   static documentName='Document';
@@ -131,17 +134,26 @@ class Dokument{
     if(Object.keys(z).length===0)return this;
     const zmiany=expandObject(z);
     if(Hooks.call('preUpdate'+this.documentName,this,zmiany,opcje,G.game.user?.id)===false)return undefined;
+    if(siec)return siec({rodzaj:'update',typ:this.documentName,doc:this,zmiany,opcje});
+    return this._zapisz(zmiany,opcje,G.game.user?.id);
+  }
+  /** Zmiana przyjęta przez serwer: zapis i haki, także u klientów, którzy jej nie zlecili. */
+  _zapisz(zmiany,opcje,kto){
     this.updateSource(zmiany);
     this._onUpdate?.(zmiany,opcje);
-    Hooks.callAll('update'+this.documentName,this,zmiany,opcje,G.game.user?.id);
+    Hooks.callAll('update'+this.documentName,this,zmiany,opcje,kto);
     odswiez(this);
     return this;
   }
   async delete(opcje={}){
     if(Hooks.call('preDelete'+this.documentName,this,opcje,G.game.user?.id)===false)return undefined;
+    if(siec)return siec({rodzaj:'delete',typ:this.documentName,doc:this,opcje});
+    return this._usun(opcje,G.game.user?.id);
+  }
+  _usun(opcje,kto){
     (this.parent?.[KOLEKCJA_WL[this.documentName]]??KOLEKCJA_SW[this.documentName]?.())?.delete(this.id);
     poUuid.delete(this.uuid);this.parent?._zabrudz?.();
-    Hooks.callAll('delete'+this.documentName,this,opcje,G.game.user?.id);odswiez(this);return this;
+    Hooks.callAll('delete'+this.documentName,this,opcje,kto);odswiez(this);return this;
   }
   static async create(d,o={}){const w=await this.createDocuments(Array.isArray(d)?d:[d],o);return Array.isArray(d)?w:w[0];}
   static async createDocuments(lista,opcje={}){
@@ -154,6 +166,7 @@ class Dokument{
       // Licznik identyfikatorów cofa się między walkami, więc nowy dokument nie może zająć miejsca istniejącego.
       while(!zrodlo._id&&zbior?.has(doc.id))doc=new K(zrodlo,{parent});
       if(Hooks.call('preCreate'+n,doc,zrodlo,opcje,G.game.user?.id)===false)continue;
+      if(siec){const o=doc.toObject();for(const pole of['items','effects'])if(Array.isArray(zrodlo[pole]))o[pole]=zrodlo[pole];const w=await siec({rodzaj:'create',typ:n,parent,dane:o,opcje});if(w)wynik.push(w);continue;}
       zbior?.set(doc.id,doc);
       poUuid.set(doc.uuid,doc);parent?._zabrudz?.();wynik.push(doc);
       for(const[pole,Kl]of[['items','Item'],['effects','ActiveEffect']])if(doc[pole] instanceof Kolekcja&&Array.isArray(zrodlo[pole])){delete doc._source[pole];await G[Kl].createDocuments(zrodlo[pole],{parent:doc,keepId:true});}
@@ -162,6 +175,14 @@ class Dokument{
     return wynik;
   }
   get sheet(){if(!this._arkusz)Object.defineProperty(this,'_arkusz',{value:zrobArkusz(this),writable:true,enumerable:false});return this._arkusz;}
+}
+/** Dokument utworzony przez innego klienta albo wczytany ze świata: bez haków „pre” i bez haków dla zawartości. */
+export function przyjmijDokument(n,dane,{parent=null,opcje={},kto=null,haki=true}={}){
+  const K=G.CONFIG?.[n]?.documentClass??G[n],doc=new K(kopia(dane),{parent}),zbior=parent?parent[KOLEKCJA_WL[n]]:KOLEKCJA_SW[n]?.();
+  zbior?.set(doc.id,doc);poUuid.set(doc.uuid,doc);parent?._zabrudz?.();
+  for(const[pole,x]of[['items','Item'],['effects','ActiveEffect']])if(doc[pole] instanceof Kolekcja&&Array.isArray(dane[pole])){delete doc._source[pole];for(const d of dane[pole])przyjmijDokument(x,d,{parent:doc,haki:false});}
+  if(haki){Hooks.callAll('create'+n,doc,opcje,kto);odswiez(doc);}
+  return doc;
 }
 /** Czyści dane trwałe według schematu; z listą zmian poprawia na miejscu tylko dotknięte pola. */
 function trwale(M,sys,zmiany=null){const w=zmiany?sys:{};if(zmiany){for(const k in sys)if(!M.schema.klucze.has(k))delete sys[k];}

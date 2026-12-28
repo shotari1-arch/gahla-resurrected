@@ -48,13 +48,23 @@ const sceny={
     await st.waitForFunction(()=>document.querySelector('.gahla-walka dd').textContent.trim()==='10');await st.evaluate(async()=>{await(await daj('szermierz')).trackerReaction(2,'');});
     await st.waitForFunction(()=>[...document.querySelectorAll('.gahla-tracker article')].some(a=>/Jarda/.test(a.textContent)&&a.querySelector('.gahla-tracker-sz-ring strong').textContent.trim()==='8'));await st.waitForFunction(()=>document.querySelector('.gahla-walka dd').textContent.trim()==='8');
   },
+  async zakladka(st,klik,zrzut){
+    const pasek=st.locator('#combat [data-gahla-turn]'),pas=pasek.getByRole('button',{name:/^PAS/});await pasek.getByText('Twoja kolej').waitFor();
+    assert.equal(await st.locator('#combat [data-gahla-open-tracker]').count(),0,'gracz nie ma przycisku licznika MG');assert.ok(await pasek.getByRole('button',{name:/^Skok na żyrandol/}).isEnabled());await zrzut(st);
+    await klik(pas);await pasek.getByText('PAS do końca rundy').waitFor();assert.ok(await pas.isDisabled());assert.equal(await st.evaluate(async()=>(await daj('szermierz')).system.combat.passedThisRound),true);
+    // Ponowne wyświetlenie zakładki nie dokłada drugiego paska.
+    await st.evaluate(()=>foundry.applications.instances.get('combat').render());assert.equal(await pasek.count(),1);
+  },
+  async zakladkamg(st,klik,zrzut){
+    await st.locator('#combat [data-gahla-open-tracker]').waitFor();assert.equal(await st.locator('#combat [data-gahla-turn]').count(),0,'MG ma swój licznik, nie pasek gracza');
+  },
   async refleks(st,klik,zrzut){
     const p=st.getByRole('button',{name:'Parowanie (Szybki Refleks)'});await p.scrollIntoViewIfNeeded();assert.ok(await p.isEnabled());await zrzut(st);
     const karta=st.locator('article',{has:p});await karta.locator('input[id^=gahla-cost]').fill('3');await klik(p);await p.waitFor({state:'detached'});
     assert.deepEqual(await st.evaluate(async()=>{const c=(await daj('szermierz')).system.combat;return[c.reservedSZ,c.reactionLeft,c.reactionKind];}),[5,0,'both']);
   }
 };
-const adres={splot:'okno=splot',splotczat:'okno=splotczat&sam',kreator:'okno=kreator',wybor:'okno=karta&postac=szermierz&tab=character',refleks:'okno=refleks',dwiebronie:'okno=dwiebronie',walka:'okno=walkakarta&gracz=1',licznik:'okno=walkakarta&licznik=1'};
+const adres={splot:'okno=splot',splotczat:'okno=splotczat&sam',kreator:'okno=kreator',wybor:'okno=karta&postac=szermierz&tab=character',refleks:'okno=refleks',dwiebronie:'okno=dwiebronie',walka:'okno=walkakarta&gracz=1',licznik:'okno=walkakarta&licznik=1',zakladka:'okno=zakladka&gracz=1',zakladkamg:'okno=zakladka'};
 await Promise.all([['komputer',{viewport:{width:1366,height:900},deviceScaleFactor:2}],['telefon',{viewport:{width:390,height:844},deviceScaleFactor:2,hasTouch:true}]].flatMap(([urz,o])=>Object.entries(sceny).map(async([n,f])=>{
   const st=await(await b.newContext(o)).newPage(),bledy=[];st.on('pageerror',e=>bledy.push(e.message));st.setDefaultTimeout(8000);
   try{

@@ -8,6 +8,7 @@ import { ledgerPatch, getPath } from './development-ledger.mjs';
 import { NS, itemsOf, activeRule, resourceState, resourceMaximum, ruleValue, levelOf, conditionLevel } from "./effects-engine.mjs";
 import { growthUpdate, talentErrors } from "./automation-rules.mjs";
 import { ALL_TALENTS, CONDITIONS, rollD100, d100Result, randomUniform } from "./rules.mjs";
+import {combatOf} from './starcie.mjs';
 
 const queues=new Map();
 const COMBAT_REPORT_LIMIT=50;
@@ -56,10 +57,10 @@ export async function activateTalent(actor,itemId,{mode="use",condition="",index
     if(rule.action==='rage')return (await import('./talenty-walki.mjs')).toggleRage(actor);
     if(rule.action==='strategy')return (await import('./talenty-walki.mjs')).strategyAction(actor,DialogV2);
     if(rule.action==='resistHit'){
-      if(!game.combat?.started)throw Error('Test raz na rundę wymaga rozpoczętego starcia.');
+      if(!combatOf(actor)?.started)throw Error('Test raz na rundę wymaga rozpoczętego starcia.');
       if(state.remaining<=0)throw Error('Naturalna Obrona została już użyta w tej rundzie.');
       const previous=a.resources[resourceKey]??{};
-      a.resources[resourceKey]={remaining:0,combatId:game.combat.id,round:Number(game.combat.round)};await actor.setFlag(NS,'automation',a);
+      a.resources[resourceKey]={remaining:0,combatId:combatOf(actor).id,round:Number(combatOf(actor).round)};await actor.setFlag(NS,'automation',a);
         let result;
         try{result=await actor.rollTest('physicalResistance',{advantage:true,disadvantage,label:'Naturalna Obrona — stan po otrzymanym trafieniu'});return result;}
         finally{if(!result){const current=automation(actor);current.resources[resourceKey]=previous;await actor.setFlag(NS,'automation',current);}}
@@ -69,7 +70,7 @@ export async function activateTalent(actor,itemId,{mode="use",condition="",index
     if(rule.action==="reroll"){
       const last=actor.flags?.[NS]?.lastRoll;
       if(!last||!rule.contexts.includes(last.kind))throw Error("Brak ostatniego rzutu właściwego typu do przerzucenia.");
-      if(rule.reset==='combat'&&(!game.combat?.started||last.combatId!==game.combat.id))throw Error("Można przerzucić ostatni rzut z tej walki.");
+      if(rule.reset==='combat'&&(!combatOf(actor)?.started||last.combatId!==combatOf(actor).id))throw Error("Można przerzucić ostatni rzut z tej walki.");
       if(rule.failedOnly&&last.success!==false||rule.stat&&last.stat!==rule.stat||rule.againstCondition&&last.againstCondition!==rule.againstCondition)throw Error("Ten przerzut wymaga nieudanego testu Odp. Psychicznej przeciw Przerażeniu.");
       if(rule.stats&&!rule.stats.includes(last.stat))throw Error("Ten talent pozwala przerzucić tylko test Odporności.");
       if(state.remaining<=0)throw Error("Brak dostępnych przerzutów.");
@@ -77,7 +78,7 @@ export async function activateTalent(actor,itemId,{mode="use",condition="",index
       if(last.messageId&&(actor.flags?.[NS]?.attacks?.[last.messageId]?.damageRolled||actor.flags?.[NS]?.attacks?.[last.messageId]?.weaveDone))throw Error("Obrażenia zostały już rozliczone.");
       const shared=last.kind==='attack'&&last.messageId?await import('./wiele-celow.mjs'):null,sharedCards=shared?.sharedAttackCards(last.messageId)??[];
       if(shared?.sharedDamageRolled(actor,last.messageId))throw Error("Obrażenia jednego z celów zostały już rozliczone.");
-      a.resources[resourceKey]={remaining:state.remaining-1,max:state.max,combatId:game.combat?.id};await actor.setFlag(NS,"automation",a);
+      a.resources[resourceKey]={remaining:state.remaining-1,max:state.max,combatId:combatOf(actor)?.id};await actor.setFlag(NS,"automation",a);
       try{
         let result;
         if(last.kind==="test"){
@@ -94,7 +95,7 @@ export async function activateTalent(actor,itemId,{mode="use",condition="",index
         if(last.messageId)await actor.update({[`flags.${NS}.attacks.${last.messageId}`]:{damageRolled:true,replaced:true}});
         await shared?.replaceSharedCards(actor,sharedCards);
         return result;
-      }catch(error){const current=automation(actor);current.resources[resourceKey]={remaining:state.remaining,max:state.max,combatId:game.combat?.id};await actor.setFlag(NS,"automation",current);throw error;}
+      }catch(error){const current=automation(actor);current.resources[resourceKey]={remaining:state.remaining,max:state.max,combatId:combatOf(actor)?.id};await actor.setFlag(NS,"automation",current);throw error;}
     }
     if(mode==="replenish"){
       if(rule.replenish!=="blood"&&rule.reset!=="manual")throw Error("Ta pula odnawia się automatycznie.");
@@ -103,17 +104,17 @@ export async function activateTalent(actor,itemId,{mode="use",condition="",index
       content=rule.replenish==="blood"?`${item.name}: wypicie krwi — pula ${state.max}`:`${item.name}: MG przyznał pulę wyników`;
     }else{
       if(state.remaining!==null&&state.remaining<=0)throw Error("Brak dostępnych użyć.");
-      if(rule.reset==="combat"&&!game.combat?.started)throw Error("Talent raz na walkę wymaga rozpoczętego starcia.");
+      if(rule.reset==="combat"&&!combatOf(actor)?.started)throw Error("Talent raz na walkę wymaga rozpoczętego starcia.");
       const update={};
       if(rule.action==='quickOpening'){
-        if(Number(game.combat.round)!==1)throw Error('Błyskawiczne Otwarcie działa tylko w pierwszej rundzie.');
-        a.quickOpening={combatId:game.combat.id};content+=' — następny atak lub czar w tej rundzie kosztuje o 3 segmenty mniej, minimum 2';
+        if(Number(combatOf(actor).round)!==1)throw Error('Błyskawiczne Otwarcie działa tylko w pierwszej rundzie.');
+        a.quickOpening={combatId:combatOf(actor).id};content+=' — następny atak lub czar w tej rundzie kosztuje o 3 segmenty mniej, minimum 2';
       }else if(rule.action==='phantomStep'){
         const test=await actor.rollTest('zr',{label:'Krok Widma',promptModifier:false,movement:true});if(!test)return null;
         content+=test.success?' — '+actor.name+' jest niewidzialny do końca tury albo do pierwszego ataku':' — test nieudany, postać pozostaje widoczna';
       }else if(rule.action==='giantSwing'){
         if(!actor.weapons.some(w=>w.system.equipped&&Number(w.system.hands)===2&&!w.system.isRanged&&!w.system.reload))throw Error('Wyposaż dwuręczną broń do walki wręcz.');
-        a.giantSwing={combatId:game.combat.id};content+=' — następny atak bronią dwuręczną ma bazowy koszt 4 OP';
+        a.giantSwing={combatId:combatOf(actor).id};content+=' — następny atak bronią dwuręczną ma bazowy koszt 4 OP';
       }else if(rule.action==="firstAid"){
         const treated=Array.from(a.resources[resourceKey]?.treated??[]);
         if(treated.includes(target.uuid))throw Error("Ta postać udzieliła już temu celowi Pierwszej Pomocy w tej sesji.");
@@ -128,11 +129,11 @@ export async function activateTalent(actor,itemId,{mode="use",condition="",index
         if(condition){if(!CONDITIONS[condition]||!conditionLevel(actor,condition))throw Error("Postać nie ma tego stanu.");await actor.toggleCondition(condition,false);}
         else {if(!isWounded(actor))throw Error("Brak Ran do leczenia.");Object.assign(update,healPatch(actor,ruleValue(rule.amount,levelOf(item))).patch);}
       }else if(rule.action==="temporary"){
-        if(!game.combat?.started)throw Error("Efekt na rundę wymaga rozpoczętego starcia.");
+        if(!combatOf(actor)?.started)throw Error("Efekt na rundę wymaga rozpoczętego starcia.");
         if(a.temporary.some(e=>e.id===itemId))throw Error("Ten efekt jest już aktywny.");
         let infusedWeapon=null;
         if(rule.element){const weapons=itemsOf(actor).filter(i=>i.type==='weapon'&&i.system.equipped&&!i.system.isRanged&&!i.system.reload);if(!weapons.length)throw Error('Wyposaż broń wręcz do nasycenia.');const fd=await DialogV2.input({window:{resizable:true,title:item.name+' — broń'},content:'<label>Broń<select name="weapon">'+weapons.map(w=>'<option value="'+foundry.utils.escapeHTML(String(w.id??''))+'">'+foundry.utils.escapeHTML(String(w.name??''))+'</option>').join('')+'</select></label>',ok:{label:'Nasyć broń'}});if(!fd)return;infusedWeapon=weapons.find(w=>w.id===fd.weapon);if(!infusedWeapon)throw Error('Nieprawidłowa broń.');if(a.temporary.some(e=>e.element&&e.weaponId===infusedWeapon.id))throw Error('Broń ma już aktywne nasycenie. Łączenie żywiołów wymaga rozstrzygnięcia MG.');}
-        a.temporary.push({weaponId:infusedWeapon?.id,id:itemId,name:item.name,effects:rule.effects.map(e=>({...e,value:ruleValue(e.value,levelOf(item)),when:{...e.when,...(infusedWeapon?{weaponId:infusedWeapon.id}:{})}})),element:rule.element,effectTier:levelOf(item),after:rule.after,requiresFullForm:rule.requiresFullForm,requiresPhase:rule.requiresPhase,combat:game.combat.id,round:Number(game.combat.round),expiresRound:Number(game.combat.round)+ruleValue(rule.durationRounds||1,levelOf(item))});
+        a.temporary.push({weaponId:infusedWeapon?.id,id:itemId,name:item.name,effects:rule.effects.map(e=>({...e,value:ruleValue(e.value,levelOf(item)),when:{...e.when,...(infusedWeapon?{weaponId:infusedWeapon.id}:{})}})),element:rule.element,effectTier:levelOf(item),after:rule.after,requiresFullForm:rule.requiresFullForm,requiresPhase:rule.requiresPhase,combat:combatOf(actor).id,round:Number(combatOf(actor).round),expiresRound:Number(combatOf(actor).round)+ruleValue(rule.durationRounds||1,levelOf(item))});
       }else if(rule.action==="advantage"){
         if(a.pendingAdvantage)throw Error("Ułatwienie czeka już na następny test.");a.pendingAdvantage=true;content+=" — Ułatwienie zadeklarowane przed następnym rzutem";
       }else if(rule.action==="foretell"){
@@ -142,7 +143,7 @@ export async function activateTalent(actor,itemId,{mode="use",condition="",index
         if(target!==actor)await target.setFlag(NS,"automation",ta);
         content+=` — wynik ${ta.pendingRoll} dla ${target.name}, przed rzutem`;
       }else if(rule.action==="roll")content+=` — k100: ${Math.floor(randomUniform()*100)+1}`;
-      if(state.remaining!==null)a.resources[resourceKey]={...(a.resources[resourceKey]??{}),remaining:state.remaining-1,...(rule.reset==="combat"?{combatId:game.combat.id}:{})};
+      if(state.remaining!==null)a.resources[resourceKey]={...(a.resources[resourceKey]??{}),remaining:state.remaining-1,...(rule.reset==="combat"?{combatId:combatOf(actor).id}:{})};
       update[`flags.${NS}.automation`]=a;await actor.update(update);
       await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor}),content:`<p>${foundry.utils.escapeHTML(content)}</p>`});return;
     }

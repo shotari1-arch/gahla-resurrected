@@ -3,6 +3,7 @@ import {healPatch} from './rany-hp.mjs';
 import {rankData,currentRank} from './talent-ranks.mjs';
 import {serial,requireOwner,authority} from './automation-runtime.mjs';
 import {applyTrackerPass,nextGahlaCombatant} from './tracker-rules.mjs';
+import {combatOf} from './starcie.mjs';
 const NS='gahla-resurrected';
 export function holyHandsRank124(actor){
  if(actor?.system?.archetype!=='kaplan')return 0;
@@ -41,7 +42,7 @@ export async function ensureHolyHands124(actor){
  });
 }
 export async function setPass124(actor,passed=true){
- requireOwner(actor);const combat=game.combat;if(!combat?.started)throw Error('PAS wymaga rozpoczętej walki.');
+ requireOwner(actor);const combat=combatOf(actor);if(!combat?.started)throw Error('PAS wymaga rozpoczętej walki.');
  const c=Array.from(combat.combatants?.contents??combat.combatants??[]).find(c=>c.actor?.uuid===actor.uuid);if(!c)throw Error('Postać nie uczestniczy w tym starciu.');
  if(!passed&&!game.user.isGM)throw Error('Ręczne anulowanie PAS wymaga MG; zaraz po PAS możesz użyć „Cofnij” na karcie.');
  if(passed){if(nextGahlaCombatant(combat.combatants)?.id!==c.id)throw Error('PAS wybiera aktywny uczestnik.');const result=applyTrackerPass(actor.system.combat);if(!result.ok)throw Error(result.error);}
@@ -64,4 +65,4 @@ export async function migrate124(){
  for(const p of game.packs??[]){if(!['Actor','Item'].includes(p.documentName)||!['world',NS].includes(p.metadata?.packageName))continue;const locked=p.locked;try{if(locked)await p.configure({locked:false});for(const d of await p.getDocuments())await(p.documentName==='Actor'?actor(d):item(d));}finally{if(locked)await p.configure({locked:true});}}
 }
 
-export function passedInCombat124(actor){return Boolean(actor?.system?.combat?.passedThisRound&&game.combat?.started&&Array.from(game.combat.combatants?.contents??game.combat.combatants??[]).some(c=>c.actor?.uuid===actor.uuid));}
+export function passedInCombat124(actor){return Boolean(actor?.system?.combat?.passedThisRound&&combatOf(actor)?.started&&Array.from(combatOf(actor).combatants?.contents??combatOf(actor).combatants??[]).some(c=>c.actor?.uuid===actor.uuid));}

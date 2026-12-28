@@ -495,3 +495,23 @@ P60, P61, P75–P77, P79, P80 i U2 są rozstrzygnięte i opisane w swoich tabela
 | D88 | Stan przerwanej wysyłki jest zapisany w przeglądarce MG, jak klucz. Na innym urządzeniu wysyłka zaczyna się od początku, co niczego nie powiela | `scope` w `module/studio-wysylka.mjs` |
 | D89 | Po błędzie system sam nie ponawia wysyłki. Pokazuje, ile postaci doszło, i czeka na „Dokończ wysyłkę” | `sendCharactersInChunks` w `module/studio-wysylka.mjs` |
 | D90 | Postać większa niż 512 KB jest pomijana z ostrzeżeniem, a reszta drużyny się wysyła | `tooLarge` w `module/studio-wysylka.mjs` |
+
+# Etap 14: walka oczami gracza
+
+## Do sprawdzenia w Foundry
+
+- Czy w przeglądarce gracza, zaraz po wejściu do świata i przed otwarciem zakładki walki, `game.combat` w konsoli zwraca `null`. Tak działało Foundry przed wersją 14.364 (zgłoszenie 14470 w notatkach wydania). Od 14.364 podobny skutek może dać tylko drugie starcie w świecie. System radzi sobie teraz z obydwoma przypadkami, ale na żywym świecie nie wiadomo, który z nich wystąpił.
+- Czy pasek z PAS jest nad listą uczestników także w wysuniętym oknie zakładki walki.
+
+## Zauważone, nieruszone
+
+- Kilka niepowiązanych żetonów tego samego przeciwnika ma w Foundry ten sam identyfikator Aktora. Atak i czar szukają płacącego po tym identyfikatorze, więc koszt może zapłacić pierwszy z nich zamiast atakującego. Wynika to z kodu; w Foundry tego nie sprawdzono. Szukać: `payingCombatant` w `module/documents.mjs`.
+
+## Decyzje, które podjąłem
+
+| Nr | Decyzja | Jak cofnąć lub zmienić |
+|---|---|---|
+| D91 | Koszty, tury i liczniki rund postaci biorą starcie, w którym postać walczy, a nie to, które ktoś ogląda. Gdy postać jest w kilku rozpoczętych starciach, pierwszeństwo ma oglądane, potem aktywne | `combatOf` w `module/starcie.mjs` |
+| D92 | Akcja Specjalna zapisana przez MG jest w zakładce obok PAS, bo używa tego samego rozliczenia co karta. Bez zapisanej akcji przycisku nie ma | `trackerTurnHTML` w `module/karta-walki.mjs` |
+| D93 | PAS w zakładce działa od razu, bez pytania, jak na karcie. Cofa się go na karcie, w zakładce Walka | `trackerTurnHTML` w `module/karta-walki.mjs` |
+| D94 | Gdy gracz ma w starciu kilka postaci, pasek pokazuje tę, której jest kolej, a poza kolejką pierwszą z nich | `trackerTurnHTML` w `module/karta-walki.mjs` |

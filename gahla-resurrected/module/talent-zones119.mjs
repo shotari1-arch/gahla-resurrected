@@ -2,26 +2,27 @@ import {DialogV2} from "./okna.mjs";
 import {healPatch,isWounded} from './rany-hp.mjs';
 import {profile119} from './talent-values119.mjs';
 import {applyTrackerAction} from './tracker-rules.mjs';
+import {combatOf} from './starcie.mjs';
 const NS='gahla-resurrected';
 function sceneFor(combat){return combat?.scene??globalThis.canvas?.scene;}
 function tokenCenter(token,scene){const size=Number(scene.grid?.size||100);return {x:Number(token.x)+Number(token.width||1)*size/2,y:Number(token.y)+Number(token.height||1)*size/2};}
 // The candidate list (world actors + combatant actors) is rebuilt at most once per task:
 // derived-data preparation calls zonesFor119() for every actor in the same synchronous pass.
 let SOURCES_CACHE=null;
-function sources(){if(SOURCES_CACHE)return SOURCES_CACHE;const list=[...new Map([...(globalThis.game?.actors??[]),...Array.from(globalThis.game?.combat?.combatants??[]).map(c=>c.actor).filter(Boolean)].map(a=>[a.uuid,a])).values()];SOURCES_CACHE=list;(globalThis.queueMicrotask??(fn=>Promise.resolve().then(fn)))(()=>{SOURCES_CACHE=null;});return list;}
-export function zonesFor119(actor){const combat=globalThis.game?.combat,scene=sceneFor(combat);if(!combat?.started||!scene)return [];const zones=sources().flatMap(a=>a.flags?.[NS]?.zones119??[]);if(!zones.length)return [];const tokens=Array.from(scene.tokens??[]).filter(t=>t.actor?.uuid===actor?.uuid);return zones.filter(z=>z.combat===combat.id&&z.scene===scene.id&&Number(combat.round)<z.expiresRound&&z.allies.includes(actor.uuid)&&tokens.some(t=>{const p=tokenCenter(t,scene);return Math.hypot(p.x-z.x,p.y-z.y)/Number(scene.grid?.size||100)*Number(scene.grid?.distance||1)<=z.radius;}));}
+function sources(){if(SOURCES_CACHE)return SOURCES_CACHE;const list=[...new Map([...(globalThis.game?.actors??[]),...Array.from(globalThis.game?.combats??[globalThis.game?.combat]).flatMap(k=>Array.from(k?.combatants??[])).map(c=>c.actor).filter(Boolean)].map(a=>[a.uuid,a])).values()];SOURCES_CACHE=list;(globalThis.queueMicrotask??(fn=>Promise.resolve().then(fn)))(()=>{SOURCES_CACHE=null;});return list;}
+export function zonesFor119(actor){const combat=combatOf(actor),scene=sceneFor(combat);if(!combat?.started||!scene)return [];const zones=sources().flatMap(a=>a.flags?.[NS]?.zones119??[]);if(!zones.length)return [];const tokens=Array.from(scene.tokens??[]).filter(t=>t.actor?.uuid===actor?.uuid);return zones.filter(z=>z.combat===combat.id&&z.scene===scene.id&&Number(combat.round)<z.expiresRound&&z.allies.includes(actor.uuid)&&tokens.some(t=>{const p=tokenCenter(t,scene);return Math.hypot(p.x-z.x,p.y-z.y)/Number(scene.grid?.size||100)*Number(scene.grid?.distance||1)<=z.radius;}));}
 export function zoneModifiers119(actor){return zonesFor119(actor).flatMap(z=>z.modifiers.map((m,i)=>({...m,source:z.name,id:'zone119:'+z.id+':'+i})));}
 /** Strefy Kapłana: promień, czas i premie pochodzą z opisu talentu. */
 const ZONES={
  'Sanktuarium Eruela':tier=>{const p=profile119('Sanktuarium Eruela',tier);return {...p,heal:p.heal,modifiers:['physical','magical','spiritual','mental'].map(type=>({target:type+'Resistance',op:'add',value:p.resistance})),note:'+'+p.resistance+' do Odporności.'+(p.heal?' Sojusznik leczy 1 Ranę na początku swojej tury, raz na rundę.':'')};},
  'Ostoja Wędrowca':tier=>{const p=profile119('Ostoja Wędrowca',tier);return {...p,heal:0,modifiers:[{target:'defense',op:'add',value:p.defense}],note:'+'+p.defense+' Obrony, sojusznicy ignorują trudny teren.'+(tier>=p.rerollTier?' Każdy sojusznik ma jeden przerzut; zasady w opisie talentu.':'')};}
 };
-const combatantOf=actor=>Array.from(game.combat?.combatants??[]).find(c=>c.actor?.uuid===actor.uuid);
+const combatantOf=actor=>Array.from(combatOf(actor)?.combatants??[]).find(c=>c.actor?.uuid===actor.uuid);
 const tokenOf=(actor,scene)=>Array.from(scene?.tokens??[]).find(t=>t.actor?.uuid===actor.uuid);
 const esc=v=>foundry.utils.escapeHTML(String(v??''));
 /** Stawia opłaconą strefę wokół obecnej pozycji rzucającego. */
 export async function placeZone119(actor,{name,tier,allies}){
- const combat=game.combat,scene=sceneFor(combat),caster=tokenOf(actor,scene);
+ const combat=combatOf(actor),scene=sceneFor(combat),caster=tokenOf(actor,scene);
  if(!combat?.started||!caster){await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor}),content:'<p>'+esc(name)+': opłacona, ale brakuje tokena rzucającego. Efekt rozstrzyga MG.</p>'});return false;}
  const z=ZONES[name](tier),zone={id:foundry.utils.randomID(),name,combat:combat.id,scene:scene.id,...tokenCenter(caster,scene),radius:z.radius,expiresRound:Number(combat.round)+z.rounds,allies,heal:z.heal,modifiers:z.modifiers};
  await actor.setFlag(NS,'zones119',[...(actor.flags?.[NS]?.zones119??[]).filter(x=>x.combat===combat.id&&x.expiresRound>combat.round),zone]);
@@ -29,7 +30,7 @@ export async function placeZone119(actor,{name,tier,allies}){
 }
 /** Zwykła akcja, a gdy brakuje segmentów: Akcja Długa albo Przeniesienie. */
 export async function createZone119(actor,name,tier){
- const combat=game.combat,scene=sceneFor(combat),combatant=combatantOf(actor);
+ const combat=combatOf(actor),scene=sceneFor(combat),combatant=combatantOf(actor);
  if(!combat?.started||!tokenOf(actor,scene)||!combatant)throw Error(name+' wymaga tokena i aktywnego starcia na scenie.');
  const z=ZONES[name](tier),cost=z.segments;
  const actors=[...new Map(Array.from(scene.tokens).filter(t=>t.actor).map(t=>[t.actor.uuid,t.actor])).values()];

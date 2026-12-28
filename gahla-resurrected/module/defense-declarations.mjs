@@ -4,6 +4,7 @@ import {NS,itemsOf} from './effects-engine.mjs';
 import {availableReactions} from './context-reactions.mjs';
 import {defenseChanceHtml} from './szansa.mjs';
 import {serial,requireOwner} from './automation-runtime.mjs';
+import {combatOf} from './starcie.mjs';
 
 const waiting=new Map(),processing=new Set();
 const authorId=m=>m.author?.id??m.user?.id??m.user;
@@ -28,8 +29,8 @@ export function defenseChance(defender,attacker,chance,{kind='none',segments=1,c
 async function declareDefense(defender,attacker,{ranged=false,sweep=false,chance=null,stillPending=()=>true}={}){
   requireOwner(defender);
   return serial('pre-defense:'+defender.uuid,async()=>{
-    const outside=!game.combat?.started;
-    const context=String(game.combat?.id??'none')+':'+Number(game.combat?.round??0);
+    const outside=!combatOf(defender)?.started;
+    const context=String(combatOf(defender)?.id??'none')+':'+Number(combatOf(defender)?.round??0);
     if(outside&&defender.flags?.[NS]?.outsideDefense!==context){
       await defender.trackerStartRound({sync:false});
       await defender.setFlag(NS,'outsideDefense',context);
@@ -43,7 +44,7 @@ async function declareDefense(defender,attacker,{ranged=false,sweep=false,chance
         for(const n of ['kind','segments','concentration'])pole(n)?.addEventListener('input',update);
       },ok:{label:'Wybierz obronę'}});
       if(!fd||!stillPending())return {cancelled:true};
-      if(fd.kind==='refresh'&&outside&&!game.combat?.started){await defender.trackerStartRound({sync:false});continue;}
+      if(fd.kind==='refresh'&&outside&&!combatOf(defender)?.started){await defender.trackerStartRound({sync:false});continue;}
       if(fd.kind==='none'){try{return await payDefense119(defender,'none',{concentration:Boolean(fd.concentration)});}catch(error){ui.notifications.warn(error.message);continue;}}
       const legal=availableReactions(defender,{ranged}).find(r=>r.id===fd.kind);
       if(!legal){ui.notifications.warn('Reakcja nie jest już dostępna. Wybierz ponownie.');continue;}

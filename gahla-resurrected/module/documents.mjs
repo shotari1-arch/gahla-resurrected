@@ -48,6 +48,7 @@ import { talentAllowedForRace, talentAllowedForArchetype, archetypeTalentTierFor
 import { weaponTrainingBonusPoints } from "./talent-balance.mjs";
 import { attackChanceHtml } from "./szansa.mjs";
 import { inferWoundProfile, profileLabel, resolveLingeringWound } from "./lingering-wounds.mjs";
+import {combatOf} from './starcie.mjs';
 
 
 function weaponMetalBonuses(item){
@@ -145,7 +146,7 @@ export class GahlaActor extends Actor {
   get trackerIsBoss(){ return Boolean(this.system.combat.trackerBoss || this.type === "boss" || this.type === "bossPart"); }
 
   async #syncTrackerInitiative(){
-    const combat=game.combat;
+    const combat=combatOf(this);
     if(!combat) return;
     const combatant=combat.combatants.find(c=>c.actor?.id===this.id);
     if(!combatant) return;
@@ -242,12 +243,12 @@ export class GahlaActor extends Actor {
     };
     await this.update(update,{gahlaTrackerSync:true});
     if(mode!=="n" || result.cost>0) await this.#syncTrackerInitiative();
-    if(mode==="n")await game.combat?.completeGahlaAction?.(this,{bossPauseEligible});
+    if(mode==="n")await combatOf(this)?.completeGahlaAction?.(this,{bossPauseEligible});
     if(mode==="l"&&!this.flags?.["gahla-resurrected"]?.pendingSpell&&!this.flags?.["gahla-resurrected"]?.pendingAttack&&!this.flags?.["gahla-resurrected"]?.pendingZone)await this.setFlag("gahla-resurrected","pendingMainAction",{bossPauseEligible});
     // An action recorded from the full Gahla tracker is a real initiative action.
     // Re-evaluate the active combatant by remaining SZ, just like weapon/spell actions.
-    if(game.combat?.advanceGahlaTurn && (mode!=="n" || result.cost>0)) {
-      await game.combat.advanceGahlaTurn({allowRoundAdvance:true});
+    if(combatOf(this)?.advanceGahlaTurn && (mode!=="n" || result.cost>0)) {
+      await combatOf(this).advanceGahlaTurn({allowRoundAdvance:true});
     }
     return result;
   }
@@ -284,16 +285,16 @@ export class GahlaActor extends Actor {
     const pending=this.flags?.['gahla-resurrected']?.pendingSpell,pendingReload=this.flags?.['gahla-resurrected']?.pendingReload,pendingAttack=this.flags?.['gahla-resurrected']?.pendingAttack,pendingZone=this.flags?.['gahla-resurrected']?.pendingZone;
     // Po opłaceniu Akcji Długiej pozostałe segmenty bieżącej rundy pozostają do dyspozycji (done zostaje false).
     await this.update({'system.combat.longReady':false,'system.combat.done':false,'flags.gahla-resurrected.pendingSpell':null,'flags.gahla-resurrected.pendingReload':null,'flags.gahla-resurrected.pendingAttack':null,...(pendingZone?{'flags.gahla-resurrected.pendingZone':null}:{})});
-    if(pendingZone){const {placeZone119}=await import('./talent-zones119.mjs');await placeZone119(this,pendingZone);await game.combat?.completeGahlaAction?.(this);return true;}
+    if(pendingZone){const {placeZone119}=await import('./talent-zones119.mjs');await placeZone119(this,pendingZone);await combatOf(this)?.completeGahlaAction?.(this);return true;}
     if(pendingAttack){
       const weapon=this.items.get(pendingAttack.weaponId),maneuver=pendingAttack.maneuverId?this.items.get(pendingAttack.maneuverId):null,target=pendingAttack.targetUuid?await fromUuid(pendingAttack.targetUuid):null;
       if(weapon&&target)await this.rollAttack(target,weapon,{...pendingAttack.options,maneuver,longResolution:true,promptModifier:false});
-      else {await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor:this}),content:'<p>Akcja Długa opłacona, ale broń lub cel ataku już nie istnieje — rozstrzygnij ręcznie.</p>'});await game.combat?.completeGahlaAction?.(this);}
+      else {await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor:this}),content:'<p>Akcja Długa opłacona, ale broń lub cel ataku już nie istnieje — rozstrzygnij ręcznie.</p>'});await combatOf(this)?.completeGahlaAction?.(this);}
       return true;
     }
-    if(pendingReload){const weapon=this.items.get(pendingReload.itemId);if(weapon?.type==='weapon')await weapon.update({'flags.gahla-resurrected.loadedShots':pendingReload.shots});await game.combat?.completeGahlaAction?.(this);return true;}
+    if(pendingReload){const weapon=this.items.get(pendingReload.itemId);if(weapon?.type==='weapon')await weapon.update({'flags.gahla-resurrected.loadedShots':pendingReload.shots});await combatOf(this)?.completeGahlaAction?.(this);return true;}
     if(pending){const item=this.items.get(pending.itemId);if(item)await item.roll({...pending.options,target:pending.targetUuid?await fromUuid(pending.targetUuid):null,longResolution:true,promptModifier:false});}
-    else {await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor:this}),content:'<p>Akcja Długa opłacona. Rozstrzygnij jej efekt; pozostałe segmenty tej rundy pozostają do dyspozycji.</p>'});await game.combat?.completeGahlaAction?.(this,this.flags?.['gahla-resurrected']?.pendingMainAction??{});await this.setFlag('gahla-resurrected','pendingMainAction',null);}
+    else {await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor:this}),content:'<p>Akcja Długa opłacona. Rozstrzygnij jej efekt; pozostałe segmenty tej rundy pozostają do dyspozycji.</p>'});await combatOf(this)?.completeGahlaAction?.(this,this.flags?.['gahla-resurrected']?.pendingMainAction??{});await this.setFlag('gahla-resurrected','pendingMainAction',null);}
     return true;
     });
   }
@@ -346,7 +347,7 @@ export class GahlaActor extends Actor {
     const testStatus=resultLabel(result);
     const content=`<div class="gahla-chat gahla-chat-card gahla-test-card"><header class="gahla-chat-header"><div><h3>Test: ${foundry.utils.escapeHTML(label??stat.toUpperCase())}</h3></div><span class="gahla-chat-status ${resultClass(result)}">${testStatus}</span></header><div class="gahla-chat-kpis"><span><small>Rzut</small><b>${String(r.final).padStart(2,"0")}</b></span><span><small>Próg</small><b>${target}</b></span>${finalModifier?`<span><small>Modyfikator</small><b>${finalModifier>0?"+":"−"}${Math.abs(finalModifier)}</b></span>`:""}</div>${(advantage||disadvantage)?`<p class="gahla-chat-muted">${advantage?"Ułatwienie":"Utrudnienie"}: ${naturalCritical(r.raw)?`wynik ${r.raw} liczy się bez zamiany cyfr`:`z ${r.raw} i ${r.alternate} liczy się ${r.final}`}.</p>`:""}${fateButton?`<div class="gahla-chat-actions gahla-chat-fate">${fateButton}</div>`:""}</div>`;
     await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor:this}),content});
-    await this.setFlag?.("gahla-resurrected","lastRoll",{kind:"test",combatId:game.combat?.id,success:result.success,stat,againstCondition,options:{modifier:rerollModifier,advantage,disadvantage,label,casting,actingLocation:context.location,movement:context.movement,againstCondition,craft:"",task}});
+    await this.setFlag?.("gahla-resurrected","lastRoll",{kind:"test",combatId:combatOf(this)?.id,success:result.success,stat,againstCondition,options:{modifier:rerollModifier,advantage,disadvantage,label,casting,actingLocation:context.location,movement:context.movement,againstCondition,craft:"",task}});
     return {...result,...r,modifier:finalModifier,manualModifier};
   }
 
@@ -438,7 +439,7 @@ export class GahlaActor extends Actor {
     const minimumDelay=giantSwing?Math.min(4,weaponMinimumDelay(weapon)):weaponMinimumDelay(weapon);
     const fullDelay=special?Math.max(1,modified(this,Number(special.cost),"delay",{kind:"special"})):Math.max(modified(this,minimumDelay,"minimumDelay"),rawDelay+talentDelay)+aiming.segments+Number(dual?.cost||0)+Number(weave?.cost||0);
     const delay=free?0:longResolution?fullDelay:openingDelay(this,fullDelay);
-    const payingCombatant=!free&&!longResolution&&game.combat?.started?game.combat.combatants.find(c=>c.actor?.id===this.id):null;
+    const payingCombatant=!free&&!longResolution&&combatOf(this)?.started?combatOf(this).combatants.find(c=>c.actor?.id===this.id):null;
     if(payingCombatant){
       const payingActor=payingCombatant.actor??this;
       const check=applyTrackerAction(payingActor.system.combat,delay,'n');
@@ -462,7 +463,7 @@ export class GahlaActor extends Actor {
     if(defense.cancelled)return null;
     const alsoTargeted=[];
     for(const x of extras){const answer=x.declaredDefense??await requestDefense(this,x.actor,{ranged:isRanged,sweep:!special,chance:thresholdOf(x.actor)});if(!answer.cancelled)alsoTargeted.push({actor:x.actor,defense:answer});}
-    if(payingCombatant&&!await game.combat.spendSegments(delay,payingCombatant.id,{advance:false}))return null;
+    if(payingCombatant&&!await combatOf(this).spendSegments(delay,payingCombatant.id,{advance:false}))return null;
     if(giantSwing)await consumeGiantSwing(this);
     if(payingCombatant)await consumeOpening(this);
     targetNumber-=Number(defense.defenseBonus||0);
@@ -507,11 +508,11 @@ export class GahlaActor extends Actor {
     const sameRoll=special?alsoTargeted:[];
     const attackMessage=await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor:this}),content:html,flags:{"gahla-resurrected":{attack:{attacker:this.uuid,defender:targetActor.uuid,weapon:weapon.uuid,maneuver:maneuverUuid,rawRoll:r.rawRoll,mirrorRoll:r.mirrorRoll,effectiveRoll:r.effectiveRoll,locationRoll,range120,ranged:isRanged,actingLocation:injuryCtx.location,aiming,sequence,sequenceEffect,spirit,infusion,dual,weave:weaveCast,formBleeding119,sequence119Previous:previousSequence,promoteSequenceBonus,shots,special,damageShare,sharedFrom:sharedRoll?.messageId??null,ownRoll,extraTargets:sameRoll.map(x=>({uuid:x.actor.uuid,declaredDefense:{...x.defense,parryChat:null}})),reacted:true,stopped:Boolean(defense.stopped),declaredDefense:defense,success:result.success,roll:r.final,targetNumber,location,bonusPoints,bonus:result.bonus,critical:result.criticalSuccess},combatEvent:{type:"attack",actor:this.uuid,name:this.name,target:targetActor.uuid,success:result.success}}}});
     if(defense.parryChat)await ChatMessage.create(defense.parryChat);
-    if(!sharedRoll)await this.setFlag?.("gahla-resurrected","lastRoll",{kind:"attack",combatId:game.combat?.id,round:Number(game.combat?.round),messageId:attackMessage?.id,target:targetActor.uuid,weapon:weapon.uuid,maneuver:maneuverUuid,options:{special,extraTargets:sameRoll.map(x=>({uuid:x.actor.uuid,declaredDefense:{...x.defense,parryChat:null}})),declaredSpirit:spirit,sequence119Previous:previousSequence,promoteSequenceBonus,modifier,calledShot,calledShotLocation,advantage,disadvantage,declaredDefense:{...defense,parryChat:null},aimSegments,sequence,declaredShots:shots,actingLocation:injuryCtx.location,offhand:dual?.id??""}});
+    if(!sharedRoll)await this.setFlag?.("gahla-resurrected","lastRoll",{kind:"attack",combatId:combatOf(this)?.id,round:Number(combatOf(this)?.round),messageId:attackMessage?.id,target:targetActor.uuid,weapon:weapon.uuid,maneuver:maneuverUuid,options:{special,extraTargets:sameRoll.map(x=>({uuid:x.actor.uuid,declaredDefense:{...x.defense,parryChat:null}})),declaredSpirit:spirit,sequence119Previous:previousSequence,promoteSequenceBonus,modifier,calledShot,calledShotLocation,advantage,disadvantage,declaredDefense:{...defense,parryChat:null},aimSegments,sequence,declaredShots:shots,actingLocation:injuryCtx.location,offhand:dual?.id??""}});
     for(const [i,x] of alsoTargeted.entries())await this.rollAttack(x.actor,weapon,{modifier,advantage,disadvantage,maneuver,aimSegments,free:true,promptModifier:false,declaredDefense:x.defense,declaredShots:1,declaredSpirit:spirit,actingLocation:injuryCtx.location,special,offhand:dual?.id??"",sharedRoll:{roll:special?r:null,messageId:attackMessage?.id},damageShare:special?1:sweepShare(this,weapon,i)});
-    if(!free&&game.combat?.started){
-      const combatant=game.combat?.combatants.find(c=>c.actor?.id===this.id);
-      if(combatant) { await game.combat.completeGahlaAction?.(this,{bossPauseEligible:true}); if(!longResolution)await game.combat.advanceGahlaTurn({allowRoundAdvance:true}); if(legacyReactionPenalty>0) await this.update({"system.combat.reactionPenalty":0},{gahlaTrackerSync:true}); }
+    if(!free&&combatOf(this)?.started){
+      const combatant=combatOf(this)?.combatants.find(c=>c.actor?.id===this.id);
+      if(combatant) { await combatOf(this).completeGahlaAction?.(this,{bossPauseEligible:true}); if(!longResolution)await combatOf(this).advanceGahlaTurn({allowRoundAdvance:true}); if(legacyReactionPenalty>0) await this.update({"system.combat.reactionPenalty":0},{gahlaTrackerSync:true}); }
     }
     return {...result,...r,weave:weaveCast,locationRoll,location,bonusPoints,weapon,maneuver,targetActor,delay,overlay,aiming,sequenceEffect,spirit,infusion,shots};
   }
@@ -697,7 +698,7 @@ export class GahlaActor extends Actor {
     return serial('barrier123:'+this.uuid,()=>this._applyDamage123(damage,{wounds,source,damageType,lwBonus,lingeringProfile,lingeringLocation,lingeringElement,successType,resolutionId,damagePipeline}));
   }
   async _applyDamage123(damage,{wounds,source,damageType,lwBonus,lingeringProfile,lingeringLocation,lingeringElement,successType,resolutionId,damagePipeline}){
-    await expireBarrier123(this,game.combat);
+    await expireBarrier123(this,combatOf(this));
     if(resolutionId&&this.flags?.["gahla-resurrected"]?.resolvedDamage?.[resolutionId])throw Error("Obrażenia już zastosowane.");
     const resolved=resolutionId?{[`flags.gahla-resurrected.resolvedDamage.${resolutionId}`]:true}:{};
     const amount=Math.max(0,Number(damage||0));
@@ -754,7 +755,7 @@ export class GahlaActor extends Actor {
     }
     if(key==="frightened"&&!((enabled===null&&!existing)||enabled===true)&&this.flags?.["gahla-resurrected"]?.conditionSources?.frightened)await this.update({"flags.gahla-resurrected.conditionSources.frightened":""});
     if(key==="shocked"&&enabled!==false&&(this.system.combat.longDebt||this.system.combat.longReady))await this.trackerCancelLong();
-    if(key==="stunned")await this.update({"flags.gahla-resurrected.stunConsumed":false,"flags.gahla-resurrected.stunnedRound":Number(game.combat?.round??0),"flags.gahla-resurrected.stunnedCombat":game.combat?.id??""});
+    if(key==="stunned")await this.update({"flags.gahla-resurrected.stunConsumed":false,"flags.gahla-resurrected.stunnedRound":Number(combatOf(this)?.round??0),"flags.gahla-resurrected.stunnedCombat":combatOf(this)?.id??""});
     const list=Array.from(this.effects.filter(e=>!e.disabled).flatMap(e=>Array.from(e.statuses||[]))).filter(s=>s.startsWith("gahla-")).map(s=>s.replace(/^gahla-/,""));
     await this.update({"system.conditions":list});
     return list;
@@ -920,7 +921,7 @@ export class GahlaItem extends Item {
       const magicalRuneAdvantage=actor.items.some(i=>i.system.equipped && Array.isArray(i.system.runes) && i.system.runes.includes("Runa Ułatwienia w testach magicznych/modlitwy"));
       if(promptModifier&&!longResolution){const chosen=await promptManualModifier({title:this.name+' — modyfikator',automatic:sourceBonus+ownBonus+Number(modifier||0)});if(chosen===null)return null;modifier=Number(modifier||0)+Number(chosen);promptModifier=false;}
       const cost=live?.finalCost??Number(this.system.spellCost||this.system.aspectCost||0); const magicTalent=actor.knownTalents.find(i=>i.name.toLowerCase()==="biegłość magiczna"); const magicReduction=magicTalent?Math.max(0,Math.min(3,Number(magicTalent.system.level||1)-1)):0; const minDelay=live?.minOp??Math.max(4,Number(this.system.minDelay||minDelayDefault(cost))); const storedDelay=spellStoredDelay(this.system); const fullDelay=live?.op??Math.max(modified(actor,minDelay,"minimumDelay"),storedDelay-magicReduction+Number(actor.system.derived.actionDelayMod||0)),baseDelay=asReaction||longResolution||reroll?fullDelay:openingDelay(actor,fullDelay);
-      const combatant=game.combat?.combatants.find(c=>c.actor?.id===actor.id);
+      const combatant=combatOf(actor)?.combatants.find(c=>c.actor?.id===actor.id);
       if(asReaction&&!reroll){const rr=await actor.trackerReaction(4);if(!rr?.ok)return null;}
       if(combatant&&!asReaction&&!reroll&&!longResolution&&!woven){
         const payingActor=combatant.actor??actor;
@@ -943,7 +944,7 @@ export class GahlaItem extends Item {
           else await consumeOpening(payingActor);
           return {queued:queued.ok};
         }
-        if(!await game.combat.spendSegments(baseDelay,combatant.id,{advance:false}))return null;
+        if(!await combatOf(actor).spendSegments(baseDelay,combatant.id,{advance:false}))return null;
         await consumeOpening(payingActor);
       }
       if(!reroll&&live?.bloodEnergy)await payBlood(actor);
@@ -976,8 +977,8 @@ export class GahlaItem extends Item {
       if(result.success&&isTrigger146(builderData))armed146=await armTrigger146(actor,{name:this.name,itemUuid:this.uuid,condition:triggerCondition146,result:{bonus:!!result.bonus,criticalSuccess:!!result.criticalSuccess,roll:result.roll??result.final},source:actor.powerSource?{uuid:actor.powerSource.uuid,name:actor.powerSource.name,system:structuredClone(actor.powerSource.system.toObject?.()??actor.powerSource.system)}:null,statDamage:dynamicStatDamage,directHealing:directHealing124(builderData),cast:{healing,healingTarget:healingTarget?.uuid,barrierTarget:barrierTarget?.uuid,success:true,effectRules,system:castSystem,state:builderData,qualityPoints,target:target?.uuid,attacker:actor.uuid}});
       if(combatant&&!asReaction&&!reroll&&!woven){
         const offensive=Boolean(bossPauseEligible??isOffensiveSpell(castSystem,builderData));
-        await game.combat.completeGahlaAction?.(actor,{bossPauseEligible:offensive});
-        if(!longResolution)await game.combat.advanceGahlaTurn({allowRoundAdvance:true});
+        await combatOf(actor).completeGahlaAction?.(actor,{bossPauseEligible:offensive});
+        if(!longResolution)await combatOf(actor).advanceGahlaTurn({allowRoundAdvance:true});
       }
       const reactionInfo=reactionSpell?`<div class="gahla-note">Aspekt Reakcja: ${asReaction?"rzucono jako reakcję za 4 segmenty":"możesz wybrać rzut jako reakcję w oknie wyboru czaru"}.</div>`:"";
       const spellMessage=await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor}),content:`<div class="gahla-chat"><h3>${escapeHtml(this.name)}</h3><p>${woven?`Czar opłacony w ataku: <b>+${Number(woven.cost)} OP</b>.`:asReaction?"Rzucony jako reakcja za <b>4</b> segmenty.":`Koszt: <b>${Number(baseDelay)} OP</b>.`}</p>${reactionInfo}${qualityPoints?`<p>Punkty jakości: ${Number(qualityPoints)}. ${allocation.spent.length?`Wzmocniono: ${allocation.spent.map(escapeHtml).join(", ")}.`:"Bez wzmocnień."}</p>`:""}<details class="gahla-chat-liczenie"><summary>Jak to policzono</summary><p>Złożoność ${escapeHtml(live?.complexityCost??this.system.complexityCost??"nieznana")}, Ryzyka −${Number(live?.riskReduction??this.system.riskReduction??0)}, Skupienie ${Number(live?.focusReduction??this.system.focusReduction??0)} (po 3 OP), koszt czaru ${Number(cost)}, najmniej ${Number(minDelay)} OP.</p><p>Źródło Mocy: premia +${Number(sourceBonus)}, punkty +${Number(live?.sourcePoints??Number(actor.powerSource?.system?.sourceBonusPoints||0))}.</p></details>${echo&&damageButton?`<p>Magiczne Powidoki: +${Number(echo)}k10 obrażeń.</p>`:""}${armed146?triggerControls146(actor):damageButton+conditionButtons+barrierButton+healingButton+desperateButton}</div>`,flags:{"gahla-resurrected":{spellCast:{name:this.name,healing,healingTarget:healingTarget?.uuid,barrierTarget:barrierTarget?.uuid,success:Boolean(result.success),effectRules,system:castSystem,state:builderData,qualityPoints,target:target?.uuid,attacker:actor.uuid}}}});
@@ -987,7 +988,7 @@ export class GahlaItem extends Item {
         const roll=Math.floor(randomUniform()*100)+1; const row=table.find(([min,max])=>roll>=min&&roll<=max);
         if(row) await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor}),content:`<div class="gahla-chat"><h3>Pech: ${escapeHtml(row[2])}</h3><div>k100: <b>${Number(roll)}</b></div><p>${escapeHtml(row[3])}</p></div>`});
       }
-      if(!woven)await actor.setFlag?.("gahla-resurrected","lastRoll",{kind:"spell",castId126,item:this.uuid,messageId:spellMessage?.id,combatId:game.combat?.id,round:Number(game.combat?.round),options:{modifier,asReaction,triggerCondition146}});
+      if(!woven)await actor.setFlag?.("gahla-resurrected","lastRoll",{kind:"spell",castId126,item:this.uuid,messageId:spellMessage?.id,combatId:combatOf(actor)?.id,round:Number(combatOf(actor)?.round),options:{modifier,asReaction,triggerCondition146}});
       if(isScroll(this))await askScrollRemoval(this,result);
       return result;
     }

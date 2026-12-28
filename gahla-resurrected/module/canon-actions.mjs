@@ -6,6 +6,7 @@ import {reloadCost,runecraftTarget,bodyRuneCost,bodyRuneLimit} from './canon-mec
 import {shieldLocations,shieldLocationLimit,ARMOR_LOCATION_KEYS} from './armor-rules.mjs';
 import {rollD100,evaluateTest} from './rules.mjs';
 import {requireOwner,serial} from './automation-runtime.mjs';
+import {combatOf} from './starcie.mjs';
 const esc=s=>foundry.utils.escapeHTML(String(s??''));
 const labels={head:'Głowa',body:'Korpus',leftArm:'Lewa ręka',rightArm:'Prawa ręka',leftLeg:'Lewa noga',rightLeg:'Prawa noga'};
 export async function chooseShield(item){
@@ -18,10 +19,10 @@ export async function reloadWeapon(actor,weapon){
  requireOwner(actor);if(!weapon||weapon.type!=='weapon'||!weapon.system.reload)throw Error('Wybierz broń dystansową.');
  const max=talentRank(actor,'Wielostrzał')>=4?3:talentRank(actor,'Wielostrzał')>=3?2:1;
  const fd=await DialogV2.input({window:{resizable:true,title:'Przeładowanie: '+weapon.name},content:'<label>Liczba strzał<select name="shots">'+Array.from({length:max},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+' za '+reloadCost(actor,weapon,i+1)+' OP</option>').join('')+'</select></label>'+(max>1?'<p>Salwa to jeden test trafienia i jedna pula punktów bonusu. Obrażenia i Rany liczy się osobno dla każdej strzały.</p>':''),ok:{label:'Przeładuj'}});if(!fd)return;
- return serial('reload:'+actor.uuid,async()=>{const shots=Number(fd.shots),cost=reloadCost(actor,weapon,shots),c=game.combat?.started&&game.combat.combatants.find(c=>c.actor?.uuid===actor.uuid);
+ return serial('reload:'+actor.uuid,async()=>{const shots=Number(fd.shots),cost=reloadCost(actor,weapon,shots),c=combatOf(actor)?.started&&combatOf(actor).combatants.find(c=>c.actor?.uuid===actor.uuid);
  if(c&&!applyTrackerAction(actor.system.combat,cost,'n').ok){if(actor.system.combat.longDebt||actor.system.combat.longReady||actor.system.combat.done)throw Error('Postać nie może teraz rozpocząć przeładowania.');const yes=await DialogV2.confirm({window:{resizable:true,title:'Długie przeładowanie'},yes:{label:'Zacznij przeładowanie'},no:{label:'Nie zaczynaj'},content:'<p>Przeładowanie kosztuje '+cost+' segmentów, więc wymaga Akcji Długiej. Strzelisz dopiero po zapłaceniu całości, a Szok je przerywa.</p>'});if(!yes)return;await weapon.update({['flags.'+NS+'.loadedShots']:0});await actor.setFlag(NS,'pendingReload',{itemId:weapon.id,shots});const queued=await actor.trackerAction(cost,'l');if(!queued.ok)await actor.setFlag(NS,'pendingReload',null);return {queued:queued.ok,cost,shots};}
- if(c&&!await game.combat.spendSegments(cost,c.id,{advance:false}))return;
- await weapon.update({['flags.'+NS+'.loadedShots']:shots});await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor}),content:'<p>Przeładowano '+esc(weapon.name)+': '+shots+' pocisk(i), '+cost+' OP.</p>'});if(c){await game.combat.completeGahlaAction?.(actor);await game.combat.advanceGahlaTurn({allowRoundAdvance:true});}return {shots,cost};});
+ if(c&&!await combatOf(actor).spendSegments(cost,c.id,{advance:false}))return;
+ await weapon.update({['flags.'+NS+'.loadedShots']:shots});await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor}),content:'<p>Przeładowano '+esc(weapon.name)+': '+shots+' pocisk(i), '+cost+' OP.</p>'});if(c){await combatOf(actor).completeGahlaAction?.(actor);await combatOf(actor).advanceGahlaTurn({allowRoundAdvance:true});}return {shots,cost};});
 }
 export async function rollRunecraft(actor){
  requireOwner(actor);if(!talentRank(actor,'Runotwórstwo'))throw Error('Brak Runotwórstwa.');

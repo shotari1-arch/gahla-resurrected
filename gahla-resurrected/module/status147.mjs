@@ -1,8 +1,9 @@
 import {NS,conditionLevel} from './effects-engine.mjs';
 import {CONDITIONS} from './content.mjs';
 import {armedTrigger146} from './trigger146.mjs';
+import {combatOf} from './starcie.mjs';
 export function statusView147(actor){
-  const combat=globalThis.game?.combat,rows=[];
+  const combat=combatOf(actor),rows=[];
   const duration=d=>d?.expiresRound!=null&&d.combatId===combat?.id?Math.max(0,d.expiresRound-Number(combat.round))+' rund':d?.remainingRounds?d.remainingRounds+' rund (ręcznie)':d?.combatId?'do końca walki':'ręczny';
   for(const [key,def]of Object.entries(CONDITIONS)){
     const activeLevel=conditionLevel(actor,key);

@@ -4,6 +4,8 @@ import {tickInjuries} from './injury-runtime.mjs';
 import { applyTrackerAction, nextGahlaCombatant, isBossCombatant, bossPauseKey, combatantHealthSummary } from './tracker-rules.mjs';
 export { combatantHealthSummary };
 import { expireRound, authority } from "./automation-runtime.mjs";
+import {combatOf} from "./starcie.mjs";
+import {trackerTurnBar} from "./karta-walki.mjs";
 function effectiveFromActor(actor){
   return Math.max(0,Number(actor?.system?.combat?.currentSegments||0));
 }
@@ -173,9 +175,23 @@ export function injectGahlaTrackerButton(application, element){
     game.gahla?.openTracker?.();
   });
   toolbar.append(button);
+  return placeToolbar(root,toolbar);
+}
 
+/** Gracz: PAS własnej postaci nad listą uczestników. Kontrolki MG zostają w injectGahlaTrackerButton. */
+export function injectPlayerTurnBar(application, element){
+  if(game.user?.isGM)return false;
+  const CombatTracker=foundry.applications.sidebar?.tabs?.CombatTracker;
+  if(!CombatTracker || !(application instanceof CombatTracker))return false;
+  const root=applicationRoot(application,element);
+  if(!root?.querySelector)return false;
+  root.querySelectorAll("[data-gahla-turn]").forEach(node=>node.remove());
+  return placeToolbar(root,trackerTurnBar(application));
+}
+
+function placeToolbar(root,toolbar){
   // V14 zmieniało markup sidebara między buildami, więc szukamy kilku stabilnych
-  // punktów zaczepienia. Zawsze ma to być tylko pojedynczy przycisk nad listą Encounteru.
+  // punktów zaczepienia. Zawsze ma to być tylko jeden pasek nad listą uczestników.
   const list=root.querySelector(".combat-tracker, ol.combat-tracker, [data-application-part='combatants'], .directory-list");
   const header=root.querySelector(".combat-tracker-header, .encounter-header, .directory-header, [data-application-part='header']");
   if(list?.parentElement)list.insertAdjacentElement("beforebegin",toolbar);
@@ -218,6 +234,7 @@ export function registerCombatIntegration(){
   // button and compact GM/owner health badges (Rany / HP).
   const renderTrackerUI=(application,element)=>{
     injectGahlaTrackerButton(application,element);
+    injectPlayerTurnBar(application,element);
     injectCombatTrackerHealth(application,element);
   };
   Hooks.on("renderApplicationV2",renderTrackerUI);
@@ -253,14 +270,14 @@ export function registerCombatIntegration(){
     if(options.gahlaSync || changes?.initiative===undefined || !combatant?.actor) return;
     const initiative=Math.max(0,Number(changes.initiative||0));
     await combatant.actor.update({"system.combat.currentSegments":initiative},{gahlaCombatantSync:true});
-    await game.combat?.advanceGahlaTurn?.({allowRoundAdvance:false});
+    await (combatant.combat??game.combat)?.advanceGahlaTurn?.({allowRoundAdvance:false});
   });
 
   // Keep native initiative and sidebar health badges fresh when Gahla combat data changes.
   Hooks.on("updateActor",async(actor,changes,options={},userId)=>{
     const passChanged=changes?.['system.combat']?.passedThisRound!==undefined||changes?.system?.combat?.passedThisRound!==undefined||changes?.['system.combat.passedThisRound']!==undefined;
-    if(passChanged&&!options.skipPassAdvance&&authority())await game.combat?.advanceGahlaTurn?.({allowRoundAdvance:false});
-    const combat=game.combat;
+    if(passChanged&&!options.skipPassAdvance&&authority())await combatOf(actor)?.advanceGahlaTurn?.({allowRoundAdvance:false});
+    const combat=combatOf(actor);
     const combatant=combat?.combatants?.find?.(c=>c.actor?.id===actor.id);
     const combatChanges=changes?.system?.combat;
     if(combatant&&combatChanges&&["wounds","hp","barrier"].some(k=>Object.prototype.hasOwnProperty.call(combatChanges,k))){

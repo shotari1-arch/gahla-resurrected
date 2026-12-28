@@ -5,6 +5,7 @@ import {tier119,profile119} from './talent-values119.mjs';
 import {effectiveSegments} from './tracker-rules.mjs';
 import {checkRanged120} from './ranged120.mjs';
 import {pickHitLocation,randomUniform,evaluateTest} from './rules.mjs';
+import {combatOf} from './starcie.mjs';
 /** Jeden atak przeciw kilku celom, każdy broni się osobno. Zamaszysty ma osobny test trafienia na każdy cel, Grad Strzał jeden wspólny. */
 const esc=v=>foundry.utils.escapeHTML(String(v??''));
 const markedActors=()=>Array.from(game.user?.targets??[]).map(t=>t.actor).filter(Boolean);
@@ -38,17 +39,17 @@ export const sharedDamageRolled=(actor,messageId)=>sharedAttackCards(messageId).
 export async function replaceSharedCards(actor,cards){if(cards.length)await actor.update(Object.fromEntries(cards.map(m=>[`flags.${NS}.attacks.${m.id}`,{damageRolled:true,replaced:true}])));}
 
 /** Rozmach Olbrzyma T4: zadeklarowany atak bronią dwuręczną z bazowym kosztem 4 OP. */
-export const giantSwingReady=(actor,weapon)=>twoHandedMelee(weapon)&&Boolean(game.combat?.id)&&actor.flags?.[NS]?.automation?.giantSwing?.combatId===game.combat.id;
+export const giantSwingReady=(actor,weapon)=>twoHandedMelee(weapon)&&Boolean(combatOf(actor)?.id)&&actor.flags?.[NS]?.automation?.giantSwing?.combatId===combatOf(actor).id;
 export async function consumeGiantSwing(actor){const a=automation(actor);a.giantSwing=null;await actor.setFlag(NS,'automation',a);}
 
 async function spendUse(actor,item){
   const a=automation(actor),state=resourceState(actor,item),key=item.flags?.[NS]?.resourcePool118??item.id;a.resources??={};
-  a.resources[key]={...(a.resources[key]??{}),remaining:state.remaining-1,combatId:game.combat?.id};await actor.setFlag(NS,'automation',a);
+  a.resources[key]={...(a.resources[key]??{}),remaining:state.remaining-1,combatId:combatOf(actor)?.id};await actor.setFlag(NS,'automation',a);
 }
 const mainTarget=async(actor,uuid)=>(uuid?await fromUuid(uuid):null)??markedActors().find(t=>t.uuid!==actor.uuid)??null;
 
 export async function shieldBash(actor,item,{targetUuid=''}={}){
-  if(!game.combat?.started)throw Error('Uderzenie Tarczą wymaga rozpoczętej walki.');
+  if(!combatOf(actor)?.started)throw Error('Uderzenie Tarczą wymaga rozpoczętej walki.');
   const tier=tier119(actor,'Uderzenie Tarczą'),p=profile119('Uderzenie Tarczą',tier),state=resourceState(actor,item);
   if(!(state?.remaining>0))throw Error('Uderzenie Tarczą zostało już wykorzystane w tej walce.');
   const shield=actor.activeArmor.find(i=>i.system.isShield);if(!shield)throw Error('Wyposaż tarczę.');
@@ -77,7 +78,7 @@ export async function arrowHail(actor,item,{targetUuids=[],area=null}={}){
 }
 async function hailArea(actor,weapon,targets,p){
   const s=actor.system.combat,cost=Math.max(1,modified(actor,p.segments+p.areaExtraCost,'delay',{kind:'special'}));
-  if(game.combat?.started){
+  if(combatOf(actor)?.started){
     if(s.passedThisRound||s.done||s.longDebt||s.longReady)throw Error('Akcja własna nie jest teraz dostępna.');
     if(effectiveSegments(s)<cost){const t=await actor.promptTransferIfShort?.(cost);if(t?.transferred)return {transferred:true};throw Error('Za mało segmentów na Grad Strzał.');}
     if(await consumeStun(actor))return null;
@@ -108,6 +109,6 @@ const CONTROL=new Set(['stunned','prone','pushed','slowed','frozen','shocked','b
 export function controlDisadvantage(target,cast,key,resist){
   if(resist!=='physical')return false;if(cast.resistDisadvantage)return true;
   const g=target.flags?.[NS]?.shieldGrip;
-  return Boolean(g&&CONTROL.has(key)&&g.source===cast.attacker&&g.combatId===game.combat?.id&&Number(game.combat?.round)<=g.expiresRound);
+  return Boolean(g&&CONTROL.has(key)&&g.source===cast.attacker&&g.combatId===combatOf(target)?.id&&Number(combatOf(target)?.round)<=g.expiresRound);
 }
-export async function holdControl(target,cast){if(cast.resistDisadvantage&&game.combat?.started)await target.setFlag(NS,'shieldGrip',{source:cast.attacker,combatId:game.combat.id,expiresRound:Number(game.combat.round)+1});}
+export async function holdControl(target,cast){if(cast.resistDisadvantage&&combatOf(target)?.started)await target.setFlag(NS,'shieldGrip',{source:cast.attacker,combatId:combatOf(target).id,expiresRound:Number(combatOf(target).round)+1});}

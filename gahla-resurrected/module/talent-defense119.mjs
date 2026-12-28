@@ -3,7 +3,8 @@ import {NS,itemsOf,modified,conditionLevel} from './effects-engine.mjs';
 import {tier119,profile119} from './talent-values119.mjs';
 import {auraAccess} from './canonical-rules.mjs';
 import {applyTrackerReaction,reflexReaction} from './tracker-rules.mjs';
-export function resource119(actor,key,max,period='combat'){const scope=game.combat?.id??'outside',stamp=period==='turn'?scope+':'+Number(game.combat?.round??0)+':'+Number(game.combat?.turn??0):scope;const old=actor.flags?.[NS]?.canon119?.[key];return {stamp,remaining:old?.stamp===stamp?Math.max(0,max-Number(old.used||0)):max,used:old?.stamp===stamp?Number(old.used||0):0};}
+import {combatOf} from './starcie.mjs';
+export function resource119(actor,key,max,period='combat'){const scope=combatOf(actor)?.id??'outside',stamp=period==='turn'?scope+':'+Number(combatOf(actor)?.round??0)+':'+Number(combatOf(actor)?.turn??0):scope;const old=actor.flags?.[NS]?.canon119?.[key];return {stamp,remaining:old?.stamp===stamp?Math.max(0,max-Number(old.used||0)):max,used:old?.stamp===stamp?Number(old.used||0):0};}
 export function concentration119(actor){return tier119(actor,'Osłona Koncentracji')>=2&&auraAccess(actor).allowed&&Number(actor.system.combat.aura.value)>=2&&resource119(actor,'concentrationDefense',1,'turn').remaining>0;}
 /** Stan licznika z wiedzą o Bossie i Szybkim Refleksie. */
 export const reactionState=actor=>({...actor.system.combat,trackerBoss:actor.trackerIsBoss??actor.system.combat.trackerBoss,quickReflex:tier119(actor,'Szybki Refleks')>0});

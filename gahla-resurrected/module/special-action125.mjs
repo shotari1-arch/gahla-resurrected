@@ -3,6 +3,7 @@ import {NS125,normalizeCustom125,customTotal125} from './gm-custom125.mjs';
 import {effectiveSegments} from './tracker-rules.mjs';
 import {modified} from './effects-engine.mjs';
 import {requireOwner,serial,consumeStun} from './automation-runtime.mjs';
+import {combatOf} from './starcie.mjs';
 const esc=v=>foundry.utils.escapeHTML(String(v??''));
 export function specialActionCost125(actor,entry,success){const a=entry.action??{},base=Math.max(0,customTotal125([entry],'op','encounter')),reduction=success?Math.max(0,Number(a.reduction)||0):0;return Math.max(success&&a.allowZero?0:Math.min(1,base),modified(actor,base,'delay',{kind:'special'})-reduction);}
 export async function specialActionDialog125(actor){
@@ -15,7 +16,7 @@ export async function specialActionDialog125(actor){
 export async function executeSpecial125(actor,entry){
  requireOwner(actor);if(!entry.approved)throw Error('MG musi najpierw zapisać parametry akcji.');
  return serial('special125:'+actor.uuid,async()=>{
- const s=actor.system.combat;if(!game.combat?.started||s.passedThisRound||s.done||s.longDebt||s.longReady)throw Error('Akcja własna nie jest teraz dostępna.');
+ const s=actor.system.combat;if(!combatOf(actor)?.started||s.passedThisRound||s.done||s.longDebt||s.longReady)throw Error('Akcja własna nie jest teraz dostępna.');
  const baseSpecialCost=specialActionCost125(actor,entry,false);
  if(effectiveSegments(s)<baseSpecialCost){const transfer=await actor.promptTransferIfShort?.(baseSpecialCost);if(transfer?.offered)return transfer.transferred?{transferred:true}:null;throw Error('Brak SZ na pełny koszt akcji przed testem.');}
  if(await consumeStun(actor))return null;
