@@ -3,13 +3,14 @@ import {successChance} from './rules.mjs';
 
 const NS='gahla-resurrected';
 export const showsChance=()=>Boolean(game.user?.isGM||game.settings.get(NS,'showHitChance')!==false);
+const esc=v=>foundry.utils.escapeHTML(String(v??''));
 const modeText=({advantage=false,disadvantage=false})=>advantage===disadvantage?'':advantage?' z Ułatwieniem':' z Utrudnieniem';
-const line=(label,threshold,mode)=>`${label} <b>${threshold}</b>, szansa${modeText(mode)} <b>${successChance(threshold,mode)}%</b>`;
+const line=(label,threshold,mode)=>`${esc(label)} <b>${Number(threshold)}</b>, szansa${esc(modeText(mode))} <b>${successChance(threshold,mode)}%</b>`;
 
 /** Wiersz w oknie ataku. weave: czar Magicznego Manewru, który dzieli z ciosem jeden rzut. */
 export function attackChanceHtml(preview){
   if(!preview||!showsChance())return '';
-  if(preview.error)return `<p class="gahla-szansa">${foundry.utils.escapeHTML(preview.error)}</p>`;
+  if(preview.error)return `<p class="gahla-szansa">${esc(preview.error)}</p>`;
   const {threshold,weave}=preview;
   return `<p class="gahla-szansa">${line('Próg trafienia',threshold,preview)}.${weave?` ${line(`Próg ${weave.stat}`,weave.threshold,preview)}. Cios i czar razem: <b>${successChance(Math.min(threshold,weave.threshold),preview)}%</b>.`:''} Reakcja celu może ją zmniejszyć.</p>`;
 }

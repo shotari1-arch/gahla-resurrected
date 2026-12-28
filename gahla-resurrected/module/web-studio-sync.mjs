@@ -20,6 +20,7 @@ import { registerStudioSyncSetting, studioSyncState, saveStudioSyncState, forget
 
 const SYSTEM_ID = "gahla-resurrected";
 export const DEFAULT_STUDIO_URL = "https://gahla-studio.gahla-resurrected.workers.dev";
+const esc = (v) => foundry.utils.escapeHTML(String(v ?? ""));
 
 export const INBOX_CATEGORIES = [
   { key: "all", label: "Wszystkie" },
@@ -181,7 +182,7 @@ export async function createStudioConnection() {
 async function offerStudioConnection(reason) {
   const choice = await DialogV2.wait({
     window: { title: "Web Studio: nowe połączenie", resizable: true },
-    content: `<p>${reason}</p>
+    content: `<p>${esc(reason)}</p>
       <p>Nowe połączenie nadaje światu nowe ID i nowy klucz. Udostępnione postacie zostaną wysłane ponownie.</p>
       <p><b>Co zrobić przed i po:</b></p>
       <ul>
@@ -242,7 +243,7 @@ function bindCopyButtons(dialog, values) {
   });
 }
 
-const copyButton = (name, label) => `<button type="button" data-gahla-copy="${name}"><i class="fas fa-copy"></i> ${label}</button>`;
+const copyButton = (name, label) => `<button type="button" data-gahla-copy="${esc(name)}"><i class="fas fa-copy"></i> ${esc(label)}</button>`;
 
 export async function openStudioKeyDialog() {
   requireGM();

@@ -1,6 +1,8 @@
-import {serial,requireOwner,authority,automation} from './automation-runtime.mjs';
+import {serial,requireOwner,authority,authorityUser,authenticatedSender,automation} from './automation-runtime.mjs';
 import {conditionLevel,NS} from './effects-engine.mjs';
 import {expireBarrier123} from './barrier123.mjs';
+
+export const TURN146_QUERY='gahla-resurrected.turn146';
 
 export const TURN_RULES146=Object.freeze({
   bleeding:{name:'Krwawienie',timing:'endRound',damageType:'physical',dicePerStack:1},
@@ -37,7 +39,7 @@ export async function processTurnEffects146(actor,{combatId,round,turn,timing}={
       }
       await actor.update({[`flags.${NS}.turnEffects146.${id}.done`]:true});
       results.push(receipt);
-      if(receipt.stacks)await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor}),content:`<div class="gahla-chat"><h3>${rule.name}</h3><p>${receipt.stacks}k10: ${receipt.total}. Progi i Bariera zastosowane. Pancerz i Aura nie pochłaniają tych obrażeń.</p></div>`});
+      if(receipt.stacks)await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor}),content:`<div class="gahla-chat"><h3>${foundry.utils.escapeHTML(String(rule.name??''))}</h3><p>${Number(receipt.stacks)}k10: ${Number(receipt.total)}. Progi i Bariera zastosowane. Pancerz i Aura nie pochłaniają tych obrażeń.</p></div>`});
     }
     return results;
   });
@@ -113,40 +115,37 @@ export async function endTurn146(combat,actor){
   });
 }
 
-const pending146=new Map(),CHANNEL='system.gahla-resurrected';
+export async function handleTurn146Query(message,queryOptions={}){
+  if(!authority())return {ok:false,error:'Rozliczenie efektów tury obsługuje wyłącznie główny MG.'};
+  if(!message||typeof message!=='object'||Array.isArray(message))return {ok:false,error:'Nieprawidłowe żądanie tury.'};
+  try{
+    // Nadawcę ustala wyłącznie serwer Foundry w queryOptions.user — message.userId jest ignorowane.
+    const user=authenticatedSender(queryOptions?.user);
+    const combat=game.combats.get(message.combatId);
+    const actor=await fromUuid(message.actorUuid);
+    if(!user||!combat?.started||!actor||!combat.combatants.some(c=>c.actor?.uuid===actor.uuid)||!(user.isGM||(message.phase==='start'?combat.combatants.some(c=>c.actor?.testUserPermission(user,'OWNER')):actor.testUserPermission(user,'OWNER'))))throw Error('Brak uprawnień do rozliczenia tury.');
+    if(message.phase==='start'){
+      if(combat.combatant?.actor?.uuid!==actor.uuid)throw Error('To nie jest bieżąca tura tej postaci.');
+      await beginTurn146(combat,actor);
+    }else if(message.phase==='end')await endTurn146(combat,actor);
+    else throw Error('Nieznana faza tury.');
+    return {ok:true};
+  }catch(e){return {ok:false,error:e.message};}
+}
+
 export async function requestTurn146(combat,actor,phase){
   if(!combat?.started||!actor)return;
   if(authority())return phase==='start'?beginTurn146(combat,actor):endTurn146(combat,actor);
   if(phase==='end')requireOwner(actor);
-  if(!game.socket||!Array.from(game.users??[]).some(u=>u.isGM&&u.active))throw Error('Rozliczenie efektów tury wymaga połączonego MG.');
-  const requestId=foundry.utils.randomID();
-  return new Promise((resolve,reject)=>{
-    const timeout=setTimeout(()=>{pending146.delete(requestId);reject(Error('MG nie potwierdził efektów tury. Ponów akcję po sprawdzeniu połączenia.'));},15000);
-    pending146.set(requestId,{resolve,reject,timeout});
-    game.socket.emit(CHANNEL,{type:'turn146',requestId,userId:game.user.id,combatId:combat.id,actorUuid:actor.uuid,phase});
-  });
+  const gm=authorityUser();
+  if(!gm||typeof gm.query!=='function')throw Error('Rozliczenie efektów tury wymaga połączonego MG.');
+  const response=await gm.query(TURN146_QUERY,{combatId:combat.id,actorUuid:actor.uuid,phase},{timeout:15000});
+  if(!response?.ok)throw Error(response?.error||'MG nie potwierdził efektów tury. Ponów akcję po sprawdzeniu połączenia.');
 }
+
 export function registerTurn146(){
-  game.socket?.on(CHANNEL,async message=>{
-    if(message?.type==='turn146-result'&&message.target===game.user.id){
-      const gm=Array.from(game.users??[]).filter(u=>u.isGM&&u.active).sort((a,b)=>a.id.localeCompare(b.id))[0];
-      if(message.gm!==gm?.id)return;
-      const p=pending146.get(message.requestId);if(!p)return;
-      clearTimeout(p.timeout);pending146.delete(message.requestId);
-      if(message.error)p.reject(Error(message.error));else p.resolve();return;
-    }
-    if(message?.type!=='turn146'||!authority())return;
-    let error;
-    try{
-      const user=game.users.get(message.userId),combat=game.combats.get(message.combatId),actor=await fromUuid(message.actorUuid);
-      if(!user?.active||!combat?.started||!actor||!combat.combatants.some(c=>c.actor?.uuid===actor.uuid)||!(user.isGM||(message.phase==='start'?combat.combatants.some(c=>c.actor?.testUserPermission(user,'OWNER')):actor.testUserPermission(user,'OWNER'))))throw Error('Brak uprawnień do rozliczenia tury.');
-      if(message.phase==='start'){
-        if(combat.combatant?.actor?.uuid!==actor.uuid)throw Error('To nie jest bieżąca tura tej postaci.');
-        await beginTurn146(combat,actor);
-      }else if(message.phase==='end')await endTurn146(combat,actor);
-      else throw Error('Nieznana faza tury.');
-    }catch(e){error=e.message;}
-    game.socket.emit(CHANNEL,{type:'turn146-result',requestId:message.requestId,target:message.userId,gm:game.user.id,error});
-  });
+  globalThis.CONFIG??={};
+  CONFIG.queries??={};
+  CONFIG.queries[TURN146_QUERY]=handleTurn146Query;
   Hooks.on('ready',async()=>{if(authority()&&game.combat?.started)await beginTurn146(game.combat,game.combat.combatant?.actor);});
 }

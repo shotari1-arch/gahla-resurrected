@@ -87,7 +87,7 @@ export class GahlaTalentTree extends HandlebarsApplicationMixin(ApplicationV2){
     const fd=await DialogV2.input({
       window:{resizable:true,title:current?"Ulepszenie talentu":"Nauka talentu"},
       position:{width:560,height:"auto"},
-      content:`<p><b>${foundry.utils.escapeHTML(name)}</b>, ranga ${next}. Koszt: <b>${normal} EXP</b>.</p><label><input type="checkbox" name="teacher" value="1"> Uczy mnie nauczyciel (połowa kosztu)</label>${needs?`<p class="gahla-note">Ta umiejętność ma wymaganie: <b>${foundry.utils.escapeHTML(lesson.text)}</b>. Zaznacz, jak postać je spełnia.</p>${lesson.other?`<label><input type="checkbox" name="requirementMet" value="1"> Zamiast nauczyciela: ${foundry.utils.escapeHTML(lesson.other)}, za zgodą MG</label>`:""}`:""}${resolvedByGM(name)?`<p class="gahla-note gahla-by-gm-note">${GM_RESOLVED_NOTE}</p>`:""}`,
+      content:`<p><b>${foundry.utils.escapeHTML(name)}</b>, ranga ${Number(next)}. Koszt: <b>${Number(normal)} EXP</b>.</p><label><input type="checkbox" name="teacher" value="1"> Uczy mnie nauczyciel (połowa kosztu)</label>${needs?`<p class="gahla-note">Ta umiejętność ma wymaganie: <b>${foundry.utils.escapeHTML(lesson.text)}</b>. Zaznacz, jak postać je spełnia.</p>${lesson.other?`<label><input type="checkbox" name="requirementMet" value="1"> Zamiast nauczyciela: ${foundry.utils.escapeHTML(lesson.other)}, za zgodą MG</label>`:""}`:""}${resolvedByGM(name)?`<p class="gahla-note gahla-by-gm-note">${foundry.utils.escapeHTML(GM_RESOLVED_NOTE)}</p>`:""}`,
       ok:{label:current?`Kup rangę ${next}`:"Kup talent"}
     });
     if(!fd) return;

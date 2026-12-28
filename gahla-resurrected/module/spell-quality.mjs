@@ -96,6 +96,6 @@ export async function handleSpellCondition(button){
    if(key==='shocked'&&(target.system.combat.longDebt||target.system.combat.longReady))await target.trackerCancelLong();
   }
  }
- await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor:target}),content:'<p>'+def.label+': '+(roll?'odporność '+roll.final+'/'+threshold+(advantage===disadvantage?'':advantage?' (Ułatwienie)':' (Utrudnienie)'):'bez testu odporności')+' — '+(result.success?'uniknięto stanu':'efekt rozstrzygnięty')+'. Obrażenia są rozliczane osobno.</p>'});return true;
+ await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor:target}),content:'<p>'+foundry.utils.escapeHTML(String(def.label??''))+': '+(roll?'odporność '+roll.final+'/'+threshold+(advantage===disadvantage?'':advantage?' (Ułatwienie)':' (Utrudnienie)'):'bez testu odporności')+' — '+(result.success?'uniknięto stanu':'efekt rozstrzygnięty')+'. Obrażenia są rozliczane osobno.</p>'});return true;
  });
 }

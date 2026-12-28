@@ -112,7 +112,7 @@ export async function promptAttackBonusAllocation(maxPoints,{location=""}={}){
     const fd=await DialogV2.input({
       window:{resizable:true,title:`Rozdziel ${max} pkt bonusu`},
       position:{width:620,height:"auto"},
-      content:`<div class="gahla-roll-dialog gahla-bonus-dialog"><div class="gahla-dialog-kpis"><span><small>Punkty do wydania</small><b>${max}</b></span></div><div class="gahla-bonus-fields"><label><span>Dodatkowe kości</span><input type="number" name="damageDice" value="${max}" min="0" max="${max}"><small>1 punkt za +1k10</small></label><label><span>Dodatkowa Penetracja</span><input type="number" name="penetration" value="0" min="0" max="${Math.floor(max/2)}"><small>2 punkty za +1</small></label><label class="gahla-check-line"><span>Powalenie</span><input type="checkbox" name="prone"><small>3 punkty</small></label>${rolled?`<label><span>Lokacja</span><select name="location"><option value="">${rolled.label} (z rzutu)</option>${ARMOR_LOCATIONS.filter(l=>l!==rolled).map(l=>safeOption(l.key,l.label)).join("")}</select><small>2 punkty za zmianę, tylko po krytycznym sukcesie</small></label>`:""}</div><p class="gahla-note">Niewydane punkty przepadają.</p></div>`,
+      content:`<div class="gahla-roll-dialog gahla-bonus-dialog"><div class="gahla-dialog-kpis"><span><small>Punkty do wydania</small><b>${max}</b></span></div><div class="gahla-bonus-fields"><label><span>Dodatkowe kości</span><input type="number" name="damageDice" value="${max}" min="0" max="${max}"><small>1 punkt za +1k10</small></label><label><span>Dodatkowa Penetracja</span><input type="number" name="penetration" value="0" min="0" max="${Math.floor(max/2)}"><small>2 punkty za +1</small></label><label class="gahla-check-line"><span>Powalenie</span><input type="checkbox" name="prone"><small>3 punkty</small></label>${rolled?`<label><span>Lokacja</span><select name="location"><option value="">${foundry.utils.escapeHTML(rolled.label)} (z rzutu)</option>${ARMOR_LOCATIONS.filter(l=>l!==rolled).map(l=>safeOption(l.key,l.label)).join("")}</select><small>2 punkty za zmianę, tylko po krytycznym sukcesie</small></label>`:""}</div><p class="gahla-note">Niewydane punkty przepadają.</p></div>`,
       render:(_event,dialog)=>{
         const root=dialogRoot(dialog),dice=root?.querySelector?.('[name="damageDice"]');if(!dice)return;
         const field=n=>root.querySelector(`[name="${n}"]`);
@@ -148,7 +148,7 @@ function itemChoicePreview(item,{weapon=false}={}){
   }
   if(item.type==="maneuver"){
     const mv=maneuverDisplay(item.system||{}),changes=[...maneuverChanges(mv).map(c=>`${c.label} ${c.text}`),mv.halfWeaponDice?"Połowa kości broni więcej":"",mv.extraTargets?`Dodatkowe cele: ${Number(mv.extraTargets)}`:""].filter(Boolean);
-    return `<div class="gahla-choice-card"><div class="gahla-choice-head"><b>${esc(item.name)}</b></div>${changes.length?`<div class="gahla-choice-meta">${changes.map(c=>`<span>${c}</span>`).join("")}</div>`:""}<p>${description}</p>${weaveHtml(weaveProfile(item.parent,item))}</div>`;
+    return `<div class="gahla-choice-card"><div class="gahla-choice-head"><b>${esc(item.name)}</b></div>${changes.length?`<div class="gahla-choice-meta">${changes.map(c=>`<span>${esc(c)}</span>`).join("")}</div>`:""}<p>${description}</p>${weaveHtml(weaveProfile(item.parent,item))}</div>`;
   }
   if(item.type==="weapon"||weapon){
     const traits=(item.system?.traits||[]).slice(0,6).map(x=>`<span>${esc(String(x))}</span>`).join(""),hands=Number(item.system?.hands||1),pen=Number(item.system?.penetration||0);
@@ -643,7 +643,7 @@ export class GahlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2){
   static async #addFeature(){const arr=[...(this.actor.system.classFeatures||[]),""];await this.actor.update({"system.classFeatures":arr});}
   static async #removeExperience(_e,t){const idx=Number(t.dataset.index),arr=[...(this.actor.system.experiences||[])];if(Number.isInteger(idx)&&idx>=0&&idx<arr.length&&await confirmTextRemoval("Doświadczenie",arr[idx])){arr.splice(idx,1);await this.actor.update({"system.experiences":arr});}}
   static async #removeFeature(_e,t){const idx=Number(t.dataset.index),arr=[...(this.actor.system.classFeatures||[])];if(Number.isInteger(idx)&&idx>=0&&idx<arr.length&&await confirmTextRemoval("Cechę Specjalną",arr[idx])){arr.splice(idx,1);await this.actor.update({"system.classFeatures":arr});}}
-  static async #rollExperience(_e,t){const idx=Number(t.dataset.index);const exp=this.actor.system.experiences?.[idx];if(exp){const fd=await DialogV2.input({window:{resizable:true,title:'Test z Doświadczeniem'},content:'<label>Która cecha?<select name="stat">'+Object.entries(STAT_LABELS).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select></label>',ok:{label:'Rzuć test z Ułatwieniem'}});if(fd)await this.actor.rollTest(fd.stat,{label:'Doświadczenie: '+exp,advantage:true});}}
+  static async #rollExperience(_e,t){const idx=Number(t.dataset.index);const exp=this.actor.system.experiences?.[idx];if(exp){const fd=await DialogV2.input({window:{resizable:true,title:'Test z Doświadczeniem'},content:'<label>Która cecha?<select name="stat">'+Object.entries(STAT_LABELS).map(([k,v])=>safeOption(k,v)).join('')+'</select></label>',ok:{label:'Rzuć test z Ułatwieniem'}});if(fd)await this.actor.rollTest(fd.stat,{label:'Doświadczenie: '+exp,advantage:true});}}
   static async #spellToHotbar(_e,t){const item=this.actor.items.get(t.dataset.itemId);if(!item)return;try{const m=await dropSpell146({actorUuid:this.actor.uuid,itemUuid:item.uuid});if(m)ui.notifications.info(`Dodano „${item.name}” do paska makr.`);}catch(error){ui.notifications.warn(error.message);}}
   static async #maneuverToHotbar(_e,t){const item=this.actor.items.get(t.dataset.itemId);if(!item)return;try{const m=await dropManeuver({actorUuid:this.actor.uuid,itemUuid:item.uuid});if(m)ui.notifications.info(`Dodano „${item.name}” do paska makr.`);}catch(error){ui.notifications.warn(error.message);}}
   static async #itemRoll(_e,t){const item=this.actor.items.get(t.dataset.itemId);if(item)await item.roll();}
@@ -701,7 +701,7 @@ export class GahlaActorSheet extends HandlebarsApplicationMixin(ActorSheetV2){
   }
   static async #spendXp(_e,t){
     const offer=growthOffer(this.actor);
-    const content='<p>Wybierz '+offer.count+' różne cechy.</p>'+offer.choices.map(c=>'<label><input type="checkbox" name="'+c.key+'"> '+c.label+' +'+c.growth+'</label>').join('<br>');
+    const content='<p>Wybierz '+Number(offer.count)+' różne cechy.</p>'+offer.choices.map(c=>'<label><input type="checkbox" name="'+foundry.utils.escapeHTML(String(c.key))+'"> '+foundry.utils.escapeHTML(String(c.label))+' +'+Number(c.growth)+'</label>').join('<br>');
     const fd=await DialogV2.input({window:{resizable:true,title:"Rozwój cech"},position:{width:620,height:"auto"},content,ok:{label:"Kup przyrost cech za 50 EXP"}});if(!fd)return;
     try{await buyGrowth(this.actor,offer.choices.filter(c=>Boolean(fd[c.key])).map(c=>c.key));}catch(e){ui.notifications.warn(e.message);}
   }
@@ -888,7 +888,8 @@ async function handleGahlaChatAction(button,action){
       const halfHealing=origCast.healing?.base>0?{base:halfDown(origCast.healing.base),bonus:Math.floor(Number(origCast.healing.bonus||0)/2)}:{base:0,bonus:0};
       const targetUuid=button.dataset.target||origCast.target||"";
       const target=targetUuid?await fromUuid(targetUuid):actor.getTokenTargetActor?.();
-      const dmgBtn=halfDmgStr&&target?`<button type="button" data-action="gahla-spell-damage" data-attacker="${actor.uuid}" data-target="${target.uuid}" data-spell="${spell.uuid}" data-bonus="false" data-critical="false" data-roll="50" data-statchar="${halfStatChar}">Rzuć obrażenia (${halfDmgStr})</button>`:"";
+      const esc=v=>foundry.utils.escapeHTML(String(v??""));
+      const dmgBtn=halfDmgStr&&target?`<button type="button" data-action="gahla-spell-damage" data-attacker="${esc(actor.uuid)}" data-target="${esc(target.uuid)}" data-spell="${esc(spell.uuid)}" data-bonus="false" data-critical="false" data-roll="50" data-statchar="${Number(halfStatChar)}">Rzuć obrażenia (${esc(halfDmgStr)})</button>`:"";
       const healBtn=halfHealing.base>0&&(origCast.healingTarget||target)?`<button type="button" data-action="gahla-spell-heal">Lecz ${halfHealing.base} Ran${halfHealing.bonus?` +${halfHealing.bonus} Święte Dłonie`:""}</button>`:"";
       const barrierBtn=Number(halfState.barrier||0)>0&&(origCast.barrierTarget||target)?`<button type="button" data-action="gahla-spell-barrier">Nałóż Barierę ${Number(halfState.barrier)}</button>`:"";
       const nonNumericNote=!dmgBtn&&!healBtn&&!barrierBtn?`<p class="gahla-note">Efekty nieliczbowe (stany, premie, utrudnienia) — rozstrzygnięcie połowy mocy po stronie MG.</p>`:"";

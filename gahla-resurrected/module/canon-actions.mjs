@@ -10,7 +10,7 @@ const esc=s=>foundry.utils.escapeHTML(String(s??''));
 const labels={head:'Głowa',body:'Korpus',leftArm:'Lewa ręka',rightArm:'Prawa ręka',leftLeg:'Lewa noga',rightLeg:'Prawa noga'};
 export async function chooseShield(item){
  const actor=item.parent;requireOwner(actor??item);const limit=shieldLocationLimit(actor),current=shieldLocations(item);
- const fd=await DialogV2.input({window:{resizable:true,title:item.name+' — ochrona tarczy'},position:{width:500,height:'auto'},content:'<p>Wybierz od 1 do '+limit+' lokacji. Bazowy Pancerz pozostaje bez zmian.</p>'+ARMOR_LOCATION_KEYS.map(k=>'<label style="display:block"><input type="checkbox" name="'+k+'" '+(current.includes(k)?'checked':'')+'> '+labels[k]+'</label>').join(''),ok:{label:'Ustaw lokacje'}});if(!fd)return;
+ const fd=await DialogV2.input({window:{resizable:true,title:item.name+' — ochrona tarczy'},position:{width:500,height:'auto'},content:'<p>Wybierz od 1 do '+Number(limit)+' lokacji. Bazowy Pancerz pozostaje bez zmian.</p>'+ARMOR_LOCATION_KEYS.map(k=>'<label style="display:block"><input type="checkbox" name="'+esc(k)+'" '+(current.includes(k)?'checked':'')+'> '+esc(labels[k])+'</label>').join(''),ok:{label:'Ustaw lokacje'}});if(!fd)return;
  const chosen=ARMOR_LOCATION_KEYS.filter(k=>fd[k]);if(!chosen.length||chosen.length>limit)throw Error('Niepoprawna liczba lokacji tarczy.');
  return item.update({'system.shieldLocation':chosen[0],'system.shieldLocations':chosen});
 }
