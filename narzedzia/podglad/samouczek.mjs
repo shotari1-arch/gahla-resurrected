@@ -34,7 +34,7 @@ async function przebieg(nazwa,opcje){
   await p.locator('#test-cechy button').first().click();await klik('[data-mod="0"]');await klik('#test-rzut');await zrzut('test','#stol-test');
   // Ułatwienie: znane przykłady
   await idz('ulatwienie');const wynik=async(n,wzor)=>{await klik(`#ul-pokaz [data-n="${n}"]`);const t=await tekst('#ul-wynik');if(!wzor.test(t))zle(nazwa,`rzut ${n}: ${t}`);};
-  await wynik(74,/Obowiązuje 47\. Sukces/);await wynik(10,/Obowiązuje 1\. Krytyczny sukces/);await wynik(55,/dublet/);await wynik(100,/Obowiązuje 100\. Krytyczna porażka/);
+  await wynik(74,/Obowiązuje 47\. Sukces/);await wynik(10,/Obowiązuje 1\. Krytyczny sukces/);await wynik(55,/dublet/);await wynik(98,/Obowiązuje 98\. Krytyczna porażka/);
   await klik('#ile-ut [data-o="1"]');await wynik(74,/Obowiązuje 74\. Porażka/);await klik('#ile-ul [data-o="-1"]');await wynik(81,/Obowiązuje 81/);
   for(let i=0;i<20;i++){await klik('#ul-rzut');if(/dublet/.test(await tekst('#ul-wynik')))zle(nazwa,'dublet mimo przerzutu');}
   await klik('#ile-ut [data-o="-1"]');await klik('#ile-ul [data-o="1"]');await wynik(74,/47/);await zrzut('ulatwienie','#stol-ulatwienie');

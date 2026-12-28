@@ -112,10 +112,10 @@ npm run podglad
 
 ## Samouczek dla nowych graczy
 
-Gotowy plik to `gahla-resurrected/samouczek/gahla-samouczek.html`. Jest częścią systemu: otwiera go przycisk w kreatorze postaci. Działa też sam, w przeglądarce, bez internetu i bez Foundry. Źródła są w `docs/samouczek/zrodlo/`, a zasady i liczby skrypt bierze z systemu.
+Gotowy plik to `gahla-resurrected/samouczek/gahla-samouczek.html`. Działa sam, w przeglądarce, bez internetu i bez Foundry. Przyciski „Samouczek” na karcie i w kreatorze prowadzą do jego kopii pod adresem https://gahlaspeedtracker.neocities.org/samouczek, bo Foundry pokazuje pliki `.html` jako zwykły tekst. Źródła są w `docs/samouczek/zrodlo/`, a zasady i liczby skrypt bierze z systemu.
 
 ```bash
 npm run samouczek
 ```
 
-Po każdej zmianie zasad, talentów lub Ścieżek trzeba złożyć go ponownie; w przeciwnym razie test `samouczek.test.mjs` nie przejdzie. `podglad/samouczek.mjs` przeklikuje całość na komputerze i telefonie i robi zrzuty do `docs/samouczek/zrzuty/`.
+Po każdej zmianie zasad, talentów, Ścieżek lub numeru wersji trzeba złożyć go ponownie i wgrać na tę stronę; w przeciwnym razie test `samouczek.test.mjs` nie przejdzie. `podglad/samouczek.mjs` przeklikuje całość na komputerze i telefonie i robi zrzuty do `docs/samouczek/zrzuty/`.

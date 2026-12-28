@@ -1,3 +1,18 @@
+# Gahla Resurrected 0.20.6-beta — bezpieczeństwo i porządek w wersjach
+
+- **Tworzenie postaci i tury graczy:** prośby graczy trafiają do MG przez wbudowane zapytania Foundry, a nadawcę podaje serwer. Gracz potrzebuje w Foundry uprawnienia do wysyłania zapytań do innych użytkowników (Query User). Domyślnie mają je wszyscy gracze.
+- **Okna, karty na czacie i wydruk zdolności:** nazwy i opisy są zawsze pokazywane jako zwykły tekst.
+- **Samouczek i opisy:** numer wersji zgadza się z systemem.
+
+---
+
+# Gahla Resurrected 0.20.1–0.20.5-beta — samouczek i Panel sesji MG
+
+- **Samouczek:** przyciski na karcie i w kreatorze otwierają go na stronie internetowej, w nowej karcie przeglądarki.
+- **Panel sesji MG:** otworzysz go także z paska narzędzi sceny oraz z okna Narzędzia MG. Oba przyciski widzi tylko MG.
+
+---
+
 # Gahla Resurrected 0.20.0-beta — wyniki krytyczne i szansa trafienia
 
 - **Wyniki krytyczne:** 01–05 na kościach to zawsze krytyczny sukces, a 96–100 zawsze krytyczna porażka. Ułatwienie i Utrudnienie nie zamieniają cyfr takiego wyniku.

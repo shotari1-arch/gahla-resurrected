@@ -16,7 +16,9 @@ const sceny={
   },
   async kreator(st,klik,zrzut){
     const link=st.getByRole('link',{name:'Samouczek'});await zrzut(st);
-    const [nowa]=await Promise.all([st.context().waitForEvent('page'),klik(link)]);await nowa.waitForLoadState();assert.match(nowa.url(),/\/systems\/gahla-resurrected\/samouczek\/gahla-samouczek\.html$/);
+    // Strona samouczka jest poza systemem, więc podgląd podstawia plik z repozytorium.
+    await st.context().route('https://gahlaspeedtracker.neocities.org/**',r=>r.fulfill({path:new URL('../../gahla-resurrected/samouczek/gahla-samouczek.html',import.meta.url).pathname,contentType:'text/html'}));
+    const [nowa]=await Promise.all([st.context().waitForEvent('page'),klik(link)]);await nowa.waitForLoadState();assert.match(nowa.url(),/^https:\/\/gahlaspeedtracker\.neocities\.org\/samouczek$/);
     assert.equal(await nowa.title(),'Gahla Resurrected: samouczek');assert.ok(await nowa.locator('h1').first().isVisible());
   },
   async wybor(st,klik,zrzut){
