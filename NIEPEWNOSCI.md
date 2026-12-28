@@ -498,6 +498,12 @@ P60, P61, P75–P77, P79, P80 i U2 są rozstrzygnięte i opisane w swoich tabela
 
 # Etap 14: walka oczami gracza
 
+## Potwierdzone w Foundry (0.20.6-beta, MG i gracz w dwóch przeglądarkach)
+
+- Gracz wchodzi na serwer i tworzy postać bez odmowy.
+- Atak gracza odejmuje mu segmenty na liczniku MG, a obrona ich nie odnawia.
+- Gracz ma PAS w zakładce walki, a obok niego Akcję Specjalną zapisaną przez MG.
+
 ## Do sprawdzenia w Foundry
 
 - Czy w przeglądarce gracza, zaraz po wejściu do świata i przed otwarciem zakładki walki, `game.combat` w konsoli zwraca `null`. Tak działało Foundry przed wersją 14.364 (zgłoszenie 14470 w notatkach wydania). Od 14.364 podobny skutek może dać tylko drugie starcie w świecie. System radzi sobie teraz z obydwoma przypadkami, ale na żywym świecie nie wiadomo, który z nich wystąpił.
