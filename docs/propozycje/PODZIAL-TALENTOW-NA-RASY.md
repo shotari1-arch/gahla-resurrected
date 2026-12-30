@@ -2,12 +2,14 @@
 
 Propozycja dla właściciela. Stan na wersję 0.20.6-beta. Nic w systemie nie zostało zmienione.
 
-## Decyzja właściciela
+## Decyzje właściciela
 
 **A1: wariant 1, bez zmian.** Zostaje podział z P75: 25 talentów rasowych i 46 ogólnych. Żaden talent nie zmienia kategorii.
 
+**A2: Kastianin bez zmian.** Nie dostaje dostępu do Wytrzymałego. Zostaje jedyną rasą bez talentu i daru na Progi Obrażeń.
+
 - **Odpadają:** przeniesienie czterech talentów, listy ras po zmianie, pytania B1–B4 i całe wdrożenie z końca dokumentu.
-- **Nadal otwarte:** A2–A8, B5 i B6. Nie zależą od wariantu.
+- **Nadal otwarte:** A3–A8, B5 i B6. Nie zależą od wariantu.
 
 Reszta dokumentu zostaje jako zapis propozycji.
 
@@ -176,7 +178,7 @@ Warunek 1 spełnia też Żywotny, ale odpada na trzecim: 4 rangi dają +22 punkt
 | Nr | Pytanie | Propozycja |
 |---|---|---|
 | A1 | Który wariant podziału: 1, 2 czy 3? | Wariant 2. **Rozstrzygnięte: wariant 1** |
-| A2 | Czy Kastianin ma dostać dostęp do Wytrzymałego? Dziś jest jedyną rasą bez talentu i daru na Progi | Tak. Rozwiązuje to też najkrótszą listę: 4 pozycje zamiast 3 |
+| A2 | Czy Kastianin ma dostać dostęp do Wytrzymałego? Dziś jest jedyną rasą bez talentu i daru na Progi | Tak. Rozwiązuje to też najkrótszą listę: 4 pozycje zamiast 3. **Rozstrzygnięte: nie, bez zmian** |
 | A3 | Czy losowanie i wybór na starcie mają pomijać talenty z niespełnionym wymogiem, a szanse mają być równe? | Tak, niezależnie od A1. Do ustalenia: czy talent z wymogiem „Nauczyciel” może się wylosować i czy oba Potencjały mają wymagać archetypu także przy zakupie |
 | A4 | Czy Erusanin też ma dostać Wytrzymałego? Ma darmową Mocną Skórę, najwyższą sumę Odporności (55) i +10 Obrony z Czterech Rąk | Nie |
 | A5 | Niezmordowany zostaje ogólny (A1). Czy ma znosić Zmęczenie po Nadludzkiej Sile? | Nie. Zmęczenie jest ceną talentu |
