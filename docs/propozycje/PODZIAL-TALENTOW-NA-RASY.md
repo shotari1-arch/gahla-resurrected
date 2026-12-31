@@ -11,7 +11,7 @@ Propozycja dla właściciela. Stan na wersję 0.20.6-beta. Nic w systemie nie zo
 **A3: losowanie bez zmian.** Losowanie Człowieka i Olaga oraz wybór na starcie działają jak dotąd: nie sprawdzają wymogów, a szanse nie są równe.
 
 - **Odpadają:** przeniesienie czterech talentów, listy ras po zmianie, pytania B1–B4 i całe wdrożenie z końca dokumentu.
-- **Nadal otwarte:** A4–A8, B5 i B6. Nie zależą od wariantu.
+- **Nadal otwarte:** wartość limitu z A8 oraz B5 i B6. Nie zależą od wariantu.
 
 Reszta dokumentu zostaje jako zapis propozycji.
 
@@ -182,11 +182,11 @@ Warunek 1 spełnia też Żywotny, ale odpada na trzecim: 4 rangi dają +22 punkt
 | A1 | Który wariant podziału: 1, 2 czy 3? | Wariant 2. **Rozstrzygnięte: wariant 1** |
 | A2 | Czy Kastianin ma dostać dostęp do Wytrzymałego? Dziś jest jedyną rasą bez talentu i daru na Progi | Tak. Rozwiązuje to też najkrótszą listę: 4 pozycje zamiast 3. **Rozstrzygnięte: nie, bez zmian** |
 | A3 | Czy losowanie i wybór na starcie mają pomijać talenty z niespełnionym wymogiem, a szanse mają być równe? | Tak, niezależnie od A1. Do ustalenia: czy talent z wymogiem „Nauczyciel” może się wylosować i czy oba Potencjały mają wymagać archetypu także przy zakupie. **Rozstrzygnięte: nie, bez zmian** |
-| A4 | Czy Erusanin też ma dostać Wytrzymałego? Ma darmową Mocną Skórę, najwyższą sumę Odporności (55) i +10 Obrony z Czterech Rąk | Nie |
-| A5 | Niezmordowany zostaje ogólny (A1). Czy ma znosić Zmęczenie po Nadludzkiej Sile? | Nie. Zmęczenie jest ceną talentu |
-| A6 | Czy premie Krasnoludzkiego Rzemiosła i Rzemieślnika się sumują? Na T4 byłoby +90 do testu | Nie, liczy się wyższa. Mniejsze zużycie materiałów zostaje |
-| A7 | Czy Mocna Skóra ma kosztować więcej niż 50 EXP, skoro rośnie z Tierem sama? | Zostawić. Kupują ją dwie rasy, a zysk jest mały w liczbach bezwzględnych |
-| A8 | Czy X w Ciele Cienia i Ciele Światła ma limit? Opis go nie podaje. Koszt X+1 jest taki jak u zwykłej broni (Długi Miecz: 5k10 za 6), ale obrażenia są magiczne, więc zwykły Pancerz liczy się w połowie | Limit zależny od Tieru. Wartość do ustalenia |
+| A4 | Czy Erusanin też ma dostać Wytrzymałego? Ma darmową Mocną Skórę, najwyższą sumę Odporności (55) i +10 Obrony z Czterech Rąk | Nie **Rozstrzygnięte 31.12 (decyzja Łukasza): propozycja przyjęta — nie.** |
+| A5 | Niezmordowany zostaje ogólny (A1). Czy ma znosić Zmęczenie po Nadludzkiej Sile? | Nie. Zmęczenie jest ceną talentu **Rozstrzygnięte 31.12 (decyzja Łukasza): propozycja przyjęta — nie.** |
+| A6 | Czy premie Krasnoludzkiego Rzemiosła i Rzemieślnika się sumują? Na T4 byłoby +90 do testu | Nie, liczy się wyższa. Mniejsze zużycie materiałów zostaje **Rozstrzygnięte 31.12 (decyzja Łukasza): propozycja przyjęta — liczy się wyższa.** |
+| A7 | Czy Mocna Skóra ma kosztować więcej niż 50 EXP, skoro rośnie z Tierem sama? | Zostawić. Kupują ją dwie rasy, a zysk jest mały w liczbach bezwzględnych **Rozstrzygnięte 31.12 (decyzja Łukasza): propozycja przyjęta — zostaje 50 EXP.** |
+| A8 | Czy X w Ciele Cienia i Ciele Światła ma limit? Opis go nie podaje. Koszt X+1 jest taki jak u zwykłej broni (Długi Miecz: 5k10 za 6), ale obrażenia są magiczne, więc zwykły Pancerz liczy się w połowie | Limit zależny od Tieru. Wartość do ustalenia **Rozstrzygnięte 31.12 (decyzja Łukasza): limit zależny od Tieru przyjęty; konkretna wartość nadal do ustalenia.** |
 
 ### (b) Świat i nazwy, do współtwórcy
 
